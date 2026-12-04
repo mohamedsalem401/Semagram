@@ -1,32 +1,57 @@
 // Finding or starting Semagram's server for the window. No Electron here, so `node --test` checks it.
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
 
 export const FIRST_PORT = 47940;
 export const LAST_PORT = 47949;
 
-// What is on a port: "semagram" (ours, reuse it), "free", or "other" (someone else's; skip it).
-export function probe(port, host = "127.0.0.1", timeoutMs = 800) {
+// Two paths name the same folder: links resolved where they exist, and on Windows in any case.
+export function samePath(a, b, platform = process.platform) {
+  const lib = platform === "win32" ? path.win32 : path.posix;
+  const norm = (p) => {
+    let real = p;
+    try {
+      real = fs.realpathSync.native(p);
+    } catch {
+      // a path that does not exist here is compared as written
+    }
+    const resolved = lib.resolve(real);
+    return platform === "win32" ? resolved.toLowerCase() : resolved;
+  };
+  return norm(a) === norm(b);
+}
+
+// What a /api/health reply means to a window for `root`: "semagram" only when the server serves
+// that same folder. A server for another folder (a scratch copy, say) is "other", so it is skipped.
+export function classify(body, root, platform = process.platform) {
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    return "other";
+  }
+  if (data?.app !== "semagram" || typeof data.root !== "string") return "other";
+  return samePath(data.root, root, platform) ? "semagram" : "other";
+}
+
+// What is on a port: "semagram" (ours, for `root`: reuse it), "free", or "other" (skip it).
+export function probe(port, root, host = "127.0.0.1", timeoutMs = 800) {
   return new Promise((resolve) => {
     const req = http.get({ host, port, path: "/api/health", timeout: timeoutMs }, (res) => {
       let body = "";
       res.setEncoding("utf8");
       res.on("data", (c) => (body += c));
-      res.on("end", () => {
-        try {
-          resolve(JSON.parse(body).app === "semagram" ? "semagram" : "other");
-        } catch {
-          resolve("other");
-        }
-      });
+      res.on("end", () => resolve(classify(body, root)));
     });
     req.on("timeout", () => req.destroy(new Error("timeout")));
     req.on("error", (e) => resolve(e.code === "ECONNREFUSED" ? "free" : "other"));
   });
 }
 
-// The first port that is already Semagram's, or else the first free one.
-export async function choosePort(probeFn = probe, first = FIRST_PORT, last = LAST_PORT) {
+// The first port whose probe says "semagram", or else the first free one.
+export async function choosePort(probeFn, first = FIRST_PORT, last = LAST_PORT) {
   let free = null;
   for (let port = first; port <= last; port++) {
     const what = await probeFn(port);

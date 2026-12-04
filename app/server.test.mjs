@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { choosePort, parseArgs, pythonCommand } from "./server.mjs";
+import { choosePort, classify, parseArgs, pythonCommand, samePath } from "./server.mjs";
+
+test("reuses only a server for its own folder", () => {
+  const health = (root) => JSON.stringify({ app: "semagram", root });
+  assert.equal(classify(health("C:\\Code\\Semagram"), "c:\\code\\semagram\\", "win32"), "semagram");
+  assert.equal(classify(health("C:\\Temp\\scratch"), "C:\\Code\\Semagram", "win32"), "other");
+  assert.equal(classify(health("/srv/Semagram"), "/srv/semagram", "linux"), "other");
+  assert.equal(classify(JSON.stringify({ app: "semagram" }), "/srv/semagram", "linux"), "other");
+  assert.equal(classify(JSON.stringify({ app: "else", root: "/a" }), "/a", "linux"), "other");
+  assert.equal(classify("not json", "/a", "linux"), "other");
+});
+
+test("paths compare resolved", () => {
+  assert.ok(samePath("/a/b/../c/", "/a/c", "linux"));
+  assert.ok(!samePath("/a/c", "/a/d", "linux"));
+});
 
 test("reuses a running Semagram server before taking a free port", async () => {
   const ports = { 47940: "other", 47941: "free", 47942: "semagram" };

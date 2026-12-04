@@ -5,7 +5,8 @@
 
 Routes:
     GET  /                                  the page (semagram/web/index.html and its files)
-    GET  /api/health                        {"app": "semagram"}: lets the window reuse a server
+    GET  /api/health                        {"app": "semagram", "root": ...}: lets the window reuse a
+                                            server, but only one serving its own folder
     GET  /api/index.json                    semagrams, walkthrough summaries, answers
     GET  /api/doc?path=docs/vision.md       one Markdown or text file of the project, read-only
     GET  /api/walkthroughs/S1               the parsed walkthrough and its saved answers
@@ -169,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
             name, ctype = STATIC[url.path]
             self._send(200, (WEB / name).read_bytes(), ctype)
         elif url.path == "/api/health":
-            self._json(200, {"app": "semagram"})
+            self._json(200, {"app": "semagram", "root": str(paths.root())})
         elif url.path == "/api/index.json":
             self._json(200, index())
         elif url.path == "/api/doc":

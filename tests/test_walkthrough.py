@@ -179,7 +179,9 @@ class ServerTests(ScratchRoot):
                 return e.code, json.loads(e.read())
 
     def test_read_routes(self):
-        self.assertEqual(self.call("GET", "/api/health"), (200, {"app": "semagram"}))
+        self.assertEqual(
+            self.call("GET", "/api/health"), (200, {"app": "semagram", "root": str(self.root.resolve())})
+        )
         code, data = self.call("GET", "/api/walkthroughs/S9")
         self.assertEqual(code, 200)
         self.assertEqual(len(data["walkthrough"]["steps"]), 4)

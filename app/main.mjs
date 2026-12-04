@@ -10,7 +10,7 @@ import { BrowserWindow, app, shell } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { choosePort, parseArgs, startServer } from "./server.mjs";
+import { choosePort, parseArgs, probe, startServer } from "./server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -31,7 +31,7 @@ function loadBounds() {
 }
 
 async function open() {
-  const { port, running } = args.port ? { port: args.port, running: true } : await choosePort();
+  const { port, running } = args.port ? { port: args.port, running: true } : await choosePort((p) => probe(p, repo));
   if (!running) server = await startServer({ repo, port });
   const origin = `http://127.0.0.1:${port}`;
 
