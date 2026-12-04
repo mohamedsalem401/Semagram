@@ -17,7 +17,8 @@ Commands:
                             count the tools papers name, per field: writes atlas/papers.* (counts only)
   oeis [--corpus DIR]       find the OEIS's conjectures, test them on the terms, rank them:
                             writes research/oeis-conjectures.* (the OEIS mirror read as text); entries
-                            settled on lefttosolve.com go last when its proofs are in the corpus
+                            settled on lefttosolve.com (when its proofs are in the corpus) or in
+                            research/settled-elsewhere.json go last
   agents [--corpus DIR]     count the tactics in lefttosolve.com's AI-written Lean proofs, against
                             Mathlib: writes atlas/agents.* (proofs read as text, never run)
   metamath [--corpus DIR]   what each proof in Metamath's set.mm uses, field by field: borrowing,
@@ -49,12 +50,18 @@ Commands:
   swarm run <cycle-dir> [--parallel N]
                             run a planned cycle with Claude Code and check every answer with Lean
   cycle <target> [--lenses L,..] [--strategies S,..] [--model M] [--repairs N] [--escalate]
-        [--budget USD] [--parallel N] [--note TEXT] [--dry-run]
-                            run a whole cycle unattended: explore, state, prove (with repair rounds
-                            fed Lean's errors), judge, explain, with Lean gating each stage; writes
-                            .semagram/cycles/C<n>/ with report.md and review.md (walkthrough steps)
-  cycle --resume <cycle-dir> [--budget USD]
+        [--budget USD] [--timeout S] [--parallel N] [--note TEXT] [--second-proof TEXT] [--dry-run]
+                            run a whole cycle unattended: a web search for an earlier proof, then
+                            explore, state, prove (provers may run the gate as they work; repair
+                            rounds are fed Lean's errors), judge, explain, with Lean gating each stage;
+                            writes .semagram/cycles/C<n>/ with report.md and review.md (walkthrough steps).
+                            A target naming an OEIS entry proved elsewhere needs --second-proof TEXT:
+                            what the earlier proof is; the cycle then aims at a clearer one
+  cycle --resume <cycle-dir> [--budget USD] [--timeout S] [--second-proof TEXT]
                             carry on a stopped cycle; jobs that answered are not run again
+  lean-tool --cycle <dir> --job <id>
+                            the Lean check a prover job runs while it works: an MCP server on stdio,
+                            started by Claude Code for that job, not by people
   serve [--port N]          the local server: gallery, walkthroughs, answers
   window [--shot FILE]      the desktop window (Electron, in app/): walkthroughs step by step
   walkthroughs check        check every walkthrough's format
@@ -320,9 +327,36 @@ def cmd_swarm(args: list[str]) -> int:
 
 CYCLE_USAGE = (
     "usage: python -m semagram cycle <target> [--budget USD] [--timeout SECONDS] [--lenses a,b] "
-    "[--strategies a,b] [--model M] [--repairs N] [--parallel N] [--note TEXT] [--escalate] [--dry-run]\n"
-    "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--timeout SECONDS] [--dry-run]"
+    "[--strategies a,b] [--model M] [--repairs N] [--parallel N] [--note TEXT] [--second-proof TEXT] "
+    "[--escalate] [--dry-run]\n"
+    "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--timeout SECONDS] "
+    "[--second-proof TEXT] [--dry-run]\n"
+    "A target that names an OEIS entry proved elsewhere starts only with --second-proof TEXT, which says "
+    "what the earlier proof is and how it works."
 )
+FREE_TEXT = ("--note", "--second-proof")  # values that may start with dashes
+
+
+def _settled_refusal(target: str, again: str) -> str:
+    """Why `cycle` will not run on `target`: each OEIS entry it names that is proved elsewhere, or "".
+
+    `again` is the command to run instead, with `--second-proof`.
+    """
+    from . import oeis
+
+    named = oeis.a_numbers(target)
+    found = oeis.settled_mentions(target, _settled_elsewhere(named)) if named else []
+    proved = [m for m in found if m["how"] == "proved"]
+    if not proved:
+        return ""
+    return "\n".join(
+        [
+            *[f"{m['a']} is proved {oeis.by_source(m['by'])} ({m['about']})." for m in proved],
+            "A cycle on it would spend on a settled problem, so nothing was run. To aim for a second proof "
+            "that a person can follow, say what the earlier proof is and how it works:",
+            f'  {again} --second-proof "<the earlier proof, and how it works>"',
+        ]
+    )
 
 
 def cmd_cycle(args: list[str]) -> int:
@@ -337,7 +371,7 @@ def cmd_cycle(args: list[str]) -> int:
         "--model",
         "--repairs",
         "--parallel",
-        "--note",
+        *FREE_TEXT,
     )
     values: dict[str, str] = {}
     rest: list[str] = []
@@ -346,8 +380,8 @@ def cmd_cycle(args: list[str]) -> int:
     while i < len(args):
         a = args[i]
         if a in takes_value:
-            # A note is free text and may start with dashes; any other value may not.
-            if i + 1 >= len(args) or (a != "--note" and args[i + 1].startswith("--")):
+            # A note or an earlier proof is free text and may start with dashes; any other value may not.
+            if i + 1 >= len(args) or (a not in FREE_TEXT and args[i + 1].startswith("--")):
                 print(f"{a} needs a value\n{CYCLE_USAGE}")
                 return 2
             values[a], i = args[i + 1], i + 2
@@ -377,12 +411,19 @@ def cmd_cycle(args: list[str]) -> int:
     if repairs < 0 or parallel < 1:
         print(f"--repairs must be 0 or more, and --parallel 1 or more\n{CYCLE_USAGE}")
         return 2
+    second = values.get("--second-proof")
+    if second is not None and not second.strip():
+        print(f"--second-proof needs the earlier proof: what it is and how it works\n{CYCLE_USAGE}")
+        return 2
     dry = "--dry-run" in switches
     if "--resume" in values:
-        allowed = {"--resume", "--budget", "--timeout"}
+        allowed = {"--resume", "--budget", "--timeout", "--second-proof"}
         extra = sorted(set(values) - allowed) + sorted(switches - {"--dry-run"}) + rest
         if extra:
-            print(f"--resume takes only --budget, --timeout and --dry-run, not {extra[0]}\n{CYCLE_USAGE}")
+            print(
+                f"--resume takes only --budget, --timeout, --second-proof and --dry-run, not {extra[0]}\n"
+                + CYCLE_USAGE
+            )
             return 2
         d = Path(values["--resume"])
         if not d.is_absolute():  # from where it was typed, or else from the repository
@@ -390,13 +431,23 @@ def cmd_cycle(args: list[str]) -> int:
         if not (d / "cycle.json").exists():
             print(f"{d}: not a cycle folder (no cycle.json)")
             return 2
+        plan = json.loads((d / "cycle.json").read_text(encoding="utf-8"))
+        again = f"python -m semagram cycle --resume {values['--resume']}"
+        if not (second or plan["options"].get("second_proof")) and (
+            why := _settled_refusal(plan["target"], again)
+        ):
+            print(why)
+            return 2
         if dry:
-            print(cycle.describe_resume(d, budget, timeout))
+            print(cycle.describe_resume(d, budget, timeout, second))
             return 0
-        summary = cycle.resume(d, budget_usd=budget, timeout_s=timeout)
+        summary = cycle.resume(d, budget_usd=budget, timeout_s=timeout, second_proof=second)
     else:
         if len(rest) != 1:
             print(CYCLE_USAGE)
+            return 2
+        if not second and (why := _settled_refusal(rest[0], f'python -m semagram cycle "{rest[0]}"')):
+            print(why)
             return 2
         opts = cycle.Options(repairs=repairs, parallel=parallel, escalate="--escalate" in switches)
         for flag, attr in (("--lenses", "lenses"), ("--strategies", "strategies")):
@@ -406,6 +457,7 @@ def cmd_cycle(args: list[str]) -> int:
         opts.budget_usd = budget or 0.0
         opts.timeout_s = timeout or opts.timeout_s
         opts.note = values.get("--note", "")
+        opts.second_proof = second or ""
         if dry:
             print(cycle.describe(rest[0], opts))
             return 0
@@ -414,6 +466,16 @@ def cmd_cycle(args: list[str]) -> int:
         summary = cycle.drive(d)
     print((d / "report.md").read_text(encoding="utf-8"))
     return 0 if summary["outcome"] == "proved" else 1
+
+
+def cmd_lean_tool(args: list[str]) -> int:
+    from . import leantool
+
+    d, job = _flag(args, "--cycle"), _flag(args, "--job")
+    if not d or not job or args:
+        print("usage: python -m semagram lean-tool --cycle <cycle-dir> --job <job-id>", file=sys.stderr)
+        return 2
+    return leantool.serve(Path(d), job)
 
 
 def cmd_atlas(args: list[str]) -> int:
@@ -449,27 +511,44 @@ def cmd_oeis(args: list[str]) -> int:
     ).stdout.strip()
     from . import agents
 
-    elsewhere, elsewhere_source = None, ""
-    if (agents.corpus() / "proofs").is_dir():
-        elsewhere = agents.settled_oeis_in(agents.corpus())
-        elsewhere_source = agents.describe(agents.corpus())
+    sources = _settled_elsewhere()
     s = oeis.write(
-        oeis.load(corpus),
-        f"oeis/oeisdata at {head}" if head else "the OEIS data",
-        elsewhere=elsewhere,
-        elsewhere_source=elsewhere_source,
+        oeis.load(corpus), f"oeis/oeisdata at {head}" if head else "the OEIS data", sources=sources
     )
     print(
         f"oeis: {s['conjectures']:,} conjectures in {s['entries']:,} entries; {s['tested']:,} tested, "
         f"{s['refuted']:,} disagree with a term -> research/oeis-conjectures.md"
     )
-    print(
-        f"oeis: {s['proved_elsewhere']:,} in entries lefttosolve proved, listed last; "
-        f"{s['refuted_elsewhere']:,} in entries it refuted, marked"
-        if elsewhere is not None
-        else f"oeis: no lefttosolve proofs at {agents.corpus()}, so nothing is marked as settled"
-    )
+    for e in s["elsewhere"]:
+        print(
+            f"oeis: {e['proved']:,} in entries {e['name']} proved, listed last; "
+            f"{e['refuted']:,} in entries it refuted, marked"
+        )
+    if oeis.LEFTTOSOLVE not in sources:
+        print(
+            f"oeis: no lefttosolve proofs at {agents.corpus()}, so only {oeis.SETTLED_LIST.as_posix()} counts"
+        )
     return 0
+
+
+def _settled_elsewhere(only: list[str] | None = None) -> dict[str, dict]:
+    """Every source that settles OEIS entries elsewhere (see `oeis.settled_lists`): lefttosolve.com's
+    proofs when its corpus is here, then the list in research/settled-elsewhere.json.
+
+    `only` looks up just those A-numbers in the corpus, which takes a moment; reading every proof
+    file takes about half a minute.
+    """
+    from . import agents, oeis
+
+    sources = {}
+    folder = agents.corpus()
+    if (folder / "proofs").is_dir():
+        if only is None:
+            entries = agents.settled_oeis_in(folder)
+        else:
+            entries = {a: how for a in only if (how := agents.settled_oeis_entry(folder, a))}
+        sources[oeis.LEFTTOSOLVE] = {"about": agents.describe(folder), "entries": entries}
+    return {**sources, **oeis.settled_lists()}
 
 
 def cmd_agents(args: list[str]) -> int:
@@ -857,6 +936,7 @@ COMMANDS = {
     "history": cmd_history,
     "swarm": cmd_swarm,
     "cycle": cmd_cycle,
+    "lean-tool": cmd_lean_tool,
     "serve": cmd_serve,
     "workspace": cmd_workspace,
     "privacy-scan": cmd_privacy_scan,

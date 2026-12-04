@@ -33,6 +33,8 @@ flowchart LR
   gate --> lean
   cli --> privacy[privacy.py]
   swarm -->|read-only jobs| claude[(claude CLI)]
+  claude -->|a prover's check_lean, over MCP| leantool[leantool.py]
+  leantool --> cycle
   swarm --> lean
   swarm --> sgm
   wt --> privacy
@@ -67,7 +69,7 @@ way only, and there are no cycles.
 | `progress.py` | The Progress page: counts, news, directions, hypotheses, tools, research and problems, read from files | `news`, `notes`, `paths`, `sgm`, `walkthrough` |
 | `news.py` | News ranked by tier (`loop/news.json` to `NEWS.md`); each tier held to its rule | `paths`, `sgm` |
 | `atlas.py` | The tool atlas: tactics, methods and cited lemmas per field of Mathlib, read as text | `paths` |
-| `oeis.py` | OEIS conjectures: read the database from its git mirror, test each formula on the terms, rank | `paths` |
+| `oeis.py` | OEIS conjectures: read the database from its git mirror, test each formula on the terms, rank; mark the entries settled elsewhere, by lefttosolve.com or a source in `research/settled-elsewhere.json` | `paths` |
 | `afp.py` | Isabelle's Archive of Formal Proofs read as text: proof methods per theorem by topic, tagged as the atlas tags tactics; beside Mathlib | `papers`, `paths` |
 | `agents.py` | lefttosolve.com's AI-written Lean proofs, read as text: tactics by source against Mathlib's; which OEIS entries they settle | `atlas`, `paths` |
 | `conjectures.py` | google-deepmind/formal-conjectures read as text: statements by category, AMS subject and source; which lefttosolve settled | `agents`, `msc`, `paths` |
@@ -86,9 +88,10 @@ way only, and there are no cycles.
 | `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
 | `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
 | `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, the news, feed, sitemap, link check | `figure`, `leanscan`, `news`, `paths`, `sgm`, `typeset` |
-| `swarm.py` | Plan a cycle's jobs, run them, check every answer | `gate`, `lean`, `sgm` |
+| `swarm.py` | Plan a cycle's jobs, run them with each role's tools, check every answer | `gate`, `lean`, `sgm` |
 | `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, compile its text as modules of its own, and let a checker of ours replay them through the kernel | `lean`, `sgm` |
-| `cycle.py` | Drive a whole cycle: five swarms in a row, each gated by Lean; resume, budget, report and review | `gate`, `paths`, `sgm`, `swarm` |
+| `cycle.py` | Drive a whole cycle: the novelty scout, then five swarms in a row, each gated by Lean; resume, budget, second proofs, report (with partial proofs and the provers' tries) and review | `gate`, `paths`, `sgm`, `swarm` |
+| `leantool.py` | The Lean check a prover runs while it works: the proof gate as one MCP tool, `check_lean`, on stdio, for one job | `cycle`, `gate`, `lean`, `swarm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
 | `__main__.py` | The CLI: one function per command | `sgm` at the top; the rest inside the command that needs it |
@@ -122,8 +125,9 @@ The window is split the same way:
 | `cycles/C<n>.md`, `notes/*.md` | the session that runs or decides something | yes |
 | `private/` | the server (private notes), the maintainer | **no** |
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
-| `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text), the library being that package's files and pinned Mathlib | no |
-| `.semagram/cycles/C<n>/` | `swarm.py` and `cycle.py`: prompts, answers, checks, results, report, review; the gate's modules in `gate/` | no |
+| `research/settled-elsewhere.json` | people: OEIS entries proved outside lefttosolve.com, each source with where and when it was read | yes |
+| `.semagram/cache/lean/` | `lean.py` and `gate.py`: one JSON answer per (toolchain, library, text), the library being that package's files and pinned Mathlib; only Lean's own verdicts, from a build as new as the sources | no |
+| `.semagram/cycles/C<n>/` | `swarm.py`, `cycle.py` and `leantool.py`: prompts, answers, checks, results, report, review, the pin, each prover's tool config and tries; the gate's modules in `gate/` | no |
 | `lean/.lake/` | `lake build` | no |
 
 Drafts, published answers and Lean cache entries go to a temporary file first, which is then
@@ -165,16 +169,26 @@ It writes a report. Nothing reaches the library until a reviewed step copies it 
 ### A cycle, unattended
 
 `cycle.start` writes `cycle.json` with the target and the options. `cycle.drive` then runs the
-stages in order: explore, state, prove, judge and explain. For each job it writes the prompt with
-a note of what the earlier stages found, runs it through `swarm.run_job`, and saves
+stages in order: novelty, explore, state, prove, judge and explain. For each job it writes the
+prompt with a note of what the earlier stages found, runs it through `swarm.run_job`, and saves
 `<job>.result.json`. Between stages it reads the answers' blocks itself:
 
+- the novelty scout's first line says whether the target is settled, which ends the cycle;
 - the formalizer's definitions, statement and checks go through `gate.statement_gate`;
 - each prover's file goes through `gate.proof_gate`;
 - the critic's first line gives the verdict.
 
+Once the statement is pinned, the driver saves it as `pinned.json` in the cycle folder. Each prover
+job gets a config, `<job>.mcp.json`, under which Claude Code starts `python -m semagram lean-tool`
+as a child of its own: a stdio MCP server with one tool, `check_lean`. It runs `cycle.gate_answer`
+on the prover's file against `pinned.json`, in `gate/tries/<job>/`, so provers running at once never
+compile over each other's modules or the stage gate's. It logs each try to `<job>.tries.jsonl` and
+stops after `swarm.LEAN_TRIES`. A timeout's `kill_tree` ends the server with the job, and a job that
+answers closes its input; `tests/test_leantool.py` checks the first on each system CI runs.
+
 No agent text shares a file with the lines that decide. Both gates remove comments, then build
-modules in the cycle's scratch folder `gate/`, against the built library:
+modules in the cycle's scratch folder `gate/`, against the built library. The folder's path is made
+absolute, because Lean runs in the library's folder:
 
 - `SemagramGate.Defs` holds the formalizer's definitions.
 - `SemagramGate.Pinned` is ours. It imports the definitions, pins the statement as
@@ -208,8 +222,19 @@ scanner; a test patches it out and shows the checker still refuses. Three things
 Behind the gate, nothing is shelved without the maintainer's review, and `verify-all` checks every
 shelved proof again in the library.
 
+The gate caches Lean's answers like `lean.check`: only when Lean judged every module, with no
+timeout and no error from before it could read a file, and only from a build as new as the
+library's sources. The definitions' and statement's answers, kept in the scratch folder as
+`pin.json` for the cycle's other proofs, follow the same rule.
+
 A saved result is never run again, which is what makes `--resume` work. At the end it writes
-`report.md`, `review.md` (walkthrough steps) and the summary in `cycle.json`.
+`report.md`, `review.md` (walkthrough steps) and the summary in `cycle.json`. When no proof passed,
+the report also lists the provers' files that compiled cleanly without the pinned theorem, as
+partial proofs for a person to read.
+
+Before any of this, `python -m semagram cycle` reads the target for OEIS A-numbers. It refuses one
+that is proved elsewhere, unless it is given `--second-proof`; then every job's note says the target
+is proved, and the critic is asked whether this proof is clearer ([loop.md](loop.md)).
 
 ### The verify gate
 
@@ -222,8 +247,10 @@ it after:
 
 ## Boundaries
 
-- **Agents cannot write.** Swarm jobs get the `Read`, `Grep` and `Glob` tools only. The loop
-  does the checking.
+- **Agents cannot write.** Swarm jobs get the `Read`, `Grep` and `Glob` tools, and no shell.
+  Two roles get one thing more (`swarm.ROLE_TOOLS`): a prover may run the gate on its file
+  (`check_lean`), which writes only in the scratch folder and lets no text reach Lean past the
+  scanner; the novelty scout may use `WebSearch` and `WebFetch`. The loop does the checking.
 - **Agents' Lean is untrusted.** Lean compiles an agent's text only after `gate.scan` has passed
   it, so the text cannot run code on this machine. A gate never takes an agent's word, or its
   file's own lines, for what was proved: the checker imports none of it, and the kernel checks
@@ -244,7 +271,7 @@ it after:
 
 | To add | Change | Test in |
 |---|---|---|
-| a swarm role | `loop/roles/<role>.md`, `swarm.ROLES` | `tests/test_misc.py` |
+| a swarm role | `loop/roles/<role>.md`, `swarm.ROLES`, `swarm.ROLE_MODELS`, and `swarm.ROLE_TOOLS` if it needs more than reading | `tests/test_misc.py`, `tests/test_cycle.py` (`JobTests`) |
 | a walkthrough step type | `walkthrough.STEP_TYPES` and its checks, `web/app.js` (`primary`, `actionsBlock`), `web/lib.js` (`describeAnswer`) | `tests/test_walkthrough.py`, `web/lib.test.mjs` |
 | a CLI command | a `cmd_<name>` in `__main__.py` and an entry in `COMMANDS` and the module docstring | the test for the module it calls |
 | a page of the public site | a `*_page` function in `website.py`, a line in `website.build`, [site.md](site.md) | `tests/test_website.py` |

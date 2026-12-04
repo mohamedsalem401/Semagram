@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import lean, sgm
@@ -93,6 +93,7 @@ class Gate:
     name: str = ""  # the theorem that passed, for a proof
     code: str = ""  # the agent's file as it wrote it, to send back with Lean's answer
     judged: str = ""  # what Lean judged, as a file: no comments, `import Semagram`
+    errors: list[str] = field(default_factory=list)  # every error Lean gave the file, by its own lines
 
 
 # ---------------------------------------------------------------- reading an agent's file
@@ -345,6 +346,10 @@ class _Answers:
             or (self.checker or {}).get("error") == "timeout"
         )
 
+    def answered(self) -> bool:
+        """Lean judged every module it was given: no timeout, and no error from before it read one."""
+        return all(r.answered for r in (self.defs, self.pinned, self.proof) if r is not None)
+
     def to_json(self) -> dict:
         def saved(r: lean.CheckResult | None) -> dict | None:
             return (
@@ -397,17 +402,18 @@ def _olean(root: Path, module: str) -> Path:
 def _pin_answers(root: Path, defs: str, pinned: str) -> _Answers:
     """The definitions and the pinned statement, compiled under `root`; read back when they were.
 
-    Every proof of one pin is checked against the same two modules, so they are compiled once.
+    Every proof of one pin is checked against the same two modules, so they are compiled once. Like
+    the cache, `pin.json` keeps only Lean's own answers, from a build as new as the library's sources.
     """
     saved = root / "pin.json"
     if saved.exists():
         a = _Answers.from_json(json.loads(saved.read_text(encoding="utf-8")))
-        if not (a.pinned and a.pinned.ok) or _olean(root, PINNED_MODULE).exists():
+        if a.answered() and (not (a.pinned and a.pinned.ok) or _olean(root, PINNED_MODULE).exists()):
             return a
     a = _Answers(lean.compile_module(defs, root, DEFS_MODULE))
     if a.defs.ok:
         a.pinned = lean.compile_module(pinned, root, PINNED_MODULE)
-    if not a.timed_out():
+    if a.answered() and lean.build_is_current():
         saved.write_text(json.dumps(a.to_json(), ensure_ascii=False), encoding="utf-8", newline="\n")
     return a
 
@@ -415,15 +421,18 @@ def _pin_answers(root: Path, defs: str, pinned: str) -> _Answers:
 def _ask_lean(
     work: Path, defs: str, statement: str, checks: list[tuple[str, str]], name: str, proof: str | None
 ) -> _Answers:
-    """Compile the modules in order, then run the checker over them; every answer is cached.
+    """Compile the modules in order, then run the checker over them; Lean's verdicts are cached.
 
-    `work` is the scratch folder, `proof` the prover's module, None for the statement gate.
+    `work` is the scratch folder, `proof` the prover's module, None for the statement gate. An answer
+    is cached only when Lean judged every module, from a build as new as the library's sources: an
+    error from before Lean read a file (a timeout, a path it could not open) is asked again next time.
     """
+    work = work.resolve()  # Lean runs in the library's folder, where a relative path misses the file
     pinned = _pinned_module(statement, checks)
     checker = CHECKER.read_text(encoding="utf-8")
     key = lean.answer_key("gate", checker, defs, pinned, proof or "", name, str(lean.DEFAULT_HEARTBEATS))
-    if (hit := lean.cache_get(key)) is not None:
-        return _Answers.from_json(hit)
+    if (hit := lean.cache_get(key)) is not None and (cached := _Answers.from_json(hit)).answered():
+        return cached
     root = work / lean.answer_key(defs, pinned)[:16]
     a = _pin_answers(root, defs, pinned)
     if a.pinned and a.pinned.ok:
@@ -434,7 +443,7 @@ def _ask_lean(
             oleans.append(_olean(root, module))
         if proof is None or a.proof.ok:
             a.checker = check_modules(oleans, statement, name)
-    if not a.timed_out() and "error" not in (a.checker or {}):
+    if a.answered() and "error" not in (a.checker or {}) and lean.build_is_current():
         lean.cache_put(key, a.to_json())
     return a
 
@@ -562,8 +571,8 @@ def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
         return Gate(False, why, code=code)
     judged = "import Semagram\n\n" + _tidy(defs + [""] + own) + "\n"
 
-    def refused(detail: str) -> Gate:
-        return Gate(False, detail, code=code, judged=judged)
+    def refused(detail: str, errors: list[str] | None = None) -> Gate:
+        return Gate(False, detail, code=code, judged=judged, errors=errors or [])
 
     proof = "\n".join(_PROOF_HEADER + own) + "\n"
     a = _ask_lean(work, _defs_module(defs), pin.statement, pin.checks, pin.name, proof)
@@ -574,8 +583,10 @@ def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
     if a.proof is None:
         return refused("the formalizer's part no longer compiles")
     if not a.proof.ok:
+        shift = start - len(_PROOF_HEADER)  # from the module's lines back to the file's
+        errors = [_at(m.line + shift, m.text.strip()) for m in sorted(a.proof.errors, key=lambda m: m.line)]
         m = _first_error(a.proof)
-        return refused(_at(m.line - len(_PROOF_HEADER) + start, _first(m.text)))
+        return refused(_at(m.line + shift, _first(m.text)), errors)
     if a.proof.sorries or a.proof.escapes:
         return refused("the proof uses sorry or another trust escape")
     v = a.checker or {"error": "it did not run"}

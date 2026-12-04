@@ -43,10 +43,11 @@ small cases costs a second. Only a candidate that survives those reaches the exp
 many prover attempts in parallel.
 
 The models follow the same funnel. By default (`--model funnel`) the scout and librarian run on
-Haiku; the imaginer, interpolator, matcher, formalizer and explainer on Sonnet; the prover and
-critic on Opus. `--model opus` puts every job on one model, and `prover:induction@sonnet` puts one
-job on its own. Lean checks every stage, so a weaker model costs attempts, not correctness; the
-cycle report records each job's model and spend, which is how hypothesis H4 gets tested.
+Haiku; the novelty scout, imaginer, interpolator, matcher, formalizer and explainer on Sonnet; the
+prover and critic on Opus. `--model opus` puts every job on one model, and
+`prover:induction@sonnet` puts one job on its own. Lean checks every stage, so a weaker model costs
+attempts, not correctness; the cycle report records each job's model and spend, which is how
+hypothesis H4 gets tested.
 
 ## The roles
 
@@ -56,6 +57,7 @@ novelty.
 
 | Role | Job | Angle |
 |---|---|---|
+| novelty | searches the web for an earlier proof of the target, before a cycle spends on it | — |
 | scout | proposes the next targets, just beyond the library's edge | — |
 | imaginer | finds pictures of the target | a **lens**: geometry, physics, probability, algorithms, games, ... |
 | matcher | finds library entries with the same shape in another field | — |
@@ -74,22 +76,25 @@ python -m semagram swarm plan cubes-from-triangles \
 python -m semagram swarm run .semagram/cycles/C001 --parallel 5
 ```
 
-Each job is a read-only Claude Code run. It may read the repository but not write to it. The
-loop pulls the ```` ```lean ```` and ```` ```sgm ```` blocks out of each answer and checks them
-itself, so an agent cannot mark its own homework. The cycle folder keeps everything: what each
-agent was given, what it answered, and what the checks found. `report.md` sums it up on one page.
+Each job is a read-only Claude Code run. It may read the repository but not write to it, and it
+has no shell. Two roles get one thing more (`swarm.ROLE_TOOLS`): a prover may run the loop's own
+gate on a file, and the novelty scout may search and fetch web pages. The loop pulls the
+```` ```lean ```` and ```` ```sgm ```` blocks out of each answer and checks them itself, so an agent
+cannot mark its own homework. The cycle folder keeps everything: what each agent was given, what
+it answered, and what the checks found. `report.md` sums it up on one page.
 
 ## A whole cycle, unattended
 
 `python -m semagram cycle <target>` runs the whole cycle with no one starting each stage. It
-runs five swarms in a row. Each one is told what the earlier ones found, and a mechanical gate
+runs six swarms in a row. Each one is told what the earlier ones found, and a mechanical gate
 decides whether the next one runs:
 
-| Stage | Jobs (S1's twelve) | Gate before the next stage |
+| Stage | Jobs (S1's twelve, and S5's scout) | Gate before the next stage |
 |---|---|---|
+| novelty | the novelty scout, skipped for a second proof | `settled` ends the cycle |
 | explore | an imaginer per lens, the matcher, the interpolator | none |
 | state | the formalizer, skipped when the target pins its own `statement:` | its semagram parses and names a new theorem; its definitions compile with no `sorry`, the statement elaborates after them, and every check is true |
-| prove | a prover per strategy, then repair rounds while none passes | the named theorem, in a module of its own, proves exactly the pinned statement on the standard axioms, by the kernel's check |
+| prove | a prover per strategy, then repair rounds while none passes; each may run the gate itself as it works | the named theorem, in a module of its own, proves exactly the pinned statement on the standard axioms, by the kernel's check |
 | judge | the critic, again while it gives no verdict | `drop` ends the cycle |
 | explain | the explainer and the librarian | the semagram pins the same statement and checks, and names the proved theorem |
 
@@ -110,6 +115,35 @@ verdict no longer rests on the scanner. The reviewers' attacks on the gate are r
 in `tests/test_cycle.py`, also with the scanner switched off. Nothing is shelved without review, and
 `verify-all` checks every shelved proof again on its own.
 
+**The novelty scout** runs first, alone, on Sonnet. It searches the web for an earlier proof: the
+OEIS entry and its history, lefttosolve.com and its pull requests in
+github.com/lefttosolve2/open-math-agents, `research/settled-elsewhere.json`, Mathlib, arXiv,
+Zenodo and the literature. It has the read-only tools and `WebSearch` and `WebFetch`, nothing more.
+Its answer starts with one verdict line:
+
+- `settled: <source and link>` ends the cycle, with the outcome `settled`, before it spends
+  anything more. `report.md` names the source and quotes the scout. `review.md` recommends adding
+  the source to `research/settled-elsewhere.json`, or running the cycle again with
+  `--second-proof`.
+- `partial: <what is known>` and `open: <where it looked>` let the cycle carry on. The scout's
+  answer goes into the critic's note and into `report.md`.
+
+An answer with no verdict line is asked once more, as the critic's is; after that the cycle carries
+on. With `--second-proof` the target is known to be proved, so the scout does not run. With a
+budget, the scout may spend a tenth of it at most: it is insurance, not the cycle. Like any job, it
+is not run again on `--resume` once it has answered.
+
+**Provers ask Lean as they work.** Each prover job, repair rounds included, has one more tool,
+`check_lean`. It runs the gate the stage ends with on a whole file: comments removed, the scanner,
+then Lean against the pinned statement. It answers whether the pinned theorem passed and, if not,
+Lean's errors by line of the file. So a prover can try, read the error and try again within one
+job, instead of hearing from Lean once per repair round. The tool is a small MCP server,
+[`leantool.py`](../semagram/leantool.py), which Claude Code starts for that job alone
+(`<job>.mcp.json`). It adds no shell and no way to write files: the scanner reads the text before
+Lean does, and Lean compiles it in the cycle's scratch folder, inside the job's time limit and
+budget. A job may try 30 times. Each try is logged to `<job>.tries.jsonl`, and `report.md` counts
+them for each prover. The tool is advisory: the stage's own gate judges the final answer again.
+
 A **repair round** is the arrow from "Lean judges" back to "Prove": each prover gets its own
 attempt back with what Lean said. The formalizer and the explainer get the same treatment when
 their semagram or statement is refused. `--repairs` sets the number of rounds for each. With
@@ -122,6 +156,7 @@ python -m semagram cycle "the sum of the first n cubes" --budget 5
 python -m semagram cycle --resume .semagram/cycles/C004 --budget 10
 python -m semagram cycle --resume .semagram/cycles/C004 --timeout 1800   # give each job 30 minutes
 python -m semagram cycle --resume .semagram/cycles/C004 --dry-run   # what a resume would run
+python -m semagram cycle "Rule 35, OEIS A271061" --second-proof "a preprint proves it by a certificate"
 ```
 
 `--budget` is in dollars at API prices, which on a subscription measures usage rather than a
@@ -135,15 +170,42 @@ time is killed with everything it started, and the spend it never reported is mi
 total; the report says how many jobs that was. A repair round tells the next attempt that the
 last one stopped early, rather than that it gave no Lean block.
 
+**A target settled elsewhere.** Before it spends anything, `cycle` reads the target for OEIS
+A-numbers: `A271061`, or `a271061` in a semagram id. If an entry it names is proved elsewhere, it
+refuses and says where. That is on lefttosolve.com, when its proofs are in
+`.semagram/corpus/open-math-agents`, or in a source listed in
+[`research/settled-elsewhere.json`](../research/settled-elsewhere.json), such as A. R. Cohen's
+congress-lean. `--second-proof TEXT` lets it run anyway, as a second proof. TEXT says what the
+earlier proof is and how it works. Then:
+
+- every job's note says the target is already proved (TEXT), and that the aim is a proof a person
+  can follow: a picture, a named invariant, no generated certificate;
+- the critic is asked one more question: is this proof clearer than the earlier one, and why? Its
+  `keep` then means correct *and* clearer;
+- `report.md` and `review.md` say it is a second proof and quote TEXT.
+
+`--resume` takes `--second-proof` too, and saves it in the cycle's options, as it does `--timeout`.
+A resume of a cycle on a settled target is refused without it. The ranking
+(`python -m semagram oeis`) reads the same two sources, so settled entries go to the bottom of
+[research/oeis-conjectures.md](../research/oeis-conjectures.md).
+
+**Partial proofs.** When no proof passes, a prover's Lean block may still have compiled cleanly,
+with no `sorry` (the `complete` flag in `<job>.check.json`), but without the pinned theorem. Such a
+file may prove part of the claim, or all of it under another name. In C010 a file proved the pinned
+statement for two of its three rules, as `rule43_59_conjecture`, and the gate refused it only for the
+name. So `report.md` lists each such job with its top-level theorems, and `review.md` adds a step
+that suggests a reviewed partial shelve. The gate never accepts one by itself.
+
 The files are the state. A rerun on the same folder skips every job that has answered, so a
 cycle stopped by a crash, Ctrl+C or its budget carries on where it stopped.
 
-The folder ends with three files for people. `report.md` gives the outcome, the pinned
-statement, each gate's verdict and the spend. `review.md` drafts the walkthrough steps: shelve
-it, retry it or resume it. `draft.sgm` and `<job>.proof.lean` hold what would be shelved. The
-outcome is one of `proved`, `unproved`, `unstated`, `dropped`, `unjudged` (the critic gave no
-verdict) and `budget`. Even `proved` puts nothing in the library. A reviewed step copies the
-proof into `lean/Semagram/`, and the semagram is marked proved only when `verify-all` passes.
+The folder ends with three files for people. `report.md` gives the outcome, the scout's verdict,
+the pinned statement, each gate's verdict, the provers' tries and the spend. `review.md` drafts
+the walkthrough steps: shelve it, retry it or resume it. `draft.sgm` and `<job>.proof.lean` hold
+what would be shelved. The outcome is one of `proved`, `unproved`, `unstated`, `dropped`,
+`unjudged` (the critic gave no verdict), `budget` and `settled` (the scout found an earlier proof).
+Even `proved` puts nothing in the library. A reviewed step copies the proof into `lean/Semagram/`,
+and the semagram is marked proved only when `verify-all` passes.
 
 ## Cross-matching
 

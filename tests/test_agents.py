@@ -1,9 +1,10 @@
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from semagram import agents, atlas, oeis
+from semagram import agents, atlas, oeis, paths
 from tests.test_atlas import ALGEBRA, NUMBER
 
 PROOF = """import Mathlib
@@ -87,9 +88,14 @@ class ReadTests(unittest.TestCase):
             for name, text in files.items():
                 (proofs / f"{name}.lean").write_text(text, encoding="utf-8")
             settled = agents.settled_oeis_in(Path(tmp))
+            # One entry at a time, as `cycle` asks before it starts, reads the same files the same way.
+            one_by_one = {
+                a: agents.settled_oeis_entry(Path(tmp), a) for a in [f"A00000{k}" for k in range(1, 7)]
+            }
         self.assertEqual(
             settled, {"A000001": "proved", "A000002": "disproved", "A000003": "proved", "A000004": "proved"}
         )
+        self.assertEqual(one_by_one, {**settled, "A000005": "", "A000006": ""})
 
     def test_a_disproof_is_told_apart(self):
         p = agents.read_proof("oeis-a000003", "theorem OMA.disproof : ¬ (1 = 1) := by\n  simp\n")
@@ -154,23 +160,62 @@ def conj(a, score, result="tested"):
     }
 
 
+def source(about: str, **entries: str) -> dict:
+    return {"about": about, "entries": entries}
+
+
 class ElsewhereTests(unittest.TestCase):
     def test_proved_entries_go_last_and_refuted_ones_keep_their_place(self):
         ranked = [conj("A1", 9), conj("A2", 8), conj("A2", 7), conj("A3", 6, "untested")]
-        ordered = oeis.mark_elsewhere(ranked, {"A1": "proved", "A2": "disproved"})
+        sources = {oeis.LEFTTOSOLVE: source("lefttosolve at abc", A1="proved", A2="disproved")}
+        ordered = oeis.mark_elsewhere(ranked, sources)
         self.assertEqual([c["a"] for c in ordered], ["A2", "A2", "A3", "A1"])
-        s = oeis.summarize(ordered, 3, "q", "lefttosolve at abc", top=2)
+        s = oeis.summarize(ordered, 3, "q", sources, top=2)
         self.assertEqual((s["proved_elsewhere"], s["proved_elsewhere_in_top"]), (1, 1))
         self.assertEqual((s["refuted_elsewhere"], s["refuted_elsewhere_entries"]), (2, 1))
         text = oeis.markdown(ordered, s, top=2)
         self.assertIn("Settled elsewhere", text)
-        self.assertIn("holds on 13 terms; entry refuted in part on lefttosolve", text)
+        self.assertIn("holds on 13 terms; entry refuted in part on lefttosolve.com", text)
+
+    def test_a_listed_source_settles_entries_too_and_is_named(self):
+        ranked = [conj("A1", 9), conj("A2", 8), conj("A3", 7)]
+        sources = {
+            oeis.LEFTTOSOLVE: source("lefttosolve at abc", A2="disproved"),
+            "congress-lean": source("a preprint; read 2026-12-04", A2="proved", A3="proved"),
+        }
+        ordered = oeis.mark_elsewhere(ranked, sources)
+        self.assertEqual([c["a"] for c in ordered], ["A1", "A2", "A3"])  # proved in one source: last
+        s = oeis.summarize(ordered, 3, "q", sources, top=3)
+        self.assertEqual((s["proved_elsewhere_entries"], s["refuted_elsewhere"]), (2, 0))
+        self.assertEqual([(e["name"], e["proved_entries"]) for e in s["elsewhere"]][1], ("congress-lean", 2))
+        text = oeis.markdown(ordered, s, top=3)
+        self.assertIn("congress-lean proves 2 of them (a preprint; read 2026-12-04)", text)
+        self.assertIn("; entry refuted in part on lefttosolve.com; proved in congress-lean", text)
 
     def test_without_proofs_elsewhere_nothing_moves_or_is_said(self):
         ranked = [conj("A1", 9), conj("A2", 8)]
-        s = oeis.summarize(ranked, 2, "q")
-        self.assertEqual((s["proved_elsewhere"], s["refuted_elsewhere"], s["elsewhere_source"]), (0, 0, ""))
+        s = oeis.summarize(oeis.mark_elsewhere(ranked, {}), 2, "q")
+        self.assertEqual((s["proved_elsewhere"], s["refuted_elsewhere"], s["elsewhere"]), (0, 0, []))
         self.assertNotIn("Settled elsewhere", oeis.markdown(ranked, s, top=2))
+
+    def test_the_list_names_its_source_and_every_entry_it_settles(self):
+        lists = oeis.settled_lists(paths.CODE)  # the tracked file, wherever SEMAGRAM_ROOT points
+        about, entries = lists["congress-lean"]["about"], lists["congress-lean"]["entries"]
+        self.assertEqual(len(entries), 51)
+        self.assertTrue(all(re.fullmatch(r"A\d{6}", a) and how == "proved" for a, how in entries.items()))
+        for where in ("OtherMindset/congress-lean at tag jar-artifact-v1", "doi 10.5281/zenodo.24384895"):
+            self.assertIn(where, about)
+        self.assertIn("read 2026-12-04", about)
+
+    def test_a_text_names_entries_as_numbers_or_ids(self):
+        text = "Rule 35: A271061 (see a271061-rule35, and A0123456, which is no A-number)"
+        self.assertEqual(oeis.a_numbers(text), ["A271061"])
+        sources = {"congress-lean": source("a preprint", A271061="proved")}
+        self.assertEqual(
+            oeis.settled_mentions(text, sources),
+            [{"a": "A271061", "by": "congress-lean", "how": "proved", "about": "a preprint"}],
+        )
+        self.assertEqual(oeis.settled_mentions("the sum of the first n cubes", sources), [])
 
 
 class MathlibTests(unittest.TestCase):

@@ -7,11 +7,15 @@ is copied into `semagrams/`, `lean/` and `cycles/` by a reviewed step):
     <job>.prompt.md      exactly what the agent was given
     <job>.out.md         what it answered
     <job>.check.json     what the loop's deterministic checks made of the answer
+    <job>.mcp.json       a prover's Lean check, as Claude Code starts it (`leantool.py`)
+    <job>.tries.jsonl    each time a prover ran that check: when, whether it passed, Lean's first error
     report.md            one page for a person: what was tried, what Lean accepted
 
-Agents are Claude Code runs (`claude -p`), read-only: they may read the repository and must
-answer in text. The loop extracts ```lean and ```sgm blocks from each answer and checks them
-itself, so an agent cannot mark its own homework.
+Agents are Claude Code runs (`claude -p`) that may read the repository and must answer in text.
+None can write a file or run a shell. Each role gets its tools from `ROLE_TOOLS`: a prover may also
+run the loop's own gate on a file, and the novelty scout may search the web. The loop extracts
+```lean and ```sgm blocks from each answer and checks them itself, so an agent cannot mark its own
+homework.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -38,6 +43,7 @@ RECORDS_DIR = REPO / "cycles"  # the published cycle records, C<n>.md
 SEMAGRAMS_DIR = REPO / "semagrams"
 
 ROLES = (
+    "novelty",
     "scout",
     "imaginer",
     "matcher",
@@ -55,6 +61,7 @@ DEFAULT_MODEL = (
 # The funnel (S2): cheap models filter and draft, the large one proves and judges. Lean checks every
 # stage, so a weaker model costs attempts, not correctness.
 ROLE_MODELS = {
+    "novelty": "sonnet",
     "scout": "haiku",
     "librarian": "haiku",
     "imaginer": "sonnet",
@@ -66,6 +73,19 @@ ROLE_MODELS = {
     "critic": "opus",
 }
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
+WEB_TOOLS = ("WebSearch", "WebFetch")
+LEAN_SERVER = "semagram"  # the MCP server that serves the Lean check, `python -m semagram lean-tool`
+LEAN_CHECK = f"mcp__{LEAN_SERVER}__check_lean"
+LEAN_TRIES = 30  # how many times one job may run the Lean check
+# What a role may use beyond reading the repository. No role may write a file or run a shell (S5).
+ROLE_TOOLS = {
+    "prover": (*READ_ONLY_TOOLS, LEAN_CHECK),
+    "novelty": (*READ_ONLY_TOOLS, *WEB_TOOLS),
+}
+
+
+def tools_for(role: str) -> tuple[str, ...]:
+    return ROLE_TOOLS.get(role, READ_ONLY_TOOLS)
 
 
 @dataclass
@@ -253,7 +273,6 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float, max_usd: float = 0.
     run spent is not known.
     """
     prompt = (d / f"{job.id}.prompt.md").read_text(encoding="utf-8")
-    tools = ",".join(READ_ONLY_TOOLS)
     args = [
         find_claude(),
         "-p",
@@ -261,10 +280,7 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float, max_usd: float = 0.
         "json",
         "--model",
         model,
-        "--tools",
-        tools,
-        "--allowedTools",
-        tools,
+        *tool_args(d, job),
         "--setting-sources",
         "project",
         "--strict-mcp-config",
@@ -314,6 +330,38 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float, max_usd: float = 0.
         "spend": spend(data),
         "stderr": err.strip()[-500:] if proc.returncode else "",
     }
+
+
+def tool_args(d: Path, job: Job) -> list[str]:
+    """The job's tools as `claude` flags: its role's built-in tools, and the servers of the rest.
+
+    `--tools` takes Claude Code's own tools; an MCP tool comes from its server's config, written to
+    `<job>.mcp.json`, and only `--allowedTools` names it. With `--strict-mcp-config`, a job sees no
+    other server.
+    """
+    tools = tools_for(job.role)
+    builtin = [t for t in tools if not t.startswith("mcp__")]
+    args = ["--tools", ",".join(builtin), "--allowedTools", ",".join(tools)]
+    if LEAN_CHECK in tools:
+        config = d / f"{job.id}.mcp.json"
+        config.write_text(json.dumps(lean_server(d, job), indent=1), encoding="utf-8", newline="\n")
+        args += ["--mcp-config", str(config.resolve())]
+    return args
+
+
+def lean_server(d: Path, job: Job) -> dict:
+    """The MCP config that starts the job's Lean check. Claude Code starts it in the repository, as a
+    child of its own, so a timeout's `kill_tree` ends it with the job."""
+    command = ["-m", "semagram", "lean-tool", "--cycle", str(d.resolve()), "--job", job.id]
+    return {"mcpServers": {LEAN_SERVER: {"type": "stdio", "command": sys.executable, "args": command}}}
+
+
+def tries(d: Path, job_id: str) -> list[dict]:
+    """Each time the job ran the Lean check, from `<job>.tries.jsonl`: time, ok, Lean's first error."""
+    log = d / f"{job_id}.tries.jsonl"
+    if not log.exists():
+        return []
+    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def kill_tree(proc: subprocess.Popen) -> None:

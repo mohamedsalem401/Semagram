@@ -143,6 +143,19 @@ def settled_oeis_in(folder: Path) -> dict[str, str]:
     }
 
 
+def settled_oeis_entry(folder: Path, a_number: str) -> str:
+    """How lefttosolve settled one OEIS entry, "proved", "disproved" or "": its whole proof file, alone.
+
+    Reading only that file takes a moment, where `settled_oeis_in` reads them all.
+    """
+    p = folder / "proofs" / f"oeis-{a_number.lower()}.lean"
+    if not p.exists():
+        return ""
+    return (
+        "disproved" if DISPROOF in code_words(p.read_text(encoding="utf-8", errors="replace")) else "proved"
+    )
+
+
 def settled_oeis(proofs: list[dict]) -> dict[str, str]:
     """OEIS A-numbers whose problem has a whole proof file (not only steps of a reduction)."""
     out = {}

@@ -14,7 +14,8 @@ Check:
    that makes it uninteresting?
 4. **Novelty**: where is this known from? Name the source if you can. For an OEIS problem, look
    on lefttosolve.com (its pull requests are in github.com/lefttosolve2/open-math-agents), where
-   AI agents prove OEIS problems in Lean.
+   AI agents prove OEIS problems in Lean, and in research/settled-elsewhere.json, which lists
+   entries proved in other published work.
 5. **Explanation**: would the picture convince someone who cannot read Lean? Where would they get lost?
 
 Output a verdict line first — `keep`, `fix: <what>`, or `drop: <why>` — then your reasons.

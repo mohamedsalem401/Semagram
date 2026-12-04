@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from semagram import __main__ as cli
-from semagram import cycle, gate, lean, swarm, walkthrough
+from semagram import agents, cycle, gate, lean, swarm, walkthrough
 
 try:
     lean.find_tool("lake")
@@ -77,6 +78,9 @@ CHANGED_DEF = lean_block(
 )
 WRONG_STATEMENT = lean_block(file(DEFS, in_namespace("theorem double_eq : double 0 = 0 := rfl")))
 SORRY = lean_block(file(DEFS, in_namespace("theorem double_eq : ∀ n : Nat, double n = 2 * n := by sorry")))
+# The pinned claim, proved under another name: the gate refuses it, and the report lists it (C010).
+PARTIAL = lean_block(file(DEFS, in_namespace(PROOF.replace("double_eq", "double_eq_twice"))))
+EARLIER = "A preprint proves it by a generated certificate: a general theorem applied to machine-made tables."
 
 
 def pin(statement: str = STATEMENT, checks=CHECKS, defs: str = DEFS) -> gate.Pin:
@@ -85,11 +89,21 @@ def pin(statement: str = STATEMENT, checks=CHECKS, defs: str = DEFS) -> gate.Pin
     return gate.Pin(statement, checks, NAME, "the formalizer", defs="\n".join(lines))
 
 
+OPEN = "open: the OEIS entry, its history, lefttosolve.com and arXiv; no proof found."
+SETTLED = (
+    "**settled**: [A. R. Cohen's preprint](https://doi.org/10.5281/zenodo.24384895), 2026\n\n"
+    "It proves the conjecture for every rule, with Lean code at tag jar-artifact-v1."
+)
+
+
 class FakeRunner:
-    """Stands in for `swarm.run_job`: answers from a table, costs a fixed amount, records each call."""
+    """Stands in for `swarm.run_job`: answers from a table, costs a fixed amount, records each call.
+
+    The novelty scout finds nothing unless the table says otherwise.
+    """
 
     def __init__(self, answers: dict[str, str], cost: float = 0.01):
-        self.answers, self.cost, self.calls, self.limits = answers, cost, [], []
+        self.answers, self.cost, self.calls, self.limits = {"novelty": OPEN, **answers}, cost, [], []
 
     def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float, max_usd: float = 0.0) -> dict:
         self.calls.append((job.id, model))
@@ -264,6 +278,115 @@ class TextTests(CycleTestCase):
         self.assertEqual(cycle.parse_verdict("I think it holds."), ("", ""))
         self.assertEqual(cycle.parse_verdict("Fix-point arguments aside, it holds."), ("", ""))
 
+    def test_novelty_verdicts(self):
+        cohen = "[A. R. Cohen's preprint](https://doi.org/10.5281/zenodo.24384895), 2026"
+        self.assertEqual(cycle.parse_novelty(SETTLED), ("settled", cohen))
+        self.assertEqual(cycle.parse_novelty("\nVerdict: open."), ("open", ""))
+        self.assertEqual(
+            cycle.parse_novelty("partial — proved for n ≤ 10^6 only"), ("partial", "proved for n ≤ 10^6 only")
+        )
+        self.assertEqual(cycle.parse_novelty("Open questions remain about it."), ("", ""))
+        self.assertEqual(cycle.parse_novelty("Settled-looking, but no."), ("", ""))
+
+    def test_a_scout_that_finds_a_proof_ends_the_cycle(self):
+        d = cycle.start("Rule 35, OEIS A271061", cycle.Options())
+        runner = FakeRunner({"novelty": SETTLED})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "settled")
+        self.assertEqual(runner.calls, [("novelty", "sonnet")])  # nothing more was spent
+        report = (d / "report.md").read_text(encoding="utf-8")
+        self.assertIn("The novelty scout says **settled**: [A. R. Cohen's preprint](", report)
+        self.assertIn("> It proves the conjecture for every rule", report)
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual(
+            [(st.type, [c.key for c in st.choices]) for st in steps],
+            [("choose", ["list", "second", "wrong"])],
+        )
+        self.assertIn("research/settled-elsewhere.json", steps[0].why)
+        self.assertIn("zenodo.24384895", steps[0].ask)
+        with mock.patch.object(cycle.swarm, "run_job", refuse):
+            self.assertEqual(
+                cycle.resume(d)["outcome"], "settled"
+            )  # the scout answered: it is not asked again
+        runner = FakeRunner({})
+        s = cycle.resume(d, second_proof=EARLIER, runner=runner)
+        self.assertEqual(runner.calls[0][0], "imaginer-geometry")  # a second proof skips the scout
+        self.assertNotIn("novelty", s)
+
+    def test_an_open_verdict_carries_on_and_is_reported(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=0))
+        runner = FakeRunner({})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "unstated")
+        self.assertEqual([job for job, _ in runner.calls][:2], ["novelty", "imaginer-geometry"])
+        self.assertEqual(
+            s["novelty"], {"job": "novelty", "verdict": "open", "detail": OPEN.removeprefix("open: ")}
+        )
+        report = (d / "report.md").read_text(encoding="utf-8")
+        self.assertIn("The novelty scout says **open**: the OEIS entry", report)
+        self.assertIn("| novelty | novelty | open |", report)
+        self.assertIn(f"> {OPEN}", report)
+        with mock.patch.object(cycle.swarm, "run_job", refuse):
+            self.assertEqual(cycle.resume(d)["novelty"], s["novelty"])  # resumed, nothing runs again
+
+    def test_an_unclear_scout_is_asked_once_more(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=3))
+        runner = FakeRunner({"novelty": "I looked around and found little.", "novelty-r1": SETTLED})
+        self.assertEqual(cycle.drive(d, runner)["outcome"], "settled")
+        self.assertEqual([job for job, _ in runner.calls], ["novelty", "novelty-r1"])
+        self.assertIn(
+            "`settled: <source and link>`", (d / "novelty-r1.prompt.md").read_text(encoding="utf-8")
+        )
+        d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=3))
+        runner = FakeRunner({"novelty": "Hmm.", "novelty-r1": "Still hmm."})
+        s = cycle.drive(d, runner)
+        self.assertEqual([job for job, _ in runner.calls][:3], ["novelty", "novelty-r1", "imaginer-geometry"])
+        self.assertEqual(s["novelty"]["verdict"], "")
+        self.assertIn("The novelty scout gave no verdict.", (d / "report.md").read_text(encoding="utf-8"))
+
+    def test_a_second_proof_skips_the_scout(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=0, second_proof=EARLIER))
+        runner = FakeRunner({})
+        s = cycle.drive(d, runner)
+        self.assertNotIn("novelty", [job for job, _ in runner.calls])
+        self.assertEqual(s["stages"][0], {"stage": "novelty", "jobs": [], "gate": "skipped: a second proof"})
+        self.assertIn(
+            "novelty  skipped: a second proof", cycle.describe("cubes", cycle.Options(second_proof=EARLIER))
+        )
+        self.assertIn("novelty  novelty (sonnet)", cycle.describe("cubes", cycle.Options()))
+
+    def test_the_pin_is_kept_for_the_provers_lean_check(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options())
+        self.assertIsNone(cycle.load_pin(d))
+        cycle.save_pin(d, pin())
+        self.assertEqual(cycle.load_pin(d), pin())
+
+    def test_the_report_counts_each_prover_s_tries(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options())
+        for job, stage in (
+            ("prover-induction", "prove"),
+            ("prover-induction-r1", "repair 1"),
+            ("critic", "judge"),
+        ):
+            result = {"job": job, "model": "opus", "status": "ok", "stage": stage}
+            (d / f"{job}.result.json").write_text(json.dumps(result), encoding="utf-8")
+        log = [{"time": "t", "ok": False, "error": "line 3: unsolved goals"}] * 29 + [
+            {"time": "t", "ok": True, "error": ""}
+        ]
+        tries = "".join(json.dumps(t) + "\n" for t in log)
+        (d / "prover-induction-r1.tries.jsonl").write_text(tries, encoding="utf-8")
+        s = {
+            "target": "Adding 2, n times, gives 2n.",
+            "cycle": d.name,
+            "stages": [],
+            "proofs": [],
+            "outcome": "unproved",
+        }
+        tried = cycle.report(d, s).split("(`<job>.tries.jsonl`)")[1]
+        self.assertIn("| prover-induction | 0 | 0 |", tried)
+        self.assertIn("| prover-induction-r1 | 30 (all) | 1 |", tried)
+        self.assertNotIn("critic", tried)
+
     def test_cycle_numbers_follow_the_published_records(self):
         with tempfile.TemporaryDirectory() as records:
             (Path(records) / "C007.md").write_text("# C007\n", encoding="utf-8")
@@ -306,8 +429,10 @@ class TextTests(CycleTestCase):
         s = cycle.drive(d, runner)
         self.assertEqual(s["outcome"], "budget")
         self.assertEqual(s["stopped_before"], "state")
-        self.assertEqual(len(runner.calls), 5)  # the explore stage ran whole before the budget was checked
-        self.assertIn("--budget 7", (d / "report.md").read_text(encoding="utf-8"))  # spent 5, then 2 more
+        self.assertEqual(
+            len(runner.calls), 6
+        )  # the scout, then the explore stage whole before the next check
+        self.assertIn("--budget 8", (d / "report.md").read_text(encoding="utf-8"))  # spent 6, then 2 more
         steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
         self.assertEqual([st.type for st in steps], ["approve"])
         with mock.patch.object(cycle.swarm, "run_job", refuse):
@@ -318,8 +443,9 @@ class TextTests(CycleTestCase):
         d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
         runner = FakeRunner({}, cost=0.25)
         cycle.drive(d, runner)
-        self.assertEqual(runner.limits[:5], [(900, 0.4)] * 5)  # $2 shared by the five explorers
-        self.assertAlmostEqual(runner.limits[5][1], 0.75)  # the formalizer, alone, gets what is left
+        self.assertEqual(runner.limits[0], (900, 0.2))  # the novelty scout: a tenth of the budget at most
+        self.assertEqual(runner.limits[1:6], [(900, 0.35)] * 5)  # what is left, shared by the five explorers
+        self.assertAlmostEqual(runner.limits[6][1], 0.5)  # the formalizer, alone, gets what is left
 
     def test_without_a_budget_no_job_is_capped(self):
         d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=0))
@@ -350,6 +476,77 @@ class TextTests(CycleTestCase):
         self.assertIn("1.50 USD", line)
         self.assertIn("1 job(s) timed out", line)
         self.assertNotIn("timed out", swarm.spend_line([{"status": "ok", "spend": spend}]))
+
+    def test_a_second_proof_is_told_to_every_job_and_reported(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=0.05, second_proof=EARLIER))
+        s = cycle.drive(d, FakeRunner({}, cost=0.01))
+        self.assertEqual(s["outcome"], "budget")
+        prompt = (d / "imaginer-geometry.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("# The target is already proved", prompt)
+        self.assertIn(EARLIER, prompt)
+        self.assertNotIn("is it clearer?", prompt)  # that question is the critic's alone
+        self.assertIn(f"> {EARLIER}", (d / "report.md").read_text(encoding="utf-8"))
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["check", "approve"])
+        self.assertIn(EARLIER, steps[0].do)
+        self.assertIn("second   a second proof", cycle.describe("cubes", cycle.Options(second_proof=EARLIER)))
+
+    def test_a_resume_may_add_a_second_proof(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=1.0, repairs=0))
+        cycle.drive(d, FakeRunner({}, cost=1.0))
+        self.assertIn("second   a second proof", cycle.describe_resume(d, second_proof=EARLIER))
+        cycle.resume(d, budget_usd=10.0, second_proof=EARLIER, runner=FakeRunner({}))
+        options = json.loads((d / "cycle.json").read_text(encoding="utf-8"))["options"]
+        self.assertEqual(options["second_proof"], EARLIER)
+        self.assertIn(EARLIER, (d / "formalizer.prompt.md").read_text(encoding="utf-8"))  # it ran after
+
+    def test_top_theorems_are_read_with_their_namespaces(self):
+        code = file(
+            DEFS,
+            in_namespace(
+                "/-- Rules 43 and 59 only. -/\n@[simp] theorem rule43_59 : True := trivial\n"
+                "section\nprivate lemma inner : True := trivial\nend\n"
+                "theorem _root_.top_level : True := trivial\n-- theorem commented : True := trivial"
+            ),
+            "theorem Semagram.Other.full : True := trivial",
+        )
+        self.assertEqual(
+            cycle.top_theorems(code),
+            ["Semagram.CycleTest.rule43_59", "Semagram.CycleTest.inner", "top_level", "Semagram.Other.full"],
+        )
+
+    def test_a_clean_file_without_the_pinned_theorem_is_a_partial_proof(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options())
+        files = {
+            "prover-induction": (PARTIAL, True),  # compiles; proves the claim under another name
+            "prover-telescope": (GOOD, True),  # has the pinned theorem: not a partial
+            "prover-helper": (PARTIAL, False),  # did not compile cleanly
+        }
+        for job, (answer, complete) in files.items():
+            (d / f"{job}.out.md").write_text(answer, encoding="utf-8")
+            checked = {"lean": [{"ok": complete, "complete": complete}], "sgm": []}
+            (d / f"{job}.check.json").write_text(json.dumps(checked), encoding="utf-8")
+        partials = cycle.partial_proofs(d, [*files, "prover-absent"], pin())
+        self.assertEqual(partials, [{"job": "prover-induction", "theorems": [f"{NAME}_twice"]}])
+        s = {
+            "target": "Adding 2, n times, gives 2n.",
+            "cycle": d.name,
+            "stages": [],
+            "proofs": [],
+            "outcome": "unproved",
+            "name": NAME,
+            "statement": STATEMENT,
+            "pinned_by": "the formalizer",
+            "partials": partials,
+        }
+        text = cycle.report(d, s)
+        self.assertIn("## Partial proofs", text)
+        self.assertIn(f"| prover-induction (`prover-induction.out.md`) | `{NAME}_twice` |", text)
+        steps = parses_as_walkthrough(cycle.review(d, s)).steps
+        self.assertEqual(
+            [(st.type, st.choices[0].key) for st in steps], [("choose", "review"), ("choose", "retry")]
+        )
+        self.assertIn(f"`{NAME}_twice`", steps[0].ask)
 
 
 class FakeClaude:
@@ -390,6 +587,34 @@ class JobTests(CycleTestCase):
         self.assertEqual(r["status"], "over budget")
         self.assertEqual(r["spend"]["cost_usd"], 0.52)
         self.assertEqual(claude.args[claude.args.index("--max-budget-usd") + 1], "0.5000")
+
+    def test_each_role_gets_its_own_tools(self):
+        def tools(job: swarm.Job) -> tuple[list[str], str, str]:
+            (self.d / f"{job.id}.prompt.md").write_text("Do it.", encoding="utf-8")
+            self.job, claude = job, FakeClaude({"result": "Done.", "total_cost_usd": 0.1, "num_turns": 1})
+            self.run_job(claude, 0.0)
+            a = claude.args
+            self.assertIn("--strict-mcp-config", a)  # no server but the job's own
+            return a, a[a.index("--tools") + 1], a[a.index("--allowedTools") + 1]
+
+        for job in (self.job, swarm.Job("prover-helper-r1", "prover", "helper")):  # a repair round too
+            args, builtin, allowed = tools(job)
+            self.assertEqual(
+                (builtin, allowed), ("Read,Grep,Glob", "Read,Grep,Glob,mcp__semagram__check_lean")
+            )
+            config = json.loads(Path(args[args.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
+            server = config["mcpServers"]["semagram"]
+            self.assertEqual(server["command"], sys.executable)
+            self.assertEqual(
+                server["args"],
+                ["-m", "semagram", "lean-tool", "--cycle", str(self.d.resolve()), "--job", job.id],
+            )
+        args, builtin, allowed = tools(swarm.Job("critic", "critic", ""))
+        self.assertEqual((builtin, allowed), ("Read,Grep,Glob", "Read,Grep,Glob"))
+        self.assertNotIn("--mcp-config", args)
+        args, builtin, allowed = tools(swarm.Job("novelty", "novelty", ""))
+        self.assertEqual((builtin, allowed), ("Read,Grep,Glob,WebSearch,WebFetch",) * 2)
+        self.assertNotIn("--mcp-config", args)
 
     def test_without_a_cap_no_cap_is_passed(self):
         claude = FakeClaude({"result": "Done.", "total_cost_usd": 0.1, "num_turns": 1})
@@ -462,6 +687,111 @@ class CommandTests(CycleTestCase):
         code, out = self.run_cli("--resume", str(d), "--repairs", "2")
         self.assertEqual(code, 2)
         self.assertIn("--resume takes only", out)
+
+    def test_a_target_settled_elsewhere_runs_only_as_a_second_proof(self):
+        with (
+            tempfile.TemporaryDirectory() as corpus,
+            mock.patch.object(agents, "corpus", lambda: Path(corpus)),
+        ):
+            (Path(corpus) / "proofs").mkdir()
+            proof = Path(corpus) / "proofs" / "oeis-a000290.lean"
+            proof.write_text("theorem t : True := trivial\n", encoding="utf-8")
+            for target, where in (
+                ("Prove the conjecture in A271061: a(n) = 4*4^n - 4*2^n", "is proved in congress-lean"),
+                ("a000290-squares", "A000290 is proved on lefttosolve.com"),
+            ):
+                code, out = self.run_cli(target, "--dry-run")
+                self.assertEqual(code, 2, target)
+                self.assertIn(where, out)
+                self.assertIn("--second-proof", out)
+            self.assertIn("jar-artifact-v1", self.run_cli("A271061", "--dry-run")[1])
+            code, out = self.run_cli("A271061", "--second-proof", "--a generated certificate", "--dry-run")
+            self.assertEqual(code, 0, out)
+            self.assertIn("a second proof, clearer than the earlier one: --a generated certificate", out)
+            self.assertEqual(self.run_cli("A271061", "--second-proof", " ", "--dry-run")[0], 2)
+            self.assertEqual(self.run_cli("the sum of the first n cubes", "--dry-run")[0], 0)
+
+            d = cycle.start("A271061, Rule 35", cycle.Options())  # started before it was refused
+            code, out = self.run_cli("--resume", str(d), "--dry-run")
+            self.assertEqual(code, 2)
+            self.assertIn(f"cycle --resume {d} --second-proof", out)
+            code, out = self.run_cli("--resume", str(d), "--second-proof", EARLIER, "--dry-run")
+            self.assertEqual(code, 0, out)
+            self.assertIn(EARLIER, out)
+
+
+class GateCacheTests(unittest.TestCase):
+    """The gate keeps only Lean's own verdicts, from a current build. A gate once cached the error
+    Lean gave for a file it could not open, because the scratch folder was a relative path."""
+
+    PINNED_OK = lean.CheckResult(True, "ok", [lean.Message("information", 4, 0, "true")])  # the check
+    UNOPENED = lean.CheckResult(False, "error", [lean.Message("error", 0, 0, "file not found: relative")])
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        cache = mock.patch.object(lean, "CACHE_DIR", self.tmp / "cache")
+        cache.start()
+        self.addCleanup(cache.stop)
+        cwd = os.getcwd()
+        os.chdir(self.tmp)
+        self.addCleanup(os.chdir, cwd)
+        self.roots: list[Path] = []
+
+    def ask(self, defs: lean.CheckResult, pinned: lean.CheckResult, current: bool = True) -> gate.Gate:
+        """The statement gate, in a relative scratch folder, with Lean's answer for each module given."""
+        answers = {gate.DEFS_MODULE: defs, gate.PINNED_MODULE: pinned}
+
+        def compile_module(code: str, root: Path, module: str, **_) -> lean.CheckResult:
+            self.roots.append(root)
+            root.mkdir(parents=True, exist_ok=True)
+            return answers[module]
+
+        verdict = {
+            "refused": "",
+            "refusedModule": "",
+            "unreadable": "",
+            "readsDifferently": False,
+            "found": False,
+        }
+        with (
+            mock.patch.object(lean, "compile_module", compile_module),
+            mock.patch.object(lean, "build_is_current", lambda project=None: current),
+            mock.patch.object(gate, "check_modules", lambda *_: verdict),
+        ):
+            return gate.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME, Path("relative") / "gate")
+
+    def kept(self) -> tuple[int, int]:
+        """How many answers the cache holds, and how many `pin.json` files the scratch folder."""
+        return len(list((self.tmp / "cache").glob("*.json"))), len(list(self.tmp.rglob("pin.json")))
+
+    def test_a_relative_folder_or_an_answer_lean_did_not_give_leaves_nothing_cached(self):
+        g = self.ask(self.UNOPENED, self.PINNED_OK)
+        self.assertFalse(g.ok)
+        self.assertTrue(self.roots and all(root.is_absolute() for root in self.roots), self.roots)
+        self.assertEqual(self.kept(), (0, 0))
+        self.ask(lean.CheckResult(True, "ok"), lean.CheckResult(False, "timeout"))
+        self.assertEqual(self.kept(), (0, 0))
+
+    def test_an_answer_from_a_stale_build_is_not_cached(self):
+        self.assertTrue(self.ask(lean.CheckResult(True, "ok"), self.PINNED_OK, current=False).ok)
+        self.assertEqual(self.kept(), (0, 0))
+
+    def test_lean_s_verdict_is_cached_and_a_bad_entry_is_asked_again(self):
+        good = lean.CheckResult(True, "ok")
+        self.assertTrue(self.ask(good, self.PINNED_OK).ok)
+        self.assertEqual(self.kept(), (1, 1))
+        asked = len(self.roots)
+        self.assertTrue(self.ask(good, self.PINNED_OK).ok)
+        self.assertEqual(len(self.roots), asked)  # answered from the cache
+        entry = next((self.tmp / "cache").glob("*.json"))
+        bad = json.loads(entry.read_text(encoding="utf-8"))
+        bad["defs"]["messages"] = [{"severity": "error", "line": 0, "column": 0, "text": "file not found"}]
+        entry.write_text(json.dumps(bad), encoding="utf-8")  # as an older gate cached it
+        self.assertTrue(self.ask(good, self.PINNED_OK).ok)
+        self.assertGreater(len(self.roots), asked)  # Lean was asked again
+        self.assertEqual(json.loads(entry.read_text(encoding="utf-8"))["defs"]["messages"], [])
 
 
 @unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
@@ -677,6 +1007,18 @@ class GateTests(unittest.TestCase):
             with self.subTest(expected):
                 self.assertIn(expected, self.proof_gate(code, pin()).detail)
 
+    def test_a_relative_scratch_folder_still_reaches_lean(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as cache:
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with mock.patch.object(lean, "CACHE_DIR", Path(cache)):  # so Lean is asked, not the cache
+                    g = gate.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME, Path("gate"))
+            finally:
+                os.chdir(cwd)
+            self.assertTrue(g.ok, g.detail)
+            self.assertTrue(list((Path(tmp) / "gate").rglob("Defs.olean")))
+
     def test_the_statement_gate(self):
         ok = self.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME)
         self.assertTrue(ok.ok, ok.detail)
@@ -731,6 +1073,16 @@ class GateTests(unittest.TestCase):
                 self.assertIn(expected, g.detail)
 
 
+class CheckingRunner(FakeRunner):
+    """A `FakeRunner` that also checks each answer into `<job>.check.json`, as `swarm.run_job` does."""
+
+    def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float, max_usd: float = 0.0) -> dict:
+        r = super().__call__(d, job, model, timeout_s, max_usd)
+        checks = swarm.check_answer((d / f"{job.id}.out.md").read_text(encoding="utf-8"))
+        (d / f"{job.id}.check.json").write_text(json.dumps(checks), encoding="utf-8")
+        return {**r, "checks": checks}
+
+
 @unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
 class LeanCycleTests(CycleTestCase):
     def answers(self, **provers: str) -> dict[str, str]:
@@ -763,6 +1115,12 @@ class LeanCycleTests(CycleTestCase):
         prompt = (d / "prover-induction.prompt.md").read_text(encoding="utf-8")
         self.assertIn(STATEMENT, prompt)
         self.assertIn("Start your file with the one below", prompt)
+        self.assertIn("`check_lean`", prompt)
+        self.assertEqual(cycle.load_pin(d).name, NAME)  # where each prover's Lean check reads it
+        critic = (d / "critic.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("# What the novelty scout found\n\nBefore the cycle began", critic)
+        self.assertIn(OPEN, critic)
+        self.assertIn("| prover-induction | 0 | 0 |", (d / "report.md").read_text(encoding="utf-8"))
         steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
         self.assertEqual([st.type for st in steps], ["check", "approve"])
         with mock.patch.object(cycle.swarm, "run_job", refuse):
@@ -836,6 +1194,32 @@ class LeanCycleTests(CycleTestCase):
             note = (d / "explainer-r1.prompt.md").read_text(encoding="utf-8")
             self.assertIn(why, note)
             self.assertIn(f"    statement: {STATEMENT}", note)
+
+    def test_a_partial_proof_is_reported_not_accepted(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"], repairs=0))
+        s = cycle.drive(d, CheckingRunner(self.answers(**{"prover-induction": PARTIAL})))
+        self.assertEqual(s["outcome"], "unproved")
+        self.assertIn(f"has no theorem `{NAME}`", s["stages"][-1]["gate"])
+        self.assertEqual(s["partials"], [{"job": "prover-induction", "theorems": [f"{NAME}_twice"]}])
+        self.assertIn("## Partial proofs", (d / "report.md").read_text(encoding="utf-8"))
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["choose", "choose"])
+
+    def test_a_second_proof_asks_the_critic_whether_it_is_clearer(self):
+        opts = cycle.Options(strategies=["induction"], second_proof=EARLIER)
+        d = cycle.start("Adding 2, n times, gives 2n.", opts)
+        s = cycle.drive(d, FakeRunner(self.answers(**{"prover-induction": GOOD})))
+        self.assertEqual((s["outcome"], s["second_proof"]), ("proved", EARLIER))
+        critic = (d / "critic.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("is it clearer?", critic)
+        self.assertIn("`keep` means correct *and* clearer", critic)
+        for job in ("prover-induction", "explainer"):
+            prompt = (d / f"{job}.prompt.md").read_text(encoding="utf-8")
+            self.assertIn(EARLIER, prompt)
+            self.assertNotIn("is it clearer?", prompt)
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["check", "check", "approve"])
+        self.assertIn("clearer than the earlier one", steps[2].why)
 
     def test_a_target_that_pins_its_statement_skips_the_formalizer(self):
         d = cycle.start("gauss-sum", cycle.Options(strategies=["induction"], repairs=0))

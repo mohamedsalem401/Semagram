@@ -1,0 +1,22 @@
+{
+ "about": "OEIS entries that published work outside lefttosolve.com has settled, kept by hand; lefttosolve.com's own are read from its proofs. `python -m semagram oeis` lists these as settled elsewhere, and `python -m semagram cycle` will not start on a target that names one unless it is asked for a second proof (docs/loop.md). Each source says where it was read and when.",
+ "sources": [
+  {
+   "name": "congress-lean",
+   "work": "A. R. Cohen's preprint and its Lean code",
+   "repository": "https://github.com/OtherMindset/congress-lean",
+   "tag": "jar-artifact-v1",
+   "doi": "10.5281/zenodo.24384895",
+   "published": "2026-11-20",
+   "read": "2026-12-04",
+   "proved": [
+    "A002450", "A006095", "A059153", "A060867", "A092440", "A165665", "A169707", "A269696", "A269712",
+    "A269716", "A269815", "A269907", "A269911", "A270080", "A270084", "A270088", "A270126", "A270130",
+    "A270165", "A270218", "A270222", "A270287", "A270682", "A270935", "A271005", "A271055", "A271061",
+    "A271092", "A271254", "A271286", "A272417", "A272586", "A272706", "A272743", "A273145", "A273251",
+    "A273310", "A273313", "A273331", "A273335", "A273385", "A273418", "A273446", "A273539", "A273565",
+    "A273570", "A273676", "A273767", "A273828", "A273832", "A273848"
+   ]
+  }
+ ]
+}

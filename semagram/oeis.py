@@ -13,6 +13,11 @@ plain arithmetic in `n` and earlier terms `a(n - k)`: `a(n) = 3*a(n-1) - 3*a(n-2
 
 The ranking puts first what the loop can most likely prove in core Lean: a tested formula, about
 a sequence defined by a formula or a recurrence, with nothing about primes, divisors or limits.
+
+An entry may be settled elsewhere. lefttosolve.com's proofs are read from its corpus (`agents.py`);
+other published proofs are listed by hand in `research/settled-elsewhere.json`, each source with
+where it was read and when. The ranking puts entries proved there last and names the source, and
+`cycle` refuses a target that names one, unless it is asked for a second proof.
 """
 
 from __future__ import annotations
@@ -75,6 +80,10 @@ HARD_WORDS = re.compile(
     re.I,
 )
 LINE_RE = re.compile(r"^%(?P<tag>[A-Za-z])\s+A(?P<num>\d{6})\s?(?P<text>.*)$")
+A_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9])[Aa](\d{6})(?!\d)")
+
+LEFTTOSOLVE = "lefttosolve.com"  # the source read from its corpus; the others come from SETTLED_LIST
+SETTLED_LIST = Path("research") / "settled-elsewhere.json"
 
 
 # --- reading the database ----------------------------------------------------------------------
@@ -457,6 +466,55 @@ def rank(entries: list[dict]) -> list[dict]:
     return sorted(found, key=lambda c: (-c["score"], c["a"]))
 
 
+# --- settled elsewhere -------------------------------------------------------------------------
+#
+# A source is {"about": where it was read, "entries": {A-number: "proved" or "disproved"}}, kept in
+# a dict by its name, lefttosolve.com's first.
+
+
+def settled_lists(root: Path | None = None) -> dict[str, dict]:
+    """The sources listed by hand in `research/settled-elsewhere.json`, by name; {} without the file."""
+    path = (root or paths.root()) / SETTLED_LIST
+    if not path.exists():
+        return {}
+    out = {}
+    for s in json.loads(path.read_text(encoding="utf-8"))["sources"]:
+        entries = {a: how for how in ("proved", "disproved") for a in s.get(how, [])}
+        out[s["name"]] = {"about": _about(s), "entries": entries}
+    return out
+
+
+def _about(s: dict) -> str:
+    """Where a listed source was read: `work, date, doi d; owner/repo at tag t; read date`."""
+    work = ", ".join(
+        x for x in (s.get("work", s["name"]), s.get("published"), s.get("doi") and f"doi {s['doi']}") if x
+    )
+    where = s.get("repository", "").removeprefix("https://github.com/")
+    if where and s.get("tag"):
+        where += f" at tag {s['tag']}"
+    return "; ".join(x for x in (work, where, s.get("read") and f"read {s['read']}") if x)
+
+
+def a_numbers(text: str) -> list[str]:
+    """The OEIS A-numbers a text names (`A271061`, or `a271061` in a semagram id), once each."""
+    return list(dict.fromkeys(f"A{m.group(1)}" for m in A_NUMBER_RE.finditer(text)))
+
+
+def settled_mentions(text: str, sources: dict[str, dict]) -> list[dict]:
+    """Each OEIS entry the text names that a source settles: its A-number, the source, how, and where."""
+    return [
+        {"a": a, "by": name, "how": s["entries"][a], "about": s["about"]}
+        for a in a_numbers(text)
+        for name, s in sources.items()
+        if a in s["entries"]
+    ]
+
+
+def by_source(name: str) -> str:
+    """How a row names a source: lefttosolve.com is a site, the others are works."""
+    return f"on {name}" if name == LEFTTOSOLVE else f"in {name}"
+
+
 # --- the digest --------------------------------------------------------------------------------
 
 
@@ -465,24 +523,32 @@ def _cell(text: str, width: int = 140) -> str:
     return text if len(text) <= width else text[: width - 3] + "..."
 
 
-def mark_elsewhere(ranked: list[dict], elsewhere: dict[str, str]) -> list[dict]:
-    """Note which entries are settled elsewhere (A-number -> "proved" or "disproved").
+def mark_elsewhere(ranked: list[dict], sources: dict[str, dict]) -> list[dict]:
+    """Note which entries are settled elsewhere, and by which sources (see `settled_lists`).
 
     A proof there is of all the entry's conjectures together, so a proved entry's conjectures go last.
     A disproof shows only that one of them fails, so a refuted entry's conjectures keep their place
     and are only marked. The order within each group stays the ranking's."""
     for c in ranked:
-        c["elsewhere"] = elsewhere.get(c["a"], "")
+        c["settled_by"] = {
+            name: s["entries"][c["a"]] for name, s in sources.items() if c["a"] in s["entries"]
+        }
+        hows = set(c["settled_by"].values())
+        c["elsewhere"] = "proved" if "proved" in hows else "disproved" if hows else ""
     return sorted(ranked, key=lambda c: c["elsewhere"] == "proved")
 
 
 def summarize(
-    ranked: list[dict], entries: int, source: str, elsewhere_source: str = "", top: int = 60
+    ranked: list[dict], entries: int, source: str, sources: dict[str, dict] | None = None, top: int = 60
 ) -> dict:
     results = [c["test"]["result"] for c in ranked]
     by_score = sorted(ranked, key=lambda c: (-c["score"], c["a"]))
     proved = [c for c in ranked if c.get("elsewhere") == "proved"]
     refuted = [c for c in ranked if c.get("elsewhere") == "disproved"]
+
+    def settled(name: str, how: str) -> list[dict]:
+        return [c for c in ranked if c.get("settled_by", {}).get(name) == how]
+
     return {
         "source": source,
         "entries": entries,
@@ -494,13 +560,48 @@ def summarize(
         "settled_entries": len({c["a"] for c in ranked if c["settled_in_entry"]}),
         "kinds": {k: sum(1 for c in ranked if c["kind"] == k) for k in sorted({c["kind"] for c in ranked})},
         "license": LICENSE,
-        "elsewhere_source": elsewhere_source,
+        "elsewhere": [
+            {
+                "name": name,
+                "about": s["about"],
+                "proved": len(settled(name, "proved")),
+                "proved_entries": len({c["a"] for c in settled(name, "proved")}),
+                "refuted": len(settled(name, "disproved")),
+                "refuted_entries": len({c["a"] for c in settled(name, "disproved")}),
+            }
+            for name, s in (sources or {}).items()
+        ],
         "proved_elsewhere": len(proved),
         "proved_elsewhere_entries": len({c["a"] for c in proved}),
         "proved_elsewhere_in_top": sum(1 for c in by_score[:top] if c.get("elsewhere") == "proved"),
         "refuted_elsewhere": len(refuted),
         "refuted_elsewhere_entries": len({c["a"] for c in refuted}),
     }
+
+
+def _settled_paragraph(s: dict, top: int) -> list[str]:
+    """What the digest says about the entries settled elsewhere, source by source."""
+    said = [
+        f"**Settled elsewhere:** {s['proved_elsewhere']:,} of the conjectures, in "
+        f"{s['proved_elsewhere_entries']:,} entries, sit in an entry proved elsewhere, so they are listed "
+        f"last; {s['proved_elsewhere_in_top']} of the first {top} by score are among them."
+    ]
+    for e in s["elsewhere"]:
+        if e["name"] == LEFTTOSOLVE:
+            said.append(
+                f"lefttosolve.com has proved {e['proved_entries']:,} of those entries in Lean "
+                f"({e['about']}). Its statement joins all of an entry's conjectures, as it reads them, so "
+                "each of these is settled."
+            )
+        else:
+            said.append(f"{e['name']} proves {e['proved_entries']:,} of them ({e['about']}).")
+    if s["refuted_elsewhere"]:
+        said.append(
+            f"Another {s['refuted_elsewhere']:,}, in {s['refuted_elsewhere_entries']:,} entries, sit in an "
+            "entry refuted elsewhere. A refutation shows only that one of the entry's conjectures fails, so "
+            "these keep their place, marked in the test column."
+        )
+    return [" ".join(said), ""]
 
 
 def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
@@ -518,22 +619,7 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
         f"{s['settled_entries']:,} entries where another line says a conjecture was proved or refuted; "
         "lines that say only that a conjecture was checked up to some n stay in as open.",
         "",
-        *(
-            [
-                f"**Settled elsewhere:** {s['proved_elsewhere']:,} of the conjectures, in "
-                f"{s['proved_elsewhere_entries']:,} entries, sit in an entry that lefttosolve.com has "
-                f"proved in Lean ({s['elsewhere_source']}). Its statement joins all of an entry's "
-                f"conjectures, as it reads them, so each of these is settled; "
-                f"{s['proved_elsewhere_in_top']} of the first {top} by score are among them, and they "
-                f"are listed last. Another {s['refuted_elsewhere']:,}, in "
-                f"{s['refuted_elsewhere_entries']:,} entries, sit in an entry it refuted. A refutation "
-                "shows only that one of the entry's conjectures fails, so these keep their place, "
-                "marked in the test column.",
-                "",
-            ]
-            if s.get("elsewhere_source")
-            else []
-        ),
+        *(_settled_paragraph(s, top) if s.get("elsewhere") else []),
         "Ranked by how likely the loop can prove each in core Lean now: tested first, then sequences "
         "defined by a formula or a recurrence, then short claims; anything about primes, divisors, "
         "digits or limits goes down.",
@@ -546,10 +632,12 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
         test = {"tested": f"holds on {t.get('checked')} terms", "refuted": f"fails at n = {t.get('n')}"}.get(
             t["result"], t["result"]
         )
-        test += {
-            "proved": "; proved on lefttosolve",
-            "disproved": "; entry refuted in part on lefttosolve",
-        }.get(c.get("elsewhere", ""), "")
+        for name, how in c.get("settled_by", {}).items():
+            test += (
+                f"; proved {by_source(name)}"
+                if how == "proved"
+                else f"; entry refuted in part {by_source(name)}"
+            )
         out.append(
             f"| {i} | [{c['a']}]({link}{c['a']}) | {_cell(c['name'], 70)} | {_cell(c['text'])} "
             f"| {c['kind']} | {test} | {c['score']} |"
@@ -589,14 +677,11 @@ def write(
     entries: list[dict],
     source: str = "the OEIS mirror",
     top: int = 60,
-    elsewhere: dict[str, str] | None = None,
-    elsewhere_source: str = "",
+    sources: dict[str, dict] | None = None,
 ) -> dict:
-    ranked = rank(entries)
-    if elsewhere is not None:
-        ranked = mark_elsewhere(ranked, elsewhere)
-    marked_by = (elsewhere_source or "its proofs") if elsewhere is not None else ""
-    summary = summarize(ranked, len(entries), source, marked_by, top)
+    """Rank the entries' conjectures and write the digest; `sources` say what is settled elsewhere."""
+    ranked = mark_elsewhere(rank(entries), sources or {})
+    summary = summarize(ranked, len(entries), source, sources, top)
     out = paths.root() / "research"
     paths.write_atomic(out / "oeis-conjectures.md", markdown(ranked, summary, top))
     paths.write_atomic(
