@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 
-from . import figure, leanscan, paths, sgm
+from . import figure, leanscan, news, paths, sgm
 from .typeset import plain, prose
 
 ASSETS = Path(__file__).resolve().parent / "website_assets"
@@ -160,6 +160,7 @@ class Site:
     repo_url: str  # https://github.com/<owner>/<repo>, no trailing "/"
     entries: list[Entry]  # in rank order
     lean: dict[str, leanscan.Decl]  # the Lean library, by full name
+    news: list[dict] = field(default_factory=list)  # loop/news.json's items, newest first, with an anchor
 
     def entry(self, entry_id: str) -> Entry | None:
         return next((e for e in self.entries if e.id == entry_id), None)
@@ -260,7 +261,9 @@ def load_site(base_url: str, repo_url: str, root: Path | None = None, lean_dir: 
     for number, e in enumerate((e for e in entries if e.level == "fact"), start=1):
         e.rank = number
     base = base_url if base_url.endswith("/") else base_url + "/"
-    return Site(base, repo_url.rstrip("/"), entries, lean)
+    items = news.load(root)
+    items = [{**n, "anchor": a} for n, a in zip(items, news.anchors(items), strict=True)]
+    return Site(base, repo_url.rstrip("/"), entries, lean, news.latest(items))
 
 
 # ---------------------------------------------------------------- the page frame
@@ -337,6 +340,7 @@ def frame(site: Site, page: Page) -> str:
   <nav aria-label="Site">
     {nav("library", "proofs/", "Library")}
     {nav("problems", "problems/", "Open problems")}
+    {nav("news", "news/", "News")}
     {nav("fields", "fields/", "Fields")}
     {nav("about", "about/", "About")}
     {source}
@@ -350,7 +354,7 @@ def frame(site: Site, page: Page) -> str:
   <p>Every result marked <em>Checked by Lean</em> is proved in Lean 4 with its standard axioms only,
   and the proof is pinned to the statement on its page.</p>
   <p class="links"><a href="{r}proofs/">Library</a> <a href="{r}problems/">Open problems</a>
-  <a href="{r}fields/">Fields</a> <a href="{r}about/">About</a>
+  <a href="{r}news/">News</a> <a href="{r}fields/">Fields</a> <a href="{r}about/">About</a>
   <a href="{r}feed.xml">Feed</a> <a href="{r}llms.txt">llms.txt</a> {source}
   <span>Text and code under the MIT licence; quoted sequences keep their own licence.</span></p>
 </footer>
@@ -906,6 +910,79 @@ Lean checked this proof, but it is never called new.</li>
     )
 
 
+# ---------------------------------------------------------------- news
+
+
+def news_href(site: Site, link: str, r: str) -> tuple[str, bool]:
+    """Where a news item's link goes on the site, and whether that is outside it: an entry's own
+    page, or the file in the repository for what the site does not publish (the atlas, research)."""
+    m = news.SGM_RE.match(link)
+    if m and site.entry(m["id"]):
+        return f"{r}proofs/{m['id']}/", False
+    if site.repo_url:
+        return f"{site.repo_url}/blob/main/{link}", True
+    return "", False
+
+
+def news_item(site: Site, n: dict, r: str, heading: str = "h3") -> str:
+    href, outside = news_href(site, n["link"], r)
+    title = prose(n["title"], links=False)
+    if href:
+        ext = ' class="ext"' if outside else ""
+        title = f'<a{ext} href="{esc(href)}">{title}</a>'
+    searched = (
+        f'<p class="news-searched">Searched for an earlier solution: {prose(n["searched"])}</p>'
+        if n.get("searched")
+        else ""
+    )
+    return (
+        f'<li class="news-item" id="{n["anchor"]}"><p class="news-head">'
+        f'<span class="tier tier-{n["tier"]}">{n["tier"].capitalize()}</span>'
+        f'<time datetime="{n["date"]}">{_long_date(n["date"])}</time></p>'
+        f'<{heading} class="news-title">{title}</{heading}>'
+        f'<p class="news-why">{prose(n["why"])}</p>{searched}</li>'
+    )
+
+
+def news_page(site: Site) -> Page:
+    r = up(1)
+    days: dict[str, list[dict]] = {}
+    for n in site.news:
+        days.setdefault(n["date"], []).append(n)
+    sections = "".join(
+        f'<section class="news-day"><h2 id="day-{day}">{_long_date(day)} '
+        f'<span class="count">{len(items)}</span></h2>'
+        f'<ol class="news-list">{"".join(news_item(site, n, r) for n in items)}</ol></section>'
+        for day, items in days.items()
+    )
+    tiers = "".join(
+        f'<tr><th><span class="tier tier-{t}">{t.capitalize()}</span></th><td>{esc(meaning)}</td>'
+        f"<td>{sum(n['tier'] == t for n in site.news)}</td></tr>"
+        for t, meaning in news.TIERS.items()
+    )
+    body = f"""<div class="listing">
+<header class="page-head"><h1>News</h1>
+<p class="dek">What Semagram has done, newest first: results proved in Lean, hypotheses settled by
+measurement, and published mathematics read. The site is rebuilt on every change, so this page is current.
+</p></header>
+{sections or '<p class="muted">Nothing yet.</p>'}
+<section class="counting"><h2>How news is ranked</h2>
+<p class="muted">Each item has a tier, and the repository’s own check holds it to the tier’s rule: gold
+and above must link a result Lean has passed, and platinum and above must say where an earlier solution
+was looked for. Platinum or above means an open problem solved here first.</p>
+<table class="tier-table"><thead><tr><th>Tier</th><th>Means</th><th>Items</th></tr></thead>
+<tbody>{tiers}</tbody></table></section>
+</div>"""
+    return Page(
+        "news/",
+        "News",
+        f"What Semagram has done, newest first: {len(site.news)} items, from results proved in Lean to "
+        "published mathematics read and measured.",
+        body,
+        "news",
+    )
+
+
 # ---------------------------------------------------------------- the other pages
 
 
@@ -940,6 +1017,13 @@ def home_page(site: Site) -> Page:
         f"<span>{len(site.field_entries(f))}</span></a></li>"
         for f in fields
     )
+    home_news = (
+        '<section class="latest-news"><h2>News</h2><ol class="news-list">'
+        + "".join(news_item(site, n, r) for n in site.news[:3])
+        + f'</ol><p class="more"><a href="{r}news/">All the news</a></p></section>'
+        if site.news
+        else ""
+    )
     body = f"""<div class="home">
 <section class="hero">
   <h1>{esc(TAGLINE)}</h1>
@@ -955,6 +1039,7 @@ def home_page(site: Site) -> Page:
   <a class="button quiet" href="{r}about/">How it is checked</a></p>
 </section>
 {problem_numbers(site, r)}
+{home_news}
 <section class="latest"><h2>Latest results</h2><ul class="features">{feature}</ul></section>
 <section class="how"><h2>How to read a page</h2>
 <ol class="anatomy">
@@ -1152,8 +1237,20 @@ def not_found_page(site: Site) -> str:
 def atom(site: Site, today: str) -> str:
     entries = sorted(site.entries, key=lambda e: (e.updated or today, e.id), reverse=True)
     stamp = f"{today}T00:00:00Z"
-    updated = max((e.updated for e in entries if e.updated), default=stamp)
+    days = [f"{n['date']}T00:00:00Z" for n in site.news]
+    updated = max([e.updated for e in entries if e.updated] + days, default=stamp)
     items = []
+    for n, day in zip(site.news, days, strict=True):
+        url = f"{site.base_url}news/#{n['anchor']}"
+        items.append(
+            "<entry>"
+            f"<title>{esc(plain(n['title']))}</title>"
+            f'<link href="{esc(url)}"/><id>{esc(url)}</id>'
+            f"<published>{day}</published><updated>{day}</updated>"
+            f"<summary>{esc(plain(n['why']))}</summary>"
+            f'<category term="News"/><category term="{n["tier"].capitalize()}"/>'
+            "</entry>"
+        )
     for e in entries:
         url = f"{site.base_url}proofs/{e.id}/"
         items.append(
@@ -1213,6 +1310,7 @@ def llms_txt(site: Site) -> str:
         "## About",
         "",
         f"- [Open problems, and how they are counted]({site.base_url}problems/)",
+        f"- [News, newest first]({site.base_url}news/)",
         f"- [How the pages are checked and ranked]({site.base_url}about/)",
     ]
     if site.repo_url:
@@ -1237,7 +1335,8 @@ def build(out: Path, base_url: str, repo_url: str, today: str, root: Path | None
         target.write_text(text, encoding="utf-8", newline="\n")
         written.append(target)
 
-    pages = [home_page(site), library_page(site), problems_page(site), fields_page(site), about_page(site)]
+    pages = [home_page(site), library_page(site), problems_page(site), news_page(site), fields_page(site)]
+    pages.append(about_page(site))
     pages += [field_page(site, f) for f in site.field_slugs]
     pages += [entry_page(site, e) for e in site.entries]
     for page in pages:

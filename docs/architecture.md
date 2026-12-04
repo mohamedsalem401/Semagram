@@ -84,7 +84,7 @@ way only, and there are no cycles.
 | `typeset.py` | Semagram prose as HTML for the site: variables in italics, exponents, signs, links | — |
 | `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
 | `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
-| `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, feed, sitemap, link check | `figure`, `leanscan`, `paths`, `sgm`, `typeset` |
+| `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, the news, feed, sitemap, link check | `figure`, `leanscan`, `news`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `gate`, `lean`, `sgm` |
 | `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, and check statements and proofs in a fixed frame | `lean`, `sgm` |
 | `cycle.py` | Drive a whole cycle: five swarms in a row, each gated by Lean; resume, budget, report and review | `gate`, `paths`, `sgm`, `swarm` |

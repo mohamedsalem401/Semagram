@@ -26,14 +26,15 @@ Three rules decide most questions:
 
 | Path | Page | Made from |
 |---|---|---|
-| `/` | Home: what Semagram is, open problems in numbers, the latest results, how to read a page | every semagram |
+| `/` | Home: what Semagram is, open problems in numbers, the three newest news items, the latest results, how to read a page | every semagram, `loop/news.json` |
 | `/proofs/` | The library: results ranked, then methods, tools and theories, with tags, filters, a search and a choice of order | every semagram |
 | `/problems/` | Open problems in numbers, how they are counted, and each problem with its source and who settled it first | `problem` lines |
+| `/news/` | What the loop has done, newest first, each item with its tier and a link to its output: an entry's page, or the file in the repository for what the site does not publish (the atlas, research) | `loop/news.json` |
 | `/proofs/<id>/` | One entry, as an article | `semagrams/<id>.sgm` |
 | `/fields/` | The fields, with their counts | `fields:` |
 | `/fields/<field>/` | One field's entries | `fields:` |
 | `/about/` | How the pages are made and checked, and how to check them yourself | `semagram/website_assets/about.html` |
-| `/feed.xml` | Atom feed of entries, newest first | git dates |
+| `/feed.xml` | Atom feed of entries and news items, newest first | git dates, `loop/news.json` |
 | `/sitemap.xml`, `/robots.txt` | for search engines | every page |
 | `/llms.txt` | every entry with its summary and a link to its `.sgm` text | every semagram |
 | `/404.html` | not found | — |
@@ -152,6 +153,9 @@ navigation and keeps the article.
 Pages. It checks out the whole history, since the dates come from git, and takes the base URL
 from GitHub's Pages settings, so the canonical links, the sitemap and the feed follow the
 address the site is served from.
+
+So the site keeps itself current: a news item added to `loop/news.json` and pushed is on `/news/`,
+the home page and the feed a few minutes later, with no step of its own.
 
 To move it to a domain of your own:
 

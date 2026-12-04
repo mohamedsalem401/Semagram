@@ -76,3 +76,22 @@ class TierTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SiteOrderTests(unittest.TestCase):
+    def test_latest_puts_the_newest_day_first_then_the_higher_tier(self):
+        items = [
+            {"date": "2026-12-03", "tier": "gold", "title": "a"},
+            {"date": "2026-12-04", "tier": "notable", "title": "b"},
+            {"date": "2026-12-04", "tier": "silver", "title": "c"},
+            {"date": "2026-12-04", "tier": "notable", "title": "d"},
+        ]
+        self.assertEqual([n["title"] for n in news.latest(items)], ["c", "b", "d", "a"])
+
+    def test_anchors_are_stable_and_unique(self):
+        same = {"date": "2026-12-04", "title": "Same, title!"}
+        items = [same, same, {"date": "2026-12-05", "title": "x" * 80}]
+        self.assertEqual(
+            news.anchors(items),
+            ["2026-12-04-same-title", "2026-12-04-same-title-2", "2026-12-05-" + "x" * 48],
+        )

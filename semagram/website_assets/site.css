@@ -1462,6 +1462,115 @@ html:not(.js) .copy {
   margin-left: 0.3rem;
 }
 
+/* ---------------------------------------------------------------- news */
+
+/* A tier's colour: platinum and diamond (solved here first) stand out most, as on NEWS.md. */
+.tier {
+  --tc: var(--ink-3);
+  display: inline-block;
+  font: 650 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  color: var(--tc);
+  background: color-mix(in srgb, var(--tc) 11%, transparent);
+}
+
+.tier-diamond { --tc: var(--k-picture); }
+.tier-platinum { --tc: var(--k-tool); }
+.tier-gold { --tc: var(--gold); }
+.tier-silver { --tc: var(--ink-2); }
+.tier-notable { --tc: var(--accent); }
+
+.news-day h2 {
+  font-size: 1.35rem;
+  margin: 2.2rem 0 0.6rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.news-item {
+  padding: 1rem 1.3rem 1.05rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.news-item:target {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.news-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin: 0;
+  font: 0.84rem var(--sans);
+  color: var(--ink-3);
+}
+
+.news-title,
+.home section .news-title {
+  font: 600 1.15rem/1.35 var(--serif);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ink);
+  margin: 0.55rem 0 0.35rem;
+}
+
+.news-why,
+.news-searched {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.news-searched {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.latest-news .more {
+  margin: 0.8rem 0 0;
+  font: 0.92rem var(--sans);
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 0.92rem/1.5 var(--sans);
+  margin: 0.6rem 0 1.4rem;
+}
+
+.tier-table th,
+.tier-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tier-table thead th {
+  color: var(--ink-3);
+  font-weight: 650;
+}
+
+.tier-table td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------------------------------------------------------------- home */
 
 .home {

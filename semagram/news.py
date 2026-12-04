@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 from . import paths, sgm
 
@@ -31,8 +32,8 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SGM_RE = re.compile(r"^semagrams/(?P<id>[\w-]+)\.sgm$")
 
 
-def load() -> list[dict]:
-    p = paths.root() / "loop" / "news.json"
+def load(root: Path | None = None) -> list[dict]:
+    p = (root or paths.root()) / "loop" / "news.json"
     return json.loads(p.read_text(encoding="utf-8"))["news"] if p.is_file() else []
 
 
@@ -73,6 +74,26 @@ def ranked(items: list[dict]) -> list[dict]:
     order = list(TIERS)
     newest = sorted(items, key=lambda n: n["date"], reverse=True)
     return sorted(newest, key=lambda n: order.index(n["tier"]))
+
+
+def latest(items: list[dict]) -> list[dict]:
+    """Newest first, as the site lists updates; within a day highest tier first, then in file order."""
+    order = list(TIERS)
+    by_tier = sorted(items, key=lambda n: order.index(n["tier"]))
+    return sorted(by_tier, key=lambda n: n["date"], reverse=True)
+
+
+def anchors(items: list[dict]) -> list[str]:
+    """A stable id for each item, from its date and title, unique within the list."""
+    out: list[str] = []
+    for n in items:
+        words = re.sub(r"[^a-z0-9]+", "-", n["title"].lower()).strip("-")
+        base = f"{n['date']}-{words[:48].rstrip('-')}"
+        anchor, k = base, 2
+        while anchor in out:
+            anchor, k = f"{base}-{k}", k + 1
+        out.append(anchor)
+    return out
 
 
 def markdown(items: list[dict]) -> str:

@@ -58,6 +58,32 @@ step whole,half : Split it.
 match doubling same-shape : the other way round
 """
 
+NEWS = {
+    "news": [
+        {
+            "date": "2026-12-04",
+            "tier": "notable",
+            "title": "A tool for <b>counting</b>",
+            "link": "atlas/README.md",
+            "why": "It counts.",
+        },
+        {
+            "date": "2026-12-04",
+            "tier": "silver",
+            "title": "Read the atlas",
+            "link": "atlas/README.md",
+            "why": "H1, supported.",
+        },
+        {
+            "date": "2026-12-03",
+            "tier": "gold",
+            "title": "The doubling conjecture, proved",
+            "link": "semagrams/doubling.sgm",
+            "why": "Someone else was first.",
+        },
+    ]
+}
+
 
 class SiteTests(unittest.TestCase):
     @classmethod
@@ -66,6 +92,8 @@ class SiteTests(unittest.TestCase):
         (cls.root / "semagrams").mkdir()
         (cls.root / "semagrams" / "doubling.sgm").write_text(PROVED, encoding="utf-8")
         (cls.root / "semagrams" / "halving.sgm").write_text(TESTED, encoding="utf-8")
+        (cls.root / "loop").mkdir()
+        (cls.root / "loop" / "news.json").write_text(json.dumps(NEWS), encoding="utf-8")
         cls.out = cls.root / "site"
         cls.written = website.build(cls.out, BASE, REPO_URL, "2026-12-04", root=cls.root)
 
@@ -83,6 +111,7 @@ class SiteTests(unittest.TestCase):
             "proofs/doubling/index.html",
             "proofs/halving/index.html",
             "problems/index.html",
+            "news/index.html",
             "fields/index.html",
             "fields/number-theory/index.html",
             "fields/arithmetic/index.html",
@@ -179,11 +208,31 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(article["@type"], "ScholarlyArticle")
         self.assertEqual(article["abstract"], "Two copies of n make 2n.")
         feed = ET.fromstring(self.page("feed.xml"))
-        self.assertEqual(len(feed.findall("{http://www.w3.org/2005/Atom}entry")), 2)
+        ids = [
+            e.findtext("{http://www.w3.org/2005/Atom}id")
+            for e in feed.iter("{http://www.w3.org/2005/Atom}entry")
+        ]
+        self.assertEqual(len(ids), 5)  # two entries and three news items
+        self.assertIn(f"{BASE}news/#2026-12-04-read-the-atlas", ids)
         urls = ET.fromstring(self.page("sitemap.xml"))
         self.assertIn(f"{BASE}proofs/doubling/", [u[0].text for u in urls])
         self.assertIn("proofs/doubling/doubling.sgm", self.page("llms.txt"))
         self.assertIn(f"{BASE}problems/", [u[0].text for u in urls])
+
+    def test_news_lists_updates_newest_first_each_linked_to_its_output(self):
+        html = self.page("news/index.html")
+        # The newer day first; within a day the higher tier first.
+        self.assertLess(html.index("Read the atlas"), html.index("A tool for"))
+        self.assertLess(html.index("A tool for"), html.index("The doubling conjecture"))
+        self.assertIn('id="2026-12-04-read-the-atlas"', html)
+        self.assertIn('href="../proofs/doubling/">The doubling conjecture', html)
+        self.assertIn(f'class="ext" href="{REPO_URL}/blob/main/atlas/README.md"', html)
+        self.assertNotIn("<b>counting", html)  # escaped
+        self.assertIn('aria-current="page">News', html)
+        home = self.page("index.html")
+        self.assertIn('<a href="./news/">All the news</a>', home)
+        self.assertIn("Read the atlas", home)
+        self.assertIn(f"{BASE}news/", self.page("llms.txt"))
 
     def test_json_in_a_script_cannot_close_it(self):
         self.assertNotIn("</", website._json_script({"x": "</script><script>"}))
