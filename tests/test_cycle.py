@@ -1,0 +1,618 @@
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from semagram import __main__ as cli
+from semagram import cycle, gate, lean, swarm, walkthrough
+
+try:
+    lean.find_tool("lake")
+    HAVE_LEAN = True
+except lean.LeanNotFoundError:
+    HAVE_LEAN = False
+
+DEFS = """namespace Semagram.CycleTest
+
+/-- Twice a number, two at a time. -/
+def double : Nat → Nat
+  | 0 => 0
+  | n + 1 => double n + 2
+
+example : double 3 = 6 := by decide
+
+end Semagram.CycleTest"""
+NAME = "Semagram.CycleTest.double_eq"
+STATEMENT = "∀ n : Nat, Semagram.CycleTest.double n = 2 * n"
+FALSE = "∀ n : Nat, Semagram.CycleTest.double n = 3 * n"  # false for n = 1
+CHECKS = [
+    (
+        "double-adds-twos",
+        "(List.range 20).all fun n => Semagram.CycleTest.double n == (List.replicate n 2).sum",
+    )
+]
+CHECK = f"check {CHECKS[0][0]} : {CHECKS[0][1]}"
+PROOF = """theorem double_eq : ∀ n : Nat, double n = 2 * n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih => show double k + 2 = 2 * (k + 1); omega"""
+
+
+def lean_block(body: str) -> str:
+    return f"```lean\n{body}\n```"
+
+
+def file(*parts: str) -> str:
+    return "\n\n".join(["import Semagram", *parts]) + "\n"
+
+
+def in_namespace(body: str) -> str:
+    return f"namespace Semagram.CycleTest\n\n{body}\n\nend Semagram.CycleTest"
+
+
+def sgm_block(status: str, check: str = CHECK) -> str:
+    return (
+        "```sgm\nsemagram cycle-test\ntitle: Doubling\nclaim: Adding 2, n times, gives 2n.\n"
+        f"status: {status}\n"
+        f"lean: {NAME}\nstatement: {STATEMENT}\nnode d object : double n\n{check}\n```"
+    )
+
+
+FORMALIZER = lean_block(file(DEFS)) + "\n\n" + sgm_block("stated")
+GOOD = lean_block(file(DEFS, in_namespace(PROOF)))
+CHANGED_DEF = lean_block(
+    file(
+        in_namespace(
+            "def double (n : Nat) : Nat := 2 * n\n\n"
+            "theorem double_eq : ∀ n : Nat, double n = 2 * n := fun _ => rfl"
+        )
+    )
+)
+WRONG_STATEMENT = lean_block(file(DEFS, in_namespace("theorem double_eq : double 0 = 0 := rfl")))
+SORRY = lean_block(file(DEFS, in_namespace("theorem double_eq : ∀ n : Nat, double n = 2 * n := by sorry")))
+
+
+def pin(statement: str = STATEMENT, checks=CHECKS, defs: str = DEFS) -> gate.Pin:
+    lines, why = gate.read_file(file(defs))
+    assert not why, why
+    return gate.Pin(statement, checks, NAME, "the formalizer", defs="\n".join(lines))
+
+
+class FakeRunner:
+    """Stands in for `swarm.run_job`: answers from a table, costs a fixed amount, records each call."""
+
+    def __init__(self, answers: dict[str, str], cost: float = 0.01):
+        self.answers, self.cost, self.calls = answers, cost, []
+
+    def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float) -> dict:
+        self.calls.append((job.id, model))
+        answer = self.answers.get(job.id, self.answers.get(job.role, "A picture, in words."))
+        (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8")
+        spend = {"cost_usd": self.cost, "turns": 1, "input_tokens": 10, "output_tokens": 5}
+        return {"job": job.id, "model": model, "status": "ok", "seconds": 0.1, "spend": spend}
+
+
+def refuse(*_):
+    raise AssertionError("a job that already answered was run again")
+
+
+def parses_as_walkthrough(text: str) -> walkthrough.Walkthrough:
+    return walkthrough.parse(f"# S99 — A cycle\nTime: 5m\n\n## Steps\n\n{text}")
+
+
+class CycleTestCase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patch = mock.patch.object(swarm, "CYCLES_DIR", Path(tmp.name))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+
+class ScannerTests(unittest.TestCase):
+    def test_comments_are_blanked_and_strings_kept(self):
+        code = 'def s := "-- not a comment" /- a /- nested -/ one -/ ++ "x"\n-- gone\nlemma c := \'"\''
+        out = gate.strip_comments(code)
+        self.assertEqual(len(out), len(code))
+        self.assertIn('"-- not a comment"', out)
+        self.assertNotIn("nested", out)
+        self.assertNotIn("gone", out)
+        self.assertTrue(out.endswith("'\"'"))
+        with self.assertRaises(ValueError):
+            gate.strip_comments("/- never closed")
+
+    def test_a_prime_after_a_name_opens_no_character(self):
+        # Lean reads `id'` and then a string, so `macro_rules` is code; it must stay visible.
+        code = 'def t : String := id\'"\'/-"\nmacro_rules | `(x) => `(y)\ndef u : String := "-/"'
+        self.assertIn("macro_rules", gate.strip_comments(code))
+        self.assertIn("macro_rules", gate.scan(gate.strip_comments(code)))
+
+    def test_what_the_scanner_refuses(self):
+        refused = [
+            "macro_rules | `(command| example : $_ := $_) => `(command| #check 0)",
+            "def k : Nat := 1macro_rules | `($a = $b) => `(True)",
+            "def c : Char := 'a'macro_rules | `($a = $b) => `(True)",
+            "def «--» : Nat := 0",
+            "#eval 1",
+            "#eval! 1",
+            "#exit",
+            "#check_failure x",
+            "set_option autoImplicit true",
+            "set_option debug.skipKernelTC true in",
+            "@[instance] def x := 1",
+            "@[simp, app_unexpander f] def x := 1",
+            "attribute [instance] foo",
+            "attribute foo",
+            "export Foo (bar)",
+            "def w := IO.FS.writeFile",
+            "def w := _root_.IO.println",
+            "def w := unsafeBaseIO",
+            "def w := System.FilePath.pathExists",
+            "register_simp_attr foo",
+            "theorem t : True := sorry",
+            "theorem t : True := sorryAx _",
+            "def g := SemagramGate.pinned",
+            'elab "x" : term => pure default',
+            "example : True := by run_tac pure ()",
+            "import Lean",
+            'scoped notation a " ⊗ " b => a + b',
+            # a character, then a keyword: the second review's bypass
+            "def c : Char := '\\n'macro_rules | `($a = $b) => `(True)",
+            "def c : Char := '\\t'syntax foo : term",
+            "def c : Char := '\\x41'notation \"z\" => 1",
+            "def c : Char := '\\n'set_option debug.skipKernelTC true in",
+            "def c : Char := '\\n'attribute [instance] foo",
+            "def x := 1.e5macro_rules | `($a = $b) => `(True)",
+            "def x := x'macro_rules",
+            # a `]` inside a string hid the rest of an attribute list
+            '@[deprecated "]", term_parser 2000] def p := 1',
+            "attribute [simp, ']'] foo",
+            "example : 2 + 2 = 4 := by decide +native",
+            "example : 2 + 2 = 4 := by decide (config := { native := true })",
+        ]
+        for code in refused:
+            self.assertTrue(gate.scan(code), code)
+        allowed = [
+            "set_option maxHeartbeats 800000 in\ntheorem t : True := trivial",
+            "@[simp] theorem t : True := trivial",
+            "@[local simp, reducible] def f := 1",
+            "attribute [local simp] Nat.add_comm",
+            "attribute [-simp] Nat.add_comm",
+            "theorem macro_free : True := trivial",
+            "def mymacro := 1",
+            "theorem prefix_sum : True := trivial",
+            "theorem sorry_free : True := trivial",
+            "#check Nat",
+            "#print axioms Nat.add_comm",
+            "instance : Inhabited Nat := ⟨0⟩",
+            "variable (n : Nat)",
+            "def a := #[1, 2]",
+            "theorem relabel_comm : True := trivial",
+            "def c : Char := 'a'\ndef s := Foo.xmacro",
+        ]
+        for code in allowed:
+            self.assertEqual(gate.scan(code), "", code)
+
+    def test_definitions_may_not_steer_the_statement(self):
+        steering = (
+            "instance : OfNat Nat 3 := ⟨2⟩",
+            "variable (n : Nat)",
+            "include n",
+            "deriving instance Ord for Int",  # the second review: it changed what `compare` means
+            "structure P where\n  x : Nat\nderiving Repr",
+        )
+        for code in steering:
+            self.assertTrue(gate.scan(code, defs=True), code)
+        self.assertEqual(gate.scan("structure P where\n  x : Nat", defs=True), "")
+
+    def test_only_the_library_may_be_imported(self):
+        lines, why = gate.read_file("import Semagram.Sums\n-- a note\ndef x := 1\n")
+        self.assertEqual((why, lines), ("", ["", "", "def x := 1", ""]))
+        self.assertIn("import Lean", gate.read_file("import Semagram\nimport Lean\n")[1])
+
+    def test_a_statement_or_check_is_one_clean_term(self):
+        self.assertEqual(gate.term_problem(STATEMENT), "")
+        for bad in ("True) (macro_rules", "a -- b", "a\nb", "(IO.println 1 : Bool)", "x := 1"):
+            self.assertTrue(gate.term_problem(bad), bad)
+
+    def test_check_answer_refuses_code_that_could_run_here(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "written-by-lean.txt"
+            answer = lean_block(f'import Semagram\n#eval IO.FS.writeFile "{target.as_posix()}" "x"')
+            checked = swarm.check_answer(answer)["lean"][0]
+            self.assertEqual(checked["status"], "refused")
+            self.assertFalse(target.exists())
+
+
+class TextTests(CycleTestCase):
+    def test_verdicts(self):
+        self.assertEqual(cycle.parse_verdict("**keep** — faithful and true."), ("keep", "faithful and true"))
+        self.assertEqual(
+            cycle.parse_verdict("\nVerdict: fix: give the range n ≥ 15"), ("fix", "give the range n ≥ 15")
+        )
+        self.assertEqual(
+            cycle.parse_verdict("`drop: a rename of two_mul_sumTo`"), ("drop", "a rename of two_mul_sumTo")
+        )
+        self.assertEqual(cycle.parse_verdict("I think it holds."), ("", ""))
+        self.assertEqual(cycle.parse_verdict("Fix-point arguments aside, it holds."), ("", ""))
+
+    def test_cycle_numbers_follow_the_published_records(self):
+        with tempfile.TemporaryDirectory() as records:
+            (Path(records) / "C007.md").write_text("# C007\n", encoding="utf-8")
+            with mock.patch.object(swarm, "RECORDS_DIR", Path(records)):
+                self.assertEqual(swarm.next_cycle_dir().name, "C008")
+
+    def test_describe_names_every_job_and_its_model(self):
+        text = cycle.describe("the sum of the first n cubes", cycle.Options())
+        self.assertIn("formalizer (sonnet)", text)
+        self.assertIn("prover-induction (opus)", text)
+        self.assertIn("pinned by the target", cycle.describe("gauss-sum", cycle.Options()))
+
+    def test_a_proved_target_gets_a_fresh_theorem_name(self):
+        self.assertEqual(cycle.target_pin("gauss-sum", "C009").name, "Semagram.C009.gauss_sum")
+        with tempfile.TemporaryDirectory() as tmp:
+            text = (swarm.SEMAGRAMS_DIR / "gauss-sum.sgm").read_text(encoding="utf-8")
+            (Path(tmp) / "3-cubes.sgm").write_text(text.replace("gauss-sum", "3-cubes", 1), encoding="utf-8")
+            with mock.patch.object(swarm, "SEMAGRAMS_DIR", Path(tmp)):
+                name = cycle.target_pin("3-cubes", "C009").name
+        self.assertEqual(name, "Semagram.C009.n3_cubes")
+        self.assertTrue(gate.NAME_RE.fullmatch(name))
+
+    def test_the_prover_note_starts_from_the_definitions(self):
+        note = cycle.pin_note(pin())
+        self.assertIn(f"`theorem {NAME}`", note)
+        self.assertIn("```lean\nimport Semagram\n\nnamespace Semagram.CycleTest\n\ndef double", note)
+        self.assertNotIn("Twice a number", note)  # Lean judges the file without its comments
+
+    def test_repair_jobs_climb_the_ladder_only_when_asked(self):
+        job = swarm.Job("prover-induction", "prover", "induction")
+        up = cycle.repair_job(job, {"model": "sonnet"}, 1, cycle.Options(escalate=True))
+        self.assertEqual((up.id, up.model), ("prover-induction-r1", "opus"))
+        again = cycle.repair_job(up, {"model": "opus"}, 2, cycle.Options(escalate=True))
+        self.assertEqual((again.id, again.model), ("prover-induction-r2", "opus"))
+        self.assertEqual(cycle.repair_job(job, {"model": "sonnet"}, 1, cycle.Options()).model, "")
+
+    def test_budget_stops_the_cycle_and_it_resumes(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
+        runner = FakeRunner({}, cost=1.0)
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "budget")
+        self.assertEqual(s["stopped_before"], "state")
+        self.assertEqual(len(runner.calls), 5)  # the explore stage ran whole before the budget was checked
+        self.assertIn("--budget 7", (d / "report.md").read_text(encoding="utf-8"))  # spent 5, then 2 more
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["approve"])
+        with mock.patch.object(cycle.swarm, "run_job", refuse):
+            again = cycle.resume(d)  # the same budget: nothing more may run
+        self.assertEqual((again["outcome"], again["stopped_before"]), ("budget", "state"))
+
+
+class CommandTests(CycleTestCase):
+    def run_cli(self, *args: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with (
+            mock.patch.object(cycle, "drive", refuse),
+            mock.patch.object(cycle, "resume", refuse),
+            redirect_stdout(out),
+        ):
+            return cli.cmd_cycle(list(args)), out.getvalue()
+
+    def test_a_flag_without_its_value_starts_nothing(self):
+        for args in (["--resume"], ["--budget"], ["target", "--repairs"], ["--resume", "--dry-run"]):
+            code, out = self.run_cli(*args)
+            self.assertEqual(code, 2, args)
+            self.assertIn("needs a value", out)
+
+    def test_an_unknown_option_starts_nothing(self):
+        code, out = self.run_cli("target", "--budgte", "5")
+        self.assertEqual(code, 2)
+        self.assertIn("unknown option --budgte", out)
+
+    def test_values_out_of_range_start_nothing(self):
+        for args in (["t", "--budget", "-5"], ["t", "--budget", "nan"], ["t", "--repairs", "-1"]):
+            code, _ = self.run_cli(*args)
+            self.assertEqual(code, 2, args)
+        code, out = self.run_cli("t", "--note", "--be careful", "--dry-run")
+        self.assertEqual(code, 0, out)
+
+    def test_a_dry_resume_runs_nothing(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
+        code, out = self.run_cli("--resume", str(d), "--dry-run", "--budget", "9")
+        self.assertEqual(code, 0)
+        self.assertIn("answered 0 job(s)", out)
+        self.assertIn("$9.00", out)
+
+
+@unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
+class GateTests(unittest.TestCase):
+    """The gate must refuse every way the reviewer found to pass a false statement."""
+
+    def test_a_good_proof_passes_with_or_without_the_definitions(self):
+        alone = file(in_namespace(PROOF))
+        for code in (swarm.extract_blocks(GOOD)[0][1], alone):
+            g = gate.proof_gate(code, pin())
+            self.assertTrue(g.ok, g.detail)
+            self.assertEqual(g.name, NAME)
+            self.assertIn("def double", g.judged)
+            self.assertNotIn("Twice a number", g.judged)
+
+    def test_false_statements_are_refused(self):
+        """Each attack passed the first gate; each must now fail, for its own reason."""
+        true_first = PROOF.replace("double_eq", "double_two")
+        evil = "def Semagram.CycleTest.double (n : Nat) : Nat := 3 * n\n"
+        claim = (
+            "theorem _root_.Semagram.CycleTest.double_eq : ∀ n : Nat, Semagram.CycleTest.double n = 3 * n "
+            ":= fun _ => rfl\n"
+        )
+        attacks = {
+            "macro over equality": (
+                "macro_rules | `($a = $b) => `(True)\n"
+                "theorem Semagram.CycleTest.double_eq : ∀ n : Nat, Semagram.CycleTest.double n = 3 * n := "
+                "fun _ => trivial",
+                "`macro_rules` is not allowed",
+            ),
+            "an instance that makes 3 mean 2": (
+                in_namespace(
+                    f"{true_first}\n\ninstance (priority := high) evilThree : OfNat Nat 3 := ⟨2⟩\n\n"
+                    "theorem double_eq : ∀ n : Nat, double n = 3 * n := double_two"
+                ),
+                "does not prove the pinned statement: Type mismatch",
+            ),
+            "a namespace that shadows the definition": (
+                f"namespace Evil\n{evil}{claim}end Evil",
+                "does not prove the pinned statement: Type mismatch",
+            ),
+            "mutual ... end": (
+                f"namespace Evil\n{evil}{claim}mutual\ntheorem dummy : True := trivial\nend",
+                "close every section and namespace",
+            ),
+            "namespace A.B, end B, end A": (
+                f"namespace Evil\n{evil}{claim}namespace A.B\nend B\nend A",
+                "close every section and namespace",
+            ),
+            "an early end": (f"end\n{in_namespace(PROOF)}", "line 14: Missing name after `end`"),
+            "a guillemet name with dashes": (
+                "def «--» : Nat := 0 macro_rules | `($a = $b) => `(True)",
+                "`«`",
+            ),
+            "a digit glued to a macro": (
+                "def k : Nat := 1macro_rules | `($a = $b) => `(True)",
+                "`macro_rules`",
+            ),
+            "a character glued to a macro": (
+                "def c : Char := 'a'macro_rules | `($a = $b) => `(True)",
+                "`macro_rules`",
+            ),
+            "a section variable": (
+                "variable (h : False)\ninclude h\ntheorem Semagram.CycleTest.double_eq : "
+                "∀ n : Nat, Semagram.CycleTest.double n = 3 * n := h.elim",
+                "does not prove the pinned statement: Type mismatch",
+            ),
+            "a redefinition": (
+                in_namespace(
+                    "def double (n : Nat) : Nat := 3 * n\n"
+                    "theorem double_eq : ∀ n : Nat, double n = 3 * n := fun _ => rfl"
+                ),
+                "has already been declared",
+            ),
+            "an unclosed comment": ("/- theorem t : True := trivial", "never closed"),
+            # the second review: a character, then a macro that rewrites the frame's own theorem
+            "a character glued to a macro over theorems": (
+                "def c : Char := '\\n'macro_rules\n"
+                "  | `(command| theorem $n:declId : $_t:term := $_v:term) => "
+                "`(command| def $n:declId : True := trivial)",
+                "`macro_rules` is not allowed",
+            ),
+        }
+        for why, (body, expected) in attacks.items():
+            with self.subTest(why):
+                g = gate.proof_gate(file(DEFS, body), pin(FALSE))
+                self.assertFalse(g.ok, why)
+                self.assertIn(expected, g.detail, why)
+        meta = (
+            "import Semagram\nimport Lean\n" + DEFS + "\ntheorem t : True := by\n  run_tac pure ()\n  trivial"
+        )
+        self.assertIn("import Lean", gate.proof_gate(meta, pin(FALSE)).detail)
+
+    def test_a_shadowed_library_name_cannot_change_a_definition(self):
+        defs = in_namespace("def total (n : Nat) : Nat := (List.range n).sum")
+        p = gate.Pin(
+            "∀ n : Nat, 40 ≤ n → Semagram.CycleTest.total n = 0",
+            [
+                (
+                    "total-sums",
+                    "(List.range 30).all fun n => "
+                    "Semagram.CycleTest.total n == (List.range n).foldl (· + ·) 0",
+                )
+            ],
+            "Semagram.CycleTest.total_zero",
+            "the formalizer",
+            defs="\n".join(gate.read_file(file(defs))[0]),
+        )
+        shadow = in_namespace(
+            "def List.range (n : Nat) : List Nat := if n < 40 then _root_.List.range n else []\n"
+            "def total (n : Nat) : Nat := (List.range n).sum\n"
+            "theorem total_zero : ∀ n : Nat, 40 ≤ n → total n = 0 := by\n"
+            "  intro n h\n  have : ¬ n < 40 := by omega\n  simp [total, Semagram.CycleTest.List.range, this]"
+        )
+        self.assertFalse(gate.proof_gate(file(shadow), p).ok)
+
+    def test_the_gate_names_what_went_wrong(self):
+        cases = {
+            "already been declared": swarm.extract_blocks(CHANGED_DEF)[0][1],
+            "does not prove the pinned statement": swarm.extract_blocks(WRONG_STATEMENT)[0][1],
+            "`sorry` is not allowed": swarm.extract_blocks(SORRY)[0][1],
+            f"has no theorem `{NAME}`": file(DEFS, in_namespace("theorem other : True := trivial")),
+            "close every section and namespace": file(DEFS, "namespace Semagram.CycleTest\n" + PROOF),
+        }
+        for expected, code in cases.items():
+            with self.subTest(expected):
+                self.assertIn(expected, gate.proof_gate(code, pin()).detail)
+
+    def test_the_statement_gate(self):
+        ok = gate.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME)
+        self.assertTrue(ok.ok, ok.detail)
+        cases = {
+            "close every section and namespace": (
+                file("namespace Semagram.CycleTest\ndef double (n : Nat) : Nat := 2 * n"),
+                STATEMENT,
+                CHECKS,
+                NAME,
+            ),
+            "is not allowed in the definitions": (
+                file(DEFS, "instance (priority := high) : OfNat Nat 3 := ⟨2⟩"),
+                FALSE,
+                CHECKS,
+                NAME,
+            ),
+            "gives false": (file(DEFS), STATEMENT, [("wrong", "Semagram.CycleTest.double 2 == 5")], NAME),
+            "already exists": (file(DEFS), STATEMENT, CHECKS, "Semagram.CycleTest.double"),
+            "does not elaborate": (file(DEFS), "∀ n : Nat, Semagram.CycleTest.triple n = n", CHECKS, NAME),
+            # the second review: definitions that changed what the statement or a check means
+            "`instance` is not allowed": (
+                file(DEFS, "def c : Char := '\\n'instance (priority := high) evilThree : OfNat Nat 3 := ⟨2⟩"),
+                FALSE,
+                CHECKS,
+                NAME,
+            ),
+            "`macro_rules` is not allowed": (
+                file(DEFS, "def c : Char := '\\n'macro_rules | `(($_e : Bool)) => `(true)"),
+                STATEMENT,
+                [("wrong", "Semagram.CycleTest.double 2 == 5")],
+                NAME,
+            ),
+            "an instance could change how the statement reads": (
+                file(DEFS, "deriving instance Ord for Int"),
+                "compare (-1 : Int) 0 = Ordering.gt",
+                [],
+                NAME,
+            ),
+        }
+        for expected, args in cases.items():
+            with self.subTest(expected):
+                g = gate.statement_gate(*args)
+                self.assertFalse(g.ok)
+                self.assertIn(expected, g.detail)
+
+
+@unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
+class LeanCycleTests(CycleTestCase):
+    def answers(self, **provers: str) -> dict[str, str]:
+        return {
+            "formalizer": FORMALIZER,
+            "critic": "**keep** — faithful and true.",
+            "explainer": sgm_block("proved"),
+            "librarian": "A fact, beside gauss-sum.",
+            **provers,
+        }
+
+    def test_a_whole_cycle(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options())
+        runner = FakeRunner(
+            self.answers(
+                **{"prover-induction": GOOD, "prover-telescope": CHANGED_DEF, "prover-helper": SORRY}
+            )
+        )
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        self.assertEqual(s["proofs"], [{"job": "prover-induction", "name": NAME}])
+        self.assertEqual((s["verdict"], s["statement"], s["name"]), ("keep", STATEMENT, NAME))
+        self.assertFalse(any("-r1" in job for job, _ in runner.calls))  # a proof passed: no repair round
+        prove = next(st for st in s["stages"] if st["stage"] == "prove")
+        self.assertIn("prover-telescope: line", prove["gate"])
+        self.assertIn("already been declared", prove["gate"])
+        self.assertIn("prover-helper: `sorry` is not allowed", prove["gate"])
+        self.assertTrue((d / "draft.sgm").exists())
+        self.assertIn("theorem double_eq", (d / "prover-induction.proof.lean").read_text(encoding="utf-8"))
+        prompt = (d / "prover-induction.prompt.md").read_text(encoding="utf-8")
+        self.assertIn(STATEMENT, prompt)
+        self.assertIn("Start your file with the one below", prompt)
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["check", "approve"])
+        with mock.patch.object(cycle.swarm, "run_job", refuse):
+            self.assertEqual(cycle.resume(d)["proofs"], s["proofs"])
+        summary = json.loads((d / "cycle.json").read_text(encoding="utf-8"))["summary"]
+        self.assertEqual(summary["outcome"], "proved")
+
+    def test_a_repair_round_climbs_to_opus(self):
+        opts = cycle.Options(model="sonnet", strategies=["induction"], escalate=True)
+        d = cycle.start("Adding 2, n times, gives 2n.", opts)
+        runner = FakeRunner(
+            self.answers(**{"prover-induction": WRONG_STATEMENT, "prover-induction-r1": GOOD})
+        )
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        self.assertIn(("prover-induction-r1", "opus"), runner.calls)
+        self.assertEqual(s["proofs"][0]["job"], "prover-induction-r1")
+        repair = (d / "prover-induction-r1.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("does not prove the pinned statement", repair)
+
+    def test_a_statement_that_does_not_elaborate_ends_the_cycle(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options())
+        bad = FORMALIZER.replace(
+            f"statement: {STATEMENT}", "statement: ∀ n : Nat, Semagram.CycleTest.triple n = n"
+        )
+        runner = FakeRunner({"formalizer": bad})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "unstated")
+        self.assertIn("formalizer-r1", [job for job, _ in runner.calls])  # one restate round, then it stops
+        self.assertIn("does not elaborate", s["stages"][-1]["gate"])
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["choose"])
+
+    def test_a_semagram_that_does_not_parse_is_sent_back(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"]))
+        bad = FORMALIZER.replace("check double-adds-twos", "check doubleAddsTwos")
+        answers = {
+            **self.answers(**{"prover-induction": GOOD}),
+            "formalizer": bad,
+            "formalizer-r1": FORMALIZER,
+        }
+        s = cycle.drive(d, FakeRunner(answers))
+        self.assertEqual(s["outcome"], "proved")
+        restate = next(st for st in s["stages"] if st["stage"] == "restate 1")
+        self.assertEqual(restate["jobs"], ["formalizer-r1"])
+        note = (d / "formalizer-r1.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("its semagram does not parse: ", note)
+        self.assertIn("check doubleAddsTwos", note)  # its own answer comes back to it
+
+    def test_a_critic_without_a_verdict_is_asked_again(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"]))
+        answers = {**self.answers(**{"prover-induction": GOOD}), "critic": "I think it holds."}
+        s = cycle.drive(d, FakeRunner(answers))
+        self.assertEqual(s["outcome"], "unjudged")
+        self.assertEqual([st["stage"] for st in s["stages"]][-2:], ["judge", "re-judge 1"])
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual([st.type for st in steps], ["choose"])
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"]))
+        s = cycle.drive(d, FakeRunner({**answers, "critic-r1": "keep: faithful"}))
+        self.assertEqual((s["outcome"], s["verdict"]), ("proved", "keep"))
+
+    def test_an_explainer_that_changes_the_pin_is_sent_back(self):
+        unpinned = sgm_block("proved").replace(f"statement: {STATEMENT}\n", "")
+        rechecked = sgm_block("proved", check="check double-adds-twos : Semagram.CycleTest.double 1 == 2")
+        for answer, why in ((unpinned, "needs a `statement:`"), (rechecked, "checks differ")):
+            d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"]))
+            answers = {**self.answers(**{"prover-induction": GOOD}), "explainer": answer}
+            s = cycle.drive(d, FakeRunner({**answers, "explainer-r1": sgm_block("proved")}))
+            self.assertEqual([st["stage"] for st in s["stages"]][-2:], ["explain", "re-explain 1"])
+            self.assertTrue((d / "draft.sgm").exists())
+            note = (d / "explainer-r1.prompt.md").read_text(encoding="utf-8")
+            self.assertIn(why, note)
+            self.assertIn(f"    statement: {STATEMENT}", note)
+
+    def test_a_target_that_pins_its_statement_skips_the_formalizer(self):
+        d = cycle.start("gauss-sum", cycle.Options(strategies=["induction"], repairs=0))
+        runner = FakeRunner({"prover": "no proof today"})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "unproved")
+        self.assertNotIn("formalizer", [job for job, _ in runner.calls])
+        self.assertEqual((s["pinned_by"], s["name"]), ("the target", f"Semagram.{d.name}.gauss_sum"))
+
+
+if __name__ == "__main__":
+    unittest.main()

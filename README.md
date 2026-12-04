@@ -167,11 +167,12 @@ library has 235 theorems. Also built:
 - the Lean wrapper;
 - the shape matcher and the sequence tools;
 - the swarm planner and runner, with each role on its own model;
+- the cycle driver, which runs a whole cycle unattended with Lean gating each stage ([docs/loop.md](docs/loop.md));
 - the viewer and the window: walkthroughs, the progress page, and the notes page;
 - the privacy guard;
 - CI.
 
-Not built yet: an unattended cycle driver, a scheduler, and Mathlib as a dependency.
+Not built yet: a scheduler, and Mathlib as a dependency.
 
 ## Built in public
 

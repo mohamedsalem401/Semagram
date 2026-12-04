@@ -79,6 +79,54 @@ loop pulls the ```` ```lean ```` and ```` ```sgm ```` blocks out of each answer 
 itself, so an agent cannot mark its own homework. The cycle folder keeps everything: what each
 agent was given, what it answered, and what the checks found. `report.md` sums it up on one page.
 
+## A whole cycle, unattended
+
+`python -m semagram cycle <target>` runs the whole cycle with no one starting each stage. It
+runs five swarms in a row. Each one is told what the earlier ones found, and a mechanical gate
+decides whether the next one runs:
+
+| Stage | Jobs (S1's twelve) | Gate before the next stage |
+|---|---|---|
+| explore | an imaginer per lens, the matcher, the interpolator | none |
+| state | the formalizer, skipped when the target pins its own `statement:` | its semagram parses and names a new theorem; its definitions compile with no `sorry`, the statement elaborates after them, and every check is true |
+| prove | a prover per strategy, then repair rounds while none passes | the named theorem, read after the formalizer's definitions, proves exactly the pinned statement on the standard axioms |
+| judge | the critic, again while it gives no verdict | `drop` ends the cycle |
+| explain | the explainer and the librarian | the semagram pins the same statement and checks, and names the proved theorem |
+
+The gates never take an agent's file as it stands, because a cycle that counts as proved is a
+reward the agents can game. [`gate.py`](../semagram/gate.py) removes the comments, so Lean and
+the gate read the same text. It refuses anything that could change how Lean reads later lines or
+run code here: macros, notation, options, attributes, `#eval`, `IO`, and imports other than
+`Semagram`. Then Lean reads the statement right after the formalizer's definitions, before any
+prover text, and checks the prover's theorem against it by name. The reviewers' attacks on the
+gate are regression tests in `tests/test_cycle.py`. A deny-list can miss something, so nothing is
+shelved without review, and `verify-all` checks every shelved proof again on its own.
+
+A **repair round** is the arrow from "Lean judges" back to "Prove": each prover gets its own
+attempt back with what Lean said. The formalizer and the explainer get the same treatment when
+their semagram or statement is refused. `--repairs` sets the number of rounds for each. With
+`--escalate`, each round runs one model up, Haiku to Sonnet to Opus, so the cheap model tries
+first and the big one only sees what it got wrong.
+
+```
+python -m semagram cycle cubes-from-triangles --dry-run       # the jobs and their models; runs nothing
+python -m semagram cycle "the sum of the first n cubes" --budget 5
+python -m semagram cycle --resume .semagram/cycles/C004 --budget 10
+python -m semagram cycle --resume .semagram/cycles/C004 --dry-run   # what a resume would run
+```
+
+`--budget` is in dollars at API prices, which on a subscription measures usage rather than a
+bill. The driver checks it before each stage, so a cycle may finish its current stage a little
+over budget. The files are the state. A rerun on the same folder skips every job that has
+answered, so a cycle stopped by a crash, Ctrl+C or its budget carries on where it stopped.
+
+The folder ends with three files for people. `report.md` gives the outcome, the pinned
+statement, each gate's verdict and the spend. `review.md` drafts the walkthrough steps: shelve
+it, retry it or resume it. `draft.sgm` and `<job>.proof.lean` hold what would be shelved. The
+outcome is one of `proved`, `unproved`, `unstated`, `dropped`, `unjudged` (the critic gave no
+verdict) and `budget`. Even `proved` puts nothing in the library. A reviewed step copies the
+proof into `lean/Semagram/`, and the semagram is marked proved only when `verify-all` passes.
+
 ## Cross-matching
 
 Every semagram has a **shape**: its edges with the names erased, as (kind of source,
@@ -130,10 +178,10 @@ Built (v0.1):
 - the viewer, the Mosaic workspace, the privacy guard, and CI;
 - the walkthrough window, which goes step by step with marks, skips and private notes.
 
+Built since: the cycle driver, which runs whole cycles unattended (above).
+
 Not built yet:
 
-- an automatic driver that runs whole cycles unattended;
-- Mathlib;
-- a scheduler.
-
-Walkthrough S1 asks which of these comes first.
+- choosing the next target by the directions' weights;
+- a scheduler that starts cycles by itself;
+- Mathlib.

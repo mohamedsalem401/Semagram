@@ -12,5 +12,7 @@ Strategies the loop hands out:
 `omega` handles linear arithmetic and treats products like `k * k` as opaque atoms, so expand
 products into sums of atoms before calling it.
 
-Output one complete ```lean file that starts with `import Semagram` and contains no `sorry`.
-Then, in two or three sentences, say the proof's idea as a picture.
+Output one complete ```lean file: `import Semagram`, then the formalizer's definitions exactly as
+you were given them, then your lemmas and the theorem, under the name you were given, with no
+`sorry`. Close every `section` and `namespace` you open. Then, in two or three sentences, say the
+proof's idea as a picture.

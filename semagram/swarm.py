@@ -25,11 +25,12 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import lean, sgm
+from . import gate, lean, sgm
 
 REPO = Path(__file__).resolve().parent.parent
 ROLES_DIR = REPO / "loop" / "roles"
 CYCLES_DIR = REPO / ".semagram" / "cycles"
+RECORDS_DIR = REPO / "cycles"  # the published cycle records, C<n>.md
 SEMAGRAMS_DIR = REPO / "semagrams"
 
 ROLES = (
@@ -149,8 +150,11 @@ def compose(job: Job, target: str, note: str = "") -> str:
 
 
 def next_cycle_dir() -> Path:
+    """The next free cycle number. The published records count too, so a fresh clone does not reuse C001."""
     CYCLES_DIR.mkdir(parents=True, exist_ok=True)
     nums = [int(m.group(1)) for p in CYCLES_DIR.iterdir() if (m := re.match(r"C(\d+)$", p.name))]
+    if RECORDS_DIR.is_dir():
+        nums += [int(m.group(1)) for p in RECORDS_DIR.iterdir() if (m := re.match(r"C(\d+)\.md$", p.name))]
     return CYCLES_DIR / f"C{(max(nums) + 1 if nums else 1):03d}"
 
 
@@ -194,8 +198,14 @@ def check_answer(text: str) -> dict:
             except sgm.ParseError as e:
                 out["sgm"].append({"ok": False, "problems": [str(p) for p in e.problems]})
         else:
+            # An agent's Lean is judged the way the gates judge it: comments removed, and nothing
+            # that could run code on this machine (`#eval`, `IO`) or trust what Lean did not check.
+            lines, why = gate.read_file(body)
+            if why := why or gate.scan("\n".join(lines)):
+                out["lean"].append({"ok": False, "status": "refused", "complete": False, "errors": [why]})
+                continue
             try:
-                r = lean.check(body)
+                r = lean.check("import Semagram\n" + "\n".join(lines))
                 out["lean"].append(
                     {
                         "ok": r.ok,
@@ -293,9 +303,17 @@ def run(d: Path, parallel: int = 3, timeout_s: float = 900) -> list[dict]:
 
 
 def report(p: dict, results: list[dict]) -> str:
+    lines = [f"# Cycle report: {p['target']}", "", *job_table(results), "", spend_line(results), ""]
+    lines += [
+        "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
+        "Nothing here is in the library until a reviewed step copies it there.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def job_table(results: list[dict]) -> list[str]:
+    """One row per job: its model, status, what Lean and the parser made of its blocks, and its spend."""
     lines = [
-        f"# Cycle report: {p['target']}",
-        "",
         "| job | model | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) "
         "| s | turns | $ |",
         "|---|---|---|---|---|---|---|---|",
@@ -311,14 +329,13 @@ def report(p: dict, results: list[dict]) -> str:
             f"| {r.get('seconds', '')} | {r.get('spend', {}).get('turns', '')} "
             f"| {r.get('spend', {}).get('cost_usd', '')} |"
         )
+    return lines
+
+
+def spend_line(results: list[dict]) -> str:
     spent = [r["spend"] for r in results if r.get("spend")]
-    lines += [
-        "",
+    return (
         f"Spend: {sum(s['cost_usd'] for s in spent):.2f} USD at API prices; "
         f"{sum(s['input_tokens'] for s in spent):,} input and "
-        f"{sum(s['output_tokens'] for s in spent):,} output tokens.",
-        "",
-        "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
-        "Nothing here is in the library until a reviewed step copies it there.",
-    ]
-    return "\n".join(lines) + "\n"
+        f"{sum(s['output_tokens'] for s in spent):,} output tokens."
+    )

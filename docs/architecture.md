@@ -26,6 +26,11 @@ flowchart LR
   cli --> sgm
   cli --> lean[lean.py]
   cli --> swarm[swarm.py]
+  cli --> cycle[cycle.py]
+  cycle --> swarm
+  cycle --> gate[gate.py]
+  swarm --> gate
+  gate --> lean
   cli --> privacy[privacy.py]
   swarm -->|read-only jobs| claude[(claude CLI)]
   swarm --> lean
@@ -80,7 +85,9 @@ way only, and there are no cycles.
 | `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
 | `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
 | `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, feed, sitemap, link check | `figure`, `leanscan`, `paths`, `sgm`, `typeset` |
-| `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
+| `swarm.py` | Plan a cycle's jobs, run them, check every answer | `gate`, `lean`, `sgm` |
+| `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, and check statements and proofs in a fixed frame | `lean`, `sgm` |
+| `cycle.py` | Drive a whole cycle: five swarms in a row, each gated by Lean; resume, budget, report and review | `gate`, `paths`, `sgm`, `swarm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
 | `__main__.py` | The CLI: one function per command | `sgm` at the top; the rest inside the command that needs it |
@@ -115,7 +122,7 @@ The window is split the same way:
 | `private/` | the server (private notes), the maintainer | **no** |
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
 | `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text) | no |
-| `.semagram/cycles/C<n>/` | `swarm.py`: prompts, answers, checks, report | no |
+| `.semagram/cycles/C<n>/` | `swarm.py` and `cycle.py`: prompts, answers, checks, results, report, review | no |
 | `lean/.lake/` | `lake build` | no |
 
 Drafts, published answers and Lean cache entries go to a temporary file first, which is then
@@ -150,8 +157,45 @@ renamed into place. A crash can leave an old file, but never half a file.
 - a digest of the library with shape overlaps.
 
 `swarm run` then runs each job as a read-only `claude -p` call. It extracts the ```` ```lean ````
-and ```` ```sgm ```` blocks from each answer and checks them with `lean.check` and `sgm.parse`.
+and ```` ```sgm ```` blocks from each answer and checks them with `sgm.parse`, and with
+`lean.check` once `gate.scan` has passed them.
 It writes a report. Nothing reaches the library until a reviewed step copies it there.
+
+### A cycle, unattended
+
+`cycle.start` writes `cycle.json` with the target and the options. `cycle.drive` then runs the
+stages in order: explore, state, prove, judge and explain. For each job it writes the prompt with
+a note of what the earlier stages found, runs it through `swarm.run_job`, and saves
+`<job>.result.json`. Between stages it reads the answers' blocks itself:
+
+- the formalizer's definitions, statement and checks go through `gate.statement_gate`;
+- each prover's file goes through `gate.proof_gate`;
+- the critic's first line gives the verdict.
+
+Both gates put the agent's text, comments removed, into a fixed frame. Lean reads the statement
+as `SemagramGate.pinned` right after the formalizer's definitions and runs the checks there, before
+any prover text. The prover's text follows inside a section only the gate can close. Then
+`theorem SemagramGate.proof : SemagramGate.pinned := @<name>` and `#print axioms` decide. Canary
+lines that must fail, or must name `Classical.choice`, show that Lean answered the frame's own
+lines. `gate.scan` refuses, before Lean runs, what could change how those lines are read or run
+code here: macros, notation, options, attributes, `#eval`, `IO` and imports other than
+`Semagram`.
+
+The scanner is a deny-list, and that is the gate's weak point. The frame holds only while the
+scanner refuses everything that could reach it, so a single word it misses could let a false
+statement through. Two things stand behind it:
+
+- nothing is shelved without the maintainer's review;
+- `verify-all` checks every shelved proof again in the library, where no agent text sits beside
+  the statement.
+
+A stronger gate would share no file between the frame and an agent. It would elaborate the
+statement in a file of its own. Then a separate Lean process would import the prover's compiled
+file, replay its declarations through the kernel, and compare the theorem's type with the
+statement elaborated before.
+
+A saved result is never run again, which is what makes `--resume` work. At the end it writes
+`report.md`, `review.md` (walkthrough steps) and the summary in `cycle.json`.
 
 ### The verify gate
 
@@ -165,6 +209,9 @@ after:
 
 - **Agents cannot write.** Swarm jobs get the `Read`, `Grep` and `Glob` tools only. The loop
   does the checking.
+- **Agents' Lean is untrusted.** Lean compiles an agent's text only after `gate.scan` has passed
+  it, so the text cannot run code on this machine. A gate never takes an agent's word, or its
+  file's own lines, for what was proved.
 - **The server listens on 127.0.0.1 only** and accepts writes only from its own pages:
   - the `Host` must be the server's own;
   - an `Origin`, when sent, must be the server's own;

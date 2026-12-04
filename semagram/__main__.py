@@ -45,6 +45,13 @@ Commands:
                             M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
   swarm run <cycle-dir> [--parallel N]
                             run a planned cycle with Claude Code and check every answer with Lean
+  cycle <target> [--lenses L,..] [--strategies S,..] [--model M] [--repairs N] [--escalate]
+        [--budget USD] [--parallel N] [--note TEXT] [--dry-run]
+                            run a whole cycle unattended: explore, state, prove (with repair rounds
+                            fed Lean's errors), judge, explain, with Lean gating each stage; writes
+                            .semagram/cycles/C<n>/ with report.md and review.md (walkthrough steps)
+  cycle --resume <cycle-dir> [--budget USD]
+                            carry on a stopped cycle; jobs that answered are not run again
   serve [--port N]          the local server: gallery, walkthroughs, answers
   window [--shot FILE]      the desktop window (Electron, in app/): walkthroughs step by step
   walkthroughs check        check every walkthrough's format
@@ -63,6 +70,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -295,6 +303,97 @@ def cmd_swarm(args: list[str]) -> int:
         return 0 if all(r["status"] == "ok" for r in results) else 1
     print(f"unknown: swarm {sub}")
     return 2
+
+
+CYCLE_USAGE = (
+    "usage: python -m semagram cycle <target> [--budget USD] [--lenses a,b] [--strategies a,b] "
+    "[--model M] [--repairs N] [--parallel N] [--note TEXT] [--escalate] [--dry-run]\n"
+    "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--dry-run]"
+)
+
+
+def cmd_cycle(args: list[str]) -> int:
+    from . import cycle
+
+    takes_value = (
+        "--budget",
+        "--resume",
+        "--lenses",
+        "--strategies",
+        "--model",
+        "--repairs",
+        "--parallel",
+        "--note",
+    )
+    values: dict[str, str] = {}
+    rest: list[str] = []
+    switches: set[str] = set()
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in takes_value:
+            # A note is free text and may start with dashes; any other value may not.
+            if i + 1 >= len(args) or (a != "--note" and args[i + 1].startswith("--")):
+                print(f"{a} needs a value\n{CYCLE_USAGE}")
+                return 2
+            values[a], i = args[i + 1], i + 2
+            continue
+        if a in ("--escalate", "--dry-run"):
+            switches.add(a)
+        elif a.startswith("--"):
+            print(f"unknown option {a}\n{CYCLE_USAGE}")
+            return 2
+        else:
+            rest.append(a)
+        i += 1
+    try:
+        budget = float(values["--budget"]) if "--budget" in values else None
+        repairs = int(values.get("--repairs", "1"))
+        parallel = int(values.get("--parallel", "4"))
+    except ValueError as e:
+        print(f"{e}\n{CYCLE_USAGE}")
+        return 2
+    if budget is not None and not (math.isfinite(budget) and budget >= 0):
+        print(f"--budget must be a number of dollars, 0 or more (0: no limit)\n{CYCLE_USAGE}")
+        return 2
+    if repairs < 0 or parallel < 1:
+        print(f"--repairs must be 0 or more, and --parallel 1 or more\n{CYCLE_USAGE}")
+        return 2
+    dry = "--dry-run" in switches
+    if "--resume" in values:
+        extra = sorted(set(values) - {"--resume", "--budget"}) + sorted(switches - {"--dry-run"}) + rest
+        if extra:
+            print(f"--resume takes only --budget and --dry-run, not {extra[0]}\n{CYCLE_USAGE}")
+            return 2
+        d = Path(values["--resume"])
+        if not d.is_absolute():  # from where it was typed, or else from the repository
+            d = d.resolve() if (d / "cycle.json").exists() else REPO / d
+        if not (d / "cycle.json").exists():
+            print(f"{d}: not a cycle folder (no cycle.json)")
+            return 2
+        if dry:
+            print(cycle.describe_resume(d, budget))
+            return 0
+        summary = cycle.resume(d, budget_usd=budget)
+    else:
+        if len(rest) != 1:
+            print(CYCLE_USAGE)
+            return 2
+        opts = cycle.Options(repairs=repairs, parallel=parallel, escalate="--escalate" in switches)
+        for flag, attr in (("--lenses", "lenses"), ("--strategies", "strategies")):
+            if flag in values:
+                setattr(opts, attr, [x.strip() for x in values[flag].split(",") if x.strip()])
+        opts.model = values.get("--model", opts.model)
+        opts.budget_usd = budget or 0.0
+        opts.note = values.get("--note", "")
+        if dry:
+            print(cycle.describe(rest[0], opts))
+            return 0
+        d = cycle.start(rest[0], opts)
+        print(f"{d.relative_to(REPO).as_posix()}: running; Ctrl+C stops it, --resume carries on", flush=True)
+        summary = cycle.drive(d)
+    print((d / "report.md").read_text(encoding="utf-8"))
+    return 0 if summary["outcome"] == "proved" else 1
 
 
 def cmd_atlas(args: list[str]) -> int:
@@ -722,6 +821,7 @@ COMMANDS = {
     "isabelle": cmd_isabelle,
     "history": cmd_history,
     "swarm": cmd_swarm,
+    "cycle": cmd_cycle,
     "serve": cmd_serve,
     "workspace": cmd_workspace,
     "privacy-scan": cmd_privacy_scan,
