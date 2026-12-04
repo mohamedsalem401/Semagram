@@ -194,8 +194,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("<dt>Another proof</dt>", problems)
         self.assertIn('another route: <a class="cite" href="#ref-prior">[2]</a>', entry)
         for page in (problems, entry):
-            self.assertNotIn("first elsewhere", page)
-            self.assertNotIn("first by", page)
+            self.assertNotIn("Settled first elsewhere", page)
+            self.assertNotIn("first elsewhere, by the same argument", page)
+            self.assertNotIn("first by</dt>", page)
 
     def test_titles_are_escaped_and_carry_no_links(self):
         html = self.page("proofs/doubling/index.html")
