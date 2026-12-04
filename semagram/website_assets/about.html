@@ -1,0 +1,78 @@
+<header class="paper-head">
+  <p class="kicker"><span class="level">About</span></p>
+  <h1>How these pages are made, and what “checked” means</h1>
+  <p class="dek">Semagram is a library of mathematical ideas, each written so that a person can follow it and a
+  machine can check it. An AI-assisted loop does most of the work. Lean decides what is true, and a person
+  reviews the direction.</p>
+</header>
+
+<section>
+<h2>A page is a semagram</h2>
+<p>Each entry starts as a <em>semagram</em>: one idea written as a small graph in plain text. Its nodes are
+the objects and pictures the idea uses. Its edges are the moves between them, and its steps are the
+explanation, in order. The page you read is drawn from that text. You can download the text from any page.
+It is meant to be easy for a person to read and for a language model to read and write.</p>
+<p>The name comes from Ted Chiang’s <em>Story of Your Life</em>. There a semagram is one written unit of a
+language whose writers draw a whole thought at once. That is the aim of each entry: one idea, seen whole.</p>
+</section>
+
+<section>
+<h2>What “Checked by Lean” means</h2>
+<p><a class="ext" href="https://lean-lang.org/">Lean 4</a> is a programming language and proof assistant: it
+accepts a proof only if every step follows from the rules. Semagram uses core Lean only, with no other
+library. For a page marked <em>Checked by Lean</em>, three things are checked every time the library
+changes:</p>
+<ol>
+  <li><strong>The proof proves exactly the pinned statement.</strong> Each page carries its claim as a Lean
+  statement. Lean must accept the proof as a proof of that text, so a proof of something nearby does not count.</li>
+  <li><strong>It uses Lean’s standard axioms only.</strong> No <code>sorry</code>, no new axioms, and no way of
+  asking Lean to trust a computation it has not checked.</li>
+  <li><strong>The checks tie the definitions to the words.</strong> A definition could quietly mean something
+  other than the sentence above it. So each page also has checks: small computations that compare the
+  library’s definitions with a direct reading of the claim, and that Lean must evaluate to <code>true</code>.</li>
+</ol>
+<table>
+  <thead><tr><th>Seal</th><th>Means</th></tr></thead>
+  <tbody>
+    <tr><td><span class="seal checked">✓ Checked by Lean</span></td><td>All three checks pass.</td></tr>
+    <tr><td><span class="seal checked">✓ Checked by Lean · explanation reviewed</span></td><td>They pass, and a person has reviewed the explanation.</td></tr>
+    <tr><td><span class="seal stated">Stated in Lean, not yet proved</span></td><td>The statement compiles, but there is no proof yet.</td></tr>
+    <tr><td><span class="seal tested">Tested on numbers, not proved</span></td><td>The claim holds on every case tried, and that is all.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2>What it does not mean</h2>
+<p>Lean checks the proof against the statement. Whether the statement says what the sentence says is a
+judgement. The checks help with it, and the page shows both side by side so that you can judge it too.</p>
+<p>A checked result is not necessarily new. Semagram calls a result new only after looking for it in the
+literature, in Lean’s libraries and in other projects that prove things with AI. Each page names who proved it
+first when someone did. Several results here were proved independently, and the page says so.</p>
+</section>
+
+<section>
+<h2>Who makes it</h2>
+<p>A loop of AI agents proposes pictures, matches between fields, formulas and proofs. Each agent can read but
+not write, so the loop checks every answer itself, and only what Lean accepts is kept. A person reviews the
+direction through short walkthroughs and does not edit the proofs. All of it, including those reviews, is
+public in <a class="ext" href="{{repo}}">the repository</a>.</p>
+</section>
+
+<section>
+<h2>Check it yourself</h2>
+<p>Every checked page links to its Lean proofs and offers a small <code>.lean</code> file that re-checks its
+claim. To check the whole library:</p>
+<pre class="shell"><code>git clone {{repo}}.git
+cd Semagram
+python -m semagram lean build
+python -m semagram verify-all</code></pre>
+</section>
+
+<section>
+<h2>Reuse</h2>
+<p>The text, the semagrams and the Lean library are under the MIT licence. Sequences quoted from the
+<a class="ext" href="https://oeis.org/">OEIS</a> keep their own licence (CC BY-SA 4.0). Each page has a
+BibTeX entry. The <a href="../proofs/">library</a> lists every entry, and
+<a href="../llms.txt">llms.txt</a> lists them for language models.</p>
+</section>

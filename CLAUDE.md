@@ -50,6 +50,7 @@ python -m semagram verify-all
 python -m semagram privacy-scan --all
 python -m semagram walkthroughs check  # every S<n>.md parses
 python -m semagram docs-check          # every relative link in the Markdown resolves
+python -m semagram site --check        # the public site builds, and every link in it resolves
 python -m semagram lean escapes        # no trust escapes in lean/Semagram/
 ruff check . && ruff format --check .
 node --test "semagram/web/*.test.mjs"

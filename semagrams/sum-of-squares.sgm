@@ -1,6 +1,8 @@
 semagram sum-of-squares
 title: Six pyramids of squares count out a box
 claim: 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1) / 6.
+summary: 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1)/6. Stack each square as a layer of cubes to make a pyramid: six such pyramids count out an n by (n + 1) by (2n + 1) box. Known since antiquity, and checked here in Lean three ways.
+insight: Growing from size k to k + 1 adds a layer of (k + 1)^2 cubes under each of the six pyramids, and that is exactly how much the box grows.
 fields: arithmetic, geometry
 tags: visual, algebraic
 status: proved

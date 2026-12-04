@@ -1,6 +1,8 @@
 semagram gauss-sum
 title: Two staircases make a rectangle
 claim: 1 + 2 + ... + n = n(n + 1) / 2, because two copies of the sum fill an n by (n + 1) rectangle.
+summary: The sum 1 + 2 + ... + n is n(n + 1)/2. Draw the sum as a staircase of dots, add a second staircase turned upside down, and the two fill an n by (n + 1) rectangle. It is one of the first formulas people learn to prove, and the picture explains it at a glance.
+insight: Pair the k-th column of one staircase with the (n + 1 - k)-th column of the other: every pair has n + 1 dots.
 fields: arithmetic, geometry, combinatorics
 tags: visual, combinatorial
 status: proved

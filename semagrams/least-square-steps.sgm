@@ -1,6 +1,8 @@
 semagram least-square-steps
 title: The least square a multiple of p away: one line per residue class
 claim: For every p >= 1, if a(n) is the smallest positive m with n^2 + pm a square, then a(n + 2p) + a(n) = 2 a(n + p) for every n >= 1: sliding n by p keeps the least step and adds twice the step.
+summary: Replace 7 by any p >= 1 in OEIS A173644: a(n) is the smallest positive m with n^2 + pm a square. The same straight-line pattern holds for every p, prime or not: a(n + 2p) + a(n) = 2 a(n + p). The entry states only p = 7; the swarm found and proved the general form in cycle C003.
+insight: Slide n by p. The least step d that worked for n still works for n + p, because the gap grows by a multiple of p, and no smaller step can start working, because it would have worked for n too. So each slide adds the same 2d.
 fields: number theory
 tags: algebraic, computational
 status: proved
@@ -34,6 +36,8 @@ step seven : With p = 7 this settles the conjecture in OEIS A173644.
 match a173644 proves : the case p = 7
 match odd-squares same-shape : the gap between squares, (n + d)^2 - n^2 = d (2n + d)
 match invariant same-shape : the least step is what sliding by p keeps
+
+ref oeis : OEIS A173644, the case p = 7. https://oeis.org/A173644
 
 check recurrence-by-search : (List.range 8).all fun q => (fun (a : Nat → Nat) => (List.range 12).all fun i => a (i + 1 + 2 * (q + 1)) + a (i + 1) == 2 * a (i + 1 + (q + 1))) (fun n => ((List.range 200).find? (fun m => 0 < m && (List.range (n + (q + 1) * m + 1)).any fun k => k * k == n * n + (q + 1) * m)).getD 0)
 check seven-is-a173644 : (List.range 30).all fun n => ((List.range 200).find? (fun m => 0 < m && (List.range (n + 7 * m + 1)).any fun k => k * k == n * n + 7 * m)) == some (Semagram.Oeis.closed n)

@@ -68,6 +68,28 @@ class ParseTests(unittest.TestCase):
             sgm.parse(GOOD.replace("status: idea", "status: idea\ntags: pretty"))
         self.assertIn("tag `pretty`", str(cm.exception))
 
+    def test_summary_insight_and_refs_round_trip(self):
+        text = (
+            GOOD.replace("status: idea", "status: idea\nsummary: what it says\ninsight: the one move")
+            + "ref oeis : OEIS A000001 https://oeis.org/A000001\n"
+        )
+        s = sgm.parse(text)
+        self.assertEqual(s.headers["summary"], "what it says")
+        self.assertEqual(s.headers["insight"], "the one move")
+        self.assertEqual(
+            [(r.key, r.text) for r in s.refs], [("oeis", "OEIS A000001 https://oeis.org/A000001")]
+        )
+        again = sgm.parse(sgm.dump(s))
+        self.assertEqual([(r.key, r.text) for r in again.refs], [(r.key, r.text) for r in s.refs])
+        self.assertEqual(again.headers["summary"], "what it says")
+
+    def test_refs_need_a_key_and_unique_keys(self):
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(GOOD + "ref a : one\nref a : two\nref Bad Key : three\n")
+        text = str(cm.exception)
+        self.assertIn("reference `a` is given twice", text)
+        self.assertIn("a reference is `ref <key>", text)
+
 
 PROVED_HEAD = """\
 semagram tiny

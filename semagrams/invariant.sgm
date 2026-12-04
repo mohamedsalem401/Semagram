@@ -1,6 +1,8 @@
 semagram invariant
 title: What no move can change
 claim: If every move keeps a property, the property still holds after any number of moves.
+summary: If a move can never change some property, then no sequence of moves can, so a position where the property fails can never be reached. In the example, every position reached from (3, 4) has an odd sum, so (5, 5) is never reached.
+insight: Find something that every move keeps. It holds at the start, so it holds everywhere you can get to.
 fields: logic, combinatorics
 tags: logical, combinatorial
 status: proved

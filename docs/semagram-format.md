@@ -52,6 +52,7 @@ may contain colons, formulas and any punctuation.
 | step | `step <node>[,<node>...] : <text>` | the explanation, in order; each names the nodes it uses |
 | match | `match <semagram-id> <relation> : <why>` | a link to another semagram; the target must exist in the library |
 | check | `check <id> : <Lean expression of type Bool>` | must evaluate to `true`; ties a definition to the claim's words |
+| ref | `ref <key> : <citation>` | one reference for the page's reference list; a URL in the citation becomes its link |
 
 ### Headers
 
@@ -59,6 +60,8 @@ may contain colons, formulas and any punctuation.
 |---|---|---|
 | `title` | yes | a short name a person would say |
 | `claim` | yes | the statement, in one sentence of plain words |
+| `summary` | no | the abstract on its page: what it says and why it is interesting, in two or three sentences for a reader with no Lean |
+| `insight` | no | the key idea: the one move that makes the proof work |
 | `status` | yes | `idea`, `tested`, `stated`, `proved` or `explained` (see [loop.md](loop.md)) |
 | `fields` | no | comma-separated: `arithmetic, geometry, probability, ...` |
 | `tags` | no | the kind of thinking, from a fixed list: `visual`, `algebraic`, `combinatorial`, `analytic`, `logical`, `computational`. The tool atlas uses them to ask which kinds travel between fields |
@@ -94,6 +97,7 @@ may contain colons, formulas and any punctuation.
 - a statement or a check could escape the single Lean term it is pasted into: it contains `#`,
   `:=`, a command word such as `def` or `run_cmd`, a trust escape, `IO`, or brackets that do not
   balance;
+- two `ref` lines share a key;
 - a `match` points to a semagram that does not exist, two files share an id, or a file name
   differs from its id.
 

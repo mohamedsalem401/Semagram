@@ -1,6 +1,8 @@
 semagram case-analysis
 title: Split, and win on both sides
 claim: If r follows when p holds and also when p fails, then r holds.
+summary: The oldest move in proof: split into cases and handle each one. If a claim follows when a condition holds, and also when it fails, then the claim holds. For example, n(n + 1) is always even, because one of n and n + 1 is.
+insight: Ask a yes-or-no question that every case answers. Each answer gives you something extra to work with, and between them they cover everything.
 fields: logic, number-theory
 tags: logical
 status: proved

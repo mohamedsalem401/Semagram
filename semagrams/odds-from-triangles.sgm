@@ -1,6 +1,8 @@
 semagram odds-from-triangles
 title: A square is two triangles sharing a diagonal
 claim: (1 + 3 + ... + (2n - 1)) + n = 2 * (1 + 2 + ... + n), so the odd-squares fact follows from Gauss.
+summary: Cut an n by n square of dots along its diagonal, and let both halves keep the diagonal: each half is the staircase 1 + 2 + ... + n. So the odd-squares fact follows from Gauss's sum. It is a second proof, through a different picture.
+insight: Two staircases make the square with its diagonal counted twice: n^2 + n = 2 (1 + 2 + ... + n).
 fields: arithmetic, geometry
 tags: visual, algebraic
 status: proved

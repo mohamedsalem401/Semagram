@@ -36,6 +36,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [docs/lean.md](docs/lean.md) | The Lean wrapper (check, axioms, verify, cache) and the library's house style |
 | [docs/library.md](docs/library.md) | How the library climbs: facts, tools, methods, theories |
 | [docs/architecture.md](docs/architecture.md) | How the code fits together: modules, files on disk, flows, boundaries |
+| [docs/site.md](docs/site.md) | The public site: each semagram as a page that reads like a short paper |
 | [docs/clean-code.md](docs/clean-code.md) | How to write code here, and the review checklist |
 | [semagrams/](semagrams/README.md) | The semagrams, drawn |
 | [lean/](lean/Semagram) | The Lean library (core Lean 4, no Mathlib yet) |
@@ -61,6 +62,7 @@ python -m semagram verify-all                  # ask Lean to verify every proved
 python -m semagram match cubes-from-triangles  # cross-match candidates by shape
 python -m semagram guess 1 9 36 100 225 441 784 --offset 1   # interpolate: sums of cubes
 python -m semagram serve                       # the viewer on http://127.0.0.1:47940/
+python -m semagram site                        # the public site, as static HTML in site/
 python -m unittest discover -s tests -t .      # the tests
 ```
 

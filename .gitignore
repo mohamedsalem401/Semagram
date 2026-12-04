@@ -4,6 +4,9 @@ private/
 # The loop's working state: caches and in-progress cycles
 .semagram/
 
+# The public site, built by `python -m semagram site`
+site/
+
 # Lean build output and scratch files
 lean/.lake/
 lean/.scratch/

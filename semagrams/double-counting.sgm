@@ -1,6 +1,8 @@
 semagram double-counting
 title: Count a table by rows, then by columns
 claim: Adding up the entries of a table row by row gives the same total as adding it column by column.
+summary: Count the entries of a table by rows, then by columns, and the totals agree. It sounds obvious, yet it turns one picture into an equation between two formulas, and many classic identities come from it.
+insight: Both ways of counting touch every entry exactly once, so they must give the same number.
 fields: combinatorics, arithmetic
 tags: combinatorial, visual
 status: proved

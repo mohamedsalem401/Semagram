@@ -1,6 +1,8 @@
 semagram counterexample
 title: One failure refutes "always"
 claim: If P fails for one x, then "P holds for every x" is false.
+summary: However many cases agree, one failure refutes a claim about every case. Euler's polynomial n^2 + n + 41 gives a prime for every n from 0 to 39, and fails at n = 40, where it gives 41 * 41.
+insight: 'For every' needs a proof, but 'not for every' needs only one witness, and a computer can search for it.
 fields: logic, number-theory
 tags: logical, computational
 status: proved

@@ -60,6 +60,8 @@ STATUSES = (
 HEADERS = (
     "title",
     "claim",
+    "summary",
+    "insight",
     "fields",
     "tags",
     "status",
@@ -126,6 +128,15 @@ class Check:
 
 
 @dataclass
+class Ref:
+    """One reference: a paper, an entry, a pull request. A URL in the text is its link."""
+
+    key: str
+    text: str
+    line: int
+
+
+@dataclass
 class Semagram:
     id: str
     headers: dict[str, str] = field(default_factory=dict)
@@ -134,6 +145,7 @@ class Semagram:
     steps: list[Step] = field(default_factory=list)
     matches: list[Match] = field(default_factory=list)
     checks: list[Check] = field(default_factory=list)
+    refs: list[Ref] = field(default_factory=list)
     path: str | None = None
 
     @property
@@ -167,6 +179,10 @@ class Semagram:
     def tags(self) -> list[str]:
         raw = self.headers.get("tags", "")
         return [t.strip() for t in raw.split(",") if t.strip()]
+
+    @property
+    def level(self) -> str:
+        return self.headers.get("level", "")
 
     def node(self, node_id: str) -> Node | None:
         return next((n for n in self.nodes if n.id == node_id), None)
@@ -275,6 +291,14 @@ def parse(text: str, path: str = "<text>") -> Semagram:
             sg.checks.append(Check(head, prose, i))
             continue
 
+        if word == "ref":
+            head, prose = _split_prose(rest)
+            if not ID_RE.match(head) or not prose:
+                bad(i, "a reference is `ref <key> : <citation, with its URL if it has one>`")
+                continue
+            sg.refs.append(Ref(head, prose, i))
+            continue
+
         if word == "match":
             head, prose = _split_prose(rest)
             parts = head.split()
@@ -287,7 +311,7 @@ def parse(text: str, path: str = "<text>") -> Semagram:
         bad(
             i,
             "cannot read this line; it should start with a header (`title:` ...), "
-            "`node`, `edge`, `step`, `match` or `check`",
+            "`node`, `edge`, `step`, `match`, `ref` or `check`",
         )
 
     if sg is None:
@@ -334,6 +358,10 @@ def validate(sg: Semagram) -> list[Problem]:
     for c in sg.checks:
         if names.count(c.name) > 1:
             out.append(Problem(path, c.line, f"check `{c.name}` is defined twice"))
+    keys = [r.key for r in sg.refs]
+    for r in sg.refs:
+        if keys.count(r.key) > 1:
+            out.append(Problem(path, r.line, f"reference `{r.key}` is given twice"))
     if not sg.nodes:
         out.append(Problem(path, 0, "a semagram needs at least one node"))
 
@@ -428,6 +456,9 @@ def dump(sg: Semagram) -> str:
     if sg.matches:
         lines.append("")
         lines += [f"match {m.target} {m.relation} : {m.why}" for m in sg.matches]
+    if sg.refs:
+        lines.append("")
+        lines += [f"ref {r.key} : {r.text}" for r in sg.refs]
     if sg.checks:
         lines.append("")
         lines += [f"check {c.name} : {c.expr}" for c in sg.checks]

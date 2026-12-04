@@ -1,6 +1,8 @@
 semagram a248982
 title: Averages that are Fibonacci numbers, from 1: the conjectures in OEIS A248982
 claim: Take distinct positive numbers, each the least not used before that keeps the average of the terms so far a Fibonacci number. Then a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for every n > 17, and a(2n + 1) = F(n + 3) for every n > 4. The even terms are a(2n) = F(n + 2) + 2n F(n + 1) for n >= 5, and F(n + 2) + 2n F(n + 1) is never a Fibonacci number for n >= 1 (Fried's Conjecture 2).
+summary: Build a sequence of positive numbers by always taking the least unused one that keeps the running average a Fibonacci number. Its two conjectures, a recurrence and a formula for the odd terms, follow from one lemma, and so does Sela Fried's Conjecture 2 from 2024: F(n + 2) + 2n F(n + 1) is never a Fibonacci number. lefttosolve.com proved both conjectures a week earlier; this proof is independent and uses core Lean only.
+insight: Each new term either keeps the average or lifts it to the next Fibonacci number, and the choice is forced as long as no lifting term is itself a Fibonacci number. One lemma rules that out: F(n + 2) + c F(n + 1) is never a Fibonacci number when 2 <= c < F(n + 2).
 fields: number theory, combinatorics
 tags: algebraic, computational
 status: proved
@@ -31,6 +33,11 @@ step claim : So the closed forms hold from the tenth term, and the recurrence fo
 
 match a249265 same-shape : the same sequence started from 0; one lemma settles both
 match a245621 same-shape : the same greedy averages with cubes, where the matching question is a curve of genus one
+
+ref oeis : OEIS A248982, averages that are Fibonacci numbers, from 1. https://oeis.org/A248982
+ref fried : Sela Fried, the closed form and Conjecture 2, arXiv:2410.07237 (2024).
+ref le : Duc Hieu Le, a claimed proof, later withdrawn, arXiv:2509.26138 (2025).
+ref oma : lefttosolve.com, open-math-agents pull request 37033 (oeis-a248982), merged 28 Nov 2026. https://github.com/lefttosolve2/open-math-agents/pull/37033
 
 check the-entrys-terms : (List.range 21).map (fun k => Semagram.Greedy.A248982.form (k + 1)) == [1, 3, 2, 6, 13, 5, 26, 8, 53, 93, 21, 177, 34, 328, 55, 599, 89, 1079, 144, 1924, 233]
 check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 1000).find? fun x => 0 < x && !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 20).any fun i => Semagram.Greedy.fib i == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A248982.form (k + 1)

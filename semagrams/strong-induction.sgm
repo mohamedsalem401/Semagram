@@ -1,6 +1,8 @@
 semagram strong-induction
 title: Lean on everything smaller
 claim: If P holds for a number whenever it holds for every smaller number, then P holds for every natural number.
+summary: To prove a statement for n, you may assume it for every smaller number, not only for n - 1. With it, every number above 1 has a prime factor: a number that is not prime splits into smaller factors, and those already have one.
+insight: Each case may lean on all the cases below it. There is no separate base case: at 0 there is nothing below, so the rule has to handle it alone.
 fields: logic, number-theory
 tags: logical
 status: proved

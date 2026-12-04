@@ -1,6 +1,8 @@
 semagram induction
 title: Dominoes: true at the start and passed along, so true everywhere
 claim: If P holds for 0, and P for n always gives P for n + 1, then P holds for every natural number.
+summary: If a statement holds for 0, and holding for n always makes it hold for n + 1, then it holds for every natural number. It is a row of dominoes: the first falls, each one knocks over the next, so they all fall. The Lean proofs of Gauss's sum and of the odd squares are inductions.
+insight: You never check infinitely many cases. You check one, and one rule that carries the truth from each case to the next.
 fields: logic, arithmetic, combinatorics
 tags: logical
 status: proved

@@ -1,6 +1,8 @@
 semagram odd-squares
 title: Odd numbers build squares
 claim: 1 + 3 + 5 + ... + (2n - 1) = n squared.
+summary: 1 + 3 + 5 + ... + (2n - 1) = n^2. Draw each odd number as an L of dots and wrap each L around the square you have so far. After n layers you have an n by n square.
+insight: Going from a k by k square to a (k + 1) by (k + 1) square adds 2k + 1 dots, which is the next odd number.
 fields: arithmetic, geometry
 tags: visual, combinatorial
 status: proved

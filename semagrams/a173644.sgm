@@ -1,6 +1,8 @@
 semagram a173644
 title: Squares seven apart: the conjecture in OEIS A173644
 claim: If a(n) is the smallest positive m with n^2 + 7m a square, then a(n) = 2 a(n - 7) - a(n - 14) for every n >= 15: each residue class of n mod 7 runs along a straight line.
+summary: For each n, a(n) is the smallest positive m that makes n^2 + 7m a perfect square. Since 2010 the OEIS entry has conjectured that the values for each residue class of n mod 7 lie on a straight line: a(n) = 2 a(n - 7) - a(n - 14). This page proves it, as lefttosolve.com had a week earlier, and a companion entry proves the same pattern for every modulus.
+insight: Complete the square. If n^2 + 7m = (n + d)^2, then 7m = d (2n + d), and the least d that works depends only on n mod 7. Moving n by 7 keeps that d and adds 2d to a(n), so the values climb in a straight line.
 fields: number theory
 tags: algebraic, computational
 status: proved
@@ -37,6 +39,9 @@ match odd-squares same-shape : the gap between squares again: (n + 1)^2 - n^2 = 
 match case-analysis proves : the step is found by checking the seven residues of n
 match counterexample same-shape : the definition says least: every smaller m is ruled out, not just one
 match least-square-steps instance-of : the case p = 7
+
+ref oeis : OEIS A173644, the least m > 0 with n^2 + 7m a square. https://oeis.org/A173644
+ref oma : lefttosolve.com, open-math-agents pull request 13520 (oeis-a173644), merged 28 Nov 2026. https://github.com/lefttosolve2/open-math-agents/pull/13520
 
 check the-entrys-terms : (List.range 40).map (fun i => Semagram.Oeis.closed (i + 1)) == [5, 3, 1, 12, 8, 4, 21, 15, 9, 3, 24, 16, 8, 35, 25, 15, 5, 36, 24, 12, 49, 35, 21, 7, 48, 32, 16, 63, 45, 27, 9, 60, 40, 20, 77, 55, 33, 11, 72, 48]
 check least-by-search : (List.range 120).all fun n => (List.range 300).find? (fun m => 0 < m && Nat.sqrt (n * n + 7 * m) * Nat.sqrt (n * n + 7 * m) == n * n + 7 * m) == some (Semagram.Oeis.closed n)

@@ -1,6 +1,8 @@
 semagram contraposition
 title: Turn the arrow around
 claim: To show that p gives q, it is enough to show that not q gives not p.
+summary: 'If p then q' says the same as 'if not q then not p'. Proving the second is often easier, because 'not q' can be a better place to start: 'n odd gives n * n odd' is easier to see than 'n * n even gives n even'.
+insight: Turn the arrow around, and start from the side that gives you more to work with.
 fields: logic, number-theory
 tags: logical
 status: proved
