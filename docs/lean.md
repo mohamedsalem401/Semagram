@@ -49,10 +49,12 @@ Every answer is therefore cached in `.semagram/cache/lean/`, under a hash of the
 library and the text. A repeated question costs nothing.
 
 The hash covers the library's sources, but Lean answers from its built `.olean` files. So an answer
-is cached only when the build is at least as new as every source (`build_is_current`), and only
-when it is Lean's verdict on the text (`CheckResult.answered`). An answer from a stale build, after
-a pull and before `lean build`, is not kept, and neither is an error from the operating system,
-such as a file Lean could not open. The next ask runs Lean again.
+is cached only when the build matches every source (`build_is_current`), and only when it is Lean's
+verdict on the text (`CheckResult.answered`). An answer from a stale build, after a pull and before
+`lean build`, is not kept, and neither is an error from the operating system, such as a file Lean
+could not open. The next ask runs Lean again. The build matches when each `.olean` is at least as
+new as its source; when it is not, Lake is asked (`lake build --no-build`), because a rebase or a
+checkout gives unchanged files new times, and Lake compares contents.
 
 The wall clock is still capped, at 300 s, so that a runaway tactic cannot hang the loop. A
 timeout is reported as `timeout`, never as a failed proof.

@@ -227,23 +227,52 @@ def cache_key(code: str, heartbeats: int, project: Path | None = None) -> str:
 
 
 def build_is_current(project: Path | None = None) -> bool:
-    """Every library file has an `.olean` at least as new as itself.
+    """The library's built `.olean` files match its sources.
 
     Lean answers from the built `.olean` files, not from the sources, while the cache key hashes
     the sources. So an answer from a stale build (after a pull, before `lean build`) must not be
     cached under the new sources' key, or it would be replayed after the build catches up.
+
+    The quick test is by time: every source has an `.olean` at least as new as itself. But a
+    rebase, a checkout or a restored CI cache gives unchanged files new times, and Lake, which
+    compares contents, then rightly builds nothing. So when the times disagree, Lake is asked
+    (`lake build --no-build` fails on anything out of date), and when it says the build is current,
+    the outputs are stamped with the time, so that the next ask is quick again.
     """
     project = _project(project)
+    older = _oleans_older_than_sources(project)
+    if not older:
+        return True
+    if not _lake_says_current(project):
+        return False
+    now = time.time()
+    for olean in older:
+        os.utime(olean, (now, now))
+    return True
+
+
+def _oleans_older_than_sources(project: Path) -> list[Path]:
     lib = library(project)
     build = project / ".lake" / "build" / "lib" / "lean"
-    sources = [project / f"{lib}.lean", *(project / lib).rglob("*.lean")]
-    for source in sources:
+    older = []
+    for source in [project / f"{lib}.lean", *(project / lib).rglob("*.lean")]:
         if not source.exists():
             continue
         olean = build / source.relative_to(project).with_suffix(".olean")
         if not olean.exists() or olean.stat().st_mtime < source.stat().st_mtime:
-            return False
-    return True
+            older.append(olean)
+    return older
+
+
+def _lake_says_current(project: Path) -> bool:
+    """Lake's own verdict, by content: `lake build --no-build` exits 0 only if nothing needs building."""
+    try:
+        proc = subprocess.run(
+            [find_tool("lake"), "build", "--no-build"], cwd=project, capture_output=True, timeout=300
+        )
+    except (LeanNotFoundError, OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
 
 
 def cache_get(key: str) -> dict | None:

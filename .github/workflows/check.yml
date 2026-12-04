@@ -79,6 +79,14 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # The core library's last green build. Lake compares contents, so it rebuilds only the files
+      # that changed since, and the whole library when the toolchain moves.
+      - name: The core library's earlier build
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/**/*.lean') }}
+          restore-keys: lean-build-
       - name: Build the core library, warnings fail the build
         working-directory: lean
         run: lake build --wfail
@@ -107,6 +115,12 @@ jobs:
           path: .semagram/cache/lean
           key: lean-answers-${{ github.sha }}
           restore-keys: lean-answers-
+      - name: The core library's earlier build
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/**/*.lean') }}
+          restore-keys: lean-build-
       - name: Build the core library, warnings fail the build
         working-directory: lean
         run: lake build --wfail

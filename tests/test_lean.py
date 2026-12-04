@@ -118,8 +118,10 @@ class PureTests(unittest.TestCase):
         import os
         import tempfile
         from pathlib import Path
+        from unittest import mock
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(lean, "_lake_says_current") as lake:
+            lake.return_value = False
             project = Path(tmp) / "lean"
             (project / "Semagram").mkdir(parents=True)
             source = project / "Semagram" / "A.lean"
@@ -130,9 +132,19 @@ class PureTests(unittest.TestCase):
             olean.write_bytes(b"")
             os.utime(source, (1_000_000, 1_000_000))
             os.utime(olean, (2_000_000, 2_000_000))
+            lake.reset_mock()
             self.assertTrue(lean.build_is_current(project))
+            lake.assert_not_called()  # the times agree, so Lake is not asked
             os.utime(source, (3_000_000, 3_000_000))  # edited, or pulled, after the build
             self.assertFalse(lean.build_is_current(project))
+            # A rebase gave the file a new time, not new content: Lake says the build is current,
+            # and the output is stamped, so the next ask needs no Lake.
+            lake.return_value = True
+            self.assertTrue(lean.build_is_current(project))
+            self.assertGreaterEqual(olean.stat().st_mtime, source.stat().st_mtime)
+            lake.reset_mock()
+            self.assertTrue(lean.build_is_current(project))
+            lake.assert_not_called()
 
     def test_escapes_ignore_comments(self):
         self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])
@@ -187,6 +199,10 @@ class LeanTests(unittest.TestCase):
         self.assertTrue(got["check", "odd-sum"].ok)
         self.assertEqual(got["check", "wrong"].detail, "evaluates to false")
         self.assertFalse(got["check", "not-bool"].ok)
+
+    def test_lake_says_a_fresh_build_is_current(self):
+        self.assertTrue(lean._lake_says_current(lean.LEAN_PROJECT))
+        self.assertTrue(lean.build_is_current())
 
     def test_answers_are_cached(self):
         code = "example : 3 * 3 = 9 := by decide\n"

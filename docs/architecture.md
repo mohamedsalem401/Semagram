@@ -286,7 +286,7 @@ it after:
 |---|---|
 | lint | `ruff check`, `ruff format --check`, every JavaScript file parses |
 | python (3.11 on Linux, 3.13 on Windows) | semagrams, walkthroughs, the gallery is current, links resolve, the site builds with no broken link, no private details, unit tests |
-| lean | `lake build --wfail` in `lean/`, no trust escapes, the unit tests with Lean |
-| verify | both packages built with `--wfail` (Mathlib from its cache), `verify-all` with Lean's earlier answers restored, the tests that need Mathlib |
+| lean | `lake build --wfail` in `lean/` (from the last green build, so only changed files rebuild), no trust escapes, the unit tests with Lean |
+| verify | both packages built with `--wfail` (Mathlib from its cache, the core library from its last green build), `verify-all` with Lean's earlier answers restored, the tests that need Mathlib |
 | web | `node --test` for the page and window helpers |
 | window | Electron opens on the first walkthrough under `xvfb` and saves a picture, kept as an artifact |
