@@ -118,6 +118,9 @@ That afternoon it went on to read other libraries of published proofs:
 - formal-conjectures' 9,077 Lean statements, 1,895 of them open research problems
   ([atlas/conjectures.md](atlas/conjectures.md)). lefttosolve.com has a whole proof or disproof
   of 194 statements still tagged open there; each needs a person to check the statement.
+- Isabelle's Archive of Formal Proofs, 322,743 theorems in 1,065 entries
+  ([atlas/afp.md](atlas/afp.md)). 18.6% of them replay a proof Sledgehammer found. Unlike
+  borrowing, how much a field leans on automation does not rank alike there and in Mathlib.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
 library has 235 theorems. Also built:

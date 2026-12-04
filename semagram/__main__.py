@@ -22,6 +22,8 @@ Commands:
                             Mathlib: writes atlas/agents.* (proofs read as text, never run)
   metamath [--corpus DIR]   what each proof in Metamath's set.mm uses, field by field: borrowing,
                             the most used results, what rests on choice: writes atlas/metamath.*
+  afp [--corpus DIR]        the proof methods of Isabelle's Archive of Formal Proofs, by topic,
+                            against Mathlib: writes atlas/afp.* (theories read as text, never run)
   conjectures [--corpus DIR]
                             formal-conjectures' open and solved problems by subject and source,
                             against lefttosolve.com's proofs: writes atlas/conjectures.*
@@ -375,6 +377,30 @@ def cmd_metamath(args: list[str]) -> int:
     return 0
 
 
+def cmd_afp(args: list[str]) -> int:
+    from . import afp
+
+    thys = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else afp.corpus()
+    meta = afp.metadata()
+    if not thys.is_dir():
+        print(f"no AFP release at {thys}: download {afp.SITE} (about 100 MB) and unpack it into")
+        print(f"  {thys.parent.parent}; for the entries' topics, clone {afp.METADATA} into")
+        print(f"  {meta.parent.parent} with only metadata/ checked out")
+        return 1
+    source = f"the AFP release {thys.parent.name}"
+    if meta.is_dir():
+        from . import agents
+
+        source += f", topics from {agents.describe(meta.parent.parent, 'the AFP metadata')}"
+    r = afp.write(thys, meta, source)
+    a = r["all"]
+    print(
+        f"afp: {r['theorems']:,} theorems in {r['entries']:,} entries; automation {a['automation']}% "
+        f"({a['automation_with_search']}% with search) -> atlas/afp.md"
+    )
+    return 0
+
+
 def cmd_conjectures(args: list[str]) -> int:
     from . import agents, conjectures
 
@@ -527,6 +553,7 @@ COMMANDS = {
     "agents": cmd_agents,
     "metamath": cmd_metamath,
     "conjectures": cmd_conjectures,
+    "afp": cmd_afp,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

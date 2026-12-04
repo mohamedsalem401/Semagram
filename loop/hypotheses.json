@@ -85,8 +85,17 @@
       "test": "Count tactics per theorem in lefttosolve.com's Lean proofs as the atlas counts them in Mathlib; supported if the computational and analytic share is at least 5 points higher, refuted if it is not higher.",
       "direction": "methods",
       "status": "supported",
-      "evidence": "The digest of lefttosolve's 38,411 proof files (1,591,498 theorems; atlas/agents.md): computational and analytic tactics are 32.8% of tactic uses there and 24.8% in Mathlib's 191,895 theorems, 8.0 points higher. Like for like it holds: the OEIS proofs 36.3% against Mathlib's NumberTheory 28.0%, and the AI total is above every Mathlib field (the highest, Basic, 31.9%). Counted with grind and lia tagged as computational, which the atlas had missed (grind is general automation, so its tag is a judgement call); without them the gap was 9.3 points. Weighting each file equally instead of each theorem does not change the verdict (see atlas/agents.md). The AI proofs use omega in 22.4% of theorems; Mathlib now uses lia and grind (0.8%, 2.1%) and almost no omega.",
+      "evidence": "The digest of lefttosolve's 38,411 proof files (1,591,498 theorems; atlas/agents.md): computational and analytic tactics are 32.8% of tactic uses there and 24.8% in Mathlib's 191,895 theorems, 8.0 points higher. Like for like it holds: the OEIS proofs 36.3% against Mathlib's NumberTheory 28.0%, and the AI total is above every Mathlib field (the highest, Basic, 31.9%). Counted with grind and lia tagged as computational, which the atlas had missed (grind is general automation, so its tag is a judgement call); without them the gap was 9.3 points. Weighting each file equally instead of each theorem does not change the verdict (see atlas/agents.md). The AI proofs use omega in 22.4% of theorems; Mathlib now uses lia and grind (0.8%, 2.1%) and almost no omega. Isabelle's AFP (322,743 theorems; atlas/afp.md), written by people with Sledgehammer at hand, puts 51.7% of method uses on computational and analytic methods by the same tags, but Isabelle's auto does more per call than Lean's simp, so that number does not compare with the two Lean ones.",
       "approved": "while away, 4 Dec 2026, before the count"
+    },
+    {
+      "id": "H10",
+      "claim": "How much a field's proofs lean on automation belongs to the field, as borrowing does: fields that lean on it in one library lean on it in every library.",
+      "test": "Rank fields by the computational and analytic share of tagged tactic or method uses in Mathlib, the AFP and the AI-written proofs (grouped by the AMS subjects of formal-conjectures); compare the rankings.",
+      "direction": "methods",
+      "status": "testing",
+      "evidence": "First test, Isabelle's AFP against Mathlib (atlas/afp.md): across 11 fields in both, the automation shares rank with Spearman -0.17, against 0.75 for borrowing between set.mm and Mathlib (atlas/metamath.md). The spreads are narrow (46.1% to 58.0% in the AFP, 20.6% to 28.7% in Mathlib), so a third library decides it: the AI-written proofs by subject.",
+      "approved": "while away, 4 Dec 2026, from the AFP digest"
     }
   ]
 }
