@@ -1,32 +1,47 @@
 semagram cubes-times-table
 title: The multiplication table, cut into L's
-claim: The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3.
-summary: Add up the n by n multiplication table in two ways. Row by row it gives (1 + ... + n)^2. Layer by layer, cutting the table into L-shaped layers, the k-th layer gives k^3. So the cubes add up to a square. This entry is tested on numbers, but not yet proved in Lean.
+claim: The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3, so the L's add up to the whole table.
+summary: Add up the n by n multiplication table in two ways. Row by row it gives (1 + ... + n)^2. Layer by layer, cutting the table into L-shaped layers, the k-th layer gives k^3. So the cubes add up to a square. Lean checks every part, the cut into L's included.
 insight: The k-th L-shaped layer of the table holds 2k (1 + ... + k) - k^2, and that is k^3.
 fields: arithmetic, geometry
 tags: visual, combinatorial
 importance: classical
-status: tested
+status: proved
 level: fact
-source: folklore; appears in many 19th-20th century recreational texts
-author: imaginer-geometry
+source: Nicomachus of Gerasa, about 100 AD, for the identity; the multiplication-table picture is a classic proof without words, probably from R. B. Nelsen, Proofs Without Words (1993), page not checked
+author: explainer
+lean: Semagram.Table.table_cut
+statement: (∀ n : Nat, Semagram.Table.table n = Semagram.Sums.sumTo n * Semagram.Sums.sumTo n) ∧ (∀ k : Nat, Semagram.Table.layer k k = k * k * k) ∧ (∀ k : Nat, Semagram.Table.layer k k + k * k = Semagram.Table.rowCol k) ∧ (∀ n k : Nat, k ≤ n → Semagram.Table.layer n k = Semagram.Table.layer k k) ∧ (∀ n : Nat, Semagram.Telescope.sumRange (fun k => Semagram.Table.layer n (k + 1)) n = Semagram.Table.table n)
+check table-is-grid-of-products : (List.range 12).all fun n => Semagram.Table.table n == ((List.range n).map fun i => ((List.range n).map fun j => (i + 1) * (j + 1)).sum).sum
+check sum-to-adds-1-to-n : (List.range 40).all fun n => Semagram.Sums.sumTo n == ((List.range n).map fun i => i + 1).sum
+check layer-is-the-l-cells : (List.range 10).all fun n => (List.range 12).all fun k => Semagram.Table.layer n k == ((List.range n).map fun i => ((List.range n).map fun j => if ((i + 1 == k) && (j + 1 ≤ k)) || ((j + 1 == k) && (i + 1 ≤ k)) then (i + 1) * (j + 1) else 0).sum).sum
+check row-col-is-row-plus-column : (List.range 15).all fun k => Semagram.Table.rowCol k == ((List.range k).map fun i => ((List.range k).map fun j => (if i + 1 == k then (i + 1) * (j + 1) else 0) + (if j + 1 == k then (i + 1) * (j + 1) else 0)).sum).sum
 
 node table picture : an n by n grid, cell (i, j) holding i * j
 node total quantity : row by row the grid sums to (1 + ... + n) * (1 + ... + n)
-node layer picture : the cells with max(i, j) = k, an L-shape
-node layer-sum quantity : 2 * k * (1 + ... + k) - k * k = k^2 (k + 1) - k^2 = k^3
+node layer picture : the cells whose larger coordinate is k, an L-shape; it is the same L in every table at least k wide
+node row-col quantity : row k plus column k of the k by k corner, each k * (1 + ... + k), with the corner k * k counted in both
+node layer-sum quantity : the L is row k plus column k minus the corner once, so 2 * k * (1 + ... + k) - k * k = k^2 (k + 1) - k^2 = k^3
+node partition picture : growing the table from k - 1 to k adds exactly the k-th L, so the L's for k = 1 to n fill the table
 node claim claim : 1^3 + ... + n^3 = (1 + ... + n)^2
 
 edge table -> total counts : factor each row sum as i * (1 + ... + n)
-edge table -> layer cut-into : the grid splits into L's, one for each k
-edge layer -> layer-sum counts : row k plus column k, minus the corner counted twice
-edge total -> claim proves : the two ways of counting the grid agree
-edge layer-sum -> claim proves : the L's sum to the cubes
+edge table -> layer cut-into : the grid splits into L's, one for each k from 1 to n
+edge layer -> row-col counts : the L is row k and column k of the corner, with the corner cell counted twice; no max is tested
+edge row-col -> layer-sum measures : subtract the corner once and use 2 (1 + ... + k) = k (k + 1)
+edge layer -> partition grows-to : each new row and column of the table is the next L, and the earlier L's do not change
+edge total -> claim proves : the table sums to (1 + ... + n)^2
+edge layer-sum -> claim proves : the k-th L is k^3
+edge partition -> claim proves : the L's cover the table exactly once, so the cubes add up to the table
 
 step table : Write the multiplication table up to n.
-step total : Add it row by row: you get (1 + ... + n)^2.
-step layer,layer-sum : Add it L by L: the k-th L gives k^3.
-step claim : Both totals count the same grid.
+step total : Add it row by row. Row i sums to i * (1 + ... + n), so the table is (1 + ... + n)^2.
+step layer,row-col : Cut out the k-th L. Read it as row k plus column k of the k by k corner, with the corner counted twice.
+step layer-sum : Take the corner away once and use Gauss: the L is k^2 (k + 1) - k^2 = k^3.
+step partition : A bigger table adds only new L's, and the k-th L never changes. So the L's for k = 1 to n add up to the whole table.
+step claim : Both ways of adding the same grid agree: 1^3 + ... + n^3 = (1 + ... + n)^2.
 
-match gauss-sum uses : 2 (1 + ... + k) = k (k + 1) makes the L sum a cube
-match cubes-from-triangles same-shape : the same L-layers, but holding numbers instead of area
+match gauss-sum uses : 2 (1 + ... + k) = k (k + 1) turns row plus column into k^2 (k + 1)
+match cubes-from-triangles same-shape : the same L-layers and the same identity, but holding products instead of area
+match gnomons same-shape : growing the grid by a new row, column and corner is the gnomon step, with weights on the cells
+match double-counting uses : the table is added row by row and, in the picture, L by L

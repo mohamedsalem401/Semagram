@@ -411,6 +411,52 @@ Matches: [telescoping](#telescoping) (proved-by), [gauss-sum](#gauss-sum) (uses)
 
 Source: [cubes-from-triangles.sgm](cubes-from-triangles.sgm)
 
+## The multiplication table, cut into L's
+
+`cubes-times-table` · **proved** · fact · arithmetic, geometry · #visual #combinatorial
+
+> The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3, so the L's add up to the whole table.
+
+In Lean, as proved:
+
+```lean
+(∀ n : Nat, Semagram.Table.table n = Semagram.Sums.sumTo n * Semagram.Sums.sumTo n) ∧ (∀ k : Nat, Semagram.Table.layer k k = k * k * k) ∧ (∀ k : Nat, Semagram.Table.layer k k + k * k = Semagram.Table.rowCol k) ∧ (∀ n k : Nat, k ≤ n → Semagram.Table.layer n k = Semagram.Table.layer k k) ∧ (∀ n : Nat, Semagram.Telescope.sumRange (fun k => Semagram.Table.layer n (k + 1)) n = Semagram.Table.table n)
+```
+
+Tied to the claim by: `table-is-grid-of-products`, `sum-to-adds-1-to-n`, `layer-is-the-l-cells`, `row-col-is-row-plus-column`
+
+```mermaid
+flowchart LR
+  n_table[/"table: an n by n grid, cell (i, j) holding i * j"/]
+  n_total(("total: row by row the grid sums to (1 + ... + n) * (1 + ... + n)"))
+  n_layer[/"layer: the cells whose larger coordinate is k, an L-shape; it is t…"/]
+  n_row_col(("row-col: row k plus column k of the k by k corner, each k * (1 + ...…"))
+  n_layer_sum(("layer-sum: the L is row k plus column k minus the corner once, so 2 * …"))
+  n_partition[/"partition: growing the table from k - 1 to k adds exactly the k-th L, …"/]
+  n_claim{{"claim: 1^3 + ... + n^3 = (1 + ... + n)^2"}}
+  n_table -->|counts| n_total
+  n_table -->|cut-into| n_layer
+  n_layer -->|counts| n_row_col
+  n_row_col -->|measures| n_layer_sum
+  n_layer -->|grows-to| n_partition
+  n_total -->|proves| n_claim
+  n_layer_sum -->|proves| n_claim
+  n_partition -->|proves| n_claim
+```
+
+1. Write the multiplication table up to n.
+2. Add it row by row. Row i sums to i * (1 + ... + n), so the table is (1 + ... + n)^2.
+3. Cut out the k-th L. Read it as row k plus column k of the k by k corner, with the corner counted twice.
+4. Take the corner away once and use Gauss: the L is k^2 (k + 1) - k^2 = k^3.
+5. A bigger table adds only new L's, and the k-th L never changes. So the L's for k = 1 to n add up to the whole table.
+6. Both ways of adding the same grid agree: 1^3 + ... + n^3 = (1 + ... + n)^2.
+
+Lean: `Semagram.Table.table_cut`
+
+Matches: [gauss-sum](#gauss-sum) (uses), [cubes-from-triangles](#cubes-from-triangles) (same-shape), [gnomons](#gnomons) (same-shape), [double-counting](#double-counting) (uses)
+
+Source: [cubes-times-table.sgm](cubes-times-table.sgm)
+
 ## Count a table by rows, then by columns
 
 `double-counting` · **proved** · method · combinatorics, arithmetic · #combinatorial #visual
@@ -1116,32 +1162,3 @@ Lean: `Semagram.Telescope.sumRange_sub`
 Matches: [odd-squares](#odd-squares) (proves), [cubes-from-triangles](#cubes-from-triangles) (proves), [sum-of-squares](#sum-of-squares) (proves)
 
 Source: [telescoping.sgm](telescoping.sgm)
-
-## The multiplication table, cut into L's
-
-`cubes-times-table` · **tested** · fact · arithmetic, geometry · #visual #combinatorial
-
-> The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3.
-
-```mermaid
-flowchart LR
-  n_table[/"table: an n by n grid, cell (i, j) holding i * j"/]
-  n_total(("total: row by row the grid sums to (1 + ... + n) * (1 + ... + n)"))
-  n_layer[/"layer: the cells with max(i, j) = k, an L-shape"/]
-  n_layer_sum(("layer-sum: 2 * k * (1 + ... + k) - k * k = k^2 (k + 1) - k^2 = k^3"))
-  n_claim{{"claim: 1^3 + ... + n^3 = (1 + ... + n)^2"}}
-  n_table -->|counts| n_total
-  n_table -->|cut-into| n_layer
-  n_layer -->|counts| n_layer_sum
-  n_total -->|proves| n_claim
-  n_layer_sum -->|proves| n_claim
-```
-
-1. Write the multiplication table up to n.
-2. Add it row by row: you get (1 + ... + n)^2.
-3. Add it L by L: the k-th L gives k^3.
-4. Both totals count the same grid.
-
-Matches: [gauss-sum](#gauss-sum) (uses), [cubes-from-triangles](#cubes-from-triangles) (same-shape)
-
-Source: [cubes-times-table.sgm](cubes-times-table.sgm)
