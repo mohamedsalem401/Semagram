@@ -93,8 +93,8 @@
       "claim": "How much a field's proofs lean on automation belongs to the field, as borrowing does: fields that lean on it in one library lean on it in every library.",
       "test": "Rank fields by the computational and analytic share of tagged tactic or method uses in Mathlib, the AFP and the AI-written proofs (grouped by the AMS subjects of formal-conjectures); compare the rankings.",
       "direction": "methods",
-      "status": "testing",
-      "evidence": "First test, Isabelle's AFP against Mathlib (atlas/afp.md): across 11 fields in both, the automation shares rank with Spearman -0.17, against 0.75 for borrowing between set.mm and Mathlib (atlas/metamath.md). The spreads are narrow (46.1% to 58.0% in the AFP, 20.6% to 28.7% in Mathlib), so a third library decides it: the AI-written proofs by subject.",
+      "status": "refuted",
+      "evidence": "Three libraries, compared on the AMS subjects they share (atlas/libraries.md). Mathlib against the AI-written proofs, over 15 subjects: Spearman 0.62. Mathlib against the AFP, over 11: -0.07; the AFP against the AI-written proofs, over 9: -0.22. The rankings agree only between the two Lean libraries, and the AI-written proofs import Mathlib and its simp set. So how much a field leans on automation follows the prover's automation, not the field, unlike borrowing (set.mm against Mathlib, 0.75).",
       "approved": "while away, 4 Dec 2026, from the AFP digest"
     }
   ]

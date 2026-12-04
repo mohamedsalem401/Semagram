@@ -21,13 +21,15 @@ walkthrough.
 | M13 | **Isabelle's Archive of Formal Proofs.** Proof methods and automation per AFP topic, beside Mathlib and the AI proofs. | `atlas/afp.md`. |
 | M14 | **Proofs in prose.** ProofWiki's proofs tagged with their fields and methods, beside the formal libraries. | `atlas/prose.md`. |
 | M15 | **Every library on one page.** Theorems, fields, automation, methods and borrowing across all the digests. | `atlas/libraries.md`. |
+| M16 | **News, ranked.** What the loop has done, by tier from notable to diamond; platinum or above means an open problem solved here first. | `NEWS.md`, the Progress page. |
 
-M1 to M13 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
+M1 to M13, M15 and M16 are built; M14 is next. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
 modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982
 (`lean/Semagram/Greedy.lean`). M8's bridges are in `lean/Semagram/Bridges.lean`. M9's digest is
 [atlas/papers.md](../atlas/papers.md), M10's is [atlas/agents.md](../atlas/agents.md), M11's is
 [atlas/metamath.md](../atlas/metamath.md), M12's is [atlas/conjectures.md](../atlas/conjectures.md),
-and M13's is [atlas/afp.md](../atlas/afp.md).
+M13's is [atlas/afp.md](../atlas/afp.md), M15's is [atlas/libraries.md](../atlas/libraries.md),
+and M16's is [NEWS.md](../NEWS.md).
 
 The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
 [notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).

@@ -687,6 +687,14 @@ async function viewProgress() {
       ${tile(`${c.notes_acted_on} of ${c.notes}`, "notes acted on")}
     </div>
 
+    <h2>News</h2>
+    <p class="meta">Highest tier first, then newest. Platinum or above: an open problem solved here first. ${docLink("NEWS.md")}</p>
+    ${p.news.items.length ? `<ul class="news">${p.news.items
+      .map(
+        (n) => `<li><span class="pill n-${esc(n.tier)}" title="${esc(p.news.tiers[n.tier] ?? "")}">${esc(n.tier)}</span>${docLink(n.link, n.title)} <span class="meta">${esc(n.date)}</span><div class="meta">${inline(n.why)}</div></li>`,
+      )
+      .join("")}</ul>` : `<p class="meta">No news yet.</p>`}
+
     <h2>Directions</h2>
     <p class="meta">${esc(p.directions.about ?? "")} ${esc(p.directions.decided ?? "")} ${docLink("loop/directions.json")}</p>
     <table class="grid">

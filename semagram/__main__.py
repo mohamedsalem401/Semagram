@@ -24,6 +24,9 @@ Commands:
                             the most used results, what rests on choice: writes atlas/metamath.*
   afp [--corpus DIR]        the proof methods of Isabelle's Archive of Formal Proofs, by topic,
                             against Mathlib: writes atlas/afp.* (theories read as text, never run)
+  news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
+  libraries                 every digest on one page, and what holds across libraries (from the
+                            digests' JSON only): writes atlas/libraries.*
   conjectures [--corpus DIR]
                             formal-conjectures' open and solved problems by subject and source,
                             against lefttosolve.com's proofs: writes atlas/conjectures.*
@@ -53,7 +56,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from . import progress, sgm, tree
+from . import news, progress, sgm, tree
 
 REPO = Path(__file__).resolve().parent.parent
 SEMAGRAMS = REPO / "semagrams"
@@ -72,7 +75,7 @@ def _flag(args: list[str], name: str, default: str | None = None) -> str | None:
 def cmd_check(args: list[str]) -> int:
     sgs, problems = sgm.load_dir(SEMAGRAMS)
     trees, tree_problems = tree.load_all()
-    problems = [*problems, *progress.problems_in_plan(), *tree_problems]
+    problems = [*problems, *progress.problems_in_plan(), *news.problems(), *tree_problems]
     for p in problems:
         print(p)
     print(f"{len(sgs)} semagrams, {len(trees)} proof trees, {len(problems)} problems")
@@ -338,7 +341,7 @@ def cmd_oeis(args: list[str]) -> int:
 
 
 def cmd_agents(args: list[str]) -> int:
-    from . import agents, paths
+    from . import agents, conjectures, paths
 
     corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else agents.corpus()
     mathlib = paths.state() / "corpus" / "mathlib4" / "Mathlib"
@@ -351,7 +354,12 @@ def cmd_agents(args: list[str]) -> int:
         print(f"no Mathlib source at {mathlib}: run `python -m semagram atlas` first")
         return 1
     source = f"{agents.describe(corpus)}, against {agents.describe(mathlib.parent, 'Mathlib')}"
-    r = agents.write(corpus, mathlib, source)
+    statements = conjectures.corpus()
+    subjects = None
+    if (statements / "FormalConjectures").is_dir():  # to group the proofs by subject
+        subjects = {s["name"]: s["ams"] for s in conjectures.read_all(statements)}
+        source += f", with subjects from {agents.describe(statements, 'google-deepmind/formal-conjectures')}"
+    r = agents.write(corpus, mathlib, source, subjects)
     print(
         f"agents: {r['files']:,} proof files, {r['ai']['theorems']:,} theorems; automation "
         f"{r['automation_share']['ai']}% vs Mathlib {r['automation_share']['mathlib']}% -> atlas/agents.md"
@@ -373,6 +381,33 @@ def cmd_metamath(args: list[str]) -> int:
     print(
         f"metamath: {r['theorems']:,} theorems in {len(r['fields'])} fields, {r['uses']:,} uses; "
         f"choice reaches {r['reach']['choice']}% -> atlas/metamath.md"
+    )
+    return 0
+
+
+def cmd_news(args: list[str]) -> int:
+    from . import paths
+
+    target = paths.root() / "NEWS.md"
+    if "--check" in args:
+        current = target.read_text(encoding="utf-8") if target.exists() else ""
+        if current != news.markdown(news.load()):
+            print("NEWS.md is out of date; run `python -m semagram news`")
+            return 1
+        return 0
+    news.write()
+    print(f"news: {len(news.load())} items -> NEWS.md")
+    return 0
+
+
+def cmd_libraries(args: list[str]) -> int:
+    from . import libraries
+
+    r = libraries.write()
+    pairs = [p for p in r["automation"]["pairs"] if p["spearman"] is not None]
+    print(
+        f"libraries: {len(r['digests'])} digests; automation compared in {len(pairs)} pairs of libraries "
+        "-> atlas/libraries.md"
     )
     return 0
 
@@ -554,6 +589,8 @@ COMMANDS = {
     "metamath": cmd_metamath,
     "conjectures": cmd_conjectures,
     "afp": cmd_afp,
+    "libraries": cmd_libraries,
+    "news": cmd_news,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,
