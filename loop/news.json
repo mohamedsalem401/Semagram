@@ -225,6 +225,13 @@
       "title": "The search grid, tested blind on OEIS conjectures",
       "link": "research/grid-g0.md",
       "why": "H16 settled by measurement, supported against bars set before the run: shown two thirds of the terms, the grid puts the entry's own conjectured formula among its five strongest groups for 126 of 285 conjectures (44.2%), with 0 strong hits on 1,140 scrambled copies. Nearly all of it is the recurrence scorer; the bank of 51,508,059 small expressions alone finds 51, and a deeper bank costs finds. Searching sequences by small programs is known work (LODA, Alien Coding, the OEIS's Superseeker); what is new here is only the loop having its own, measured."
+    },
+    {
+      "date": "2026-12-05",
+      "tier": "silver",
+      "title": "The search grid, weighed as compression, retested blind on known OEIS formulas",
+      "link": "research/grid-g1.md",
+      "why": "H24 settled by measurement, supported against bars committed before the run (research/grid-g1-plan.md): each hit now counts the bits it saves in writing the terms and is held to its own length, so a deeper bank no longer raises a short pattern's bar. Shown two thirds of the terms, the grid puts the entry's formula among its five strongest groups for 506 of 600 formulas it was not shaped on (84.3%), with 0 strong hits on 1,200 scrambled copies. The bank adds 5 of the 506 beyond the recurrence scorer, and most of these formulas are constant-coefficient recurrences that classical guessers (Berlekamp–Massey, Superseeker, gfun) also find; it was not run beside them. Minimum description length is classical (Rissanen); what is new here is only the grid using it, measured."
     }
   ]
 }

@@ -45,7 +45,7 @@ def _result(r: dict, name: str) -> list[str]:
         f"{BARS['recall']:.0f}%), and {s['strong']} of {s['copies']:,} scrambled copies raised a strong "
         f"hit (the bar was {BARS['scrambled']}). When its strongest group described the whole sequence "
         f"({guess['made']} targets), it foretold every held-out term for {guess['right']} "
-        f"({_first_share(r):.0f}%; the bar was {BARS['first_guess']:.0f}%)."
+        f"({_first_share(r):.1f}%; the bar was {BARS['first_guess']:.0f}%)."
     )
     held = "every bar held" if verdict(r) == "supported" else "not every bar held"
     if _practice(name):
@@ -76,7 +76,7 @@ def _bars(r: dict) -> list[str]:
         f"| at most {BARS['scrambled']} in {BARS['copies']:,} | {s['strong']} in {s['copies']:,} "
         f"| {mark('scrambled')} |",
         "| The strongest group, when it describes the whole sequence, right on the held-out terms "
-        f"| at least {BARS['first_guess']:.0f}% | {_first_share(r):.0f}% ({guess['right']} of "
+        f"| at least {BARS['first_guess']:.0f}% | {_first_share(r):.1f}% ({guess['right']} of "
         f"{guess['made']}) | {mark('first_guess')} |",
         "| The full bank finds no fewer than any smaller bank "
         f"| {bank['depth']} nodes at least as many | {r['found']} against at most {deepest} "

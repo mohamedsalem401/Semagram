@@ -34,7 +34,7 @@ walkthrough.
 | M26 | **The grid at scale (G3).** More cores, a deeper bank, rented compute if M24 and M25 show that depth is what is missing. S6 said later, and by measurement. | A measured answer to "what does one more node buy?". |
 | M27 | **Sketch first (S8).** A cycle writes the argument in English as a proof tree before it pins a statement: sketchers, a critic that attacks and merges, Lean on the riskiest steps' small cases first, and the provers working from the tree. Every branch is kept and every round logged (`sketch.jsonl`). The balance between sketching and Lean is a setting, measured as H25 and H26. Planned in [research/lean-timing.md](../research/lean-timing.md). | A pilot of three targets with and without the sketch, with each arm's proofs and spend. |
 
-M1 to M23 are built; M24 to M26 are planned. M27's sketch stage is built; its pilot is next. M23's result is [research/grid-g0.md](../research/grid-g0.md). M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
+M1 to M23 are built. M24's scoring is built and passed its blind test ([research/grid-g1.md](../research/grid-g1.md)); its registries, M25 and M26 are planned. M27's sketch stage is built; its pilot is next. M23's result is [research/grid-g0.md](../research/grid-g0.md). M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
 modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982
 (`lean/Semagram/Greedy.lean`). M8's bridges are in `lean/Semagram/Bridges.lean`. M9's digest is
 [atlas/papers.md](../atlas/papers.md), M10's is [atlas/agents.md](../atlas/agents.md), M11's is
