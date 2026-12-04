@@ -364,7 +364,8 @@ def markdown(r: dict, sources: dict[str, str]) -> str:
         out.append(
             f"- **{s['system']}**: {a['theorems']:,} theorems ({libs}); median {a['median_tactics']:g} "
             f"tactic uses a proof; automation {a['automation']}% of tagged uses, "
-            f"{a['automation_with_search']}% counting proof search; {s['admitted']} proofs admitted or abandoned."
+            f"{a['automation_with_search']}% counting proof search; "
+            f"{s['admitted']} proofs admitted or abandoned."
         )
     if r.get("mathlib_automation") is not None:
         out.append(f"- **Mathlib**, for comparison: automation {r['mathlib_automation']}% (atlas/agents.md).")

@@ -37,6 +37,7 @@ Nothing yet.
 
 ## Notable
 
+- **2026-12-04**: [Ten OEIS conjectures that disagree with their own terms, drafted for correction](research/oeis-drafts.md). Each checked by exact arithmetic against the entry's data (A253687 fails at n = 9, A202303 at n = 22), with the A249264 comment; drafts for the maintainer to send, none sent.
 - **2026-12-04**: [Rocq and HOL Light, read: 82,326 more theorems by field](atlas/provers.md). Mathematical Components with the Odd Order and Four Colour proofs, and HOL Light's library, tagged as the atlas tags Lean: SSReflect proofs have a median of three tactics, HOL Light's seven; automation is 8.6% and 12.4% of tagged uses, against Mathlib's 24.8%.
 - **2026-12-04**: [ProofWiki's 19,234 proofs in prose, read beside the formal libraries](atlas/prose.md). Proofs in words name the same methods Mathlib's tactics use, in nearly the same order (Spearman 0.89), but borrowing between fields agrees only between the formal libraries.
 - **2026-12-04**: [Every library on one page](atlas/libraries.md). Seven digests side by side, and what holds across them: borrowing does, automation does not.

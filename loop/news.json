@@ -67,6 +67,13 @@
     {
       "date": "2026-12-04",
       "tier": "notable",
+      "title": "Ten OEIS conjectures that disagree with their own terms, drafted for correction",
+      "link": "research/oeis-drafts.md",
+      "why": "Each checked by exact arithmetic against the entry's data (A253687 fails at n = 9, A202303 at n = 22), with the A249264 comment; drafts for the maintainer to send, none sent."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "notable",
       "title": "Rocq and HOL Light, read: 82,326 more theorems by field",
       "link": "atlas/provers.md",
       "why": "Mathematical Components with the Odd Order and Four Colour proofs, and HOL Light's library, tagged as the atlas tags Lean: SSReflect proofs have a median of three tactics, HOL Light's seven; automation is 8.6% and 12.4% of tagged uses, against Mathlib's 24.8%."
