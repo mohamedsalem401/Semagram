@@ -56,7 +56,7 @@ Commands:
   window [--shot FILE]      the desktop window (Electron, in app/): walkthroughs step by step
   walkthroughs check        check every walkthrough's format
   docs-check                every relative link in the Markdown files points at a real file
-  lean escapes              no sorry, axiom, native_decide, ... anywhere in the Lean library
+  lean escapes              no sorry, axiom, native_decide, ... in the Lean library or lean-mathlib/
   workspace [--print]       open the Mosaic workspace's pages in the browser
   site [--out DIR] [--base-url URL] [--check]
                             build the public site into site/ (static HTML; see docs/site.md);
@@ -215,7 +215,9 @@ def cmd_lean(args: list[str]) -> int:
         return 0 if r.ok else 1
     if sub == "escapes":
         bad = 0
-        for p in sorted((lean.LEAN_PROJECT / "Semagram").rglob("*.lean")):
+        # The Mathlib side package (lean-mathlib/) is held to the library's rules.
+        folders = (lean.LEAN_PROJECT / "Semagram", REPO / "lean-mathlib" / "SemagramMathlib")
+        for p in sorted(p for f in folders for p in f.rglob("*.lean")):
             found = lean.find_escapes(p.read_text(encoding="utf-8"))
             if found:
                 print(f"{p.relative_to(REPO).as_posix()}: {', '.join(found)}")

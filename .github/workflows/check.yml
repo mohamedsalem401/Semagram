@@ -83,6 +83,22 @@ jobs:
       - name: Tests, with Lean
         run: python -m unittest discover -s tests -t . -v
 
+  lean-mathlib:
+    name: lean-mathlib (the Mathlib side package)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (the toolchain comes from lean-mathlib/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib's build cache, so Mathlib is downloaded, not compiled
+        working-directory: lean-mathlib
+        run: lake exe cache get
+      - name: Build the package, warnings fail the build
+        working-directory: lean-mathlib
+        run: lake build --wfail
+
   web:
     name: page and window helpers (node --test)
     runs-on: ubuntu-latest

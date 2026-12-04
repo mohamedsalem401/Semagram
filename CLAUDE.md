@@ -16,8 +16,8 @@ An AI-assisted loop for explainable mathematics. Before you change anything, rea
   claim and the statement side by side before you shelve anything. "It looks right" is `idea`.
   "The numbers agree" is `tested`.
 - **No trust escapes in the library.** Do not add `sorry`, `admit`, `axiom`, `native_decide`,
-  `unsafe`, `implemented_by` or `extern` to `lean/Semagram/`. `verify` catches them through
-  `#print axioms`; do not work around it.
+  `unsafe`, `implemented_by` or `extern` to `lean/Semagram/` or `lean-mathlib/SemagramMathlib/`.
+  `verify` catches them through `#print axioms`; do not work around it.
 - **The maintainer reviews; they don't edit.** Every question to them goes through a walkthrough
   step (`walkthroughs/S<n>.md`, format in [walkthroughs/README.md](walkthroughs/README.md)).
   Each step puts the recommendation first and always allows another answer. When they answer,
@@ -52,7 +52,7 @@ python -m semagram privacy-scan --all
 python -m semagram walkthroughs check  # every S<n>.md parses
 python -m semagram docs-check          # every relative link in the Markdown resolves
 python -m semagram site --check        # the public site builds, and every link in it resolves
-python -m semagram lean escapes        # no trust escapes in lean/Semagram/
+python -m semagram lean escapes        # no trust escapes in lean/Semagram/ or lean-mathlib/
 ruff check . && ruff format --check .
 node --test "semagram/web/*.test.mjs"
 npm test --prefix app                  # after `npm install --prefix app`
@@ -65,7 +65,9 @@ done when they pass.
 - The Python side uses the standard library only. Keep it that way unless a walkthrough
   approves a dependency.
 - `semagrams/README.md` is generated. Edit the `.sgm` files, then run `python -m semagram gallery`.
-- Lean: core Lean 4 only, with the toolchain pinned in `lean/lean-toolchain`. Follow the house
+- Lean: the library is core Lean 4 only, with the toolchain pinned in `lean/lean-toolchain`. A result
+  that needs Mathlib goes in the side package `lean-mathlib/` (approved in S4), on Mathlib `v4.36.0`
+  with the same toolchain: `lake exe cache get`, then `lake build`, there. Follow the house
   style in [docs/lean.md](docs/lean.md). After changing the library, run `lean build`, then
   `verify-all`.
 - A swarm cycle's working folder (`.semagram/cycles/`) is git-ignored. What is worth keeping is

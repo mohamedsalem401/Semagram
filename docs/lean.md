@@ -75,7 +75,7 @@ the critic role compares them. That reading is short, because the statement is o
 ## The library (`lean/Semagram/`)
 
 The library uses core Lean 4 only, with no Mathlib, so it builds in seconds with no download.
-Whether and when to add Mathlib is a walkthrough decision.
+Results that need Mathlib live beside it, in `lean-mathlib/` (below).
 
 | File | Contents |
 |---|---|
@@ -86,6 +86,22 @@ Whether and when to add Mathlib is a walkthrough decision.
 
 The three proofs of one fact are on purpose. Each takes a different route: layers, two triangles,
 and gaps between squares. Each route is a method the swarm can reuse on the next target.
+
+## Mathlib beside the library (`lean-mathlib/`)
+
+Approved in walkthrough S4: a second package, `SemagramMathlib`, on Mathlib `v4.36.0` with the
+library's toolchain. It is for what core Lean makes slow or impossible to state: primes, divisors,
+digits, limits. The core library never imports it, so the library still builds in seconds.
+
+```bash
+cd lean-mathlib
+lake exe cache get   # Mathlib's compiled files (about 5 GB); compiling them would take hours
+lake build
+```
+
+It is held to the library's rules: `lean escapes` scans it, its files use Mathlib's module system
+(`module`, `public import`, `public section`), and CI builds it with warnings as errors. Its
+versions are pinned in `lake-manifest.json`, so every machine builds the same Mathlib.
 
 ### House style for proofs
 

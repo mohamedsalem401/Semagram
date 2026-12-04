@@ -10,6 +10,7 @@ site/
 # Lean build output and scratch files
 lean/.lake/
 lean/.scratch/
+lean-mathlib/.lake/
 
 # Node (the window)
 node_modules/

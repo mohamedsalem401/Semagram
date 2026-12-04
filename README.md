@@ -51,7 +51,8 @@ the results and counts the open problems that Lean has checked a proof of.
 | [docs/site.md](docs/site.md) | The public site: each semagram as a page that reads like a short paper |
 | [docs/clean-code.md](docs/clean-code.md) | How to write code here, and the review checklist |
 | [semagrams/](semagrams/README.md) | The semagrams, drawn |
-| [lean/](lean/Semagram) | The Lean library (core Lean 4, no Mathlib yet) |
+| [lean/](lean/Semagram) | The Lean library (core Lean 4) |
+| [lean-mathlib/](lean-mathlib) | Results that need Mathlib, in a package of their own on Mathlib v4.36.0 |
 | [loop/roles/](loop/roles) | The swarm's role prompts |
 | [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
 | [app/](app) | The window for answering walkthroughs (Electron) |

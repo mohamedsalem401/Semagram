@@ -37,7 +37,8 @@ modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A2489
 M13's is [atlas/afp.md](../atlas/afp.md), M14's is [atlas/prose.md](../atlas/prose.md), M15's is [atlas/libraries.md](../atlas/libraries.md),
 M16's is [NEWS.md](../NEWS.md), M17's is [atlas/provers.md](../atlas/provers.md), M18's is
 [atlas/projects.md](../atlas/projects.md), M19's is [atlas/isabelle.md](../atlas/isabelle.md), and M20's
-is [atlas/history.md](../atlas/history.md).
+is [atlas/history.md](../atlas/history.md). M22's package, [lean-mathlib/](../lean-mathlib), builds on
+Mathlib v4.36.0; `verify-all` does not reach it yet, and no result lives there yet.
 
 The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
 [notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).
