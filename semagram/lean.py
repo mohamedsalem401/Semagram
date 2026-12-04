@@ -42,6 +42,7 @@ TRUST_ESCAPES = re.compile(r"\b(sorry|admit|native_decide|implemented_by|extern|
 
 # Lean 4.36 quotes it with backticks; older versions used single quotes.
 _SORRY_RE = re.compile(r"declaration uses [`']sorry[`']")
+IMPORT_RE = re.compile(r"import\s+\S+")
 
 DEFAULT_HEARTBEATS = 400_000  # 2x Lean's default; deterministic, unlike a clock
 DEFAULT_TIMEOUT_S = 300
@@ -203,25 +204,45 @@ def _with_heartbeats(code: str, heartbeats: int) -> tuple[str, tuple[int, int]]:
 
     Returns the new text and (line after which lines moved, by how many) to map positions back.
     """
-    lines = code.replace("\r\n", "\n").split("\n")
-    header_end = 0
-    in_comment = False
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if in_comment:  # a `/- ... -/` comment may come before the imports
-            in_comment = "-/" not in stripped
-            continue
-        if stripped.startswith("/-") and not stripped.startswith("/--"):
-            in_comment = "-/" not in stripped[2:]
-            continue
-        if stripped.startswith("import ") or stripped == "" or stripped.startswith("--"):
-            if stripped.startswith("import "):
-                header_end = i + 1
-            continue
-        break
+    code = code.replace("\r\n", "\n")
+    at = _header_end(code)
+    line = code.count("\n", 0, at) + 1  # 1-based line of the first command after the header
     option = f"set_option maxHeartbeats {heartbeats}"
-    # The option sits on line header_end + 1 (1-based); everything after it moved down by one.
-    return "\n".join(lines[:header_end] + [option] + lines[header_end:]), (header_end + 1, 1)
+    start = code.rfind("\n", 0, at) + 1
+    if not code[start:at].strip():
+        # The option takes that line; everything from it on moves down by one.
+        return code[:start] + option + "\n" + code[start:], (line, 1)
+    # The header ends mid-line (`/- c -/ theorem ...`): the option gets a line of its own, and the
+    # rest of the line goes below it.
+    return code[:at] + "\n" + option + "\n" + code[at:], (line + 1, 2)
+
+
+def _header_end(code: str) -> int:
+    """Where the header ends: past the imports and any comments before or between them.
+
+    Doc comments (`/--`, `/-!`) belong to what follows them, so the header ends before one.
+    """
+    i, n = 0, len(code)
+    while i < n:
+        if code[i].isspace():
+            i += 1
+        elif code.startswith("--", i):
+            newline = code.find("\n", i)
+            i = n if newline < 0 else newline + 1
+        elif code.startswith("/-", i) and not code.startswith(("/--", "/-!"), i):
+            depth, i = 1, i + 2
+            while i < n and depth:  # block comments nest
+                if code.startswith("/-", i):
+                    depth, i = depth + 1, i + 2
+                elif code.startswith("-/", i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+        elif (m := IMPORT_RE.match(code, i)) is not None:
+            i = m.end()
+        else:
+            break
+    return i
 
 
 def check(

@@ -11,6 +11,10 @@ Commands:
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
   verify-all                verify every `lean:` name of every proved semagram (the CI gate)
   atlas [--corpus DIR]      count the tools each field of Mathlib uses: writes atlas/ (Mathlib read as text)
+  papers fetch [--set S] [--since DATE]
+                            harvest arXiv metadata (math, since 2024-12-01) to .semagram/corpus/arxiv/
+  papers [--set S] [--since DATE]
+                            count the tools papers name, per field: writes atlas/papers.* (counts only)
   oeis [--corpus DIR]       find the OEIS's conjectures, test them on the terms, rank them:
                             writes research/oeis-conjectures.* (the OEIS mirror read as text)
   swarm plan <target> <jobs> [--note TEXT] [--model M]
@@ -292,7 +296,7 @@ def cmd_oeis(args: list[str]) -> int:
 
     corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else oeis.corpus()
     if not (corpus / ".git").exists() and not (corpus / "seq").is_dir():
-        print(f"no OEIS data at {corpus}: clone it (about 0.5 GB, no checkout needed) with")
+        print(f"no OEIS data at {corpus}: clone it (about 350 MB, no checkout needed) with")
         print(f"  git clone --depth 1 --no-checkout {oeis.MIRROR} {corpus}")
         return 1
     head = subprocess.run(
@@ -303,6 +307,25 @@ def cmd_oeis(args: list[str]) -> int:
         f"oeis: {s['conjectures']:,} conjectures in {s['entries']:,} entries; {s['tested']:,} tested, "
         f"{s['refuted']:,} disagree with a term -> research/oeis-conjectures.md"
     )
+    return 0
+
+
+def cmd_papers(args: list[str]) -> int:
+    from . import papers
+
+    set_spec = _flag(args, "--set", "math") or "math"
+    since = _flag(args, "--since", "2024-12-01") or "2024-12-01"
+    out = papers.folder(set_spec, since)
+    if args[:1] == ["fetch"]:
+        print(f"papers: {papers.harvest(set_spec, since):,} pages cached in {out}")
+        return 0
+    if not list(out.glob("page-*.xml.gz")):
+        print(f"no arXiv pages at {out}: run `python -m semagram papers fetch` first")
+        return 1
+    done = (out / "next.txt").exists() and (out / "next.txt").read_text(encoding="utf-8").strip() == "done"
+    source = f"arXiv `{set_spec}`, records changed since {since}" + ("" if done else ", harvest unfinished")
+    p = papers.write(out, source)
+    print(f"papers: {p['papers']:,} papers in {len(p['fields'])} fields -> atlas/papers.md")
     return 0
 
 
@@ -415,6 +438,7 @@ COMMANDS = {
     "verify-all": cmd_verify_all,
     "atlas": cmd_atlas,
     "oeis": cmd_oeis,
+    "papers": cmd_papers,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

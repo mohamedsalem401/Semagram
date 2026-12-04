@@ -22,7 +22,7 @@
       "test": "In the atlas, compare how many fields each tag's tools appear in.",
       "direction": "methods",
       "status": "testing",
-      "evidence": "Tactics only, from the atlas: algebraic tactics reach 4.6 of 26 fields on average, against 2.8 for analytic and 0.5 for combinatorial, so they do travel further than those; but logical (8.8) and computational (6.8) tactics travel further still. Visual tools are not tactics, so the atlas cannot see them yet. Next: tag lemmas and semagrams, not only tactics.",
+      "evidence": "Tactics, from the atlas: algebraic tactics reach 4.6 of 26 fields on average, against 2.8 for analytic and 0.5 for combinatorial; logical (8.8) and computational (6.8) reach further. Papers, from atlas/papers.md (158,558 arXiv abstracts, 30 fields): visual tools are named across 8.5 fields on average, algebraic 6.8, computational 6.5, analytic 5.6, combinatorial 1.4, logical 1.2. So algebraic beats combinatorial in both, but not visual in papers or logical in tactics: the claim holds only against combinatorial tools. The two sources rank logical tools at opposite ends, so the tags measure different things in each.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -49,7 +49,7 @@
       "test": "Attempt the ranked OEIS conjectures with trees; record where the two ends met.",
       "direction": "open",
       "status": "testing",
-      "evidence": "OEIS A173644 (problems/a173644.tree): the backward subgoals (a closed form, nothing smaller works, the form is attained) met three forward facts (the gap between squares, 7 is prime, residues mod 7); the swarm then added a second route from a forward fact (a bigger step gives a bigger gap) that proved every modulus. One problem: not yet a comparison with backward search alone.",
+      "evidence": "OEIS A173644 (problems/a173644.tree): the backward subgoals (a closed form, nothing smaller works, the form is attained) met three forward facts (the gap between squares, 7 is prime, residues mod 7); the swarm then added a second route from a forward fact (a bigger step gives a bigger gap) that proved every modulus. One problem: not yet a comparison with backward search alone. OEIS A245621 (problems/a245621.tree): the backward reduction met two forward facts (the even gap, no cube between neighbours); what is left is one backward node, a genus-one curve, open. The same reduction closed A249265 and A248982, where the forward lemma (not_fib) settles the matching node.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -67,7 +67,7 @@
       "test": "Re-prove known results in NumberTheory, Dynamics and RepresentationTheory (30-38% of cited lemmas their own) and in CategoryTheory (88% its own) with tools of another field; compare the attempts it takes.",
       "direction": "methods",
       "status": "open",
-      "evidence": "",
+      "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means.",
       "approved": "while away, 4 Dec 2026, from the atlas"
     },
     {
@@ -75,8 +75,8 @@
       "claim": "OEIS sequences defined as the least solution of a search, whose conjectured recurrence is linear, yield to one sliding argument: moving n by the period keeps the least step.",
       "test": "Find the OEIS entries defined by 'smallest' or 'least' whose linear recurrence holds on every known term, and prove them with the pattern of Semagram.Oeis.least_shift.",
       "direction": "open",
-      "status": "open",
-      "evidence": "",
+      "status": "refuted",
+      "evidence": "Tested the same night: of the OEIS conjectures, 15 are linear recurrences that hold on every known term of a sequence defined by a least or smallest search. Only A173644 has the shape the sliding argument needs (the least m making n^2 + pm a square). The rest are greedy averages (A245621, A248982, A249265), Hanoi variants (A338024, A338089), dice labelings and others: different arguments, not one.",
       "approved": "while away, 4 Dec 2026, from C003"
     }
   ]

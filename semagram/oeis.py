@@ -30,11 +30,27 @@ MIRROR = "https://github.com/oeis/oeisdata.git"
 LICENSE = "OEIS, CC BY-SA 4.0 (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement)"
 
 CONJ_RE = re.compile(r"\bconjectur", re.I)
+# Words that say a conjecture was settled, unless negated ("no proof") or limited ("verified for n <= 1000").
 SETTLED_RE = re.compile(
-    r"\b(?:proved|proven|proof|confirmed|verified|established|disproved|counterexample|false"
-    r"|now a theorem)\b",
+    r"\b(?:proved|proven|proof|confirmed|verified|established|disproved|disproven|counterexample|false"
+    r"|now a theorem|is true|consequence of|follows from)\b",
     re.I,
 )
+# Before the word: negated or hypothetical ("no proof", "if the conjecture is true").
+NEGATED_RE = re.compile(
+    r"\b(?:no|not|without|unproved|yet to be|lacks?|lacking|if|whether|assuming|provided|suppose"
+    r"|may|might|would|could|then)\b[^.;]{0,80}$",
+    re.I,
+)
+# After it: only so far ("verified for n <= 1000"), or only on a condition.
+LIMITED_RE = re.compile(
+    r"^[^.;]{0,40}?(?:(?:<=|<|≤)\s*\d|\b(?:up to|to|through|until|below|less than)\s+(?:n\s*=\s*)?\d"
+    r"|\bup\s+(?:to|through)\b|\bfirst\s+[\d,]+|\b(?:numerically|computationally|empirically)\b)"
+    r"|^\s*,?\s*(?:if|iff|provided|assuming)\b",
+    re.I,
+)
+# "Follows from" settles nothing when what it follows from is itself a conjecture or a hypothesis.
+RESTS_RE = re.compile(r"^[^.;]{0,60}?(?:conjectur|hypothes)", re.I)
 FORMULA_RE = re.compile(
     r"\ba\(n\)\s*=\s*(?P<rhs>[^;,]+?)(?=\s+for\b|\s+if\b|\s+with\b|\s+-\s+_|[;,]|\.\s|\.?$)"
 )
@@ -48,7 +64,8 @@ NOT_FORMULA_RE = re.compile(
 )
 # A claim about some n only, or one side of an "if": "if n is ...", "for odd n", "for only n = 1".
 CONDITION_RE = re.compile(
-    r"\s*(?:,\s*)?(?:for\s+)?(?:if|only|when(?:ever)?|unless|(?:all\s+)?(?:odd|even|prime)|is in)\b"
+    r"\s*(?:,\s*)?(?:for\s+)?\b(?:if|only|when(?:ever)?|unless|(?:all\s+)?(?:n\s+(?:is\s+)?)?(?:odd|even|prime)"
+    r"|is in)\b"
     r"|.{0,30}?(?:\bmod\b|\(mod)",
     re.I,
 )
@@ -263,8 +280,12 @@ def evaluate(tree: tuple, n: int, a: Callable[[int], int]) -> Fraction:
         if y == 0:
             raise ZeroDivisionError
         return x / y
-    if y.denominator != 1 or y < 0 or y > 64:
-        raise UnparsedError("only small whole powers")
+    if y.denominator != 1:
+        raise UnparsedError("only whole powers")
+    if x == 0 and y < 0:
+        raise ZeroDivisionError
+    if abs(x) not in (0, 1) and abs(y) * max(abs(x.numerator), x.denominator).bit_length() > 100_000:
+        raise UnparsedError("too large a power")
     return x ** int(y)
 
 
@@ -294,7 +315,18 @@ def test_formula(rhs: str, known: dict[int, int], start: int | None = None) -> d
         if value != known[n]:
             return {"result": "refuted", "n": n, "expected": known[n], "got": str(value), "checked": checked}
         checked += 1
-    return {"result": "tested" if checked >= 5 else "too few terms", "checked": checked}
+    # A recurrence with k earlier terms may have been fitted to k terms: those are no evidence.
+    needed = 5 + len(_a_terms(tree))
+    return {"result": "tested" if checked >= needed else "too few terms", "checked": checked}
+
+
+def _a_terms(tree: tuple) -> set[tuple]:
+    """The distinct a(...) a formula refers to."""
+    found = {tree} if tree[0] == "a" else set()
+    for t in tree[1:]:
+        if isinstance(t, tuple):
+            found |= _a_terms(t)
+    return found
 
 
 # --- conjectures -------------------------------------------------------------------------------
@@ -334,17 +366,27 @@ def definition_kind(name: str) -> str:
 
 
 def _mentions_a(tree: tuple) -> bool:
-    return tree[0] == "a" or any(isinstance(t, tuple) and _mentions_a(t) for t in tree[1:])
+    return bool(_a_terms(tree))
+
+
+def settles(line: str) -> bool:
+    """Does the line say a conjecture was proved or refuted, rather than open or checked so far?"""
+    for w in SETTLED_RE.finditer(line):
+        after = line[w.end() :]
+        rests = w.group(0).lower() in ("consequence of", "follows from") and RESTS_RE.match(after)
+        if not NEGATED_RE.search(line[: w.start()]) and not LIMITED_RE.match(after) and not rests:
+            return True
+    return False
 
 
 def conjectures(entry: dict) -> list[dict]:
     """Each formula or comment line of an entry that states a conjecture, tested where it parses."""
     lines = [(f, ln) for f in ("formula", "comment") for ln in entry.get(f) or []]
-    settled = [ln for _, ln in lines if CONJ_RE.search(ln) and SETTLED_RE.search(ln)]
+    settled = [ln for _, ln in lines if CONJ_RE.search(ln) and settles(ln)]
     known = terms(entry)
     out = []
     for fld, line in lines:
-        if not CONJ_RE.search(line) or SETTLED_RE.search(line):
+        if not CONJ_RE.search(line) or settles(line):
             continue
         text = re.sub(r"\s+-\s+_[^_]+_.*$", "", line).strip()  # drop the contributor and date
         said = CONJ_RE.search(text)
@@ -352,18 +394,23 @@ def conjectures(entry: dict) -> list[dict]:
             continue  # the word was only in the contributor's signature
         claim = text[said.start() :]
         m = FORMULA_RE.search(claim)
-        frm = FROM_RE.search(claim)
-        start = None
-        if frm:
-            start = int(frm.group("k")) + (1 if frm.group("op") == ">" else 0)
         if not m or NOT_FORMULA_RE.search(claim):
             test = {"result": "no formula"}
-        elif CONDITION_RE.search(claim[: m.start()]) or CONDITION_RE.match(claim[m.end() :]):
-            test = {"result": "conditional"}  # true only for some n, or one side of an "if"
-        elif claim[: m.start()].rstrip().endswith(("*", ")")):
-            test = {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
         else:
-            test = test_formula(m.group("rhs"), known, start)
+            # The sentence the formula sits in: a condition before "conjectured" or a starting
+            # index after the formula belongs to it; one in a later sentence does not.
+            begun = [s.end() for s in re.finditer(r"[.;]\s", text[: said.start()])]
+            before = text[begun[-1] if begun else 0 : said.start() + m.start()]
+            ends = re.search(r"[.;](?:\s|$)", claim[m.end() :])
+            sentence = claim[: m.end() + (ends.start() if ends else len(claim))]
+            frm = FROM_RE.search(sentence)
+            start = int(frm.group("k")) + (1 if frm.group("op") == ">" else 0) if frm else None
+            if CONDITION_RE.search(before) or CONDITION_RE.match(claim[m.end() :]):
+                test = {"result": "conditional"}  # true only for some n, or one side of an "if"
+            elif before.rstrip()[-1:] in tuple("*)+-/=^0123456789"):
+                test = {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
+            else:
+                test = test_formula(m.group("rhs"), known, start)
         out.append(
             {
                 "a": f"A{int(entry['number']):06d}",
@@ -428,6 +475,7 @@ def summarize(ranked: list[dict], entries: int, source: str) -> dict:
         "refuted": results.count("refuted"),
         "untested": len(ranked) - results.count("tested") - results.count("refuted"),
         "settled_in_entry": sum(1 for c in ranked if c["settled_in_entry"]),
+        "settled_entries": len({c["a"] for c in ranked if c["settled_in_entry"]}),
         "kinds": {k: sum(1 for c in ranked if c["kind"] == k) for k in sorted({c["kind"] for c in ranked})},
         "license": LICENSE,
     }
@@ -444,8 +492,9 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
         "",
         f"**Result:** {s['conjectures']:,} conjectures found; {s['tested']:,} parse as formulas and agree "
         f"with every known term, {s['refuted']:,} parse but disagree with a known term, and "
-        f"{s['untested']:,} could not be tested by machine. {s['settled_in_entry']:,} entries already "
-        "say their conjecture was proved or refuted.",
+        f"{s['untested']:,} could not be tested by machine. {s['settled_in_entry']:,} of them sit in "
+        f"{s['settled_entries']:,} entries where another line says a conjecture was proved or refuted; "
+        "lines that say only that a conjecture was checked up to some n stay in as open.",
         "",
         "Ranked by how likely the loop can prove each in core Lean now: tested first, then sequences "
         "defined by a formula or a recurrence, then short claims; anything about primes, divisors, "

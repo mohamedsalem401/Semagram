@@ -16,7 +16,7 @@ In Lean, as proved:
 ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsA173644 n (a n)) → ∀ n, 1 ≤ n → a (n + 14) + a n = 2 * a (n + 7)
 ```
 
-Tied to the claim by: `the-entrys-terms`, `least-by-search`, `the-recurrence`
+Tied to the claim by: `the-entrys-terms`, `least-by-search`, `the-recurrence-by-search`
 
 ```mermaid
 flowchart LR
@@ -48,6 +48,139 @@ Lean: `Semagram.Oeis.a173644_conjecture`
 Matches: [odd-squares](#odd-squares) (same-shape), [case-analysis](#case-analysis) (proves), [counterexample](#counterexample) (same-shape), [least-square-steps](#least-square-steps) (instance-of)
 
 Source: [a173644.sgm](a173644.sgm)
+
+## Averages that are cubes: the conjecture in OEIS A245621, reduced
+
+`a245621` · **proved** · fact · number theory, combinatorics · #algebraic #computational
+
+> Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a cube. The conjecture says a(2n + 1) = n^3 and a(2n) = 7n^3 - 9n^2 + 5n - 1. It holds exactly when 7n^3 - 9n^2 + 5n - 1 is never a cube for n >= 1. In the Lean statement n = j + 1, and the polynomial is evenTerm j = 7j^3 + 12j^2 + 8j + 2.
+
+In Lean, as proved:
+
+```lean
+∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
+```
+
+Tied to the claim by: `the-entrys-terms`, `the-entrys-polynomial`, `greedy-by-search`, `no-cube-below-300`, `no-congruence-can-work`
+
+```mermaid
+flowchart LR
+  n_average[/"average: the running average, which must stay a cube"/]
+  n_odd(["odd: an odd step keeps the average n^3 and adds n^3"])
+  n_even(["even: an even step lifts the average to (n + 1)^3: the term is (2…"])
+  n_forced{{"forced: each step is forced, unless an even term is a cube that a l…"}}
+  n_curve{"curve: is 7j^3 + 12j^2 + 8j + 2 ever a cube m^3? A curve of genus …"}
+  n_local>"local: j = -1 gives -1 = (-1)^3, so modulo any number some j makes…"]
+  n_claim{{"claim: the conjecture holds exactly when the curve has no point wi…"}}
+  n_average -->|builds| n_odd
+  n_average -->|builds| n_even
+  n_odd -->|uses| n_forced
+  n_even -->|uses| n_forced
+  n_curve -->|equals| n_claim
+  n_forced -->|proves| n_claim
+  n_local -->|uses| n_curve
+```
+
+1. Odd steps keep the average n^3; even steps lift it to (n + 1)^3, which takes the term 7n^3 - 9n^2 + 5n - 1.
+2. Smaller averages are out of reach, and keeping the average at an even step would repeat the cube just used, so each step is forced.
+3. They stop being forced only if an even term is a cube m^3: then the odd step at 2m + 1 cannot use it again. So the conjecture is the statement that the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no point with j >= 0.
+4. Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000.
+
+Lean: `Semagram.Greedy.A245621.conjecture_iff`
+
+Matches: [a249265](#a249265) (same-shape), [a248982](#a248982) (same-shape)
+
+Source: [a245621.sgm](a245621.sgm)
+
+## Averages that are Fibonacci numbers, from 1: the conjectures in OEIS A248982
+
+`a248982` · **proved** · fact · number theory, combinatorics · #algebraic #computational
+
+> Take distinct positive numbers, each the least not used before that keeps the average of the terms so far a Fibonacci number. Then a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for every n > 17, and a(2n + 1) = F(n + 3) for every n > 4. The even terms are a(2n) = F(n + 2) + 2n F(n + 1) for n >= 5, and F(n + 2) + 2n F(n + 1) is never a Fibonacci number for n >= 1 (Fried's Conjecture 2).
+
+In Lean, as proved:
+
+```lean
+(∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 1 a → ∀ n, 17 < n → a n + 2 * a (n - 6) + a (n - 8) = 2 * a (n - 2) + a (n - 4)) ∧ (∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 1 a → ∀ n, 4 < n → a (2 * n + 1) = Semagram.Greedy.fib (n + 3)) ∧ (∀ n, 1 ≤ n → ¬ Semagram.Greedy.IsFib (Semagram.Greedy.fib (n + 2) + 2 * n * Semagram.Greedy.fib (n + 1)))
+```
+
+Tied to the claim by: `the-entrys-terms`, `greedy-by-search`, `frieds-values`
+
+```mermaid
+flowchart LR
+  n_average[/"average: the running average, which must stay a Fibonacci number"/]
+  n_odd(["odd: past the ninth term, an odd step keeps the average and adds…"])
+  n_even(["even: an even step lifts the average: the term is F(n + 2) + 2n F…"])
+  n_fried{"fried: do the odd terms and the even terms ever share a value? Fri…"}
+  n_notfib[["notfib: F(n + 2) + c F(n + 1) is never a Fibonacci number for 2 <= …"]]
+  n_small>"small: n = 1 to 4: the even values 4, 11, 23, 48 each sit strictly…"]
+  n_claim{{"claim: the closed forms, and from them the recurrence"}}
+  n_average -->|builds| n_odd
+  n_average -->|builds| n_even
+  n_notfib -->|proves| n_fried
+  n_small -->|proves| n_fried
+  n_fried -->|proves| n_claim
+```
+
+1. As in A249265, odd steps keep the average and even steps lift it to the next Fibonacci number.
+2. The steps stay forced exactly when no even term is a Fibonacci number. The lemma from A249265 gives this for c = 2n once n >= 5.
+3. The four smallest cases are checked directly.
+4. So the closed forms hold from the tenth term, and the recurrence for n > 17.
+
+Lean: `Semagram.Greedy.A248982.conjectures`
+
+Matches: [a249265](#a249265) (same-shape), [a245621](#a245621) (same-shape)
+
+Source: [a248982.sgm](a248982.sgm)
+
+## Averages that are Fibonacci numbers: the conjecture in OEIS A249265
+
+`a249265` · **proved** · fact · number theory, combinatorics · #algebraic #computational
+
+> Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a Fibonacci number. Then a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for every n > 15. Past the eighth term the odd places hold the Fibonacci numbers, a(2n - 3) = F(n), and the even places hold a(2n) = F(n + 1) + 2n F(n).
+
+In Lean, as proved:
+
+```lean
+∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 0 a → ∀ n, 15 < n → a n + 2 * a (n - 6) + a (n - 8) = 2 * a (n - 2) + a (n - 4)
+```
+
+Tied to the claim by: `the-entrys-terms`, `greedy-by-search`, `fibonacci`
+
+```mermaid
+flowchart LR
+  n_average[/"average: the running average, which must stay a Fibonacci number"/]
+  n_odd(["odd: an odd step keeps the average: it adds the average itself, …"])
+  n_even(["even: an even step lifts the average to the next Fibonacci number…"])
+  n_forced{{"forced: each step is forced: a smaller average would need a negativ…"}}
+  n_collide{"collide: the only way to fail: an even term that is also a Fibonacci…"}
+  n_notfib[["notfib: F(n + 2) + c F(n + 1) is never a Fibonacci number for 2 <= …"]]
+  n_split["split: by the addition formula, F(n + 2) (F(d) - 1) = F(n + 1) (c …"]
+  n_claim{{"claim: the recurrence, from F and n F, which both satisfy it"}}
+  n_ten>"ten: a(10) = F(6) + 10 F(5) = 8 + 50 = 58, and the first ten ave…"]
+  n_average -->|builds| n_odd
+  n_average -->|builds| n_even
+  n_odd -->|uses| n_forced
+  n_even -->|uses| n_forced
+  n_collide -->|uses| n_forced
+  n_split -->|proves| n_notfib
+  n_notfib -->|proves| n_collide
+  n_forced -->|proves| n_claim
+  n_ten -->|instance-of| n_even
+```
+
+1. Every term is chosen to keep the average of the terms so far a Fibonacci number.
+2. Past the start, odd steps add the current average F(n), and even steps add F(n + 1) + 2n F(n), which lifts the average to the next Fibonacci number.
+3. Smaller averages are out of reach, and keeping the average at an even step would repeat the term just used, so each step is forced.
+4. They would stop being forced only if an even term were a Fibonacci number. Write it as F(m) and split F(m) by the addition formula: F(n + 1) would have to divide F(d) - 1, and then F(n + 2) would have to divide a number smaller than itself.
+5. Both F(n) and n F(n) satisfy a(n) = 2a(n - 2) + a(n - 4) - 2a(n - 6) - a(n - 8), so the terms do.
+6. For example a(10) = 58.
+
+Lean: `Semagram.Greedy.A249265.conjecture`
+
+Matches: [a248982](#a248982) (same-shape), [a245621](#a245621) (same-shape), [counterexample](#counterexample) (same-shape)
+
+Source: [a249265.sgm](a249265.sgm)
 
 ## Split, and win on both sides
 
@@ -317,7 +450,7 @@ Source: [gauss-sum.sgm](gauss-sum.sgm)
 
 `gnomons` · **proved** · theory · geometry, arithmetic · #visual #algebraic
 
-> If a square of side side(k) grows by an L-shaped band of piece(k) cells at each step, then piece(0) + ... + piece(n - 1) = side(n)^2. With bands of width 1 this sums the odd numbers; with bands of width k + 1 around the triangular squares it sums the cubes.
+> If a square starts empty, side(0) = 0, and grows from side(k) to side(k + 1) by an L-shaped band of piece(k) cells at each step, then piece(0) + ... + piece(n - 1) = side(n)^2. With bands of width 1 this sums the odd numbers; with bands of width k + 1 around the triangular squares it sums the cubes.
 
 In Lean, as proved:
 
@@ -325,7 +458,7 @@ In Lean, as proved:
 ∀ (side piece : Nat → Nat), Semagram.Bridges.Gnomons side piece → ∀ n, Semagram.Telescope.sumRange piece n = side n * side n
 ```
 
-Tied to the claim by: `odds-fill-a-square`, `cubes-fill-a-square`, `band-cells`
+Tied to the claim by: `odd-bands-grow-the-square`, `cube-bands-grow-the-square`, `odds-fill-a-square`, `cubes-fill-a-square`, `band-cells`
 
 ```mermaid
 flowchart LR
@@ -635,7 +768,7 @@ In Lean, as proved:
 ∀ {α : Type} {f : α → α} {start : α}, Semagram.Bridges.Reaches f start → ∀ (I : α → Prop), I start → (∀ s, I s → I (f s)) → ∀ x, I x
 ```
 
-Tied to the claim by: `cubes-minus-n`, `fermat-five`, `counting-up-reaches`
+Tied to the claim by: `cubes-minus-n`, `fermat-five`, `each-step-adds-a-multiple-of-three`, `counting-up-reaches`
 
 ```mermaid
 flowchart LR
@@ -714,7 +847,7 @@ In Lean, as proved:
 ∀ (k : Nat) (f : Nat → Nat), Semagram.Bridges.Column k f → Semagram.Bridges.Column (k + 1) (fun n => Semagram.Telescope.sumRange f (n + 1))
 ```
 
-Tied to the claim by: `triangular-is-column-two`, `tetrahedral-is-column-three`, `six-copies-make-a-box`
+Tied to the claim by: `adding-down-a-column-gives-the-next`, `triangular-is-column-two`, `tetrahedral-is-column-three`, `six-copies-make-a-box`
 
 ```mermaid
 flowchart LR

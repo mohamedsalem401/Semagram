@@ -1,0 +1,2722 @@
+{
+ "papers": 158558,
+ "fields": {
+  "math.NA": {
+   "name": "Numerical Analysis",
+   "mathlib": "",
+   "papers": 23511,
+   "cross_listed": 1.0,
+   "top_tools": [
+    [
+     "numerical experiments",
+     6511
+    ],
+    [
+     "algorithms",
+     6014
+    ],
+    [
+     "variational methods",
+     1229
+    ],
+    [
+     "machine learning",
+     1137
+    ],
+    [
+     "Fourier analysis",
+     1123
+    ],
+    [
+     "convexity",
+     1047
+    ],
+    [
+     "Monte Carlo",
+     717
+    ],
+    [
+     "Sobolev spaces",
+     578
+    ]
+   ],
+   "distinctive": [
+    [
+     "numerical experiments",
+     4.1
+    ],
+    [
+     "Monte Carlo",
+     3.9
+    ],
+    [
+     "diagonal argument",
+     2.8
+    ],
+    [
+     "algorithms",
+     2.6
+    ],
+    [
+     "machine learning",
+     2.5
+    ]
+   ]
+  },
+  "math.AP": {
+   "name": "Analysis of PDEs",
+   "mathlib": "Analysis",
+   "papers": 16087,
+   "cross_listed": 0.313,
+   "top_tools": [
+    [
+     "Sobolev spaces",
+     1792
+    ],
+    [
+     "convexity",
+     1198
+    ],
+    [
+     "variational methods",
+     1027
+    ],
+    [
+     "curvature",
+     686
+    ],
+    [
+     "a priori estimates",
+     676
+    ],
+    [
+     "Fourier analysis",
+     651
+    ],
+    [
+     "numerical experiments",
+     579
+    ],
+    [
+     "forcing",
+     251
+    ]
+   ],
+   "distinctive": [
+    [
+     "a priori estimates",
+     6.3
+    ],
+    [
+     "compactness argument",
+     5.4
+    ],
+    [
+     "Sobolev spaces",
+     5.0
+    ],
+    [
+     "maximum principle",
+     3.0
+    ],
+    [
+     "contradiction",
+     2.8
+    ]
+   ]
+  },
+  "math.CO": {
+   "name": "Combinatorics",
+   "mathlib": "Combinatorics",
+   "papers": 15467,
+   "cross_listed": 0.345,
+   "top_tools": [
+    [
+     "algorithms",
+     944
+    ],
+    [
+     "generating functions",
+     631
+    ],
+    [
+     "polytopes",
+     603
+    ],
+    [
+     "Ramsey theory",
+     517
+    ],
+    [
+     "bijections",
+     504
+    ],
+    [
+     "convexity",
+     480
+    ],
+    [
+     "diagrams",
+     296
+    ],
+    [
+     "tilings",
+     230
+    ]
+   ],
+   "distinctive": [
+    [
+     "container method",
+     10.0
+    ],
+    [
+     "local lemma",
+     9.1
+    ],
+    [
+     "regularity lemma",
+     8.7
+    ],
+    [
+     "Ramsey theory",
+     7.9
+    ],
+    [
+     "SAT solvers",
+     7.2
+    ]
+   ]
+  },
+  "math.OC": {
+   "name": "Optimization and Control",
+   "mathlib": "",
+   "papers": 14378,
+   "cross_listed": 0.498,
+   "top_tools": [
+    [
+     "algorithms",
+     5220
+    ],
+    [
+     "convexity",
+     3844
+    ],
+    [
+     "numerical experiments",
+     2454
+    ],
+    [
+     "machine learning",
+     1044
+    ],
+    [
+     "variational methods",
+     705
+    ],
+    [
+     "Lyapunov functions",
+     615
+    ],
+    [
+     "Hilbert and Banach spaces",
+     369
+    ],
+    [
+     "curvature",
+     299
+    ]
+   ],
+   "distinctive": [
+    [
+     "convexity",
+     4.1
+    ],
+    [
+     "Lyapunov functions",
+     4.1
+    ],
+    [
+     "machine learning",
+     3.8
+    ],
+    [
+     "algorithms",
+     3.7
+    ],
+    [
+     "maximum principle",
+     3.6
+    ]
+   ]
+  },
+  "math.PR": {
+   "name": "Probability",
+   "mathlib": "Probability",
+   "papers": 10000,
+   "cross_listed": 0.486,
+   "top_tools": [
+    [
+     "martingales",
+     560
+    ],
+    [
+     "convexity",
+     476
+    ],
+    [
+     "algorithms",
+     463
+    ],
+    [
+     "large deviations",
+     446
+    ],
+    [
+     "ergodic theory",
+     435
+    ],
+    [
+     "variational methods",
+     244
+    ],
+    [
+     "Sobolev spaces",
+     219
+    ],
+    [
+     "numerical experiments",
+     211
+    ]
+   ],
+   "distinctive": [
+    [
+     "large deviations",
+     11.0
+    ],
+    [
+     "martingales",
+     10.0
+    ],
+    [
+     "concentration inequalities",
+     7.4
+    ],
+    [
+     "ergodic theory",
+     3.8
+    ],
+    [
+     "probabilistic method",
+     2.4
+    ]
+   ]
+  },
+  "math.NT": {
+   "name": "Number Theory",
+   "mathlib": "NumberTheory",
+   "papers": 9875,
+   "cross_listed": 0.342,
+   "top_tools": [
+    [
+     "Galois theory",
+     939
+    ],
+    [
+     "modular forms",
+     579
+    ],
+    [
+     "algorithms",
+     452
+    ],
+    [
+     "Fourier analysis",
+     451
+    ],
+    [
+     "cohomology",
+     424
+    ],
+    [
+     "complex analysis",
+     257
+    ],
+    [
+     "sieve methods",
+     240
+    ],
+    [
+     "quadratic forms",
+     236
+    ]
+   ],
+   "distinctive": [
+    [
+     "modular forms",
+     13.1
+    ],
+    [
+     "sieve methods",
+     11.5
+    ],
+    [
+     "Galois theory",
+     9.4
+    ],
+    [
+     "quadratic forms",
+     5.8
+    ],
+    [
+     "generating functions",
+     2.5
+    ]
+   ]
+  },
+  "math.AG": {
+   "name": "Algebraic Geometry",
+   "mathlib": "AlgebraicGeometry",
+   "papers": 9170,
+   "cross_listed": 0.461,
+   "top_tools": [
+    [
+     "cohomology",
+     1293
+    ],
+    [
+     "moduli spaces",
+     1062
+    ],
+    [
+     "sheaves",
+     1002
+    ],
+    [
+     "complex analysis",
+     382
+    ],
+    [
+     "derived categories",
+     289
+    ],
+    [
+     "algorithms",
+     255
+    ],
+    [
+     "Galois theory",
+     247
+    ],
+    [
+     "Fourier analysis",
+     157
+    ]
+   ],
+   "distinctive": [
+    [
+     "moduli spaces",
+     10.7
+    ],
+    [
+     "sheaves",
+     10.1
+    ],
+    [
+     "derived categories",
+     7.3
+    ],
+    [
+     "cohomology",
+     5.5
+    ],
+    [
+     "K-theory",
+     4.0
+    ]
+   ]
+  },
+  "math.DG": {
+   "name": "Differential Geometry",
+   "mathlib": "Geometry",
+   "papers": 7238,
+   "cross_listed": 0.431,
+   "top_tools": [
+    [
+     "curvature",
+     3103
+    ],
+    [
+     "geodesics",
+     786
+    ],
+    [
+     "convexity",
+     582
+    ],
+    [
+     "complex analysis",
+     450
+    ],
+    [
+     "Ricci flow",
+     295
+    ],
+    [
+     "cohomology",
+     274
+    ],
+    [
+     "Lie algebras",
+     239
+    ],
+    [
+     "moduli spaces",
+     207
+    ]
+   ],
+   "distinctive": [
+    [
+     "Ricci flow",
+     19.6
+    ],
+    [
+     "curvature",
+     12.6
+    ],
+    [
+     "geodesics",
+     7.5
+    ],
+    [
+     "complex analysis",
+     3.9
+    ],
+    [
+     "Morse theory",
+     3.3
+    ]
+   ]
+  },
+  "math.DS": {
+   "name": "Dynamical Systems",
+   "mathlib": "Dynamics",
+   "papers": 6055,
+   "cross_listed": 0.466,
+   "top_tools": [
+    [
+     "ergodic theory",
+     697
+    ],
+    [
+     "Lyapunov functions",
+     451
+    ],
+    [
+     "algorithms",
+     304
+    ],
+    [
+     "numerical experiments",
+     288
+    ],
+    [
+     "convexity",
+     210
+    ],
+    [
+     "geodesics",
+     187
+    ],
+    [
+     "variational methods",
+     180
+    ],
+    [
+     "complex analysis",
+     140
+    ]
+   ],
+   "distinctive": [
+    [
+     "ergodic theory",
+     9.9
+    ],
+    [
+     "Lyapunov functions",
+     7.1
+    ],
+    [
+     "computer-assisted proof",
+     4.4
+    ],
+    [
+     "tilings",
+     2.6
+    ],
+    [
+     "large deviations",
+     2.4
+    ]
+   ]
+  },
+  "math.FA": {
+   "name": "Functional Analysis",
+   "mathlib": "Analysis",
+   "papers": 5175,
+   "cross_listed": 0.388,
+   "top_tools": [
+    [
+     "Hilbert and Banach spaces",
+     1429
+    ],
+    [
+     "convexity",
+     570
+    ],
+    [
+     "Fourier analysis",
+     330
+    ],
+    [
+     "Sobolev spaces",
+     305
+    ],
+    [
+     "complex analysis",
+     129
+    ],
+    [
+     "algorithms",
+     102
+    ],
+    [
+     "tensor methods",
+     100
+    ],
+    [
+     "variational methods",
+     95
+    ]
+   ],
+   "distinctive": [
+    [
+     "Hilbert and Banach spaces",
+     12.3
+    ],
+    [
+     "harmonic analysis",
+     8.3
+    ],
+    [
+     "fixed point theorems",
+     5.3
+    ],
+    [
+     "inequalities",
+     3.6
+    ],
+    [
+     "Sobolev spaces",
+     2.6
+    ]
+   ]
+  },
+  "math.ST": {
+   "name": "Statistics Theory",
+   "mathlib": "Probability",
+   "papers": 3979,
+   "cross_listed": 1.0,
+   "top_tools": [
+    [
+     "algorithms",
+     590
+    ],
+    [
+     "numerical experiments",
+     313
+    ],
+    [
+     "convexity",
+     261
+    ],
+    [
+     "machine learning",
+     242
+    ],
+    [
+     "Monte Carlo",
+     174
+    ],
+    [
+     "Hilbert and Banach spaces",
+     126
+    ],
+    [
+     "Sobolev spaces",
+     91
+    ],
+    [
+     "variational methods",
+     75
+    ]
+   ],
+   "distinctive": [
+    [
+     "concentration inequalities",
+     10.8
+    ],
+    [
+     "Monte Carlo",
+     5.5
+    ],
+    [
+     "sieve methods",
+     3.8
+    ],
+    [
+     "machine learning",
+     3.2
+    ],
+    [
+     "martingales",
+     3.0
+    ]
+   ]
+  },
+  "math.RT": {
+   "name": "Representation Theory",
+   "mathlib": "RepresentationTheory",
+   "papers": 3751,
+   "cross_listed": 0.604,
+   "top_tools": [
+    [
+     "Lie algebras",
+     464
+    ],
+    [
+     "cohomology",
+     269
+    ],
+    [
+     "tensor methods",
+     220
+    ],
+    [
+     "sheaves",
+     190
+    ],
+    [
+     "diagrams",
+     180
+    ],
+    [
+     "derived categories",
+     171
+    ],
+    [
+     "bijections",
+     127
+    ],
+    [
+     "induction",
+     123
+    ]
+   ],
+   "distinctive": [
+    [
+     "derived categories",
+     10.6
+    ],
+    [
+     "Lie algebras",
+     10.4
+    ],
+    [
+     "induction",
+     7.7
+    ],
+    [
+     "tensor methods",
+     7.0
+    ],
+    [
+     "bijections",
+     5.2
+    ]
+   ]
+  },
+  "math.GR": {
+   "name": "Group Theory",
+   "mathlib": "GroupTheory",
+   "papers": 3665,
+   "cross_listed": 0.466,
+   "top_tools": [
+    [
+     "cohomology",
+     172
+    ],
+    [
+     "algorithms",
+     163
+    ],
+    [
+     "group actions",
+     77
+    ],
+    [
+     "geodesics",
+     73
+    ],
+    [
+     "Lie algebras",
+     73
+    ],
+    [
+     "convexity",
+     69
+    ],
+    [
+     "diagrams",
+     63
+    ],
+    [
+     "Galois theory",
+     45
+    ]
+   ],
+   "distinctive": [
+    [
+     "ultraproducts",
+     5.0
+    ],
+    [
+     "group actions",
+     3.6
+    ]
+   ]
+  },
+  "math.GT": {
+   "name": "Geometric Topology",
+   "mathlib": "Topology",
+   "papers": 3585,
+   "cross_listed": 0.458,
+   "top_tools": [
+    [
+     "diagrams",
+     363
+    ],
+    [
+     "geodesics",
+     222
+    ],
+    [
+     "algorithms",
+     157
+    ],
+    [
+     "triangulations",
+     147
+    ],
+    [
+     "convexity",
+     136
+    ],
+    [
+     "cohomology",
+     134
+    ],
+    [
+     "moduli spaces",
+     100
+    ],
+    [
+     "curvature",
+     69
+    ]
+   ],
+   "distinctive": [
+    [
+     "triangulations",
+     8.5
+    ],
+    [
+     "diagrams",
+     8.4
+    ],
+    [
+     "Morse theory",
+     6.5
+    ],
+    [
+     "spectral sequences",
+     4.7
+    ],
+    [
+     "geodesics",
+     4.3
+    ]
+   ]
+  },
+  "math.CA": {
+   "name": "Classical Analysis and ODEs",
+   "mathlib": "Analysis",
+   "papers": 3095,
+   "cross_listed": 0.459,
+   "top_tools": [
+    [
+     "Fourier analysis",
+     446
+    ],
+    [
+     "Sobolev spaces",
+     148
+    ],
+    [
+     "convexity",
+     136
+    ],
+    [
+     "algorithms",
+     80
+    ],
+    [
+     "curvature",
+     75
+    ],
+    [
+     "variational methods",
+     53
+    ],
+    [
+     "harmonic analysis",
+     53
+    ],
+    [
+     "Hilbert and Banach spaces",
+     45
+    ]
+   ],
+   "distinctive": [
+    [
+     "harmonic analysis",
+     9.0
+    ],
+    [
+     "Fourier analysis",
+     5.5
+    ],
+    [
+     "inequalities",
+     5.0
+    ],
+    [
+     "saddle point method",
+     4.1
+    ],
+    [
+     "tilings",
+     2.4
+    ]
+   ]
+  },
+  "math.LO": {
+   "name": "Logic",
+   "mathlib": "Logic",
+   "papers": 2767,
+   "cross_listed": 0.319,
+   "top_tools": [
+    [
+     "forcing",
+     222
+    ],
+    [
+     "model theory",
+     217
+    ],
+    [
+     "Ramsey theory",
+     114
+    ],
+    [
+     "Zorn's lemma or choice",
+     74
+    ],
+    [
+     "algorithms",
+     64
+    ],
+    [
+     "formal proof",
+     60
+    ],
+    [
+     "induction",
+     51
+    ],
+    [
+     "convexity",
+     33
+    ]
+   ],
+   "distinctive": [
+    [
+     "Zorn's lemma or choice",
+     40.8
+    ],
+    [
+     "model theory",
+     38.0
+    ],
+    [
+     "pigeonhole",
+     21.0
+    ],
+    [
+     "ultraproducts",
+     17.4
+    ],
+    [
+     "forcing",
+     12.1
+    ]
+   ]
+  },
+  "math.RA": {
+   "name": "Rings and Algebras",
+   "mathlib": "Algebra",
+   "papers": 2666,
+   "cross_listed": 0.399,
+   "top_tools": [
+    [
+     "Lie algebras",
+     410
+    ],
+    [
+     "cohomology",
+     178
+    ],
+    [
+     "Hopf algebras",
+     96
+    ],
+    [
+     "tensor methods",
+     79
+    ],
+    [
+     "algorithms",
+     78
+    ],
+    [
+     "Galois theory",
+     41
+    ],
+    [
+     "diagrams",
+     30
+    ],
+    [
+     "bijections",
+     26
+    ]
+   ],
+   "distinctive": [
+    [
+     "Lie algebras",
+     12.9
+    ],
+    [
+     "Hopf algebras",
+     11.2
+    ],
+    [
+     "Groebner bases",
+     5.7
+    ],
+    [
+     "tensor methods",
+     3.5
+    ],
+    [
+     "cohomology",
+     2.6
+    ]
+   ]
+  },
+  "math.CV": {
+   "name": "Complex Variables",
+   "mathlib": "Analysis",
+   "papers": 2403,
+   "cross_listed": 0.384,
+   "top_tools": [
+    [
+     "complex analysis",
+     606
+    ],
+    [
+     "convexity",
+     242
+    ],
+    [
+     "Hilbert and Banach spaces",
+     89
+    ],
+    [
+     "curvature",
+     85
+    ],
+    [
+     "cohomology",
+     61
+    ],
+    [
+     "Sobolev spaces",
+     56
+    ],
+    [
+     "geodesics",
+     52
+    ],
+    [
+     "sheaves",
+     37
+    ]
+   ],
+   "distinctive": [
+    [
+     "complex analysis",
+     15.8
+    ],
+    [
+     "inequalities",
+     2.6
+    ]
+   ]
+  },
+  "math.AT": {
+   "name": "Algebraic Topology",
+   "mathlib": "AlgebraicTopology",
+   "papers": 2263,
+   "cross_listed": 0.57,
+   "top_tools": [
+    [
+     "cohomology",
+     476
+    ],
+    [
+     "spectral sequences",
+     153
+    ],
+    [
+     "diagrams",
+     117
+    ],
+    [
+     "algorithms",
+     97
+    ],
+    [
+     "sheaves",
+     92
+    ],
+    [
+     "K-theory",
+     65
+    ],
+    [
+     "Lie algebras",
+     59
+    ],
+    [
+     "group actions",
+     48
+    ]
+   ],
+   "distinctive": [
+    [
+     "spectral sequences",
+     29.4
+    ],
+    [
+     "K-theory",
+     10.6
+    ],
+    [
+     "Morse theory",
+     10.6
+    ],
+    [
+     "cohomology",
+     8.1
+    ],
+    [
+     "diagrams",
+     4.3
+    ]
+   ]
+  },
+  "math.AC": {
+   "name": "Commutative Algebra",
+   "mathlib": "RingTheory",
+   "papers": 2060,
+   "cross_listed": 0.467,
+   "top_tools": [
+    [
+     "cohomology",
+     123
+    ],
+    [
+     "algorithms",
+     89
+    ],
+    [
+     "Groebner bases",
+     83
+    ],
+    [
+     "derived categories",
+     35
+    ],
+    [
+     "tensor methods",
+     33
+    ],
+    [
+     "sheaves",
+     26
+    ],
+    [
+     "convexity",
+     19
+    ],
+    [
+     "polytopes",
+     17
+    ]
+   ],
+   "distinctive": [
+    [
+     "Groebner bases",
+     26.7
+    ],
+    [
+     "derived categories",
+     3.9
+    ],
+    [
+     "Morse theory",
+     2.9
+    ],
+    [
+     "cohomology",
+     2.3
+    ]
+   ]
+  },
+  "math.OA": {
+   "name": "Operator Algebras",
+   "mathlib": "Analysis",
+   "papers": 1700,
+   "cross_listed": 0.617,
+   "top_tools": [
+    [
+     "Hilbert and Banach spaces",
+     135
+    ],
+    [
+     "tensor methods",
+     116
+    ],
+    [
+     "group actions",
+     63
+    ],
+    [
+     "ergodic theory",
+     59
+    ],
+    [
+     "K-theory",
+     57
+    ],
+    [
+     "convexity",
+     54
+    ],
+    [
+     "Fourier analysis",
+     48
+    ],
+    [
+     "cohomology",
+     33
+    ]
+   ],
+   "distinctive": [
+    [
+     "ultraproducts",
+     31.1
+    ],
+    [
+     "K-theory",
+     12.4
+    ],
+    [
+     "tensor methods",
+     8.2
+    ],
+    [
+     "group actions",
+     6.3
+    ],
+    [
+     "model theory",
+     4.0
+    ]
+   ]
+  },
+  "math.MG": {
+   "name": "Metric Geometry",
+   "mathlib": "Geometry",
+   "papers": 1660,
+   "cross_listed": 0.559,
+   "top_tools": [
+    [
+     "convexity",
+     552
+    ],
+    [
+     "polytopes",
+     135
+    ],
+    [
+     "curvature",
+     122
+    ],
+    [
+     "geodesics",
+     95
+    ],
+    [
+     "algorithms",
+     53
+    ],
+    [
+     "Sobolev spaces",
+     46
+    ],
+    [
+     "Hilbert and Banach spaces",
+     42
+    ],
+    [
+     "tilings",
+     30
+    ]
+   ],
+   "distinctive": [
+    [
+     "polytopes",
+     9.1
+    ],
+    [
+     "tilings",
+     5.7
+    ],
+    [
+     "computer-assisted proof",
+     5.3
+    ],
+    [
+     "convexity",
+     5.1
+    ],
+    [
+     "geodesics",
+     4.0
+    ]
+   ]
+  },
+  "math.QA": {
+   "name": "Quantum Algebra",
+   "mathlib": "",
+   "papers": 1463,
+   "cross_listed": 0.718,
+   "top_tools": [
+    [
+     "Hopf algebras",
+     209
+    ],
+    [
+     "tensor methods",
+     196
+    ],
+    [
+     "Lie algebras",
+     166
+    ],
+    [
+     "cohomology",
+     90
+    ],
+    [
+     "diagrams",
+     72
+    ],
+    [
+     "Galois theory",
+     42
+    ],
+    [
+     "group actions",
+     39
+    ],
+    [
+     "complex analysis",
+     37
+    ]
+   ],
+   "distinctive": [
+    [
+     "Hopf algebras",
+     44.5
+    ],
+    [
+     "tensor methods",
+     16.0
+    ],
+    [
+     "Lie algebras",
+     9.5
+    ],
+    [
+     "group actions",
+     4.5
+    ],
+    [
+     "diagrams",
+     4.1
+    ]
+   ]
+  },
+  "math.GM": {
+   "name": "General Mathematics",
+   "mathlib": "",
+   "papers": 1293,
+   "cross_listed": 0.019,
+   "top_tools": [
+    [
+     "algorithms",
+     74
+    ],
+    [
+     "Fourier analysis",
+     67
+    ],
+    [
+     "convexity",
+     49
+    ],
+    [
+     "numerical experiments",
+     29
+    ],
+    [
+     "curvature",
+     28
+    ],
+    [
+     "generating functions",
+     27
+    ],
+    [
+     "Hilbert and Banach spaces",
+     23
+    ],
+    [
+     "formal proof",
+     22
+    ]
+   ],
+   "distinctive": [
+    [
+     "contradiction",
+     9.6
+    ],
+    [
+     "sieve methods",
+     7.3
+    ],
+    [
+     "fixed point theorems",
+     6.2
+    ],
+    [
+     "exhaustive search",
+     5.8
+    ],
+    [
+     "formal proof",
+     4.5
+    ]
+   ]
+  },
+  "math.CT": {
+   "name": "Category Theory",
+   "mathlib": "CategoryTheory",
+   "papers": 1241,
+   "cross_listed": 0.616,
+   "top_tools": [
+    [
+     "diagrams",
+     90
+    ],
+    [
+     "tensor methods",
+     72
+    ],
+    [
+     "sheaves",
+     51
+    ],
+    [
+     "derived categories",
+     41
+    ],
+    [
+     "cohomology",
+     37
+    ],
+    [
+     "Hopf algebras",
+     25
+    ],
+    [
+     "Hilbert and Banach spaces",
+     24
+    ],
+    [
+     "algorithms",
+     20
+    ]
+   ],
+   "distinctive": [
+    [
+     "derived categories",
+     7.7
+    ],
+    [
+     "tensor methods",
+     6.9
+    ],
+    [
+     "Hopf algebras",
+     6.3
+    ],
+    [
+     "diagrams",
+     6.0
+    ],
+    [
+     "formal proof",
+     4.2
+    ]
+   ]
+  },
+  "math.SG": {
+   "name": "Symplectic Geometry",
+   "mathlib": "Geometry",
+   "papers": 1115,
+   "cross_listed": 0.623,
+   "top_tools": [
+    [
+     "cohomology",
+     153
+    ],
+    [
+     "complex analysis",
+     113
+    ],
+    [
+     "convexity",
+     90
+    ],
+    [
+     "moduli spaces",
+     57
+    ],
+    [
+     "sheaves",
+     52
+    ],
+    [
+     "group actions",
+     39
+    ],
+    [
+     "geodesics",
+     33
+    ],
+    [
+     "Lie algebras",
+     27
+    ]
+   ],
+   "distinctive": [
+    [
+     "Morse theory",
+     7.7
+    ],
+    [
+     "complex analysis",
+     6.4
+    ],
+    [
+     "group actions",
+     6.0
+    ],
+    [
+     "cohomology",
+     5.3
+    ],
+    [
+     "moduli spaces",
+     4.7
+    ]
+   ]
+  },
+  "math.SP": {
+   "name": "Spectral Theory",
+   "mathlib": "Analysis",
+   "papers": 1073,
+   "cross_listed": 0.678,
+   "top_tools": [
+    [
+     "convexity",
+     78
+    ],
+    [
+     "Hilbert and Banach spaces",
+     60
+    ],
+    [
+     "curvature",
+     41
+    ],
+    [
+     "geodesics",
+     41
+    ],
+    [
+     "Fourier analysis",
+     36
+    ],
+    [
+     "algorithms",
+     33
+    ],
+    [
+     "variational methods",
+     32
+    ],
+    [
+     "ergodic theory",
+     29
+    ]
+   ],
+   "distinctive": [
+    [
+     "computer-assisted proof",
+     3.2
+    ],
+    [
+     "tilings",
+     2.7
+    ],
+    [
+     "geodesics",
+     2.6
+    ],
+    [
+     "Hilbert and Banach spaces",
+     2.5
+    ],
+    [
+     "quadratic forms",
+     2.5
+    ]
+   ]
+  },
+  "math.GN": {
+   "name": "General Topology",
+   "mathlib": "Topology",
+   "papers": 720,
+   "cross_listed": 0.306,
+   "top_tools": [
+    [
+     "convexity",
+     34
+    ],
+    [
+     "fixed point theorems",
+     23
+    ],
+    [
+     "algorithms",
+     11
+    ],
+    [
+     "Hilbert and Banach spaces",
+     11
+    ],
+    [
+     "bijections",
+     9
+    ],
+    [
+     "machine learning",
+     7
+    ],
+    [
+     "diagrams",
+     6
+    ],
+    [
+     "forcing",
+     4
+    ]
+   ],
+   "distinctive": [
+    [
+     "fixed point theorems",
+     15.9
+    ]
+   ]
+  },
+  "math.HO": {
+   "name": "History and Overview",
+   "mathlib": "",
+   "papers": 676,
+   "cross_listed": 0.439,
+   "top_tools": [
+    [
+     "algorithms",
+     37
+    ],
+    [
+     "machine learning",
+     24
+    ],
+    [
+     "formal proof",
+     14
+    ],
+    [
+     "Fourier analysis",
+     9
+    ],
+    [
+     "tilings",
+     9
+    ],
+    [
+     "convexity",
+     8
+    ],
+    [
+     "Galois theory",
+     8
+    ],
+    [
+     "diagrams",
+     7
+    ]
+   ],
+   "distinctive": [
+    [
+     "formal proof",
+     5.4
+    ],
+    [
+     "tilings",
+     4.2
+    ]
+   ]
+  },
+  "math.KT": {
+   "name": "K-Theory and Homology",
+   "mathlib": "AlgebraicTopology",
+   "papers": 427,
+   "cross_listed": 0.763,
+   "top_tools": [
+    [
+     "K-theory",
+     134
+    ],
+    [
+     "cohomology",
+     69
+    ],
+    [
+     "spectral sequences",
+     22
+    ],
+    [
+     "sheaves",
+     17
+    ],
+    [
+     "derived categories",
+     12
+    ],
+    [
+     "curvature",
+     10
+    ],
+    [
+     "Galois theory",
+     10
+    ],
+    [
+     "tensor methods",
+     9
+    ]
+   ],
+   "distinctive": [
+    [
+     "K-theory",
+     116.3
+    ],
+    [
+     "spectral sequences",
+     22.4
+    ],
+    [
+     "derived categories",
+     6.5
+    ],
+    [
+     "cohomology",
+     6.2
+    ],
+    [
+     "Hopf algebras",
+     5.1
+    ]
+   ]
+  }
+ },
+ "tools": {
+  "induction": {
+   "tag": "logical",
+   "papers": 671,
+   "fields_reached": 3,
+   "examples": [
+    "2603.00642",
+    "2612.00545",
+    "2612.06010"
+   ]
+  },
+  "contradiction": {
+   "tag": "logical",
+   "papers": 140,
+   "fields_reached": 0,
+   "examples": [
+    "2608.03672",
+    "2612.04894",
+    "2612.05320"
+   ]
+  },
+  "compactness argument": {
+   "tag": "logical",
+   "papers": 321,
+   "fields_reached": 1,
+   "examples": [
+    "2607.09895",
+    "2612.00891",
+    "2612.05320"
+   ]
+  },
+  "forcing": {
+   "tag": "logical",
+   "papers": 1048,
+   "fields_reached": 3,
+   "examples": [
+    "2612.05700",
+    "2612.05759",
+    "1610.07553"
+   ]
+  },
+  "ultraproducts": {
+   "tag": "logical",
+   "papers": 69,
+   "fields_reached": 1,
+   "examples": [
+    "2503.00310",
+    "2612.03988",
+    "2611.04926"
+   ]
+  },
+  "model theory": {
+   "tag": "logical",
+   "papers": 327,
+   "fields_reached": 1,
+   "examples": [
+    "2310.14474",
+    "2312.14573",
+    "2507.06977"
+   ]
+  },
+  "Zorn's lemma or choice": {
+   "tag": "logical",
+   "papers": 104,
+   "fields_reached": 1,
+   "examples": [
+    "2612.02977",
+    "2611.28226",
+    "2608.26230"
+   ]
+  },
+  "diagonal argument": {
+   "tag": "logical",
+   "papers": 188,
+   "fields_reached": 0,
+   "examples": [
+    "2501.13800",
+    "2608.22882",
+    "2612.02869"
+   ]
+  },
+  "pigeonhole": {
+   "tag": "combinatorial",
+   "papers": 30,
+   "fields_reached": 0,
+   "examples": [
+    "2612.00469",
+    "2610.02108",
+    "2603.23704"
+   ]
+  },
+  "double counting": {
+   "tag": "combinatorial",
+   "papers": 11,
+   "fields_reached": 0,
+   "examples": [
+    "2612.03131",
+    "2610.26144",
+    "2610.12690"
+   ]
+  },
+  "probabilistic method": {
+   "tag": "combinatorial",
+   "papers": 91,
+   "fields_reached": 0,
+   "examples": [
+    "2612.04894",
+    "2611.24865",
+    "2611.34386"
+   ]
+  },
+  "generating functions": {
+   "tag": "combinatorial",
+   "papers": 1358,
+   "fields_reached": 6,
+   "examples": [
+    "2612.06061",
+    "2507.16769",
+    "2607.12306"
+   ]
+  },
+  "bijections": {
+   "tag": "combinatorial",
+   "papers": 1036,
+   "fields_reached": 7,
+   "examples": [
+    "2612.05697",
+    "2612.06038",
+    "2612.06061"
+   ]
+  },
+  "regularity lemma": {
+   "tag": "combinatorial",
+   "papers": 59,
+   "fields_reached": 0,
+   "examples": [
+    "2509.26180",
+    "1912.09228",
+    "2610.16180"
+   ]
+  },
+  "Ramsey theory": {
+   "tag": "combinatorial",
+   "papers": 672,
+   "fields_reached": 2,
+   "examples": [
+    "2610.06081",
+    "2612.06228",
+    "2612.06264"
+   ]
+  },
+  "inclusion-exclusion": {
+   "tag": "combinatorial",
+   "papers": 36,
+   "fields_reached": 0,
+   "examples": [
+    "2611.36392",
+    "2611.36725",
+    "2611.19668"
+   ]
+  },
+  "polynomial method": {
+   "tag": "combinatorial",
+   "papers": 72,
+   "fields_reached": 0,
+   "examples": [
+    "2607.12306",
+    "2611.39328",
+    "2611.40501"
+   ]
+  },
+  "container method": {
+   "tag": "combinatorial",
+   "papers": 50,
+   "fields_reached": 0,
+   "examples": [
+    "2612.01781",
+    "2611.39808",
+    "2611.30248"
+   ]
+  },
+  "local lemma": {
+   "tag": "combinatorial",
+   "papers": 27,
+   "fields_reached": 0,
+   "examples": [
+    "2612.02357",
+    "2003.14361",
+    "2609.23362"
+   ]
+  },
+  "sieve methods": {
+   "tag": "combinatorial",
+   "papers": 334,
+   "fields_reached": 2,
+   "examples": [
+    "2601.20897",
+    "2612.04734",
+    "2612.04863"
+   ]
+  },
+  "spectral sequences": {
+   "tag": "algebraic",
+   "papers": 365,
+   "fields_reached": 3,
+   "examples": [
+    "2309.11463",
+    "2411.15353",
+    "2612.05406"
+   ]
+  },
+  "cohomology": {
+   "tag": "algebraic",
+   "papers": 4101,
+   "fields_reached": 17,
+   "examples": [
+    "2509.11834",
+    "2612.05892",
+    "2612.05942"
+   ]
+  },
+  "sheaves": {
+   "tag": "algebraic",
+   "papers": 1719,
+   "fields_reached": 9,
+   "examples": [
+    "2612.05892",
+    "2209.12998",
+    "2211.17261"
+   ]
+  },
+  "Galois theory": {
+   "tag": "algebraic",
+   "papers": 1597,
+   "fields_reached": 10,
+   "examples": [
+    "2606.25485",
+    "2607.23244",
+    "2612.05968"
+   ]
+  },
+  "Groebner bases": {
+   "tag": "algebraic",
+   "papers": 239,
+   "fields_reached": 1,
+   "examples": [
+    "1501.06869",
+    "2207.10871",
+    "2408.05405"
+   ]
+  },
+  "Lie algebras": {
+   "tag": "algebraic",
+   "papers": 1894,
+   "fields_reached": 10,
+   "examples": [
+    "2609.26417",
+    "2612.02293",
+    "2612.05840"
+   ]
+  },
+  "derived categories": {
+   "tag": "algebraic",
+   "papers": 683,
+   "fields_reached": 7,
+   "examples": [
+    "2411.14761",
+    "2501.16903",
+    "2508.04624"
+   ]
+  },
+  "K-theory": {
+   "tag": "algebraic",
+   "papers": 428,
+   "fields_reached": 4,
+   "examples": [
+    "2309.11463",
+    "2502.14985",
+    "2511.06760"
+   ]
+  },
+  "Hopf algebras": {
+   "tag": "algebraic",
+   "papers": 509,
+   "fields_reached": 4,
+   "examples": [
+    "2612.06253",
+    "math/0309448",
+    "2412.09552"
+   ]
+  },
+  "group actions": {
+   "tag": "algebraic",
+   "papers": 930,
+   "fields_reached": 11,
+   "examples": [
+    "2411.18580",
+    "2504.05247",
+    "2504.18011"
+   ]
+  },
+  "quadratic forms": {
+   "tag": "algebraic",
+   "papers": 654,
+   "fields_reached": 2,
+   "examples": [
+    "2406.16849",
+    "2609.21255",
+    "2612.03637"
+   ]
+  },
+  "modular forms": {
+   "tag": "algebraic",
+   "papers": 711,
+   "fields_reached": 2,
+   "examples": [
+    "2409.04258",
+    "2412.11570",
+    "2507.16769"
+   ]
+  },
+  "tensor methods": {
+   "tag": "algebraic",
+   "papers": 1327,
+   "fields_reached": 9,
+   "examples": [
+    "1501.06869",
+    "2504.05247",
+    "2508.11615"
+   ]
+  },
+  "Fourier analysis": {
+   "tag": "analytic",
+   "papers": 4117,
+   "fields_reached": 16,
+   "examples": [
+    "2510.14335",
+    "2612.05784",
+    "2612.05981"
+   ]
+  },
+  "harmonic analysis": {
+   "tag": "analytic",
+   "papers": 301,
+   "fields_reached": 2,
+   "examples": [
+    "1811.09526",
+    "2612.00373",
+    "2306.07757"
+   ]
+  },
+  "Sobolev spaces": {
+   "tag": "analytic",
+   "papers": 3551,
+   "fields_reached": 11,
+   "examples": [
+    "2509.16392",
+    "2607.09895",
+    "2608.09623"
+   ]
+  },
+  "variational methods": {
+   "tag": "analytic",
+   "papers": 3983,
+   "fields_reached": 12,
+   "examples": [
+    "2612.05685",
+    "2112.05885",
+    "2507.05775"
+   ]
+  },
+  "fixed point theorems": {
+   "tag": "analytic",
+   "papers": 319,
+   "fields_reached": 3,
+   "examples": [
+    "2612.04469",
+    "2404.01256",
+    "2507.04191"
+   ]
+  },
+  "maximum principle": {
+   "tag": "analytic",
+   "papers": 697,
+   "fields_reached": 2,
+   "examples": [
+    "2602.10461",
+    "2612.04136",
+    "2610.01545"
+   ]
+  },
+  "a priori estimates": {
+   "tag": "analytic",
+   "papers": 1066,
+   "fields_reached": 1,
+   "examples": [
+    "2611.17291",
+    "2612.05726",
+    "2410.04483"
+   ]
+  },
+  "inequalities": {
+   "tag": "analytic",
+   "papers": 254,
+   "fields_reached": 0,
+   "examples": [
+    "2612.05698",
+    "2612.05761",
+    "2612.00993"
+   ]
+  },
+  "complex analysis": {
+   "tag": "analytic",
+   "papers": 2526,
+   "fields_reached": 10,
+   "examples": [
+    "2611.41331",
+    "2612.05630",
+    "2612.05981"
+   ]
+  },
+  "saddle point method": {
+   "tag": "analytic",
+   "papers": 186,
+   "fields_reached": 0,
+   "examples": [
+    "2611.05508",
+    "2604.21132",
+    "2611.24101"
+   ]
+  },
+  "martingales": {
+   "tag": "analytic",
+   "papers": 888,
+   "fields_reached": 2,
+   "examples": [
+    "2406.16849",
+    "2612.05658",
+    "2612.05685"
+   ]
+  },
+  "concentration inequalities": {
+   "tag": "analytic",
+   "papers": 255,
+   "fields_reached": 2,
+   "examples": [
+    "2609.16439",
+    "2612.05663",
+    "2612.05957"
+   ]
+  },
+  "large deviations": {
+   "tag": "analytic",
+   "papers": 644,
+   "fields_reached": 1,
+   "examples": [
+    "2612.04016",
+    "2612.05969",
+    "2612.03277"
+   ]
+  },
+  "ergodic theory": {
+   "tag": "analytic",
+   "papers": 1835,
+   "fields_reached": 6,
+   "examples": [
+    "2307.01495",
+    "2612.05759",
+    "2012.06912"
+   ]
+  },
+  "Lyapunov functions": {
+   "tag": "analytic",
+   "papers": 1671,
+   "fields_reached": 5,
+   "examples": [
+    "2612.05685",
+    "2612.05759",
+    "2201.10151"
+   ]
+  },
+  "Hilbert and Banach spaces": {
+   "tag": "analytic",
+   "papers": 3567,
+   "fields_reached": 17,
+   "examples": [
+    "2608.09623",
+    "2609.16439",
+    "2612.05629"
+   ]
+  },
+  "Morse theory": {
+   "tag": "visual",
+   "papers": 239,
+   "fields_reached": 2,
+   "examples": [
+    "2611.30871",
+    "2612.05455",
+    "2401.03460"
+   ]
+  },
+  "geodesics": {
+   "tag": "visual",
+   "papers": 2296,
+   "fields_reached": 9,
+   "examples": [
+    "2605.21365",
+    "2612.05838",
+    "2612.05854"
+   ]
+  },
+  "curvature": {
+   "tag": "visual",
+   "papers": 5411,
+   "fields_reached": 16,
+   "examples": [
+    "2509.11834",
+    "2509.26460",
+    "2609.16439"
+   ]
+  },
+  "convexity": {
+   "tag": "visual",
+   "papers": 10431,
+   "fields_reached": 23,
+   "examples": [
+    "2604.17490",
+    "2604.18365",
+    "2609.16439"
+   ]
+  },
+  "polytopes": {
+   "tag": "visual",
+   "papers": 1410,
+   "fields_reached": 6,
+   "examples": [
+    "2612.05819",
+    "2504.16678",
+    "2506.15370"
+   ]
+  },
+  "tilings": {
+   "tag": "visual",
+   "papers": 500,
+   "fields_reached": 3,
+   "examples": [
+    "2612.04278",
+    "2607.14693",
+    "2612.05274"
+   ]
+  },
+  "triangulations": {
+   "tag": "visual",
+   "papers": 768,
+   "fields_reached": 4,
+   "examples": [
+    "2610.07451",
+    "2612.04192",
+    "2611.07514"
+   ]
+  },
+  "diagrams": {
+   "tag": "visual",
+   "papers": 1910,
+   "fields_reached": 15,
+   "examples": [
+    "2612.05892",
+    "2612.06154",
+    "math/0309448"
+   ]
+  },
+  "moduli spaces": {
+   "tag": "visual",
+   "papers": 1722,
+   "fields_reached": 6,
+   "examples": [
+    "2507.12434",
+    "2608.14099",
+    "1201.2427"
+   ]
+  },
+  "Ricci flow": {
+   "tag": "visual",
+   "papers": 330,
+   "fields_reached": 1,
+   "examples": [
+    "2611.39141",
+    "2612.05726",
+    "2510.25888"
+   ]
+  },
+  "computer-assisted proof": {
+   "tag": "computational",
+   "papers": 324,
+   "fields_reached": 1,
+   "examples": [
+    "2609.09018",
+    "2611.38230",
+    "2612.03237"
+   ]
+  },
+  "algorithms": {
+   "tag": "computational",
+   "papers": 15731,
+   "fields_reached": 25,
+   "examples": [
+    "2509.16467",
+    "2512.09090",
+    "2602.10461"
+   ]
+  },
+  "numerical experiments": {
+   "tag": "computational",
+   "papers": 10586,
+   "fields_reached": 8,
+   "examples": [
+    "2604.00278",
+    "2606.10951",
+    "2608.17537"
+   ]
+  },
+  "Monte Carlo": {
+   "tag": "computational",
+   "papers": 1253,
+   "fields_reached": 4,
+   "examples": [
+    "2408.06451",
+    "2603.00843",
+    "2604.18253"
+   ]
+  },
+  "SAT solvers": {
+   "tag": "computational",
+   "papers": 27,
+   "fields_reached": 0,
+   "examples": [
+    "2612.05945",
+    "2612.01414",
+    "2504.01233"
+   ]
+  },
+  "formal proof": {
+   "tag": "computational",
+   "papers": 603,
+   "fields_reached": 5,
+   "examples": [
+    "2612.02492",
+    "2601.21734",
+    "2608.18405"
+   ]
+  },
+  "exhaustive search": {
+   "tag": "computational",
+   "papers": 106,
+   "fields_reached": 0,
+   "examples": [
+    "2612.05763",
+    "2611.37094",
+    "2407.17171"
+   ]
+  },
+  "machine learning": {
+   "tag": "computational",
+   "papers": 3023,
+   "fields_reached": 9,
+   "examples": [
+    "2602.10461",
+    "2605.21365",
+    "2609.01509"
+   ]
+  }
+ },
+ "tag_reach": {
+  "algebraic": 6.8,
+  "analytic": 5.6,
+  "combinatorial": 1.4,
+  "computational": 6.5,
+  "logical": 1.2,
+  "visual": 8.5
+ },
+ "pairs": [
+  [
+   "math.PR",
+   "math.MP",
+   1402
+  ],
+  [
+   "math.AP",
+   "math.MP",
+   1339
+  ],
+  [
+   "math.OC",
+   "math.NA",
+   1121
+  ],
+  [
+   "math.NT",
+   "math.AG",
+   1100
+  ],
+  [
+   "math.DG",
+   "math.AP",
+   1000
+  ],
+  [
+   "math.NA",
+   "math.AP",
+   979
+  ],
+  [
+   "math.AG",
+   "math.NT",
+   920
+  ],
+  [
+   "math.NT",
+   "math.CO",
+   821
+  ],
+  [
+   "math.AP",
+   "math.NA",
+   777
+  ],
+  [
+   "math.NA",
+   "math.OC",
+   758
+  ],
+  [
+   "math.CO",
+   "math.NT",
+   744
+  ],
+  [
+   "math.PR",
+   "math.CO",
+   702
+  ],
+  [
+   "math.AP",
+   "math.DG",
+   685
+  ],
+  [
+   "math.PR",
+   "math.AP",
+   655
+  ],
+  [
+   "math.ST",
+   "math.PR",
+   646
+  ]
+ ],
+ "against_atlas": {
+  "fields": 25,
+  "spearman": 0.1,
+  "rows": [
+   [
+    "math.AP",
+    "Analysis",
+    0.313,
+    49.1
+   ],
+   [
+    "math.CO",
+    "Combinatorics",
+    0.345,
+    41.8
+   ],
+   [
+    "math.PR",
+    "Probability",
+    0.486,
+    38.2
+   ],
+   [
+    "math.NT",
+    "NumberTheory",
+    0.342,
+    30.3
+   ],
+   [
+    "math.AG",
+    "AlgebraicGeometry",
+    0.461,
+    51.0
+   ],
+   [
+    "math.DG",
+    "Geometry",
+    0.431,
+    44.1
+   ],
+   [
+    "math.DS",
+    "Dynamics",
+    0.466,
+    29.5
+   ],
+   [
+    "math.FA",
+    "Analysis",
+    0.388,
+    49.1
+   ],
+   [
+    "math.ST",
+    "Probability",
+    1.0,
+    38.2
+   ],
+   [
+    "math.RT",
+    "RepresentationTheory",
+    0.604,
+    38.4
+   ],
+   [
+    "math.GR",
+    "GroupTheory",
+    0.466,
+    42.0
+   ],
+   [
+    "math.GT",
+    "Topology",
+    0.458,
+    52.8
+   ],
+   [
+    "math.CA",
+    "Analysis",
+    0.459,
+    49.1
+   ],
+   [
+    "math.LO",
+    "Logic",
+    0.319,
+    68.3
+   ],
+   [
+    "math.RA",
+    "Algebra",
+    0.399,
+    75.1
+   ],
+   [
+    "math.CV",
+    "Analysis",
+    0.384,
+    49.1
+   ],
+   [
+    "math.AT",
+    "AlgebraicTopology",
+    0.57,
+    54.6
+   ],
+   [
+    "math.AC",
+    "RingTheory",
+    0.467,
+    44.0
+   ],
+   [
+    "math.OA",
+    "Analysis",
+    0.617,
+    49.1
+   ],
+   [
+    "math.MG",
+    "Geometry",
+    0.559,
+    44.1
+   ],
+   [
+    "math.CT",
+    "CategoryTheory",
+    0.616,
+    87.9
+   ],
+   [
+    "math.SG",
+    "Geometry",
+    0.623,
+    44.1
+   ],
+   [
+    "math.SP",
+    "Analysis",
+    0.678,
+    49.1
+   ],
+   [
+    "math.GN",
+    "Topology",
+    0.306,
+    52.8
+   ],
+   [
+    "math.KT",
+    "AlgebraicTopology",
+    0.763,
+    54.6
+   ]
+  ]
+ }
+}

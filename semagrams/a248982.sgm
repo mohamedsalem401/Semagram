@@ -1,0 +1,37 @@
+semagram a248982
+title: Averages that are Fibonacci numbers, from 1: the conjectures in OEIS A248982
+claim: Take distinct positive numbers, each the least not used before that keeps the average of the terms so far a Fibonacci number. Then a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for every n > 17, and a(2n + 1) = F(n + 3) for every n > 4. The even terms are a(2n) = F(n + 2) + 2n F(n + 1) for n >= 5, and F(n + 2) + 2n F(n + 1) is never a Fibonacci number for n >= 1 (Fried's Conjecture 2).
+fields: number theory, combinatorics
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Greedy.A248982.conjectures
+statement: (∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 1 a → ∀ n, 17 < n → a n + 2 * a (n - 6) + a (n - 8) = 2 * a (n - 2) + a (n - 4)) ∧ (∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 1 a → ∀ n, 4 < n → a (2 * n + 1) = Semagram.Greedy.fib (n + 3)) ∧ (∀ n, 1 ≤ n → ¬ Semagram.Greedy.IsFib (Semagram.Greedy.fib (n + 2) + 2 * n * Semagram.Greedy.fib (n + 1)))
+uses: Semagram.Greedy.A248982.conjecture, Semagram.Greedy.A248982.odd_formula, Semagram.Greedy.fried_conjecture, Semagram.Greedy.A248982.terms, Semagram.Greedy.A248982.even_formula, Semagram.Greedy.A248982.form_isGreedy, Semagram.Greedy.not_fib
+source: OEIS A248982 (Derek Orr, 2014; the recurrence is Colin Barker's conjecture; both are still marked conjectures in the Dec 2026 data; CC BY-SA 4.0). Sela Fried (arXiv:2410.07237, 2024) gave the closed form and asked for the disjointness. Duc Hieu Le (arXiv:2509.26138, 2025) claimed a proof, then withdrew the paper because some of its AI-generated proofs were wrong
+
+node average picture : the running average, which must stay a Fibonacci number
+node odd operation : past the ninth term, an odd step keeps the average and adds F(n + 3)
+node even operation : an even step lifts the average: the term is F(n + 2) + 2n F(n + 1)
+node fried question : do the odd terms and the even terms ever share a value? Fried could not rule it out
+node notfib tool : F(n + 2) + c F(n + 1) is never a Fibonacci number for 2 <= c < F(n + 2)
+node small example : n = 1 to 4: the even values 4, 11, 23, 48 each sit strictly between two Fibonacci numbers
+node claim claim : the closed forms, and from them the recurrence
+
+edge average -> odd builds : keep the average
+edge average -> even builds : lift the average
+edge notfib -> fried proves : c = 2n, which is below F(n + 2) once n >= 5
+edge small -> fried proves : the cases the lemma leaves
+edge fried -> claim proves : with the sets apart, every step is forced
+
+step average,odd,even : As in A249265, odd steps keep the average and even steps lift it to the next Fibonacci number.
+step fried,notfib : The steps stay forced exactly when no even term is a Fibonacci number. The lemma from A249265 gives this for c = 2n once n >= 5.
+step small : The four smallest cases are checked directly.
+step claim : So the closed forms hold from the tenth term, and the recurrence for n > 17.
+
+match a249265 same-shape : the same sequence started from 0; one lemma settles both
+match a245621 same-shape : the same greedy averages with cubes, where the matching question is open
+
+check the-entrys-terms : (List.range 21).map (fun k => Semagram.Greedy.A248982.form (k + 1)) == [1, 3, 2, 6, 13, 5, 26, 8, 53, 93, 21, 177, 34, 328, 55, 599, 89, 1079, 144, 1924, 233]
+check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 1000).find? fun x => 0 < x && !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 20).any fun i => Semagram.Greedy.fib i == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A248982.form (k + 1)
+check frieds-values : (List.range 8).map (fun n => Semagram.Greedy.fib (n + 3) + 2 * (n + 1) * Semagram.Greedy.fib (n + 2)) == [4, 11, 23, 48, 93, 177, 328, 599]

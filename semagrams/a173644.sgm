@@ -39,5 +39,5 @@ match counterexample same-shape : the definition says least: every smaller m is 
 match least-square-steps instance-of : the case p = 7
 
 check the-entrys-terms : (List.range 40).map (fun i => Semagram.Oeis.closed (i + 1)) == [5, 3, 1, 12, 8, 4, 21, 15, 9, 3, 24, 16, 8, 35, 25, 15, 5, 36, 24, 12, 49, 35, 21, 7, 48, 32, 16, 63, 45, 27, 9, 60, 40, 20, 77, 55, 33, 11, 72, 48]
-check least-by-search : (List.range 40).all fun n => (List.range 100).find? (fun m => 0 < m && (List.range (n + 7 * m + 1)).any fun k => k * k == n * n + 7 * m) == some (Semagram.Oeis.closed n)
-check the-recurrence : (List.range 80).all fun i => Semagram.Oeis.closed (i + 15) + Semagram.Oeis.closed (i + 1) == 2 * Semagram.Oeis.closed (i + 8)
+check least-by-search : (List.range 120).all fun n => (List.range 300).find? (fun m => 0 < m && Nat.sqrt (n * n + 7 * m) * Nat.sqrt (n * n + 7 * m) == n * n + 7 * m) == some (Semagram.Oeis.closed n)
+check the-recurrence-by-search : (fun (s : Nat → Nat) => (List.range 100).all fun i => s (i + 15) + s (i + 1) == 2 * s (i + 8)) (fun n => ((List.range 300).find? fun m => 0 < m && Nat.sqrt (n * n + 7 * m) * Nat.sqrt (n * n + 7 * m) == n * n + 7 * m).getD 0)

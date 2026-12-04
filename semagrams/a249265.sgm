@@ -1,0 +1,46 @@
+semagram a249265
+title: Averages that are Fibonacci numbers: the conjecture in OEIS A249265
+claim: Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a Fibonacci number. Then a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for every n > 15. Past the eighth term the odd places hold the Fibonacci numbers, a(2n - 3) = F(n), and the even places hold a(2n) = F(n + 1) + 2n F(n).
+fields: number theory, combinatorics
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Greedy.A249265.conjecture
+statement: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 0 a → ∀ n, 15 < n → a n + 2 * a (n - 6) + a (n - 8) = 2 * a (n - 2) + a (n - 4)
+uses: Semagram.Greedy.A249265.terms, Semagram.Greedy.A249265.odd_formula, Semagram.Greedy.A249265.even_formula, Semagram.Greedy.A249265.form_isGreedy, Semagram.Greedy.not_fib
+source: OEIS A249265 (Derek Orr, 2014; the recurrence is Colin Barker's conjecture, still open in the Dec 2026 data; CC BY-SA 4.0). Sela Fried (arXiv:2410.07237, 2024) stated the matching closed form for A248982 and left open the step that not_fib settles
+
+node average picture : the running average, which must stay a Fibonacci number
+node odd operation : an odd step keeps the average: it adds the average itself, the next Fibonacci number
+node even operation : an even step lifts the average to the next Fibonacci number: the term is F(n + 1) + 2n F(n)
+node forced claim : each step is forced: a smaller average would need a negative term, and keeping the average would repeat the term just used
+node collide question : the only way to fail: an even term that is also a Fibonacci number, used again later at an odd step
+node notfib tool : F(n + 2) + c F(n + 1) is never a Fibonacci number for 2 <= c < F(n + 2)
+node split object : by the addition formula, F(n + 2) (F(d) - 1) = F(n + 1) (c - F(d - 1)), and neighbouring Fibonacci numbers share no factor
+node claim claim : the recurrence, from F and n F, which both satisfy it
+node ten example : a(10) = F(6) + 10 F(5) = 8 + 50 = 58, and the first ten average to F(7) = 13
+
+edge average -> odd builds : keep the average
+edge average -> even builds : lift the average
+edge odd -> forced uses : the least that works
+edge even -> forced uses : the least that works, past the one just used
+edge collide -> forced uses : the steps stay forced unless the sets meet
+edge split -> notfib proves : too small to be divisible by F(n + 2)
+edge notfib -> collide proves : with c = 2n + 2 they never meet
+edge forced -> claim proves : closed forms give the recurrence
+edge ten -> even instance-of : n = 5
+
+step average : Every term is chosen to keep the average of the terms so far a Fibonacci number.
+step odd,even : Past the start, odd steps add the current average F(n), and even steps add F(n + 1) + 2n F(n), which lifts the average to the next Fibonacci number.
+step forced : Smaller averages are out of reach, and keeping the average at an even step would repeat the term just used, so each step is forced.
+step collide,notfib,split : They would stop being forced only if an even term were a Fibonacci number. Write it as F(m) and split F(m) by the addition formula: F(n + 1) would have to divide F(d) - 1, and then F(n + 2) would have to divide a number smaller than itself.
+step claim : Both F(n) and n F(n) satisfy a(n) = 2a(n - 2) + a(n - 4) - 2a(n - 6) - a(n - 8), so the terms do.
+step ten : For example a(10) = 58.
+
+match a248982 same-shape : the same sequence started from 1; the same lemma settles it
+match a245621 same-shape : the same greedy averages with cubes, where the matching question is open
+match counterexample same-shape : least means every smaller candidate is ruled out
+
+check the-entrys-terms : (List.range 22).map (fun k => Semagram.Greedy.A249265.form (k + 1)) == [0, 2, 1, 5, 7, 3, 17, 29, 8, 58, 13, 109, 21, 203, 34, 370, 55, 667, 89, 1189, 144, 2102]
+check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 1000).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 20).any fun i => Semagram.Greedy.fib i == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A249265.form (k + 1)
+check fibonacci : (List.range 12).map Semagram.Greedy.fib == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]

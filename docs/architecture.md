@@ -62,6 +62,7 @@ way only, and there are no cycles.
 | `progress.py` | The Progress page: counts, directions, hypotheses, tools, research and problems, read from files | `notes`, `paths`, `sgm`, `walkthrough` |
 | `atlas.py` | The tool atlas: tactics, methods and cited lemmas per field of Mathlib, read as text | `paths` |
 | `oeis.py` | OEIS conjectures: read the database from its git mirror, test each formula on the terms, rank | `paths` |
+| `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |

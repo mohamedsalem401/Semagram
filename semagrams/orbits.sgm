@@ -36,4 +36,5 @@ match induction same-shape : counting up from 0 is induction, seen as a dynamica
 
 check cubes-minus-n : (List.range 60).all fun n => (n ^ 3 - n) % 3 == 0
 check fermat-five : (List.range 60).all fun n => (n ^ 5 - n) % 5 == 0
+check each-step-adds-a-multiple-of-three : (List.range 60).all fun s => ((s + 1) ^ 3 - (s + 1)) - (s ^ 3 - s) == 3 * (s * s + s)
 check counting-up-reaches : (List.range 40).all fun n => Semagram.Methods.iterate Nat.succ n 0 == n

@@ -1,0 +1,41 @@
+semagram a245621
+title: Averages that are cubes: the conjecture in OEIS A245621, reduced
+claim: Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a cube. The conjecture says a(2n + 1) = n^3 and a(2n) = 7n^3 - 9n^2 + 5n - 1. It holds exactly when 7n^3 - 9n^2 + 5n - 1 is never a cube for n >= 1. In the Lean statement n = j + 1, and the polynomial is evenTerm j = 7j^3 + 12j^2 + 8j + 2.
+fields: number theory, combinatorics
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Greedy.A245621.conjecture_iff
+statement: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
+uses: Semagram.Greedy.A245621.terms_of, Semagram.Greedy.A245621.evenTerm_eq_entry, Semagram.Greedy.A245621.even_gap
+source: OEIS A245621 (Derek Orr, 2014; the conjecture is in the entry, still open in the Dec 2026 data; CC BY-SA 4.0)
+
+node average picture : the running average, which must stay a cube
+node odd operation : an odd step keeps the average n^3 and adds n^3
+node even operation : an even step lifts the average to (n + 1)^3: the term is (2n + 2)(n + 1)^3 - (2n + 1) n^3
+node forced claim : each step is forced, unless an even term is a cube that a later odd step needs
+node curve question : is 7j^3 + 12j^2 + 8j + 2 ever a cube m^3? A curve of genus one
+node local example : j = -1 gives -1 = (-1)^3, so modulo any number some j makes it a cube: no congruence can rule it out
+node claim claim : the conjecture holds exactly when the curve has no point with j >= 0
+
+edge average -> odd builds : keep the average
+edge average -> even builds : lift the average
+edge odd -> forced uses : the least that works
+edge even -> forced uses : the least that works, past the cube just used
+edge curve -> claim equals : a cube even term m^3 is used twice, at 2j + 2 and 2m + 1
+edge forced -> claim proves : otherwise every step is forced
+edge local -> curve uses : why the question is hard
+
+step average,odd,even : Odd steps keep the average n^3; even steps lift it to (n + 1)^3, which takes the term 7n^3 - 9n^2 + 5n - 1.
+step forced : Smaller averages are out of reach, and keeping the average at an even step would repeat the cube just used, so each step is forced.
+step curve,claim : They stop being forced only if an even term is a cube m^3: then the odd step at 2m + 1 cannot use it again. So the conjecture is the statement that the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no point with j >= 0.
+step local : Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000.
+
+match a249265 same-shape : the same greedy averages with Fibonacci numbers, where the matching question is settled
+match a248982 same-shape : the same, from 1
+
+check the-entrys-terms : (List.range 19).map (fun k => Semagram.Greedy.A245621.form (k + 1)) == [0, 2, 1, 29, 8, 122, 27, 323, 64, 674, 125, 1217, 216, 1994, 343, 3047, 512, 4418, 729]
+check the-entrys-polynomial : (List.range 60).all fun n => n == 0 || Semagram.Greedy.A245621.evenTerm (n - 1) + 9 * n ^ 2 + 1 == 7 * n ^ 3 + 5 * n
+check greedy-by-search : (List.range 12).foldl (fun (acc : List Nat) n => acc ++ [((List.range 1500).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 20).any fun m => m ^ 3 == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 12).map fun k => Semagram.Greedy.A245621.form (k + 1)
+check no-cube-below-300 : (List.range 300).all fun j => !((List.range (2 * j + 3)).any fun m => m ^ 3 == Semagram.Greedy.A245621.evenTerm j)
+check no-congruence-can-work : (List.range 200).all fun q => Semagram.Greedy.A245621.evenTerm (q + 1) % (q + 2) == (q + 1) ^ 3 % (q + 2)

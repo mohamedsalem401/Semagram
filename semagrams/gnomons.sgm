@@ -1,6 +1,6 @@
 semagram gnomons
 title: Gnomons: a square grown band by band turns pictures into sums
-claim: If a square of side side(k) grows by an L-shaped band of piece(k) cells at each step, then piece(0) + ... + piece(n - 1) = side(n)^2. With bands of width 1 this sums the odd numbers; with bands of width k + 1 around the triangular squares it sums the cubes.
+claim: If a square starts empty, side(0) = 0, and grows from side(k) to side(k + 1) by an L-shaped band of piece(k) cells at each step, then piece(0) + ... + piece(n - 1) = side(n)^2. With bands of width 1 this sums the odd numbers; with bands of width k + 1 around the triangular squares it sums the cubes.
 fields: geometry, arithmetic
 tags: visual, algebraic
 status: proved
@@ -35,6 +35,8 @@ match odd-squares proves : the odd numbers fill a square, re-proved as a picture
 match cubes-from-triangles proves : Nicomachus, re-proved as a picture
 match telescoping same-shape : a sum of bands is a telescoping sum of squares
 
-check odds-fill-a-square : (List.range 30).all fun n => ((List.range n).map fun k => 2 * k + 1).sum == n * n
-check cubes-fill-a-square : (List.range 30).all fun n => ((List.range n).map fun k => (k + 1) ^ 3).sum == ((List.range (n + 1)).sum) ^ 2
-check band-cells : (List.range 12).all fun s => (List.range 12).all fun w => (s + w) * (s + w) - s * s == w * (2 * s + w)
+check odd-bands-grow-the-square : (List.range 40).all fun k => (k + 1) * (k + 1) == k * k + (2 * k + 1)
+check cube-bands-grow-the-square : (List.range 40).all fun k => Semagram.Sums.sumTo (k + 1) * Semagram.Sums.sumTo (k + 1) == Semagram.Sums.sumTo k * Semagram.Sums.sumTo k + (k + 1) * (k + 1) * (k + 1)
+check odds-fill-a-square : (List.range 30).all fun n => Semagram.Telescope.sumRange (fun k => 2 * k + 1) n == n * n
+check cubes-fill-a-square : (List.range 30).all fun n => Semagram.Telescope.sumRange (fun k => (k + 1) * (k + 1) * (k + 1)) n == Semagram.Sums.sumTo n * Semagram.Sums.sumTo n
+check band-cells : (List.range 12).all fun s => (List.range 12).all fun w => (s + w) * (s + w) == s * s + w * (2 * s + w)

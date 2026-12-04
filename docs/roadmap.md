@@ -16,8 +16,10 @@ walkthrough.
 | M8 | **Cross-field proofs.** Re-prove known results, from simple to harder, using only tools from an unrelated field. The bridge between the fields is written as a Lean structure, never as an axiom. | At least three facts re-proved across fields, each tagged with both fields. |
 | M9 | **Papers to tools.** Paper abstracts are tagged with their fields and the tools they use, and the field-and-tool statistics are recomputed with them. | The atlas includes papers next to Mathlib. |
 
-M1 to M8 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
-modulus ([C003](../cycles/C003.md)); M8's bridges are in `lean/Semagram/Bridges.lean`.
+M1 to M9 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
+modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982
+(`lean/Semagram/Greedy.lean`). M8's bridges are in `lean/Semagram/Bridges.lean`. M9's digest is
+[atlas/papers.md](../atlas/papers.md).
 
 The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
 [notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).

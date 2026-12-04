@@ -34,6 +34,7 @@ match hockey-stick proves : the bridge is the hockey stick, read as a sequence
 match gauss-sum proves : Gauss's sum, re-proved by counting
 match pascal proves : Pascal's rule drives every step
 
+check adding-down-a-column-gives-the-next : (List.range 6).all fun k => (List.range 15).all fun n => Semagram.Telescope.sumRange (fun i => Semagram.Powers.choose (i + k) k) (n + 1) == Semagram.Powers.choose (n + (k + 1)) (k + 1)
 check triangular-is-column-two : (List.range 20).all fun n => ((List.range (n + 2)).sum) == Semagram.Powers.choose (n + 2) 2
 check tetrahedral-is-column-three : (List.range 20).all fun n => ((List.range (n + 1)).map fun i => (List.range (i + 2)).sum).sum == Semagram.Powers.choose (n + 3) 3
 check six-copies-make-a-box : (List.range 20).all fun n => 6 * ((List.range (n + 1)).map fun i => (i + 1) * (i + 2) / 2).sum == (n + 1) * (n + 2) * (n + 3)

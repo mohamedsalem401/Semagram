@@ -2,18 +2,19 @@
  "summary": {
   "source": "oeis/oeisdata at 121d610dbf",
   "entries": 24570,
-  "conjectures": 25133,
-  "tested": 292,
-  "refuted": 40,
-  "untested": 24801,
-  "settled_in_entry": 2038,
+  "conjectures": 25370,
+  "tested": 293,
+  "refuted": 39,
+  "untested": 25038,
+  "settled_in_entry": 1961,
+  "settled_entries": 1317,
   "kinds": {
-   "asymptotic": 688,
-   "closed form": 2429,
-   "generating function": 790,
-   "inequality": 6477,
-   "recurrence": 1995,
-   "statement": 12754
+   "asymptotic": 676,
+   "closed form": 2452,
+   "generating function": 772,
+   "inequality": 6644,
+   "recurrence": 1993,
+   "statement": 12833
   },
   "license": "OEIS, CC BY-SA 4.0 (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement)"
  },
@@ -34,6 +35,23 @@
    "keywords": "sign",
    "terms": 75,
    "score": 6.86
+  },
+  {
+   "a": "A140320",
+   "name": "a(n) = A137576((3^n-1)/2).",
+   "field": "comment",
+   "text": "Conjecture. a(n) = 2n*3^(n-1)+1.",
+   "kind": "closed form",
+   "definition": "other formula",
+   "formula": "2n*3^(n-1)+1",
+   "test": {
+    "result": "tested",
+    "checked": 28
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 28,
+   "score": 6.84
   },
   {
    "a": "A292510",
@@ -155,23 +173,6 @@
    "score": 6.52
   },
   {
-   "a": "A173693",
-   "name": "a(n) = ceiling(A107293(n)/2).",
-   "field": "formula",
-   "text": "Conjecture: a(n) = a(n-1) + a(n-2) - a(n-3) + a(n-5) + a(n-31) - a(n-32) - a(n-33) + a(n-34) - a(n-36).",
-   "kind": "recurrence",
-   "definition": "other formula",
-   "formula": "a(n-1) + a(n-2) - a(n-3) + a(n-5) + a(n-31) - a(n-32) - a(n-33) + a(n-34) - a(n-36)",
-   "test": {
-    "result": "tested",
-    "checked": 12
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 48,
-   "score": 6.49
-  },
-  {
    "a": "A024401",
    "name": "a(n) = [ (3rd elementary symmetric function of S(n))/(2nd elementary symmetric function of S(n)) ], where S(n) = {first n+2 positive integers congruent to 2 mod 3}.",
    "field": "formula",
@@ -204,6 +205,40 @@
    "keywords": "nonn",
    "terms": 50,
    "score": 6.32
+  },
+  {
+   "a": "A271005",
+   "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 245\", based on the 5-celled von Neumann neighborhood.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 4*4^n - 6*2^n, n>2.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "4*4^n - 6*2^n",
+   "test": {
+    "result": "tested",
+    "checked": 13
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,more",
+   "terms": 16,
+   "score": 6.31
+  },
+  {
+   "a": "A271061",
+   "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 261\", based on the 5-celled von Neumann neighborhood.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 4*4^n - 4*2^n, n>0.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "4*4^n - 4*2^n",
+   "test": {
+    "result": "tested",
+    "checked": 15
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,more",
+   "terms": 16,
+   "score": 6.31
   },
   {
    "a": "A273446",
@@ -546,6 +581,23 @@
    "score": 6.29
   },
   {
+   "a": "A270084",
+   "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 65\", based on the 5-celled von Neumann neighborhood.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 4*4^n - 10*2^n + 12, n>1.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "4*4^n - 10*2^n + 12",
+   "test": {
+    "result": "tested",
+    "checked": 14
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,more",
+   "terms": 16,
+   "score": 6.28
+  },
+  {
    "a": "A271254",
    "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 323\", based on the 5-celled von Neumann neighborhood.",
    "field": "formula",
@@ -614,6 +666,23 @@
    "score": 6.26
   },
   {
+   "a": "A269815",
+   "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 35\", based on the 5-celled von Neumann neighborhood.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 14*4^(n-1) - 5*2^n + 1, n>0.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "14*4^(n-1) - 5*2^n + 1",
+   "test": {
+    "result": "tested",
+    "checked": 15
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,more",
+   "terms": 16,
+   "score": 6.26
+  },
+  {
    "a": "A270165",
    "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 107\", based on the 5-celled von Neumann neighborhood.",
    "field": "formula",
@@ -624,6 +693,23 @@
    "test": {
     "result": "tested",
     "checked": 12
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,more",
+   "terms": 16,
+   "score": 6.26
+  },
+  {
+   "a": "A270287",
+   "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 145\", based on the 5-celled von Neumann neighborhood.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 47*4^(n-2) - 4*2^n + 1, n>2.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "47*4^(n-2) - 4*2^n + 1",
+   "test": {
+    "result": "tested",
+    "checked": 13
    },
    "settled_in_entry": [],
    "keywords": "nonn,more",
@@ -730,6 +816,23 @@
    "settled_in_entry": [],
    "keywords": "nonn",
    "terms": 10,
+   "score": 6.25
+  },
+  {
+   "a": "A183264",
+   "name": "Number of singly defective permutations of 1..n with exactly 1 maximum.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = n * (3*n-4) * 2^(n-3) for n > 1.",
+   "kind": "closed form",
+   "definition": "counting",
+   "formula": "n * (3*n-4) * 2^(n-3)",
+   "test": {
+    "result": "tested",
+    "checked": 29
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 30,
    "score": 6.25
   },
   {
@@ -971,23 +1074,6 @@
    "score": 6.17
   },
   {
-   "a": "A178298",
-   "name": "Number of collinear point triples in a 5 X 5 X 5 X... n-dimensional cubic grid.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 34*a(n-1) - 416*a(n-2) + 2174*a(n-3) - 4095*a(n-4).",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "34*a(n-1) - 416*a(n-2) + 2174*a(n-3) - 4095*a(n-4)",
-   "test": {
-    "result": "tested",
-    "checked": 6
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 10,
-   "score": 6.15
-  },
-  {
    "a": "A271126",
    "name": "Number of active (ON, black) cells at stage 2^n-1 of the two-dimensional cellular automaton defined by \"Rule 289\", based on the 5-celled von Neumann neighborhood.",
    "field": "formula",
@@ -1056,23 +1142,6 @@
    "score": 6.08
   },
   {
-   "a": "A400812",
-   "name": "Number of star triples in the level-n supertile of the Spectre tiling.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 5.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
-   "test": {
-    "result": "tested",
-    "checked": 7
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 12,
-   "score": 6.08
-  },
-  {
    "a": "A400813",
    "name": "Number of major star triples in the level-n supertile of the Spectre tiling.",
    "field": "formula",
@@ -1104,40 +1173,6 @@
    "settled_in_entry": [],
    "keywords": "nonn,easy",
    "terms": 22,
-   "score": 6.08
-  },
-  {
-   "a": "A400823",
-   "name": "Number of Type C megastars of generation 1 (single minor star triples, MC(1)) in the level-n supertile of the Spectre tiling.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 6.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
-   "test": {
-    "result": "tested",
-    "checked": 6
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 12,
-   "score": 6.08
-  },
-  {
-   "a": "A400824",
-   "name": "Number of Type A palindromes of generation 1 (pairs of major star triples, PA(1)) in the level-n supertile of the Spectre tiling.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 7.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
-   "test": {
-    "result": "tested",
-    "checked": 5
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 12,
    "score": 6.08
   },
   {
@@ -1294,23 +1329,6 @@
    "score": 5.92
   },
   {
-   "a": "A121255",
-   "name": "Number of conjugated cycles composed of ten carbons in (n,n)-nanotubes in terms of the number of naphthalene units.",
-   "field": "formula",
-   "text": "Conjecture: a(n)=6a(n-1)-11a(n-2)+6a(n-3)-a(n-4). G.f.: -4*x^2*(-2+3*x)/(x^2-3*x+1)^2. [From _R. J. Mathar_, Mar 18 2009]",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "6a(n-1)-11a(n-2)+6a(n-3)-a(n-4)",
-   "test": {
-    "result": "tested",
-    "checked": 8
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 12,
-   "score": 5.89
-  },
-  {
    "a": "A220021",
    "name": "Number of cyclotomic cosets of 11 mod 10^n.",
    "field": "formula",
@@ -1377,23 +1395,6 @@
    "keywords": "base,nonn",
    "terms": 50,
    "score": 5.85
-  },
-  {
-   "a": "A321168",
-   "name": "Maximum number of squarefree conjugates of a ternary word of length n.",
-   "field": "comment",
-   "text": "Conjecture: a(n) = n for n >= 18.",
-   "kind": "closed form",
-   "definition": "other",
-   "formula": "n",
-   "test": {
-    "result": "tested",
-    "checked": 50
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 67,
-   "score": 5.83
   },
   {
    "a": "A334513",
@@ -1753,6 +1754,23 @@
    "score": 5.76
   },
   {
+   "a": "A334511",
+   "name": "Eventual period of a single cell in rule 9 cellular automaton in a cyclic universe of width n.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = (3 - (-1)^n)*n/2 for n > 10.",
+   "kind": "closed form",
+   "definition": "other",
+   "formula": "(3 - (-1)^n)*n/2",
+   "test": {
+    "result": "tested",
+    "checked": 55
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 65,
+   "score": 5.76
+  },
+  {
    "a": "A007384",
    "name": "Number of strict 3rd-order maximal independent sets in path graph.",
    "field": "formula",
@@ -1784,6 +1802,23 @@
    "settled_in_entry": [],
    "keywords": "nonn,easy",
    "terms": 25,
+   "score": 5.75
+  },
+  {
+   "a": "A032098",
+   "name": "\"BHK\" (reversible, identity, unlabeled) transform of 3,3,3,3,...",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 3 * (2^(2*n-3) - 2^(n-2) + 1).",
+   "kind": "closed form",
+   "definition": "other",
+   "formula": "3 * (2^(2*n-3) - 2^(n-2) + 1)",
+   "test": {
+    "result": "tested",
+    "checked": 22
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 22,
    "score": 5.75
   },
   {
@@ -2212,20 +2247,20 @@
    "score": 5.71
   },
   {
-   "a": "A078113",
-   "name": "Let u(1)=u(2)=1, u(3)=n, u(k) = (1/2)*abs(2*u(k-1) -u(k-2)-u(k-3)); sequence gives values of n such that Sum_{k>=1} u(k) is an integer.",
+   "a": "A130651",
+   "name": "1/16 the number of permutations of 0..n having exactly 3 maxima.",
    "field": "formula",
-   "text": "Conjecture: a(n) = 2*a(n-2) + 3, n odd>2 = A154117((n+1)/2).",
-   "kind": "recurrence",
+   "text": "Conjecture: a(n) = 2^(n-8)*(3^(n+1) - 2^(n+2)*n + 2*n^2 - 3).",
+   "kind": "closed form",
    "definition": "other",
-   "formula": "2*a(n-2) + 3",
+   "formula": "2^(n-8)*(3^(n+1) - 2^(n+2)*n + 2*n^2 - 3)",
    "test": {
     "result": "tested",
-    "checked": 39
+    "checked": 20
    },
    "settled_in_entry": [],
    "keywords": "nonn",
-   "terms": 41,
+   "terms": 20,
    "score": 5.7
   },
   {
@@ -2552,23 +2587,6 @@
    "score": 5.64
   },
   {
-   "a": "A320099",
-   "name": "Number of no-leaf subgraphs of the 5 X n grid.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 103*a(n-1) + 1063*a(n-2) - 1873*a(n-3) - 20274*a(n-4) + 44071*a(n-5) - 10365*a(n-6) - 20208*a(n-7) + 5959*a(n-8) + 2300*a(n-9) - 500*a(n-10) for n > 10.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "103*a(n-1) + 1063*a(n-2) - 1873*a(n-3) - 20274*a(n-4) + 44071*a(n-5) - 10365*a(n-6) - 20208*a(n-7) + 5959*a(n-8) + 2300*a(n-9) - 500*a(n-10)",
-   "test": {
-    "result": "tested",
-    "checked": 5
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 15,
-   "score": 5.64
-  },
-  {
    "a": "A377729",
    "name": "a(n) is the smallest number which can be represented as the sum of n distinct nonzero n-gonal numbers in exactly 2 ways.",
    "field": "formula",
@@ -2634,23 +2652,6 @@
    "settled_in_entry": [],
    "keywords": "nonn",
    "terms": 32,
-   "score": 5.62
-  },
-  {
-   "a": "A355175",
-   "name": "Determinant of the n X n matrix [(i-j)^2 + d(i,j)]_{1<=i,j<=n}, where d(i,j) is 1 or 0 according as i = j or not.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = (n^2-4)*(n^2+2*n+3)*(n^5-2*n^4-n^3-28*n^2+60*n-90)/1080.",
-   "kind": "closed form",
-   "definition": "other",
-   "formula": "(n^2-4)*(n^2+2*n+3)*(n^5-2*n^4-n^3-28*n^2+60*n-90)/1080",
-   "test": {
-    "result": "tested",
-    "checked": 35
-   },
-   "settled_in_entry": [],
-   "keywords": "sign,easy",
-   "terms": 35,
    "score": 5.62
   },
   {
@@ -3079,23 +3080,6 @@
    "score": 5.46
   },
   {
-   "a": "A069761",
-   "name": "Frobenius number of the numerical semigroup generated by four consecutive tetrahedral numbers.",
-   "field": "formula",
-   "text": "Conjecture: a(n)= +a(n-1) +4*a(n-6) -4*a(n-7) -6*a(n-12) +6*a(n-13) +4*a(n-18) -4*a(n-19) -a(n-24) +a(n-25).",
-   "kind": "recurrence",
-   "definition": "other",
-   "formula": "+a(n-1) +4*a(n-6) -4*a(n-7) -6*a(n-12) +6*a(n-13) +4*a(n-18) -4*a(n-19) -a(n-24) +a(n-25)",
-   "test": {
-    "result": "tested",
-    "checked": 12
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn",
-   "terms": 37,
-   "score": 5.46
-  },
-  {
    "a": "A192373",
    "name": "Constant term in the reduction of the polynomial p(n,x) defined at A162517 and below in Comments.",
    "field": "formula",
@@ -3368,23 +3352,6 @@
    "score": 5.32
   },
   {
-   "a": "A066534",
-   "name": "Total number of walks with length > 0 in the Hasse diagram of a Boolean algebra of order n.",
-   "field": "formula",
-   "text": "Mathar's conjectural third-order recurrence above is an easy consequence of Jovovic's first-order recurrence a(n) = n*(a(n-1) + 2^(n-1)).",
-   "kind": "recurrence",
-   "definition": "other",
-   "formula": "n*(a(n-1) + 2^(n-1))",
-   "test": {
-    "result": "tested",
-    "checked": 19
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn,nice,walk",
-   "terms": 20,
-   "score": 5.31
-  },
-  {
    "a": "A192348",
    "name": "Constant term of the reduction (by x^2->x+1) of polynomial p(n,x) identified in Comments.",
    "field": "formula",
@@ -3417,6 +3384,23 @@
    "keywords": "nonn",
    "terms": 26,
    "score": 5.31
+  },
+  {
+   "a": "A019429",
+   "name": "Continued fraction for tan(1/6).",
+   "field": "formula",
+   "text": "Conjecture: a(n) = (-1+3*(-1)^n-6*(-1+(-1)^n)*n)/2 for n>1. a(n) = 2*a(n-2)-a(n-4) for n>5. G.f.: x*(x^4-x^3+6*x^2+x+5) / ((x-1)^2*(x+1)^2).",
+   "kind": "recurrence",
+   "definition": "other",
+   "formula": "(-1+3*(-1)^n-6*(-1+(-1)^n)*n)/2",
+   "test": {
+    "result": "tested",
+    "checked": 73
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,cofr",
+   "terms": 75,
+   "score": 5.3
   },
   {
    "a": "A088039",
@@ -3504,23 +3488,6 @@
    "score": 5.29
   },
   {
-   "a": "A200218",
-   "name": "The differences x^3 - y^2 of Danilov's subsequence of good Hall's examples A078933.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = -1860497 * a(n-1) + 1860497 * a(n-2) + a(n-3) with g.f. 297 * z * (1 + 14882 * z + z^2) / ( (z-1)*(z^2 + 1860498 * z+1) ).",
-   "kind": "recurrence",
-   "definition": "other",
-   "formula": "-1860497 * a(n-1) + 1860497 * a(n-2) + a(n-3)",
-   "test": {
-    "result": "tested",
-    "checked": 5
-   },
-   "settled_in_entry": [],
-   "keywords": "sign,easy",
-   "terms": 8,
-   "score": 5.29
-  },
-  {
    "a": "A192357",
    "name": "Constant term of the reduction of the polynomial p(n,x)=(1/2)((x+3)^n+(x-3)^n) by x^2->x+1.",
    "field": "formula",
@@ -3604,23 +3571,6 @@
    "keywords": "nonn,easy",
    "terms": 43,
    "score": 5.11
-  },
-  {
-   "a": "A242191",
-   "name": "Expected value of the highest die when n six-sided dice are rolled, multiplied by 6^n.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = -5^n-3^n+6^(n+1)-2^n-1-4^n with generating function -x*(-21 +280*x -1365*x^2 +2954*x^3 -2688*x^4 +720*x^5) / ( (x-1) *(6*x-1) *(4*x-1) *(3*x-1) *(2*x-1) *(5*x-1) )",
-   "kind": "closed form",
-   "definition": "other",
-   "formula": "-5^n-3^n+6^(n+1)-2^n-1-4^n",
-   "test": {
-    "result": "tested",
-    "checked": 22
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 22,
-   "score": 5.09
   },
   {
    "a": "A176126",
@@ -3733,8 +3683,7 @@
    "definition": "formula",
    "formula": "A063164(n+2)",
    "test": {
-    "result": "unparsed",
-    "why": "cannot read 'A063164(n+2)'"
+    "result": "no formula"
    },
    "settled_in_entry": [],
    "keywords": "nonn,easy",
@@ -3822,23 +3771,6 @@
    "score": 4.73
   },
   {
-   "a": "A380962",
-   "name": "Number of ways to place eight distinct positive integers on a square, four on the corners and four on the sides such that the sum of the three values on each side is n.",
-   "field": "formula",
-   "text": "Conjecture: a(n)= -2*a(n-1) -3*a(n-2) -2*a(n-3) +3*a(n-5) +6*a(n-6) +8*a(n-7) +9*a(n-8) +7*a(n-9) +3*a(n-10) -4*a(n-11) -10*a(n-12) -15*a(n-13) -16*a(n-14) -14*a(n-15) -8*a(n-16) +8*a(n-18) +14*a(n-19) +16*a(n-20) +15*a(n-21) +10*a(n-22) +4*a(n-23) -3*a(n-24) -7*a(n-25) -9*a(n-26) -8*a(n-27) -6*a(n-28) -3*a(n-29) +2*a(n-31) +3*a(n-32) +2*a(n-33) +a(n-34).",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "-2*a(n-1) -3*a(n-2) -2*a(n-3) +3*a(n-5) +6*a(n-6) +8*a(n-7) +9*a(n-8) +7*a(n-9) +3*a(n-10) -4*a(n-11) -10*a(n-12) -15*a(n-13) -16*a(n-14) -14*a(n-15) -8*a(n-16) +8*a(n-18) +14*a(n-19) +16*a(n-20) +15*a(n-21) +10*a(n-22) +4*a(n-23) -3*a(n-24) -7*a(n-25) -9*a(n-26) -8*a(n-27) -6*a(n-28) -3*a(n-29) +2*a(n-31) +3*a(n-32) +2*a(n-33) +a(n-34)",
-   "test": {
-    "result": "tested",
-    "checked": 15
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 49,
-   "score": 4.71
-  },
-  {
    "a": "A051179",
    "name": "a(n) = 2^(2^n) - 1.",
    "field": "comment",
@@ -3905,21 +3837,55 @@
    "score": 4.65
   },
   {
-   "a": "A398916",
-   "name": "a(n) is the Grundy value of \"Bit Deletion\" game at state n (see comments).",
+   "a": "A056243",
+   "name": "Third diagonal of triangle A056242.",
    "field": "formula",
-   "text": "Conjecture: a(n) = a(4n) for all n. If this conjecture is true, then the sequence a(n*2^k) for a fixed n and increasing k has a period dividing 2: a(n), a(2n), a(n), a(2n), ... All n not exceeding 10^6 have been checked without any counterexamples to the conjecture found.",
-   "kind": "closed form",
+   "text": "Conjecture: a(n) = 2^(-6+n)*(32-35*n+9*n^2). G.f.: x^3*(1+3*x-x^2)/(1-2*x)^3.",
+   "kind": "generating function",
    "definition": "other",
-   "formula": "a(4n)",
+   "formula": "2^(-6+n)*(32-35*n+9*n^2)",
+   "test": {
+    "result": "tested",
+    "checked": 27
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 27,
+   "score": 4.62
+  },
+  {
+   "a": "A240434",
+   "name": "Binomial transform of the sum of the first n even squares (A002492).",
+   "field": "formula",
+   "text": "Conjecture: a(n) = (2^(n-1)*n*(5+6*n+n^2))/3. G.f.: -4*x*(x-1) / (2*x-1)^4.",
+   "kind": "generating function",
+   "definition": "other",
+   "formula": "(2^(n-1)*n*(5+6*n+n^2))/3",
+   "test": {
+    "result": "tested",
+    "checked": 28
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 28,
+   "score": 4.62
+  },
+  {
+   "a": "A127276",
+   "name": "Hankel transform of A127275.",
+   "field": "formula",
+   "text": "Conjectured g.f.: -(4*x-1)*(x-1) / ( (2*x-1)^3 ) and a(n) = 2^n-n*(n+1)*2^(n-2).",
+   "kind": "generating function",
+   "definition": "other",
+   "formula": "2^n-n*(n+1)*2^(n-2)",
    "test": {
     "result": "tested",
     "checked": 26
    },
    "settled_in_entry": [],
-   "keywords": "nonn,base",
-   "terms": 101,
-   "score": 4.64
+   "keywords": "sign,changed",
+   "terms": 26,
+   "score": 4.6
   },
   {
    "a": "A354529",
@@ -3956,23 +3922,6 @@
    "score": 4.58
   },
   {
-   "a": "A016789",
-   "name": "a(n) = 3*n + 2.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = n XOR A005351(n+1) XOR A005352(n+1). - Gilian Breysens, Jul 21 2017",
-   "kind": "closed form",
-   "definition": "formula",
-   "formula": "n XOR A005351(n+1) XOR A005352(n+1)",
-   "test": {
-    "result": "unparsed",
-    "why": "cannot read ' XOR A005351(n+1) XOR A005352(n+1)'"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 60,
-   "score": 4.57
-  },
-  {
    "a": "A223906",
    "name": "Poly-Cauchy numbers of the second kind -hat c_3^(-n).",
    "field": "formula",
@@ -4004,6 +3953,23 @@
    "keywords": "nonn",
    "terms": 6,
    "score": 4.51
+  },
+  {
+   "a": "A067016",
+   "name": "Start with a(0)=1, a(1)=4, a(2)=3, a(3)=2; for n>=3, a(n+1) = max_i (a(i)+a(n-i)).",
+   "field": "formula",
+   "text": "Conjecture: a(n) = (-3+(-1)^n+4*n)/2 for n>3. G.f.: -(2*x^6 -2*x^5 -6*x^4 +4*x^3 +2*x^2 -3*x -1) / ((x -1)^2*(x +1)).",
+   "kind": "generating function",
+   "definition": "other",
+   "formula": "(-3+(-1)^n+4*n)/2",
+   "test": {
+    "result": "tested",
+    "checked": 62
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 66,
+   "score": 4.42
   },
   {
    "a": "A174655",
@@ -4174,22 +4140,6 @@
    "score": 4.31
   },
   {
-   "a": "A064757",
-   "name": "a(n) = n*11^n - 1.",
-   "field": "comment",
-   "text": "This conjecture is true since a(n) - a(n-1) yields the recurrence 1 + 10*n + 11*n*a(n-1) - (n-1)*a(n) = 0 with polynomial coefficients in n.",
-   "kind": "recurrence",
-   "definition": "formula",
-   "formula": "0",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 19,
-   "score": 4.3
-  },
-  {
    "a": "A373561",
    "name": "a(n) = (1/3)*n^5 + (1/2)*n^4 + (1/6)*n^3.",
    "field": "formula",
@@ -4220,39 +4170,6 @@
    "keywords": "nonn,easy",
    "terms": 30,
    "score": 4.29
-  },
-  {
-   "a": "A005043",
-   "name": "Riordan numbers: a(n) = (n-1)*(2*a(n-1) + 3*a(n-2))/(n+1).",
-   "field": "formula",
-   "text": "Conjecture: a(n) = A002426(n) - A005717(n), n > 0.",
-   "kind": "closed form",
-   "definition": "recurrence",
-   "formula": "A002426(n) - A005717(n)",
-   "test": {
-    "result": "unparsed",
-    "why": "cannot read 'A002426(n) - A005717(n)'"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy,nice",
-   "terms": 32,
-   "score": 4.25
-  },
-  {
-   "a": "A005251",
-   "name": "a(0) = 0, a(1) = a(2) = a(3) = 1; thereafter, a(n) = a(n-1) + a(n-2) + a(n-4).",
-   "field": "formula",
-   "text": "Conjecture: a(n+1) + |A078065(n)| = 2*A005314(n+1).",
-   "kind": "recurrence",
-   "definition": "recurrence",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,nice,easy",
-   "terms": 39,
-   "score": 4.25
   },
   {
    "a": "A002627",
@@ -4493,8 +4410,7 @@
    "definition": "recurrence",
    "formula": "A000382(n+2) - A000382(n+1)",
    "test": {
-    "result": "unparsed",
-    "why": "cannot read 'A000382(n+2) - A000382(n+1)'"
+    "result": "conditional"
    },
    "settled_in_entry": [],
    "keywords": "nonn",
@@ -4551,22 +4467,6 @@
    "score": 3.94
   },
   {
-   "a": "A006234",
-   "name": "a(n) = n*3^(n-4).",
-   "field": "comment",
-   "text": "Conjecture: a(n+2) is the total number of parts used in the compositions of n if the parts can be runs of any length from 1 to n, and contain any integers from 1 to n. (The number of such compositions is given by A000244(n-1).)",
-   "kind": "recurrence",
-   "definition": "formula",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 25,
-   "score": 3.87
-  },
-  {
    "a": "A076935",
    "name": "a(1)=1, a(n)=n-a(n-1)+a(a(n-1))-a(a(a(n-1)))+a(a(a(a(n-1))))-a(a(a(a(a(n-1))))).",
    "field": "formula",
@@ -4600,6 +4500,23 @@
    "score": 3.81
   },
   {
+   "a": "A171775",
+   "name": "a(n) = smallest number M such that there exist bases b_2, b_3, ..., b_n with the property that M written in base b_k is a k-digit palindrome for all k=2..n.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 2^((n-1)*(n-2)) for n >= 7.",
+   "kind": "closed form",
+   "definition": "other formula",
+   "formula": "2^((n-1)*(n-2))",
+   "test": {
+    "result": "tested",
+    "checked": 5
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,base,hard,more",
+   "terms": 11,
+   "score": 3.77
+  },
+  {
    "a": "A144743",
    "name": "Recurrence sequence a(n)=a(n-1)^2-a(n-1)-1, a(0)=3.",
    "field": "comment",
@@ -4624,8 +4541,7 @@
    "definition": "recurrence",
    "formula": "1 or 0",
    "test": {
-    "result": "unparsed",
-    "why": "left over: or 0"
+    "result": "no formula"
    },
    "settled_in_entry": [],
    "keywords": "nonn,easy",
@@ -4681,6 +4597,23 @@
    "score": 3.48
   },
   {
+   "a": "A173693",
+   "name": "a(n) = ceiling(A107293(n)/2).",
+   "field": "formula",
+   "text": "Conjecture: a(n) = a(n-1) + a(n-2) - a(n-3) + a(n-5) + a(n-31) - a(n-32) - a(n-33) + a(n-34) - a(n-36).",
+   "kind": "recurrence",
+   "definition": "other formula",
+   "formula": "a(n-1) + a(n-2) - a(n-3) + a(n-5) + a(n-31) - a(n-32) - a(n-33) + a(n-34) - a(n-36)",
+   "test": {
+    "result": "too few terms",
+    "checked": 12
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 48,
+   "score": 3.48
+  },
+  {
    "a": "A348667",
    "name": "a(n) is the index of the first 0 term in the following sequence: X(1)=1, X(i+1) = (X(i)+i) mod (n+i). a(n)=-1 if there are no zeros in the X sequence.",
    "field": "comment",
@@ -4695,23 +4628,6 @@
    "keywords": "nonn",
    "terms": 63,
    "score": 3.4
-  },
-  {
-   "a": "A037250",
-   "name": "a(n) = n^2*(n^2 + 1)*(n-1).",
-   "field": "comment",
-   "text": "This conjecture is true since for any series a(n) = P(n) (P polynomial in n of degree d) there is an o.g.f. Q(x)/(1-x)^(d+1).",
-   "kind": "generating function",
-   "definition": "formula",
-   "formula": "P(n) (P polynomial in n of degree d) there is an o.g.f",
-   "test": {
-    "result": "unparsed",
-    "why": "cannot read 'P(n) (P polynomial in n of degree d) there is an o.g.f'"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 27,
-   "score": 3.38
   },
   {
    "a": "A114112",
@@ -4826,23 +4742,6 @@
    "score": 3.32
   },
   {
-   "a": "A076035",
-   "name": "Expansion of g.f. 1/(1-4*x*C) where C = (1/2-1/2*(1-4*x)^(1/2))/x = g.f. for Catalan numbers A000108.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 4*A076025(n), n>0.",
-   "kind": "closed form",
-   "definition": "generating function",
-   "formula": "4*A076025(n)",
-   "test": {
-    "result": "unparsed",
-    "why": "cannot read 'A076025(n)'"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 24,
-   "score": 3.31
-  },
-  {
    "a": "A113023",
    "name": "Number of terms in A095810 which have n digits.",
    "field": "formula",
@@ -4892,16 +4791,15 @@
    "score": 3.31
   },
   {
-   "a": "A288351",
-   "name": "Number of strings of n digits from 1...9 such that no formula using the single digits in the given order exists that evaluates to 0.",
+   "a": "A326825",
+   "name": "a(n) is the number of iterations needed to reach 1 or 5 starting at n and using the map k -> (k/2 if k is even, otherwise k + (smallest triangular number > k)). Set a(n) = -1 if the trajectory never reaches 1 or 5.",
    "field": "comment",
-   "text": "It is conjectured that a(n)=0 for n>=8.",
-   "kind": "closed form",
-   "definition": "counting",
-   "formula": "0",
+   "text": "The conjecture holds for all n <= 10^9.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
    "test": {
-    "result": "tested",
-    "checked": 71
+    "result": "no formula"
    },
    "settled_in_entry": [],
    "keywords": "nonn",
@@ -5577,38 +5475,6 @@
    "score": 3.25
   },
   {
-   "a": "A114948",
-   "name": "a(n) = n^2 + 10.",
-   "field": "comment",
-   "text": "Conjecture: n^2 + 10 != x^k for all n,x, and k > 1.",
-   "kind": "inequality",
-   "definition": "formula",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn",
-   "terms": 51,
-   "score": 3.25
-  },
-  {
-   "a": "A114965",
-   "name": "a(n) = n^2 + 34.",
-   "field": "comment",
-   "text": "Conjecture: n^2 + 34 != x^k for all n,x and k > 1.",
-   "kind": "inequality",
-   "definition": "formula",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn",
-   "terms": 50,
-   "score": 3.25
-  },
-  {
    "a": "A129683",
    "name": "Expansion of (1/(1-2x))*exp(2x/(1-2x)).",
    "field": "formula",
@@ -5788,6 +5654,54 @@
    "score": 3.23
   },
   {
+   "a": "A326825",
+   "name": "a(n) is the number of iterations needed to reach 1 or 5 starting at n and using the map k -> (k/2 if k is even, otherwise k + (smallest triangular number > k)). Set a(n) = -1 if the trajectory never reaches 1 or 5.",
+   "field": "comment",
+   "text": "_Jim Nastos_ verified the conjecture for n <= 354999.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 78,
+   "score": 3.23
+  },
+  {
+   "a": "A326923",
+   "name": "a(n) is the number of iterations needed to reach 1 or 9 starting at n and using the map k -> (k/2 if k is even, otherwise k + (largest triangular number < k)). Set a(n) = -1 if the trajectory never reaches 1 or 9.",
+   "field": "comment",
+   "text": "_Jim Nastos_ verified the conjecture for n <= 64*10^5.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,look",
+   "terms": 77,
+   "score": 3.23
+  },
+  {
+   "a": "A326923",
+   "name": "a(n) is the number of iterations needed to reach 1 or 9 starting at n and using the map k -> (k/2 if k is even, otherwise k + (largest triangular number < k)). Set a(n) = -1 if the trajectory never reaches 1 or 9.",
+   "field": "comment",
+   "text": "_Jim Nastos_ verified the conjecture for n <= 45248000.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,look",
+   "terms": 77,
+   "score": 3.23
+  },
+  {
    "a": "A392525",
    "name": "G.f. satisfies: A(x) = A( x^3 + 15*x*A(x)^3 )^(1/3), with A(0)=0, A'(0)=1.",
    "field": "comment",
@@ -5804,22 +5718,6 @@
    "score": 3.23
   },
   {
-   "a": "A097814",
-   "name": "Expansion of e.g.f. exp(3*x)/(1-3*x).",
-   "field": "formula",
-   "text": "Conjecture: a(n) + 3*(-n-1)*a(n-1) + 9*(n-1)*a(n-2) = 0.",
-   "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn",
-   "terms": 17,
-   "score": 3.22
-  },
-  {
    "a": "A008676",
    "name": "Expansion of 1/((1-x^3)*(1-x^5)).",
    "field": "comment",
@@ -5834,23 +5732,6 @@
    "settled_in_entry": [],
    "keywords": "nonn,easy",
    "terms": 78,
-   "score": 3.21
-  },
-  {
-   "a": "A126360",
-   "name": "Number of base 6 n-digit numbers with adjacent digits differing by one or less.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 4*a(n-1) - 3*a(n-2) - a(n-3) for n > 3.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "4*a(n-1) - 3*a(n-2) - a(n-3)",
-   "test": {
-    "result": "tested",
-    "checked": 22
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,base",
-   "terms": 26,
    "score": 3.21
   },
   {
@@ -5916,6 +5797,22 @@
    "settled_in_entry": [],
    "keywords": "nonn",
    "terms": 21,
+   "score": 3.21
+  },
+  {
+   "a": "A326823",
+   "name": "a(n) is the number of iterations needed to reach 1 or 11 starting at n and using the map k -> (k/2 if k is even, otherwise k + (smallest square > k)). Set a(n) = -1 if the trajectory never reaches 1 or 11.",
+   "field": "comment",
+   "text": "_Matthijs Coster_ verified the conjecture for n <= 100000.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 71,
    "score": 3.21
   },
   {
@@ -6015,23 +5912,6 @@
    "score": 3.2
   },
   {
-   "a": "A009843",
-   "name": "Expansion of e.g.f. x/cos(x) (odd powers only).",
-   "field": "formula",
-   "text": "Conjecturally, a(n) = the unsigned numerator of B(2*n+1,1/4).",
-   "kind": "closed form",
-   "definition": "generating function",
-   "formula": "the unsigned numerator of B(2*n+1",
-   "test": {
-    "result": "unparsed",
-    "why": "cannot read ' B(2*n+1'"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 17,
-   "score": 3.19
-  },
-  {
    "a": "A077864",
    "name": "Expansion of (1-x)^(-1)/(1-x-2*x^2-x^3).",
    "field": "formula",
@@ -6045,22 +5925,6 @@
    "settled_in_entry": [],
    "keywords": "nonn,easy",
    "terms": 33,
-   "score": 3.19
-  },
-  {
-   "a": "A087208",
-   "name": "Expansion of e.g.f. exp(x)/(1-x^2).",
-   "field": "formula",
-   "text": "Conjecture: a(n) -a(n-1) -n*(n-1)*a(n-2) +(n-1)*(n-2)*a(n-3)=0.",
-   "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 23,
    "score": 3.19
   },
   {
@@ -6110,22 +5974,6 @@
    "settled_in_entry": [],
    "keywords": "nonn,easy",
    "terms": 34,
-   "score": 3.19
-  },
-  {
-   "a": "A321002",
-   "name": "a(0)=3; thereafter a(n) = 20*6^(n-1)-2^(n-1).",
-   "field": "comment",
-   "text": "Conjectured to be the sum of A175046(i) for 2^n <= i < 2^(n+1).",
-   "kind": "inequality",
-   "definition": "formula",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,easy",
-   "terms": 24,
    "score": 3.19
   },
   {
@@ -6403,52 +6251,19 @@
    "score": 3.16
   },
   {
-   "a": "A126362",
-   "name": "Number of base 8 n-digit numbers with adjacent digits differing by one or less.",
-   "field": "formula",
-   "text": "Conjecture: a(n) = 5*a(n-1) - 6*a(n-2) - a(n-3) + 2*a(n-4) for n > 4.",
-   "kind": "recurrence",
-   "definition": "counting",
-   "formula": "5*a(n-1) - 6*a(n-2) - a(n-3) + 2*a(n-4)",
-   "test": {
-    "result": "tested",
-    "checked": 21
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn,base",
-   "terms": 26,
-   "score": 3.16
-  },
-  {
-   "a": "A192989",
-   "name": "Expansion of e.g.f.: exp((1+x)^3 - 1).",
-   "field": "formula",
-   "text": "Conjecture: a(n) -3*a(n-1) +6*(-n+1)*a(n-2) -3*(n-1)*(n-2)*a(n-3)=0.",
-   "kind": "recurrence",
-   "definition": "generating function",
+   "a": "A326823",
+   "name": "a(n) is the number of iterations needed to reach 1 or 11 starting at n and using the map k -> (k/2 if k is even, otherwise k + (smallest square > k)). Set a(n) = -1 if the trajectory never reaches 1 or 11.",
+   "field": "comment",
+   "text": "_Jim Nastos_ verified the conjecture for n <= 43*10^6 (Oct 21 2019).",
+   "kind": "inequality",
+   "definition": "formula",
    "formula": "",
    "test": {
     "result": "no formula"
    },
    "settled_in_entry": [],
    "keywords": "nonn",
-   "terms": 20,
-   "score": 3.16
-  },
-  {
-   "a": "A258902",
-   "name": "Expansion of e.g.f. Series_Reversion(x - x^2/2 - x^3/3).",
-   "field": "formula",
-   "text": "Conjecture: +19*a(n) +21*(-2*n+3)*a(n-1) -4*(3*n-5)*(3*n-7)*a(n-2)=0.",
-   "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 20,
+   "terms": 71,
    "score": 3.16
   },
   {
@@ -6465,6 +6280,23 @@
    "settled_in_entry": [],
    "keywords": "easy,sign",
    "terms": 96,
+   "score": 3.15
+  },
+  {
+   "a": "A178298",
+   "name": "Number of collinear point triples in a 5 X 5 X 5 X... n-dimensional cubic grid.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 34*a(n-1) - 416*a(n-2) + 2174*a(n-3) - 4095*a(n-4).",
+   "kind": "recurrence",
+   "definition": "counting",
+   "formula": "34*a(n-1) - 416*a(n-2) + 2174*a(n-3) - 4095*a(n-4)",
+   "test": {
+    "result": "too few terms",
+    "checked": 6
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 10,
    "score": 3.15
   },
   {
@@ -6581,22 +6413,6 @@
    "score": 3.13
   },
   {
-   "a": "A000918",
-   "name": "a(n) = 2^n - 2.",
-   "field": "comment",
-   "text": "Conjecture: For n>0, a(n) is the least m such that A007814(A000108(m)) = n-1.",
-   "kind": "inequality",
-   "definition": "formula",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "sign,easy",
-   "terms": 38,
-   "score": 3.12
-  },
-  {
    "a": "A098664",
    "name": "Expansion of e.g.f. BesselI(0,4*x)+BesselI(1,4*x)/2.",
    "field": "formula",
@@ -6706,22 +6522,6 @@
    "settled_in_entry": [],
    "keywords": "nonn",
    "terms": 25,
-   "score": 3.1
-  },
-  {
-   "a": "A094822",
-   "name": "Expansion of e.g.f.: exp(3*x)/(1-3*x)^(1/3).",
-   "field": "formula",
-   "text": "Conjecture: D-finite with recurrence: a(n) -(3*n+1)*a(n-1) +9*(n-1)*a(n-2) = 0.",
-   "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 19,
    "score": 3.1
   },
   {
@@ -6837,22 +6637,6 @@
    "score": 3.09
   },
   {
-   "a": "A052542",
-   "name": "a(n) = 2*a(n-1) + a(n-2), with a(0) = 1, a(1) = 2, a(2) = 4.",
-   "field": "comment",
-   "text": "The above conjecture is true, as the g.f. can be written as 1/(1 - (2*x)/(1 - x^2)).",
-   "kind": "generating function",
-   "definition": "recurrence",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "easy,nonn",
-   "terms": 32,
-   "score": 3.08
-  },
-  {
    "a": "A116637",
    "name": "G.f. satisfies: A(x) = x/series_reversion(x/G(x)) where A(x) + A(-x) = 2*G(x^2) and G(x) is the g.f. of A046646.",
    "field": "formula",
@@ -6883,6 +6667,22 @@
    "settled_in_entry": [],
    "keywords": "nonn",
    "terms": 60,
+   "score": 3.08
+  },
+  {
+   "a": "A341092",
+   "name": "Rows of Pascal's triangle which contain a 3-term arithmetic progression of a certain form: a(n) = (2*n^2 + 22*n + 37 + (2*n + 3)*(-1)^n)/8.",
+   "field": "comment",
+   "text": "A brute-force search of n<=1100 found no counterexample of either conjecture above.",
+   "kind": "inequality",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 57,
    "score": 3.08
   },
   {
@@ -6918,20 +6718,55 @@
    "score": 3.08
   },
   {
-   "a": "A094856",
-   "name": "Expansion of e.g.f.: exp(4*x)/(1-4*x)^(1/4).",
+   "a": "A400812",
+   "name": "Number of star triples in the level-n supertile of the Spectre tiling.",
    "field": "formula",
-   "text": "Conjectured to be D-finite with recurrence: a(n) -(4*n+1)*a(n-1) +16*(n-1)*a(n-2) = 0.",
+   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 5.",
    "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
+   "definition": "counting",
+   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
    "test": {
-    "result": "no formula"
+    "result": "too few terms",
+    "checked": 7
    },
    "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 19,
-   "score": 3.07
+   "keywords": "nonn,easy",
+   "terms": 12,
+   "score": 3.08
+  },
+  {
+   "a": "A400823",
+   "name": "Number of Type C megastars of generation 1 (single minor star triples, MC(1)) in the level-n supertile of the Spectre tiling.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 6.",
+   "kind": "recurrence",
+   "definition": "counting",
+   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
+   "test": {
+    "result": "too few terms",
+    "checked": 6
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 12,
+   "score": 3.08
+  },
+  {
+   "a": "A400824",
+   "name": "Number of Type A palindromes of generation 1 (pairs of major star triples, PA(1)) in the level-n supertile of the Spectre tiling.",
+   "field": "formula",
+   "text": "Conjecture: a(n) = 13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5) for n >= 7.",
+   "kind": "recurrence",
+   "definition": "counting",
+   "formula": "13*a(n-1) - 44*a(n-2) + 28*a(n-3) + 5*a(n-4) - a(n-5)",
+   "test": {
+    "result": "too few terms",
+    "checked": 5
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 12,
+   "score": 3.08
   },
   {
    "a": "A369425",
@@ -7302,6 +7137,22 @@
    "score": 3.04
   },
   {
+   "a": "A016777",
+   "name": "a(n) = 3*n + 1.",
+   "field": "comment",
+   "text": "Erdős & Sárközy conjecture that a set of n positive integers with property P must have some element at least a(n-1) = 3n - 2. Property P states that, for x, y, and z in the set and z < x, y, z does not divide x+y. An example of such a set is {2n-1, 2n, ..., 3n-2}. Bedert proves this for large enough n. (This is an upper bound, and is exact for all known n; I have verified it for n up to 12.)",
+   "kind": "recurrence",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 63,
+   "score": 3.03
+  },
+  {
    "a": "A168505",
    "name": "Expansion of 1/(1-x/(1+x/(1-x/(1-x/(1+x/(1-x/(1-x/(1+x/(1-... (continued fraction).",
    "field": "formula",
@@ -7412,25 +7263,6 @@
    "keywords": "nonn",
    "terms": 24,
    "score": 3.02
-  },
-  {
-   "a": "A000384",
-   "name": "Hexagonal numbers: a(n) = n*(2*n-1).",
-   "field": "comment",
-   "text": "Michael Chu's conjecture above is true. Let m = a(n) = n*(2*n-1). Since |A+B| <= k^2 and 2*m+1 = 4*n^2-2*n+1 > (2*n-1)^2, any such A, B have k >= 2*n. Conversely, A = {0, 1, ..., n-1} U {m-n+1, ..., m} and B = {0, n, 2*n, ..., (2*n-1)*n} are subsets of {0, 1, ..., m} with 2*n elements each; {0..n-1}+B = {0..2*n^2-1} and {m-n+1..m}+B = {m-n+1..2*m}, and 2*n^2-1 >= m-n, so A+B = {0, 1, ..., 2*m}.",
-   "kind": "closed form",
-   "definition": "formula",
-   "formula": "n*(2*n-1)",
-   "test": {
-    "result": "tested",
-    "checked": 49
-   },
-   "settled_in_entry": [
-    "The above conjecture is true. See A280851 for a proof.  - _Hartmut F. W. Hoft_, Feb 02 2022"
-   ],
-   "keywords": "nonn,easy,nice,changed",
-   "terms": 49,
-   "score": 3.01
   },
   {
    "a": "A298024",
@@ -7788,35 +7620,19 @@
    "score": 2.94
   },
   {
-   "a": "A122648",
-   "name": "Expansion of e.g.f.: exp(x^2)*(exp(2*x)+1)/2.",
-   "field": "formula",
-   "text": "Conjecture: D-finite with recurrence a(n) -2*a(n-1) +2*(-2*n+3)*a(n-2) +4*(n-2)*a(n-3) +4*(n-2)*(n-3)*a(n-4)=0.",
-   "kind": "recurrence",
-   "definition": "generating function",
+   "a": "A098550",
+   "name": "The Yellowstone permutation: a(n) = n if n <= 3, otherwise the smallest number not occurring earlier having at least one common factor with a(n-2), but none with a(n-1).",
+   "field": "comment",
+   "text": "Conjectures:",
+   "kind": "statement",
+   "definition": "formula",
    "formula": "",
    "test": {
     "result": "no formula"
    },
    "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 25,
-   "score": 2.94
-  },
-  {
-   "a": "A141117",
-   "name": "G.f.: A(x) = G(G(x)) = G(x)*(1 + A(A(x))) where G(x) = x + x*G(G(G(x))) = g.f. of A091713.",
-   "field": "comment",
-   "text": "Conjecture: a(n) is divisible by 4 iff n is divisible by 3, otherwise a(n) == 2 (mod 4) for n > 1 with a(1) = 1.",
-   "kind": "closed form",
-   "definition": "generating function",
-   "formula": "= 2 (mod 4)",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "nonn",
-   "terms": 22,
+   "keywords": "nonn,nice,hear",
+   "terms": 71,
    "score": 2.94
   },
   {
@@ -7916,22 +7732,6 @@
    "score": 2.91
   },
   {
-   "a": "A217596",
-   "name": "Expansion of g.f. x / reversion(x - x^2 - x^3).",
-   "field": "formula",
-   "text": "Conjecture: 25*n*(n-1)*a(n) - 5*(n-1)*(25*n-42)*a(n-1) + 3*(-23*n^2 + 59*n + 4)*a(n-2) + 9*(3*n-10)*(3*n-11)*a(n-3)=0.",
-   "kind": "recurrence",
-   "definition": "generating function",
-   "formula": "",
-   "test": {
-    "result": "no formula"
-   },
-   "settled_in_entry": [],
-   "keywords": "sign,easy,changed",
-   "terms": 25,
-   "score": 2.91
-  },
-  {
    "a": "A069911",
    "name": "Expansion of Product_{i in A069909} 1/(1 - x^i).",
    "field": "comment",
@@ -7961,6 +7761,23 @@
    "settled_in_entry": [],
    "keywords": "easy,nonn",
    "terms": 20,
+   "score": 2.9
+  },
+  {
+   "a": "A121255",
+   "name": "Number of conjugated cycles composed of ten carbons in (n,n)-nanotubes in terms of the number of naphthalene units.",
+   "field": "formula",
+   "text": "Conjecture: a(n)=6a(n-1)-11a(n-2)+6a(n-3)-a(n-4). G.f.: -4*x^2*(-2+3*x)/(x^2-3*x+1)^2. [From _R. J. Mathar_, Mar 18 2009]",
+   "kind": "recurrence",
+   "definition": "counting",
+   "formula": "6a(n-1)-11a(n-2)+6a(n-3)-a(n-4)",
+   "test": {
+    "result": "too few terms",
+    "checked": 8
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 12,
    "score": 2.9
   },
   {
@@ -8315,6 +8132,184 @@
    "keywords": "nonn",
    "terms": 26,
    "score": 2.85
+  },
+  {
+   "a": "A103673",
+   "name": "If in binary representation n! contains 5! then 1 else 0.",
+   "field": "comment",
+   "text": "Conjecture: a(n) = 1 for n > 65.",
+   "kind": "closed form",
+   "definition": "other",
+   "formula": "1",
+   "test": {
+    "result": "tested",
+    "checked": 39
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,base",
+   "terms": 105,
+   "score": 2.84
+  },
+  {
+   "a": "A135582",
+   "name": "Expansion of 1/((1-x^2*c(x))(1-x-2x^2)) where c(x) is the g.f. of A000108.",
+   "field": "formula",
+   "text": "Conjecture: (-n+1)*a(n) +6*(n-2)*a(n-1) +(-7*n+19)*a(n-2) +(-7*n+13)*a(n-3) +(13*n-31)*a(n-4) +2*(-n+4)*a(n-5) +4*(-2*n+5)*a(n-6)=0.",
+   "kind": "recurrence",
+   "definition": "generating function",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "easy,nonn",
+   "terms": 28,
+   "score": 2.84
+  },
+  {
+   "a": "A139376",
+   "name": "Expansion of 1/((1-x^2*c(x))(1-x-x^2)) where c(x) is the g.f. of A000108.",
+   "field": "formula",
+   "text": "Conjecture: (-n+1)*a(n) +6*(n-2)*a(n-1) +4*(-2*n+5)*a(n-2) +2*(-n+1)*a(n-3) +3*(3*n-7)*a(n-4) +3*(-n+3)*a(n-5) +2*(-2*n+5)*a(n-6)=0.",
+   "kind": "recurrence",
+   "definition": "generating function",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "easy,nonn",
+   "terms": 28,
+   "score": 2.84
+  },
+  {
+   "a": "A162482",
+   "name": "Expansion of (1/(1-x)^3)*M(x/(1-x)^3), M(x) the g.f. of Motzkin numbers A001006.",
+   "field": "formula",
+   "text": "Conjecture: (n+2)*a(n) +4*(-2*n-1)*a(n-1) +18*(n-1)*a(n-2) +13*(-2*n+5)*a(n-3) +17*(n-4)*a(n-4) +3*(-2*n+11)*a(n-5) +(n-7)*a(n-6)=0.",
+   "kind": "recurrence",
+   "definition": "generating function",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 23,
+   "score": 2.84
+  },
+  {
+   "a": "A245658",
+   "name": "G.f. A(x) satisfies: A(x)^3 = Sum_{n>=0} A247031(n)*x^n.",
+   "field": "comment",
+   "text": "a(n) == 2 (mod 3) iff A247031(3*n) == 2 for n>=0 (mod 3) (conjecture), where A247031 is the self-convolution cube of this sequence.",
+   "kind": "closed form",
+   "definition": "generating function",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 15,
+   "score": 2.84
+  },
+  {
+   "a": "A284817",
+   "name": "a(n) = 2n - 1 - A284776(n).",
+   "field": "formula",
+   "text": "Conjecture: a(n) = A189664(n-1).",
+   "kind": "closed form",
+   "definition": "other formula",
+   "formula": "A189664(n-1)",
+   "test": {
+    "result": "unparsed",
+    "why": "cannot read 'A189664(n-1)'"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 86,
+   "score": 2.84
+  },
+  {
+   "a": "A346385",
+   "name": "a(n) = f(n,n) where f(0,n) = f(n,0) = n^n and f(m,n) = f(m-1,n) + f(m,n-1) + f(m-1,n-1).",
+   "field": "comment",
+   "text": "a(n+1)/a(n) ~ e*n (conjectured).",
+   "kind": "recurrence",
+   "definition": "other formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 19,
+   "score": 2.84
+  },
+  {
+   "a": "A351933",
+   "name": "Expansion of e.g.f. exp(x / (1 - x^2/2)).",
+   "field": "formula",
+   "text": "Conjecture D-finite with recurrence +4*a(n) -4*a(n-1) -4*(n-1)*(n-2)*a(n-2) -2*(n-1)*(n-2)*a(n-3) +(n-1)*(n-2)*(n-3)*(n-4)*a(n-4)=0.",
+   "kind": "recurrence",
+   "definition": "generating function",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 23,
+   "score": 2.84
+  },
+  {
+   "a": "A392003",
+   "name": "a(n) = (7*2^n - 9 + 5*(-1)^n) / 6.",
+   "field": "formula",
+   "text": "Conjecture: a(2*n) = A266753(n).",
+   "kind": "statement",
+   "definition": "formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn,easy",
+   "terms": 34,
+   "score": 2.84
+  },
+  {
+   "a": "A081739",
+   "name": "a(n) = (-1/2^n)*(A000367(2^n)+1).",
+   "field": "formula",
+   "text": "a(n) = A076547(n)-1 (Conjecture).",
+   "kind": "closed form",
+   "definition": "other formula",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 6,
+   "score": 2.83
+  },
+  {
+   "a": "A081831",
+   "name": "a(1)=a(2)=1, a(n) = a(a(n - a(n-1))) + a(n - a(n-2)).",
+   "field": "formula",
+   "text": "Conjecture: a(n)/n -> C = 0.2....",
+   "kind": "inequality",
+   "definition": "recurrence",
+   "formula": "",
+   "test": {
+    "result": "no formula"
+   },
+   "settled_in_entry": [],
+   "keywords": "nonn",
+   "terms": 76,
+   "score": 2.83
   }
  ]
 }

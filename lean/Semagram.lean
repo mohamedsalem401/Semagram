@@ -16,3 +16,4 @@ import Semagram.Methods
 import Semagram.Powers
 import Semagram.Oeis
 import Semagram.Bridges
+import Semagram.Greedy

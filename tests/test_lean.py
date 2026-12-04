@@ -30,8 +30,8 @@ class PureTests(unittest.TestCase):
             "import Semagram\nimport Foo\n\ntheorem x : True := trivial", 7
         )
         lines = body.split("\n")
-        self.assertEqual(lines[:3], ["import Semagram", "import Foo", "set_option maxHeartbeats 7"])
-        self.assertEqual((after, by), (3, 1))
+        self.assertEqual(lines[:4], ["import Semagram", "import Foo", "", "set_option maxHeartbeats 7"])
+        self.assertEqual((after, by), (4, 1))
 
     def test_the_cache_goes_stale_when_the_root_imports_change(self):
         import tempfile
@@ -53,10 +53,27 @@ class PureTests(unittest.TestCase):
             "/-\nA file.\n-/\nimport Semagram\n\n/-- doc -/\ntheorem x : True := trivial", 7
         )
         lines = body.split("\n")
-        self.assertEqual(lines[3:5], ["import Semagram", "set_option maxHeartbeats 7"])
+        self.assertEqual(lines[3:6], ["import Semagram", "", "set_option maxHeartbeats 7"])
         # A doc comment belongs to what follows it, so the header ends before it.
         body, _ = lean._with_heartbeats("/-- doc -/\ntheorem x : True := trivial", 7)
         self.assertEqual(body.split("\n")[0], "set_option maxHeartbeats 7")
+
+    def test_comments_on_the_import_lines_and_nested_ones(self):
+        option = "set_option maxHeartbeats 7"
+        # A comment and an import on one line: the option goes after the import, not before it.
+        body, shift = lean._with_heartbeats("/- h -/ import Semagram\ntheorem x : True := trivial", 7)
+        self.assertEqual(body.split("\n"), ["/- h -/ import Semagram", option, "theorem x : True := trivial"])
+        self.assertEqual(shift, (2, 1))
+        # Block comments nest: the header ends after the outer `-/`.
+        body, _ = lean._with_heartbeats("/-\nouter /- inner -/\nstill\n-/\nimport Semagram\ntheorem x", 7)
+        self.assertEqual(body.split("\n")[4:6], ["import Semagram", option])
+        # A comment opened on an import line: the option goes after it closes, not inside it.
+        body, _ = lean._with_heartbeats("import Semagram /- a\nb -/\ntheorem x", 7)
+        self.assertEqual(body.split("\n")[2], option)
+        # The header ends mid-line: the option gets its own line and the rest moves below it.
+        body, shift = lean._with_heartbeats("import Semagram\n/- c -/ theorem x", 7)
+        self.assertEqual(body.split("\n")[1:4], ["/- c -/ ", option, "theorem x"])
+        self.assertEqual(shift, (3, 2))
 
     def test_escapes_ignore_comments(self):
         self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])

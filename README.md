@@ -43,7 +43,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
 | [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
-| [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source |
+| [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source, and the same for [arXiv papers](atlas/papers.md) |
 | [research/](research) | Digests of published work: the OEIS's conjectures, read, tested on their terms and ranked |
 | [problems/](problems) | Problems in progress, each a proof tree grown from the goal and from what is known |
 | [notes/](notes) | Notes parked from the window's Notes page, and short records of decisions |
@@ -90,17 +90,22 @@ Version 0.1 was built on 4 December 2026. Its first swarm test,
 triangle number) in core Lean. The proof went into the library unchanged. The first full cycle,
 [C002](cycles/C002.md), proved the sum of squares three ways. The same night the loop:
 
-- ranked the 25,133 conjectures stated in OEIS entries by testing each formula on its terms
+- ranked the 25,370 conjectures stated in OEIS entries by testing each formula on its terms
   ([research/oeis-conjectures.md](research/oeis-conjectures.md));
 - proved the conjecture in [OEIS A173644](semagrams/a173644.sgm). In [C003](cycles/C003.md) the
   swarm extended it from 7 to [every modulus](semagrams/least-square-steps.sgm);
 - re-proved six facts across fields through three bridges, each one a Lean structure:
   [gnomons](semagrams/gnomons.sgm), [Pascal's columns](semagrams/pascal-columns.sgm) and
   [orbits](semagrams/orbits.sgm);
-- read Mathlib's 191,895 theorems for the [tool atlas](atlas/README.md).
+- read Mathlib's 191,895 theorems for the [tool atlas](atlas/README.md);
+- proved the conjectures in [OEIS A249265](semagrams/a249265.sgm) and [A248982](semagrams/a248982.sgm),
+  open since 2014, and with them Sela Fried's Conjecture 2 (arXiv:2410.07237). A 2025 claim to
+  the last two (arXiv:2509.26138) was withdrawn. The same argument reduces
+  [A245621](semagrams/a245621.sgm) to whether one cubic curve has an integer point;
+- tagged 158,558 arXiv abstracts with their fields and tools ([atlas/papers.md](atlas/papers.md)).
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
-library has 80 theorems. Also built:
+library has 188 theorems. Also built:
 
 - the format, with its parser and validator, and proof trees grown from both ends;
 - the Lean wrapper;

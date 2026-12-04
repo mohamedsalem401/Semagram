@@ -1,0 +1,31 @@
+tree a245621
+title: OEIS A245621: averages that are cubes
+claim: the least distinct nonnegative numbers whose running averages are cubes are a(2n + 1) = n^3 and a(2n) = 7n^3 - 9n^2 + 5n - 1
+goal: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j
+fields: number theory
+source: OEIS A245621, conjecture in the entry since 2014 (CC BY-SA 4.0)
+
+# Backward, from the goal: what would give it?
+node reduction back
+  says: every step is forced unless an even term is a cube, so the conjecture holds exactly when none is
+  gives: goal
+  statement: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
+  lean: Semagram.Greedy.A245621.conjecture_iff
+
+node no-cube back
+  says: 7j^3 + 12j^2 + 8j + 2 is never a cube: the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no integer point with j >= 0
+  gives: reduction
+  statement: ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j)
+  tried: open. No point with j below 2,000,000 (a search on 4 Dec 2026). No congruence can rule it out, because j = -1 is a point, so modulo every number some j gives a cube. The curve has genus one; its integer points need elliptic logarithms or a descent, which core Lean does not have
+
+# Forward, from what we know.
+node even-gap fwd
+  says: lifting the average from j^3 to (j + 1)^3 across an even step takes exactly the even term
+  gives: reduction
+  statement: ∀ j : Nat, (2 * j + 2) * (j + 1) ^ 3 = (2 * j + 1) * j ^ 3 + Semagram.Greedy.A245621.evenTerm j
+  lean: Semagram.Greedy.A245621.even_gap
+
+node cubes-apart fwd
+  says: there is no cube strictly between j^3 and (j + 1)^3, so a smaller average is out of reach
+  gives: reduction
+  tactic: omega

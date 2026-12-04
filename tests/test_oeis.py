@@ -48,6 +48,19 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(oeis.test_formula("2*a(n-1)", known)["result"], "refuted")
         self.assertEqual(oeis.test_formula("2*a(n-1)", known, start=2)["result"], "tested")
 
+    def test_a_fitted_recurrence_needs_terms_beyond_its_coefficients(self):
+        # Ten earlier terms, checked on ten: as many as a fit would use, so no evidence.
+        known = {n: 1 for n in range(20)}
+        rhs = " + ".join(f"a(n-{i})" for i in range(1, 11)) + " - 9"
+        self.assertEqual(oeis.test_formula(rhs, known)["result"], "too few terms")
+        self.assertEqual(oeis.test_formula(rhs, {n: 1 for n in range(25)})["result"], "tested")
+
+    def test_powers_past_64_and_below_zero(self):
+        known = {n: (3 - (-1) ** n) * n // 2 for n in range(1, 80)}
+        self.assertEqual(oeis.test_formula("(3 - (-1)^n)*n/2", known)["result"], "tested")
+        self.assertEqual(oeis.test_formula("2^(n-3)", {1: 0, 2: 0})["result"], "refuted")
+        self.assertEqual(oeis.test_formula("10^(10^9)", {1: 0})["result"], "unparsed")
+
     def test_terms_respect_the_offset(self):
         self.assertEqual(oeis.terms({"data": "1,4,9", "offset": "1,2"}), {1: 1, 2: 4, 3: 9})
 
@@ -67,6 +80,39 @@ class ConjectureTests(unittest.TestCase):
         ranked = oeis.rank([settled, SQUARES])
         self.assertEqual([c["a"] for c in ranked], ["A000290", "A000291"])
         self.assertTrue(ranked[1]["settled_in_entry"])
+
+    def test_what_settles_a_conjecture(self):
+        for line in (
+            "The conjecture was proved by X.",
+            "[Conjecture verified by X.]",
+            "Michael Chu's conjecture above is true.",
+            "The conjectural recurrence above is an easy consequence of the formula.",
+        ):
+            self.assertTrue(oeis.settles(line), line)
+        for line in (
+            "Conjecture: a(n) = n. No proof of this has been found.",
+            "Conjecture verified for n <= 1000.",
+            "Conjecture: a(n) = n, confirmed up to 10^6.",
+            "Conjecture: no counterexample below 10^9.",
+        ):
+            self.assertFalse(oeis.settles(line), line)
+
+    def test_what_the_formula_is_tested_against(self):
+        def result(line, data):
+            return oeis.conjectures(entry(1, "x", data, formula=[line]))[0]["test"]["result"]
+
+        fib = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+        # a(n) is not alone on the left, so a(n) = 0 is not the claim.
+        self.assertEqual(result("Conjecture: a(n+2) - a(n+1) - a(n) = 0.", fib), "no formula")
+        # A starting index in a later sentence does not belong to the formula.
+        data = [0] * 6 + [n * n + 1 for n in range(6, 30)]
+        self.assertEqual(result("Conjecture: a(n) = n^2 + 1. Also a(n) < 2^n for n > 5.", data), "refuted")
+        self.assertEqual(result("Conjecture: a(n) = n^2 + 1 for n > 5.", data), "tested")
+        # Conditions: "n even", one before the word "conjecture", and words that only contain one.
+        self.assertEqual(result("Conjecture: a(n) = n for n even.", fib), "conditional")
+        self.assertEqual(result("For odd n, it is conjectured that a(n) = n.", fib), "conditional")
+        squares = [n * n for n in range(30)]
+        self.assertEqual(result("Conjecture (seven terms are coprime): a(n) = n^2.", squares), "tested")
 
     def test_hard_words_rank_lower(self):
         primes = entry(
