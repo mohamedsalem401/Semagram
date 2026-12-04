@@ -166,6 +166,7 @@ def build() -> dict:
     hyp = hypotheses()
     status = Counter(s.status for s in sgs)
     fields = Counter(f for s in sgs for f in s.fields)
+    tags = Counter(t for s in sgs for t in s.tags)
     research_list = research()
     open_sgs = [s for s in sgs if s.status not in ("proved", "explained")]
     problem_files = sorted(_find("problems").glob("*.md")) if _find("problems").is_dir() else []
@@ -186,6 +187,7 @@ def build() -> dict:
         },
         "status": dict(status),
         "fields": dict(fields.most_common()),
+        "tags": dict(tags.most_common()),
         "directions": directions(),
         "hypotheses": hyp,
         "methods": [
@@ -194,6 +196,7 @@ def build() -> dict:
                 "title": s.title,
                 "claim": s.headers.get("claim", ""),
                 "fields": s.fields,
+                "tags": s.tags,
                 "status": s.status,
             }
             for s in sgs

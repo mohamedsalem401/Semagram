@@ -2,6 +2,7 @@ semagram telescoping
 title: A sum of gaps is last minus first
 claim: If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0).
 fields: analysis, arithmetic, algebra
+tags: algebraic, visual
 status: proved
 level: method
 lean: Semagram.Telescope.sumRange_sub

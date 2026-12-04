@@ -57,10 +57,31 @@ STATUSES = (
     "explained",  # proved, and the explanation has been reviewed
 )
 
-HEADERS = ("title", "claim", "fields", "status", "lean", "statement", "uses", "source", "level", "author")
+HEADERS = (
+    "title",
+    "claim",
+    "fields",
+    "tags",
+    "status",
+    "lean",
+    "statement",
+    "uses",
+    "source",
+    "level",
+    "author",
+)
 REQUIRED_HEADERS = ("title", "claim", "status")
 
 LEVELS = ("fact", "tool", "method", "theory")
+# What kind of thinking an idea uses, so the atlas can ask which kinds travel between fields.
+TAGS = (
+    "visual",  # a picture does the work: dots, tilings, staircases
+    "algebraic",  # rewriting and rearranging expressions
+    "combinatorial",  # counting, matching, arranging finite things
+    "analytic",  # bounds, limits, inequalities, estimates
+    "logical",  # the shape of the argument: induction, contradiction, cases
+    "computational",  # checking by evaluation, search or decision
+)
 
 
 @dataclass
@@ -141,6 +162,11 @@ class Semagram:
     def fields(self) -> list[str]:
         raw = self.headers.get("fields", "")
         return [f.strip() for f in raw.split(",") if f.strip()]
+
+    @property
+    def tags(self) -> list[str]:
+        raw = self.headers.get("tags", "")
+        return [t.strip() for t in raw.split(",") if t.strip()]
 
     def node(self, node_id: str) -> Node | None:
         return next((n for n in self.nodes if n.id == node_id), None)
@@ -286,6 +312,9 @@ def validate(sg: Semagram) -> list[Problem]:
     level = sg.headers.get("level")
     if level and level not in LEVELS:
         out.append(Problem(path, 0, f"level `{level}` is not one of: {', '.join(LEVELS)}"))
+    for tag in sg.tags:
+        if tag not in TAGS:
+            out.append(Problem(path, 0, f"tag `{tag}` is not one of: {', '.join(TAGS)}"))
     for name in sg.lean + sg.uses:
         if not LEAN_NAME_RE.match(name):
             out.append(Problem(path, 0, f"`{name}` is not a Lean declaration name"))

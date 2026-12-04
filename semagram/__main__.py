@@ -92,6 +92,8 @@ def gallery_text() -> str:
             meta += f" · {s.headers['level']}"
         if s.fields:
             meta += f" · {', '.join(s.fields)}"
+        if s.tags:
+            meta += " · " + " ".join(f"#{t}" for t in s.tags)
         out.append(meta + "\n")
         out.append(f"> {s.headers.get('claim', '')}\n")
         if s.statement:

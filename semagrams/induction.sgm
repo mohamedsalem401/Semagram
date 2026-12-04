@@ -1,0 +1,31 @@
+semagram induction
+title: Dominoes: true at the start and passed along, so true everywhere
+claim: If P holds for 0, and P for n always gives P for n + 1, then P holds for every natural number.
+fields: logic, arithmetic, combinatorics
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.induction
+statement: ∀ (P : Nat → Prop), P 0 → (∀ n, P n → P (n + 1)) → ∀ n, P n
+uses: Semagram.Sums.two_mul_sumTo, Semagram.Sums.sum_odd_eq_sq, Semagram.Squares.six_mul_sum_squares
+
+node row picture : a row of dominoes, one for each number 0, 1, 2, ...
+node first operation : knock over the first domino: P(0) holds
+node push tool : each domino knocks over the next: P(n) gives P(n + 1)
+node all claim : every domino falls: P(n) for every n
+node use example : the odd numbers: 1 + 3 + ... + (2n - 1) = n * n, one L-shaped layer at a time
+
+edge first -> all starts : the chain needs a first fall
+edge push -> all carries : every fall causes the next
+edge use -> push instance-of : adding the (n + 1)-th odd number turns n * n into (n + 1) * (n + 1)
+
+step row : Line the numbers up like dominoes.
+step first : Show the first one falls: the claim is true at 0.
+step push : Show any falling domino knocks over the next one.
+step all : Then every domino falls, however far down the row it stands.
+
+match odd-squares proves : the odd squares fall one layer at a time
+match gauss-sum proves : the Lean proof of Gauss's sum is an induction
+match strong-induction special-case-of : strong induction lets every earlier domino push, not only the last
+
+check sum-of-odds-is-a-square : (List.range 40).all fun n => Semagram.Sums.sumOdd n == n * n

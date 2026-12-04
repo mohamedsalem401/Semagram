@@ -2,6 +2,7 @@ semagram sum-of-squares
 title: Six pyramids of squares count out a box
 claim: 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1) / 6.
 fields: arithmetic, geometry
+tags: visual, algebraic
 status: proved
 level: fact
 lean: Semagram.Squares.six_mul_sum_squares, Semagram.Squares.six_mul_sum_squares_by_telescope, Semagram.Squares.six_mul_sum_squares_by_cubes

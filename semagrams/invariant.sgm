@@ -1,0 +1,28 @@
+semagram invariant
+title: What no move can change
+claim: If every move keeps a property, the property still holds after any number of moves.
+fields: logic, combinatorics
+tags: logical, combinatorial
+status: proved
+level: method
+lean: Semagram.Methods.invariant
+statement: ∀ {α : Type} (I : α → Prop) (f : α → α), (∀ s, I s → I (f s)) → ∀ n s, I s → I (Semagram.Methods.iterate f n s)
+
+node start object : the starting position
+node move operation : one move, which changes the position
+node keeps tool : the property I survives every move
+node after claim : I holds after n moves, for every n
+node use example : adding 1 to both of two numbers never changes whether their sum is odd
+
+edge move -> keeps tested-by : check one move at a time
+edge keeps -> after proves : by induction on the number of moves
+edge use -> keeps instance-of : (a + 1) + (b + 1) = (a + b) + 2
+
+step start : Start somewhere where I holds.
+step move,keeps : Show that one move cannot break I.
+step after : Then no sequence of moves can: I holds forever.
+step use : Starting from (3, 4), whose sum is odd, every position reached has an odd sum; (5, 5) is never reached.
+
+match induction proves : an invariant is induction on the number of moves
+
+check odd-sum-survives-the-moves : (List.range 30).all fun k => (fun s : Nat × Nat => (s.1 + s.2) % 2 == 1) (Semagram.Methods.iterate (fun p : Nat × Nat => (p.1 + 1, p.2 + 1)) k (3, 4))

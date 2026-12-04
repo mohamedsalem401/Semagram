@@ -86,6 +86,7 @@ def index() -> dict:
                 "status": s.status,
                 "level": s.headers.get("level", ""),
                 "fields": s.fields,
+                "tags": s.tags,
                 "lean": s.lean,
                 "statement": s.statement,
                 "checks": [c.name for c in s.checks],

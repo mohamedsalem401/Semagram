@@ -1,0 +1,27 @@
+semagram contraposition
+title: Turn the arrow around
+claim: To show that p gives q, it is enough to show that not q gives not p.
+fields: logic, number-theory
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.contraposition
+statement: ∀ (p q : Prop), (¬q → ¬p) → p → q
+
+node arrow object : the implication p → q
+node turned object : the turned implication: not q → not p
+node easier question : the turned form is often easier: its start is more concrete
+node use example : if n * n is even then n is even; turned: if n is odd then n * n is odd, which is one line of algebra
+
+edge arrow -> turned same-as : the two say the same thing
+edge turned -> easier explains : odd numbers have a form, 2k + 1; "not even" does not
+edge use -> turned instance-of : (2k + 1)^2 = 2(2k^2 + 2k) + 1 is odd
+
+step arrow : You want p → q.
+step turned : Prove instead that whenever q fails, p fails too.
+step easier : Choose the direction whose starting point gives you more to work with.
+step use : "n * n even gives n even" becomes "n odd gives n * n odd".
+
+match contradiction special-case-of : a contraposition is a contradiction argument aimed at one arrow
+
+check odd-squares-are-odd : (List.range 120).all fun n => n % 2 == 0 || n * n % 2 == 1

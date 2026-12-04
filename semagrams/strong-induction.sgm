@@ -1,0 +1,29 @@
+semagram strong-induction
+title: Lean on everything smaller
+claim: If P holds for a number whenever it holds for every smaller number, then P holds for every natural number.
+fields: logic, number-theory
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.strong_induction
+statement: ∀ (P : Nat → Prop), (∀ n, (∀ m, m < n → P m) → P n) → ∀ n, P n
+
+node ladder picture : the numbers as a ladder; to stand on a rung you may use every rung below it
+node below object : every number smaller than n
+node step tool : if P holds for everything below n, it holds for n
+node all claim : P holds for every n
+node use example : every number from 2 up has a prime factor: n is prime, or it splits into smaller parts
+
+edge below -> step feeds : the step may use any smaller case, not only n - 1
+edge step -> all proves : no first failure can exist, because everything below it held
+edge use -> step instance-of : a composite n = a * b with a < n, and a already has a prime factor
+
+step ladder,below : To reach rung n, you may rely on every rung below it.
+step step : Show that if every smaller case holds, so does n. There is no base case to check separately: at 0 there is nothing below.
+step all : Then every case holds.
+step use : For example, a composite n splits as a * b, and the smaller a already has a prime factor.
+
+match induction generalizes : ordinary induction only uses the case just below
+match infinite-descent same-shape : descent is strong induction read backwards
+
+check every-number-from-two-has-a-prime-factor : (List.range 80).all fun n => n < 2 || (List.range (n + 1)).any fun d => d ≥ 2 && n % d == 0 && (List.range d).all fun e => e < 2 || d % e != 0

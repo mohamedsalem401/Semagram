@@ -1,0 +1,29 @@
+semagram double-counting
+title: Count a table by rows, then by columns
+claim: Adding up the entries of a table row by row gives the same total as adding it column by column.
+fields: combinatorics, arithmetic
+tags: combinatorial, visual
+status: proved
+level: method
+lean: Semagram.Methods.double_counting
+statement: ∀ (f : Nat → Nat → Nat) (m n : Nat), Semagram.Telescope.sumRange (fun i => Semagram.Telescope.sumRange (fun j => f i j) n) m = Semagram.Telescope.sumRange (fun j => Semagram.Telescope.sumRange (fun i => f i j) m) n
+
+node table picture : an m by n table with the number f(i, j) in row i and column j
+node rows operation : add each row, then add the row totals
+node columns operation : add each column, then add the column totals
+node total quantity : the sum of every entry in the table
+node use example : the multiplication table: by rows it is (1 + ... + n) times itself
+
+edge rows -> total counts : every entry is counted once
+edge columns -> total counts : every entry is counted once
+edge use -> table instance-of : f(i, j) = (i + 1)(j + 1)
+
+step table : Write the quantities in a table.
+step rows,columns : Count the table two ways.
+step total : Both ways count each entry exactly once, so they agree.
+step use : Counting one thing two ways turns into an equation between two formulas.
+
+match cubes-times-table proves : the times table counted by rows and by L-shaped layers
+match gauss-sum same-shape : both count one shape two ways
+
+check rows-and-columns-agree : (List.range 7).all fun m => (List.range 7).all fun n => Semagram.Telescope.sumRange (fun i => Semagram.Telescope.sumRange (fun j => i * j + 2 * i + j) n) m == ((List.range n).map fun j => ((List.range m).map fun i => i * j + 2 * i + j).sum).sum

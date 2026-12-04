@@ -1,0 +1,29 @@
+semagram pigeonhole
+title: More pigeons than holes
+claim: If n + 1 pigeons sit in n holes, two pigeons share a hole.
+fields: combinatorics, number-theory
+tags: combinatorial
+status: proved
+level: method
+lean: Semagram.Methods.pigeonhole
+statement: ∀ (n : Nat) (f : Nat → Nat), (∀ i, i ≤ n → f i < n) → ∃ i j, i < j ∧ j ≤ n ∧ f i = f j
+
+node pigeons object : n + 1 pigeons, numbered 0 to n
+node holes object : n holes, numbered 0 to n - 1
+node seat operation : pigeon i sits in hole f(i)
+node close tool : if the last pigeon is alone, close its hole and shift the holes above it down
+node shared claim : two different pigeons sit in the same hole
+node use example : among any 6 numbers, two leave the same remainder on division by 5
+
+edge seat -> holes maps-into : every pigeon has a hole
+edge close -> shared proves : the first n pigeons now fit in n - 1 holes: induction does the rest
+edge use -> seat instance-of : pigeon = a number, hole = its remainder
+
+step pigeons,holes,seat : Seat n + 1 pigeons in n holes.
+step close : If the last pigeon shares a hole, done. If not, close its hole; the others fit in one hole fewer.
+step shared : Repeating, the holes run out before the pigeons do: two must share.
+step use : Six numbers, five remainders: two numbers differ by a multiple of 5.
+
+match double-counting same-shape : both are counting arguments about finite sets
+
+check six-squares-five-remainders : (fun f : Nat → Nat => (List.range 6).any fun i => (List.range 6).any fun j => i < j && f i == f j) (fun i => i * i % 5)

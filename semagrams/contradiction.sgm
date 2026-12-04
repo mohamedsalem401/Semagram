@@ -1,0 +1,29 @@
+semagram contradiction
+title: Suppose not, and find the impossible
+claim: If assuming that p is false leads to an absurdity, then p is true.
+fields: logic, number-theory
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.by_contradiction
+statement: ∀ (p : Prop), (¬p → False) → p
+
+node suppose operation : assume the claim is false
+node chain object : the consequences that follow from that assumption
+node absurd claim : a statement that cannot hold, such as 0 = 1 or n < n
+node claim claim : the claim p itself
+node use example : no fraction m / n squares to 2: from m * m = 2 * n * n, both m and n must be even, again and again
+
+edge suppose -> chain leads-to : reason forward from the assumption
+edge chain -> absurd reaches : the reasoning ends at something false
+edge absurd -> claim proves : the assumption had to be wrong
+
+step suppose : Assume the opposite of what you want.
+step chain,absurd : Reason until you reach something impossible.
+step claim : The opposite was wrong, so the claim is right.
+step use : Square root of 2: if m * m = 2 * n * n in lowest terms, m is even, then n is even, which lowest terms forbid.
+
+match contraposition same-shape : contraposition is contradiction aimed at one implication
+match infinite-descent proves : descent ends in a contradiction: an endless fall through the naturals
+
+check no-square-is-twice-a-square : (List.range 150).all fun n => (List.range 220).all fun m => n == 0 || m * m != 2 * n * n

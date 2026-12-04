@@ -59,6 +59,15 @@ class ParseTests(unittest.TestCase):
         self.assertIn("node kind `blob`", str(cm.exception))
         self.assertIn("status `done`", str(cm.exception))
 
+    def test_tags_come_from_the_vocabulary_and_round_trip(self):
+        tagged = GOOD.replace("status: idea", "status: idea\ntags: visual, logical")
+        s = sgm.parse(tagged)
+        self.assertEqual(s.tags, ["visual", "logical"])
+        self.assertEqual(sgm.parse(sgm.dump(s)).tags, ["visual", "logical"])
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(GOOD.replace("status: idea", "status: idea\ntags: pretty"))
+        self.assertIn("tag `pretty`", str(cm.exception))
+
 
 PROVED_HEAD = """\
 semagram tiny

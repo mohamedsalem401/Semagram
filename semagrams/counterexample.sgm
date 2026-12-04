@@ -1,0 +1,26 @@
+semagram counterexample
+title: One failure refutes "always"
+claim: If P fails for one x, then "P holds for every x" is false.
+fields: logic, number-theory
+tags: logical, computational
+status: proved
+level: method
+lean: Semagram.Methods.counterexample
+statement: ∀ {α : Type} (P : α → Prop) (x : α), ¬P x → ¬∀ y, P y
+
+node claim claim : a claim about every case: P(y) for all y
+node search operation : look through cases, smallest first
+node witness example : n = 40: 40 * 40 + 40 + 41 = 1681 = 41 * 41, so n^2 + n + 41 is not always prime
+node refuted claim : the claim for all y is false
+
+edge search -> witness finds : evaluate until a case fails
+edge witness -> refuted proves : one failing case is enough
+
+step claim : A claim says something holds every time.
+step search : Check cases, smallest first; computers make this cheap.
+step witness : Euler's n^2 + n + 41 is prime for n = 0 to 39, then fails at 40.
+step refuted : One failure ends the claim, however many cases worked.
+
+match contradiction feeds : a counterexample is often what a contradiction argument produces
+
+check forty-breaks-eulers-primes : (40 * 40 + 40 + 41) % 41 == 0 && (List.range 40).all fun n => (List.range (n * n + n + 41)).all fun d => d < 2 || d * d > n * n + n + 41 || (n * n + n + 41) % d != 0

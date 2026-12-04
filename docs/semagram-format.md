@@ -61,6 +61,7 @@ may contain colons, formulas and any punctuation.
 | `claim` | yes | the statement, in one sentence of plain words |
 | `status` | yes | `idea`, `tested`, `stated`, `proved` or `explained` (see [loop.md](loop.md)) |
 | `fields` | no | comma-separated: `arithmetic, geometry, probability, ...` |
+| `tags` | no | the kind of thinking, from a fixed list: `visual`, `algebraic`, `combinatorial`, `analytic`, `logical`, `computational`. The tool atlas uses them to ask which kinds travel between fields |
 | `level` | no | `fact`, `tool`, `method` or `theory` (see [library.md](library.md)) |
 | `lean` | for `stated` and above | comma-separated Lean names; each must prove exactly `statement` |
 | `statement` | for `stated` and above | the claim as one Lean proposition, with fully qualified names |

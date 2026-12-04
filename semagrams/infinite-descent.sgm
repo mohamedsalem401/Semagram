@@ -1,0 +1,29 @@
+semagram infinite-descent
+title: No endless fall through the naturals
+claim: If every number with property P has a smaller number with P, then no number has P.
+fields: logic, number-theory
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.infinite_descent
+statement: ∀ (P : Nat → Prop), (∀ n, P n → ∃ m, m < n ∧ P m) → ∀ n, ¬P n
+
+node stairs picture : stairs going down to the ground floor, 0
+node fall operation : from any number with P, step to a smaller one with P
+node ground quantity : the naturals stop at 0: no staircase goes down forever
+node claim claim : no number has P
+node use example : halving 100 again and again reaches 0 within 7 steps
+
+edge fall -> stairs walks : each step goes down at least one stair
+edge stairs -> ground ends-at : any walk down ends
+edge ground -> claim proves : an endless fall would be needed, and none exists
+
+step stairs : Picture the numbers as stairs down to 0.
+step fall : Show that any number with P leads to a smaller one with P.
+step ground : A walk down the stairs cannot go on forever.
+step claim : So there was never a first number with P.
+
+match strong-induction same-shape : descent is strong induction applied to "not P"
+match contradiction proves : the classic irrationality proofs are descents
+
+check halving-reaches-zero : (List.range 128).all fun n => Semagram.Methods.iterate (fun k => k / 2) 7 n == 0

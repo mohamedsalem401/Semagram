@@ -12,3 +12,4 @@ import Semagram.Sums
 import Semagram.Telescope
 import Semagram.Cubes
 import Semagram.Squares
+import Semagram.Methods

@@ -332,7 +332,7 @@ function viewGallery() {
       .map(
         (s) => `<div class="card" id="${esc(s.id)}">
         <h2>${esc(s.title)}</h2>
-        <div class="meta"><span class="pill s-${esc(s.status)}">${esc(s.status)}</span>${esc(s.level)} · ${esc(s.fields.join(", "))}</div>
+        <div class="meta"><span class="pill s-${esc(s.status)}">${esc(s.status)}</span>${esc(s.level)} · ${esc(s.fields.join(", "))}${(s.tags ?? []).map((t) => ` <span class="tag">#${esc(t)}</span>`).join("")}</div>
         <p>${esc(s.claim)}</p>
         ${s.statement ? `<div class="statement"><div class="label">In Lean, as proved</div><code>${esc(s.statement)}</code></div>` : ""}
         ${s.checks.length ? `<div class="meta">Tied to the claim by: ${s.checks.map((n) => `<code>${esc(n)}</code>`).join(", ")}</div>` : ""}
@@ -651,6 +651,17 @@ async function parkNote() {
 // files by semagram/progress.py; nothing here is typed by hand.
 const docLink = (file, text = file) => `<a href="#/doc/${esc(file)}">${esc(text)}</a>`;
 
+// Each method once per tag it carries: the same argument can be logical and combinatorial at once.
+function methodsByTag(methods) {
+  if (!methods.length) return "";
+  const tags = [...new Set(methods.flatMap((m) => m.tags))].sort();
+  const line = (m) =>
+    `<li><a href="#/gallery">${esc(m.title)}</a> <span class="meta">${esc(m.fields.join(", "))}</span> — ${esc(m.claim)}</li>`;
+  return `<h3>Methods, ${methods.length}, by tag</h3>${tags
+    .map((t) => `<h4 class="tag">#${esc(t)}</h4><ul>${methods.filter((m) => m.tags.includes(t)).map(line).join("")}</ul>`)
+    .join("")}`;
+}
+
 function tile(value, label) {
   return `<div class="tile"><div class="num">${esc(String(value))}</div><div class="meta">${esc(label)}</div></div>`;
 }
@@ -702,7 +713,10 @@ async function viewProgress() {
       .join("")}
 
     <h2>Tools and methods</h2>
-    ${p.methods.length ? `<h3>Methods</h3><ul>${p.methods.map((m) => `<li><a href="#/gallery">${esc(m.title)}</a> <span class="meta">${esc(m.fields.join(", "))}</span> — ${esc(m.claim)}</li>`).join("")}</ul>` : ""}
+    ${methodsByTag(p.methods)}
+    <p class="meta">Semagrams by tag: ${Object.entries(p.tags)
+      .map(([t, n]) => `#${esc(t)} ${n}`)
+      .join(" · ")}</p>
     <h3>The Lean library</h3>
     ${p.lean
       .map(

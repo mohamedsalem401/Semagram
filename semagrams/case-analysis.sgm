@@ -1,0 +1,29 @@
+semagram case-analysis
+title: Split, and win on both sides
+claim: If r follows when p holds and also when p fails, then r holds.
+fields: logic, number-theory
+tags: logical
+status: proved
+level: method
+lean: Semagram.Methods.by_cases
+statement: ∀ (p r : Prop), (p → r) → (¬p → r) → r
+
+node split operation : divide all cases by one question: does p hold?
+node yes object : the cases where p holds
+node no object : the cases where p fails
+node claim claim : r, the thing to prove
+node use example : n * (n + 1) is even: if n is even the first factor is, and if n is odd the second is
+
+edge split -> yes divides : one side
+edge split -> no divides : the other side
+edge yes -> claim proves : r on the first side
+edge no -> claim proves : r on the second side
+
+step split : Ask a question that every case answers yes or no.
+step yes,no : Prove the claim separately on each side, using what the answer tells you.
+step claim : Every case is on one side, so the claim holds.
+step use : One of n and n + 1 is even, so their product is.
+
+match counterexample same-shape : both look at single cases; case analysis covers them all
+
+check product-of-neighbours-is-even : (List.range 200).all fun n => n * (n + 1) % 2 == 0

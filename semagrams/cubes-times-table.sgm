@@ -2,6 +2,7 @@ semagram cubes-times-table
 title: The multiplication table, cut into L's
 claim: The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3.
 fields: arithmetic, geometry
+tags: visual, combinatorial
 status: tested
 level: fact
 source: folklore; appears in many 19th-20th century recreational texts

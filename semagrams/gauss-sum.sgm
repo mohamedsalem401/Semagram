@@ -2,6 +2,7 @@ semagram gauss-sum
 title: Two staircases make a rectangle
 claim: 1 + 2 + ... + n = n(n + 1) / 2, because two copies of the sum fill an n by (n + 1) rectangle.
 fields: arithmetic, geometry, combinatorics
+tags: visual, combinatorial
 status: proved
 level: fact
 lean: Semagram.Sums.two_mul_sumTo
