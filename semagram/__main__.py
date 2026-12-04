@@ -6,6 +6,14 @@ Commands:
   gallery                   regenerate semagrams/README.md (Mermaid diagrams GitHub can draw)
   match <id>                rank library entries by shape overlap with <id>: cross-match candidates
   guess <numbers...>        fit an exact polynomial to a sequence (Newton's differences)
+  grid scan <numbers...> [--offset K] [--depth D] [--nodes a,b,..]
+                            look for patterns in a sequence: views against a bank of expressions of up
+                            to D nodes (default 6) over the chosen node-functions, and linear
+                            recurrences; prints the strongest groups of hits (needs numpy)
+  grid key [--corpus DIR]   write research/grid-key.json: the OEIS conjectures that are formulas and
+                            hold on every known term, with their terms
+  grid trial [--depth D]    the grid's blind test on that key against the bars of walkthrough S6:
+                            writes research/grid-g0.* (needs numpy; 9 nodes takes about 20 GB)
   lean build                build the Lean library, and lean-mathlib/ once its Mathlib is fetched
   lean check <file.lean|->  compile Lean text, print JSON (--mathlib: in lean-mathlib/)
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
@@ -206,6 +214,63 @@ def cmd_guess(args: list[str]) -> int:
         f"a(n) = {fit}   (degree {fit.degree}, n from {offset}, "
         f"{fit.confirmed} term(s) beyond the minimum confirm it)"
     )
+    return 0
+
+
+def cmd_grid(args: list[str]) -> int:
+    sub, rest = (args[0], args[1:]) if args else ("", [])
+    if sub == "key":
+        from . import oeis
+        from .grid import key
+
+        corpus = Path(_flag(rest, "--corpus") or oeis.corpus())
+        if not (corpus / ".git").exists() and not (corpus / "seq").is_dir():
+            print(f"no OEIS data at {corpus}: run `python -m semagram oeis` for how to fetch it")
+            return 1
+        head = subprocess.run(
+            ["git", "-C", str(corpus), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
+        ).stdout.strip()
+        written = key.write(oeis.load(corpus), f"oeis/oeisdata at {head}" if head else "the OEIS data")
+        count = len(written["items"])
+        print(f"grid key: {count} conjectures that hold on every known term -> research/grid-key.json")
+        return 0
+    if sub not in ("scan", "trial"):
+        print("usage: python -m semagram grid scan <numbers...> | grid key | grid trial")
+        return 2
+    try:
+        from .grid import bank, scan, trial
+    except ModuleNotFoundError as e:
+        if e.name != "numpy":
+            raise
+        print('The grid needs numpy. Run once: pip install "semagram[grid]" (or: pip install numpy)')
+        return 1
+    if sub == "trial":
+        from .grid import key, report
+
+        depth = int(_flag(rest, "--depth", str(trial.BARS["nodes"])) or 0)
+        built = bank.build(depth, report=print)
+        results = trial.run(key.read(), built, report=print)
+        report.write(results)
+        s = results["scrambled"]
+        print(
+            f"grid trial: {results['found']} of {results['key']['included']} found ({results['recall']}%), "
+            f"{s['strong']} strong hits on {s['copies']} scrambled copies: H16 {trial.verdict(results)} "
+            "-> research/grid-g0.md"
+        )
+        return 0
+    offset = int(_flag(rest, "--offset", "0") or 0)
+    depth = int(_flag(rest, "--depth", "6") or 0)
+    names = _flag(rest, "--nodes")
+    terms = {offset + i: int(v) for i, v in enumerate(rest)}
+    if len(terms) < bank.SHORTEST:
+        print(f"give at least {bank.SHORTEST} terms; a pattern on fewer is not evidence")
+        return 1
+    found = scan.scan(terms, bank.build(depth, names.split(",") if names else None))
+    lines = scan.digest(found, max(terms))
+    for line in lines:
+        print(line)
+    if not lines:
+        print(f"no pattern passes the bar of {found.bar:.0f} bits ({len(found.hits)} weaker hit(s))")
     return 0
 
 
@@ -917,6 +982,7 @@ COMMANDS = {
     "gallery": cmd_gallery,
     "match": cmd_match,
     "guess": cmd_guess,
+    "grid": cmd_grid,
     "lean": cmd_lean,
     "verify-all": cmd_verify_all,
     "atlas": cmd_atlas,

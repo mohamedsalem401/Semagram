@@ -41,7 +41,9 @@ CI enforces the ones a machine can check.
    - Paths from a request go through an allow-list.
    - Agents get read-only tools.
 10. **Few dependencies.**
-    - Python uses the standard library only.
+    - Python uses the standard library only. The one exception is the search grid
+      (`semagram/grid/`), whose bank needs numpy as an optional extra (approved in walkthrough
+      S6); nothing outside that package may import it.
     - The page is plain ES modules with no build step.
     - The window depends on Electron only.
 

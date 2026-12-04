@@ -1,34 +1,45 @@
 {
   "about": "Where the loop spends its effort. Weights are percent and add to 100; the loop spends cycles in these proportions and reports against them.",
-  "decided": "4 Dec 2026: the maintainer's answers to walkthroughs S2, S3 and S4 (answers/), each matching its recommendation. No weekly cap on cycles: the loop runs while the laptop is on. Next: open problems, working down the OEIS ranking families first (S4 step 7). Mathlib is approved in a second Lean package beside the core library (S4 step 8). From S4's feedback: publish updates to the site regularly, keep the window open and current, and digest the big Lean proofs retrospectively: extract their patterns and ask whether our tools would have found them.",
+  "decided": "4 Dec 2026: the maintainer's answers to walkthroughs S2, S3 and S4 (answers/), each matching its recommendation. No weekly cap on cycles: the loop runs while the laptop is on. Next: open problems, working down the OEIS ranking families first (S4 step 7). Mathlib is approved in a second Lean package beside the core library (S4 step 8). From S4's feedback: publish updates to the site regularly, keep the window open and current, and digest the big Lean proofs retrospectively: extract their patterns and ask whether our tools would have found them. S6 (4 Dec 2026), each answer matching its recommendation: the search grid is built as the loop's lowest layer, before any model runs; numpy is approved for it alone; its depth is decided by measurement, and rented compute waits for one. From S6's notes: closeness and the paths that lead to it are signals to follow (H19), wrong values are a contrast (H21), a run chooses its own nodes and any role may ask for a scan (H22), a node's argument is searched by bisection where that fits (H23), and a failure is explained, not only counted (research/grid-g0.md).",
   "directions": [
     {
       "id": "open",
       "title": "Open problems",
       "weight": 40,
       "why": "Results are the point. OEIS conjectures first, working down what lefttosolve.com has not settled, families first (S3): elementary ones are attempted with proof trees grown from both ends.",
-      "milestones": ["M5", "M7"]
+      "milestones": [
+        "M5",
+        "M7"
+      ]
     },
     {
       "id": "funnel",
       "title": "The cycle driver and the funnel",
       "weight": 25,
       "why": "Hypotheses with weights, effort by weight, cheap models first and bigger ones to verify: it multiplies what each token buys.",
-      "milestones": ["M6"]
+      "milestones": [
+        "M6"
+      ]
     },
     {
       "id": "methods",
       "title": "The method library and the tool atlas",
       "weight": 20,
       "why": "Proof methods and tools as text with fields and tags, counted across Mathlib's published proofs, and re-used across fields.",
-      "milestones": ["M3", "M4", "M8"]
+      "milestones": [
+        "M3",
+        "M4",
+        "M8"
+      ]
     },
     {
       "id": "papers",
       "title": "Digesting published papers",
       "weight": 10,
       "why": "Papers tagged with their fields and the tools they use, so the atlas covers research mathematics as well as Mathlib.",
-      "milestones": ["M9"]
+      "milestones": [
+        "M9"
+      ]
     },
     {
       "id": "vision",

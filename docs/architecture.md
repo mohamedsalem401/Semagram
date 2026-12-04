@@ -62,6 +62,15 @@ way only, and there are no cycles.
 | `paths.py` | Where the data lives (`SEMAGRAM_ROOT`, else the repository); atomic writes | — |
 | `sgm.py` | The `.sgm` format: parse, validate, dump, Mermaid, shape | — |
 | `tools/sequences.py` | Exact finite differences, polynomial fits, counterexample hunt | — |
+| `grid/nodes.py` | The search grid's node-functions (`n`, `sq`, `cumsum`, `%`, ...), each with who proposed it and why; expressions computed exactly | — |
+| `grid/views.py` | The ways a target is read before it is compared: differences, ratios, sums, residues, one class of n, `t(2n)` beside `t(n)` | — |
+| `grid/recurrence.py` | The recurrence scorer: linear recurrences at any lag, found modulo a prime and solved in exact fractions | — |
+| `grid/evidence.py` | A hit's bits of evidence, against scrambled copies of the target | `grid/views` |
+| `grid/bank.py` | Every distinct sequence that expressions of up to D nodes make, built once and looked up by hash (numpy) | `grid/nodes` |
+| `grid/scan.py` | One target against the bank and the recurrence scorer: hits, groups, the digest for a prompt | `grid/bank`, `grid/evidence`, `grid/nodes`, `grid/recurrence`, `grid/views` |
+| `grid/key.py` | The grid's answer key: the OEIS conjectures that are formulas and hold, with their terms | `oeis`, `paths` |
+| `grid/trial.py` | The blind test on that key against the bars set in walkthrough S6; a reason for every miss | `grid/bank`, `grid/evidence`, `grid/scan`, `oeis` |
+| `grid/report.py` | The blind test's results as `research/grid-g0.md` and `.json` | `grid/trial`, `oeis`, `paths` |
 | `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache; each asked in the package a name lives in (`lean/` or `lean-mathlib/`) | — |
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
@@ -272,6 +281,8 @@ it after:
 | To add | Change | Test in |
 |---|---|---|
 | a swarm role | `loop/roles/<role>.md`, `swarm.ROLES`, `swarm.ROLE_MODELS`, and `swarm.ROLE_TOOLS` if it needs more than reading | `tests/test_misc.py`, `tests/test_cycle.py` (`JobTests`) |
+| a node-function of the grid | a `Node` in `grid/nodes.py` with its reason and who proposed it, and its fast copy in `grid/bank.py` (`FAST`) | `tests/test_grid.py` (`test_the_fast_values_are_the_exact_values` holds the two copies together) |
+| a view of the grid | a `View` in `grid/views.py`, with `rebuild` if it can be turned back into the target | `tests/test_grid.py` (`ViewTests`) |
 | a walkthrough step type | `walkthrough.STEP_TYPES` and its checks, `web/app.js` (`primary`, `actionsBlock`), `web/lib.js` (`describeAnswer`) | `tests/test_walkthrough.py`, `web/lib.test.mjs` |
 | a CLI command | a `cmd_<name>` in `__main__.py` and an entry in `COMMANDS` and the module docstring | the test for the module it calls |
 | a page of the public site | a `*_page` function in `website.py`, a line in `website.build`, [site.md](site.md) | `tests/test_website.py` |
@@ -286,6 +297,7 @@ it after:
 |---|---|
 | lint | `ruff check`, `ruff format --check`, every JavaScript file parses |
 | python (3.11 on Linux, 3.13 on Windows) | semagrams, walkthroughs, the gallery is current, links resolve, the site builds with no broken link, no private details, unit tests |
+| grid | the search grid's tests with numpy installed, the one optional dependency |
 | lean | `lake build --wfail` in `lean/` (from the last green build, so only changed files rebuild), no trust escapes, the unit tests with Lean |
 | verify | both packages built with `--wfail` (Mathlib from its cache, the core library from its last green build), `verify-all` with Lean's earlier answers restored, the tests that need Mathlib |
 | web | `node --test` for the page and window helpers |

@@ -44,6 +44,7 @@ Nothing yet.
 - **2026-12-04**: [The OEIS A245621 conjecture, reduced to a point on one curve](semagrams/a245621.sgm). Checked in Lean: the conjecture holds unless a genus-one curve has a certain point. The last step is still open.
 - **2026-12-04**: [AI provers lean on automation more than Mathlib's authors (H9, supported)](atlas/agents.md). Over 1,591,498 theorems in 38,411 AI-written proof files, computational and analytic tactics take 32.8% of tactic uses, against 24.8% in Mathlib; like for like it still holds.
 - **2026-12-04**: [A few tools do most of the work in every field (H1, supported)](atlas/README.md). In the median field of Mathlib, 12 tactics make up 80% of tactic uses; set.mm agrees, where 403 statements take half of all uses.
+- **2026-12-04**: [The search grid, tested blind on OEIS conjectures](research/grid-g0.md). H16 settled by measurement, supported against bars set before the run: shown two thirds of the terms, the grid puts the entry's own conjectured formula among its five strongest groups for 126 of 285 conjectures (44.2%), with 0 strong hits on 1,140 scrambled copies. Nearly all of it is the recurrence scorer; the bank of 51,508,059 small expressions alone finds 51, and a deeper bank costs finds. Searching sequences by small programs is known work (LODA, Alien Coding, the OEIS's Superseeker); what is new here is only the loop having its own, measured.
 
 ## Notable
 

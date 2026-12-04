@@ -63,7 +63,8 @@ CI runs all of these ([.github/workflows/check.yml](.github/workflows/check.yml)
 done when they pass.
 
 - The Python side uses the standard library only. Keep it that way unless a walkthrough
-  approves a dependency.
+  approves a dependency. One is approved (S6): numpy, for the search grid in `semagram/grid/`
+  only (`pip install "numpy>=2.0"`); its tests skip without it, and the `grid` CI job runs them.
 - `semagrams/README.md` is generated. Edit the `.sgm` files, then run `python -m semagram gallery`.
 - Lean: the library is core Lean 4 only, with the toolchain pinned in `lean/lean-toolchain`. A result
   that needs Mathlib goes in the side package `lean-mathlib/` (approved in S4), on Mathlib `v4.36.0`

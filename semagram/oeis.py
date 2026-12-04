@@ -420,6 +420,8 @@ def conjectures(entry: dict) -> list[dict]:
                 test = {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
             else:
                 test = test_formula(m.group("rhs"), known, start)
+                if start is not None:
+                    test["from"] = start  # the grid's answer key judges a pattern from here on
         out.append(
             {
                 "a": f"A{int(entry['number']):06d}",

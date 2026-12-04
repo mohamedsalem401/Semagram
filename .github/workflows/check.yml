@@ -65,6 +65,20 @@ jobs:
       - name: Tests (the Lean tests skip here; the lean and verify jobs run them)
         run: python -m unittest discover -s tests -t . -v
 
+  # The search grid is the one part with a dependency (numpy, approved in walkthrough S6). The
+  # python jobs above run without it, which shows everything else still does; this one installs it.
+  grid:
+    name: grid (the search grid, with numpy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "numpy>=2.0"
+      - name: The grid's tests, none skipped for want of numpy
+        run: python -m unittest tests.test_grid -v
+
   # The two Lean jobs run side by side: the tests need only the core library, while verify-all
   # needs Mathlib too, and Mathlib's download is the slow part.
   lean:

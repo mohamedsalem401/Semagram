@@ -141,6 +141,78 @@
       "status": "refuted",
       "evidence": "The 80% sets of each step's most cited field cover 53.6% (Carleson) to 80.8% (FLT for regular primes) of the tactic uses in the six trees; only FLT for regular primes reaches 75%. The moves outside the sets in the most trees are estimates and arithmetic: linarith and norm_num (4 trees), congr (3), then rwa, fun_prop, gcongr, calc and ring. A step's cited field is a poor guide to its moves: a bound in analysis cites algebra's inequalities and is proved with linarith. One of the atlas's named methods shows in 24.7% of the steps, case analysis in 18.4% and induction in 2.0%, so the method names describe a quarter of a big proof. The first reading, without dot notation, gave the same verdict.",
       "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H16",
+      "claim": "A search grid of small expressions finds formulas it was not told: shown two thirds of an OEIS entry's terms, it puts the entry's conjectured formula, or an equal one, among its five strongest groups of hits, and it raises no strong hit on scrambled copies of the terms.",
+      "test": "On the OEIS conjectures that are formulas and agree with every known term (research/grid-key.json; entries with fewer than 12 terms left out), a grid with a bank of at most 9 nodes sees the first two thirds of the terms. A hit is strong at 10 bits beyond the size of the search. Supported if the formula is among the five strongest groups for at least 40% of the conjectures and no strong hit is raised on 1,000 scrambled copies; refuted otherwise. The bars were set in walkthrough S6 before the first run.",
+      "direction": "funnel",
+      "status": "supported",
+      "evidence": "research/grid-g0.md: 126 of 285 found (44.2%), and 0 of 1,140 scrambled copies raised a strong hit, with a bank of 51,508,059 distinct sequences of up to 9 nodes. It is the recurrence scorer's result: alone it finds 192, and the bank alone finds 51. A deeper bank found fewer (173 with 3 nodes, 126 with 9), because a larger search asks more bits of every hit. When the strongest group described the whole sequence (120 targets), it foretold every held-out term 117 times. Why the rest were not found: 81: found, but under the bar; 36: too little in the shown terms: no pattern on them could pass the bar; 28: the formula starts to hold where the shown terms end; 8: no rule in reach: no recurrence up to order 12 and no expression in the bank; 6: a recurrence shows once more terms are shown.",
+      "approved": "by the maintainer, walkthrough S6 (4 Dec 2026)"
+    },
+    {
+      "id": "H17",
+      "claim": "Cycles whose interpolator and formalizer get the grid's digest prove more targets than the same cycles without it, or the same number for less spend.",
+      "test": "An A/B on OEIS conjectures the loop has not attempted: 10 targets per arm, the same roles and models, one arm with the digest of the grid's strongest groups in the prompt. Supported if the digest arm proves at least 2 more targets, or the same number at 20% less spend for each proof; refuted otherwise. Bars set in walkthrough S6.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run. The digest exists (`python -m semagram grid scan`), but the cycle does not use it yet (M25), and the A/B is twenty cycles of spend, to be agreed in a walkthrough first.",
+      "approved": "by the maintainer, walkthrough S6 (4 Dec 2026)"
+    },
+    {
+      "id": "H18",
+      "claim": "Trying first the node-functions tagged with the target's field reaches the first strong hit in fewer steps than trying the smallest expressions first.",
+      "test": "On targets that carry a field and that the bank can match, count the expressions evaluated before the first strong hit, field-tagged nodes first against smallest first. Supported if field-first needs fewer on at least two thirds of the targets; refuted otherwise. It is the first strategy, and every later one is written the same way.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run (M24). G0 limits what it can show on this key: the bank alone finds 51 of 285 formulas, so a test of bank strategies needs a key with more closed forms.",
+      "approved": "by the maintainer, walkthrough S6 (4 Dec 2026)"
+    },
+    {
+      "id": "H19",
+      "claim": "Coming close is a signal, not only an exact hit: a search that spends more on the paths of nodes whose sequences agree with more of the target, in proportion to how sure that is, reaches a strong hit sooner than one that treats every path alike.",
+      "test": "Keep, for each path of nodes, how close its sequences came on the runs so far, and choose the next expressions by those weights. Count the expressions evaluated before the first strong hit against smallest first, on targets the bank can match only at 7 nodes or more. Three variants: weights kept within one run, carried over runs on the same problem, and shared by all problems. Supported for a variant if it needs fewer expressions on at least two thirds of the targets. The shared variant is expected to be the risky one: one problem's path can outweigh the rest.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "G0 measured the first half only. For 51 targets that no bank sequence matches outright, the nearest bank sequence gets 36% of the first 16 terms right at the median, against 25% for a scrambled copy; the real target is the closer one 38 times to 3. Part of that gap is only that real sequences rise and start small. Whether following closeness finds anything sooner is not measured (M24).",
+      "approved": "proposed by the maintainer in walkthrough S6's notes (4 Dec 2026)"
+    },
+    {
+      "id": "H20",
+      "claim": "A bar that grows with the pattern's size is the better bar: asking each hit to answer only for the rivals as simple as itself or simpler finds more than one bar for the whole search, with no more false alarms.",
+      "test": "On a second key that the bar was not thought of on (OEIS formulas from entries outside research/grid-key.json, or the same entries with the longer b-file terms), run both bars. Supported if the bar by size finds more and raises no strong hit on 1,000 scrambled copies; refuted otherwise.",
+      "direction": "funnel",
+      "status": "testing",
+      "evidence": "On G0's key the bar by size finds 195 of 285 against 126, with 0 strong hits on 1,140 scrambled copies. It was thought of after the first runs on this key, so this is where the idea came from, not its test.",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H21",
+      "claim": "Values known not to belong point at the pattern: the views and paths on which a target and a set of wrong values differ most are the ones worth searching first.",
+      "test": "For targets with a known pattern on a subset (Collatz steps at powers of two, the divisor count at squares), run the target and a matched set of wrong values (terms nudged by one, or n outside the subset) through the same views, and rank the views by how far the two differ in bits. Supported if the view that carries the known pattern is among the three that differ most on at least two thirds of the targets.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run (M24). The scrambled copies of G0 are a first, blunt case of it: they keep the values and lose the order, and no view of them reaches the bar.",
+      "approved": "proposed by the maintainer in walkthrough S6's notes (4 Dec 2026)"
+    },
+    {
+      "id": "H22",
+      "claim": "A grid is not one fixed search: a run whose node-functions and inputs are chosen for the problem, by a model that has read it, finds more for each expression evaluated than the fixed set does.",
+      "test": "On the same targets, a model that sees the statement and the terms picks a subset of the registry's nodes and the inputs to run them on; the grid is built from that subset to the same number of expressions as the fixed bank. Supported if the chosen grid's strong groups hold the entry's formula for more targets; refuted otherwise. Reported beside it: any role asking for a scan mid-cycle, and what it did with the answer.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run (M24, M25). `grid scan --nodes` already builds a bank from a named subset.",
+      "approved": "proposed by the maintainer in walkthrough S6's notes (4 Dec 2026)"
+    },
+    {
+      "id": "H23",
+      "claim": "Where a node-function takes a number (a modulus, a lag, a constant), a bisection-style search for the best value needs fewer evaluations than trying every value, on the scores that rise and fall once.",
+      "test": "For each numeric argument in the registry, measure on the G0 key whether the hit's bits as a function of the argument have one peak. Where they do, compare a bisection or golden-section search with trying every value up to the same bound. Supported for an argument if the search finds the same best value in fewer evaluations on at least 90% of the targets. Moduli are expected to fail the one-peak test: a pattern modulo 6 says little about modulo 5 or 7.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run (M24).",
+      "approved": "proposed by the maintainer in walkthrough S6's notes (4 Dec 2026)"
     }
   ]
 }

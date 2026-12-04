@@ -218,6 +218,13 @@
       "title": "Fourth powers, by a proof tree grown from both ends",
       "link": "semagrams/sum-of-fourth-powers.sgm",
       "why": "A known sum proved in Lean by meeting the claim from the tools and from the goal at once."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "silver",
+      "title": "The search grid, tested blind on OEIS conjectures",
+      "link": "research/grid-g0.md",
+      "why": "H16 settled by measurement, supported against bars set before the run: shown two thirds of the terms, the grid puts the entry's own conjectured formula among its five strongest groups for 126 of 285 conjectures (44.2%), with 0 strong hits on 1,140 scrambled copies. Nearly all of it is the recurrence scorer; the bank of 51,508,059 small expressions alone finds 51, and a deeper bank costs finds. Searching sequences by small programs is known work (LODA, Alien Coding, the OEIS's Superseeker); what is new here is only the loop having its own, measured."
     }
   ]
 }

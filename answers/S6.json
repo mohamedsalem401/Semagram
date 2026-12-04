@@ -1,0 +1,65 @@
+{
+ "walkthrough": "S6",
+ "steps": {
+  "1": {
+   "status": "done",
+   "note": "- I don't we really should have black and white hits only, getting closer is a signal as well\n- we should treat the paths and trips in the nodes themselves as a live signaling, i.e. if 10 runs on path from node A, node B is closer than 10 runs node A, node C, then maybe we should (with proportion to our confidence given that 10 might be a bit of luck) then maybe we can have more weight assigned to node A, node B and their variants (i.e. a slightly different function value for node A, or node B) etc. so that if we have limited time and resources, we focus on the paths that showed good signals first, and if cheap we might keep the paths value as well \n- and maybe accumulate them between different runs in the same problem or within all problems - but this might be a mistake maybe cause one problem might have a path that overshoot its weight\n- we might also pass values that we know don't belong or are wrong and check what paths differ vs the domain we're interested in to see the paths that diverge most",
+   "at": "2026-12-04T20:26:21"
+  },
+  "2": {
+   "status": "done",
+   "at": "2026-12-04T20:26:49"
+  },
+  "3": {
+   "status": "answered",
+   "choice": "oeis",
+   "at": "2026-12-04T20:27:17"
+  },
+  "4": {
+   "status": "answered",
+   "note": "I think we should also get deeper intuition into what fails rather just depend on numbers, so that we know for sure if they don't work at all. to avoid ignoring it but a variant of the system might have worked (maybe with LLMs guiding more etc.)",
+   "fields": {
+    "recall": "40",
+    "scrambled": "0",
+    "margin": "10",
+    "nodes": "9",
+    "targets": "10",
+    "gain": "2"
+   },
+   "at": "2026-12-04T20:29:02"
+  },
+  "5": {
+   "status": "answered",
+   "choice": "extra",
+   "at": "2026-12-04T20:29:16"
+  },
+  "6": {
+   "status": "answered",
+   "choice": "lowest",
+   "note": "Maybe we shouldn't even limit it to one place, say that in a given part of the trial, an LLM have a better understanding of the issue and it knows more about the nodes and paths that should be tested? - also maybe let's not fix the set of nodes for all runs. maybe we can choose subsets and a search grid for functions input per run so that we keep the relevant search space",
+   "at": "2026-12-04T20:30:59"
+  },
+  "7": {
+   "status": "answered",
+   "choice": "measured",
+   "at": "2026-12-04T20:31:39"
+  },
+  "8": {
+   "status": "answered",
+   "choice": "accept",
+   "at": "2026-12-04T20:31:50"
+  },
+  "9": {
+   "status": "answered",
+   "choice": "later",
+   "at": "2026-12-04T20:31:58"
+  },
+  "10": {
+   "status": "answered",
+   "text": "Have modified forms of binary search algorithm as well for finding values for node-function arguments, for searching for the optimal values if applicable",
+   "at": "2026-12-04T20:35:58"
+  }
+ },
+ "updated": "2026-12-04T22:35:59",
+ "finished": "2026-12-04T22:35:59"
+}
