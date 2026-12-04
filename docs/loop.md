@@ -89,18 +89,26 @@ decides whether the next one runs:
 |---|---|---|
 | explore | an imaginer per lens, the matcher, the interpolator | none |
 | state | the formalizer, skipped when the target pins its own `statement:` | its semagram parses and names a new theorem; its definitions compile with no `sorry`, the statement elaborates after them, and every check is true |
-| prove | a prover per strategy, then repair rounds while none passes | the named theorem, read after the formalizer's definitions, proves exactly the pinned statement on the standard axioms |
+| prove | a prover per strategy, then repair rounds while none passes | the named theorem, in a module of its own, proves exactly the pinned statement on the standard axioms, by the kernel's check |
 | judge | the critic, again while it gives no verdict | `drop` ends the cycle |
 | explain | the explainer and the librarian | the semagram pins the same statement and checks, and names the proved theorem |
 
 The gates never take an agent's file as it stands, because a cycle that counts as proved is a
-reward the agents can game. [`gate.py`](../semagram/gate.py) removes the comments, so Lean and
-the gate read the same text. It refuses anything that could change how Lean reads later lines or
-run code here: macros, notation, options, attributes, `#eval`, `IO`, and imports other than
-`Semagram`. Then Lean reads the statement right after the formalizer's definitions, before any
-prover text, and checks the prover's theorem against it by name. The reviewers' attacks on the
-gate are regression tests in `tests/test_cycle.py`. A deny-list can miss something, so nothing is
-shelved without review, and `verify-all` checks every shelved proof again on its own.
+reward the agents can game. No agent text shares a file with the lines that decide.
+[`gate.py`](../semagram/gate.py) compiles the formalizer's definitions as a module of their own,
+then pins the statement and runs the checks in a module of ours that imports them. Each prover's
+file is a module of its own too, which imports the definitions but never the statement. Then a
+checker of ours ([`Check.lean`](../lean/Gate/Check.lean)) runs in a separate Lean process. It
+imports none of those modules. It reads their declarations as data and replays them through Lean's
+kernel. It reads the statement again over the definitions alone, and the kernel must find the
+prover's theorem proves exactly that, on the standard axioms. So a macro, a notation or an
+instance in an agent's file cannot change the verdict, and neither can an option that skips the
+kernel. The gate still removes comments and refuses anything that could run code here: `#eval`,
+`IO`, macros, notation, options, attributes, and imports other than `Semagram`. It also refuses
+invisible characters and names that could pass for others, which guard what a reader sees. The
+verdict no longer rests on the scanner. The reviewers' attacks on the gate are regression tests
+in `tests/test_cycle.py`, also with the scanner switched off. Nothing is shelved without review, and
+`verify-all` checks every shelved proof again on its own.
 
 A **repair round** is the arrow from "Lean judges" back to "Prove": each prover gets its own
 attempt back with what Lean said. The formalizer and the explainer get the same treatment when

@@ -9,6 +9,9 @@ says Lean accepted it. Three questions are asked of Lean, and each answer is pla
 - `verify(name)`: is the declaration there, free of `sorry`, and built only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`)?
 
+The cycle's gate (`gate.py`) asks two more: `compile_module` compiles one file to an `.olean` in a
+scratch folder, and `run` runs a Lean program of ours, such as the gate's checker.
+
 Determinism: Lean is deterministic given the same toolchain, the same library and the same text,
 when work is bounded by heartbeats (`maxHeartbeats`), not wall time. So every answer is cached under
 a hash of those three things, and a repeat question costs nothing. Wall time is still capped with a
@@ -80,6 +83,30 @@ class CheckResult:
         d["errors"] = len(self.errors)
         return d
 
+    @classmethod
+    def from_json(cls, d: dict, key: str = "") -> CheckResult:
+        """A result saved with `to_json`, as it was answered."""
+        return cls(
+            ok=d["ok"],
+            status=d["status"],
+            messages=[Message(**m) for m in d.get("messages", [])],
+            sorries=d.get("sorries", 0),
+            escapes=d.get("escapes", []),
+            seconds=d.get("seconds", 0.0),
+            key=key or d.get("key", ""),
+            cached=True,
+        )
+
+
+@dataclass
+class RunResult:
+    """What a Lean program of ours printed (`run`)."""
+
+    status: str  # "ok" | "error" | "timeout"
+    stdout: str = ""
+    stderr: str = ""
+    seconds: float = 0.0
+
 
 @dataclass
 class AxiomsResult:
@@ -140,15 +167,20 @@ def _library_digest() -> str:
     return h.hexdigest()
 
 
-def cache_key(code: str, heartbeats: int) -> str:
+def answer_key(*parts: str) -> str:
+    """A cache key for an answer that depends on the toolchain, the library and `parts`."""
     h = hashlib.sha256()
-    for part in (toolchain(), _library_digest(), str(heartbeats), code.replace("\r\n", "\n")):
+    for part in (toolchain(), _library_digest(), *parts):
         h.update(part.encode())
         h.update(b"\0")
     return h.hexdigest()[:24]
 
 
-def _cache_get(key: str) -> dict | None:
+def cache_key(code: str, heartbeats: int) -> str:
+    return answer_key(str(heartbeats), code.replace("\r\n", "\n"))
+
+
+def cache_get(key: str) -> dict | None:
     p = CACHE_DIR / f"{key}.json"
     if p.exists():
         try:
@@ -158,7 +190,7 @@ def _cache_get(key: str) -> dict | None:
     return None
 
 
-def _cache_put(key: str, data: dict) -> None:
+def cache_put(key: str, data: dict) -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     # A unique temporary name, so swarm jobs checking the same text at once cannot collide.
     fd, tmp = tempfile.mkstemp(suffix=".tmp", dir=CACHE_DIR)
@@ -257,20 +289,8 @@ def check(
     Run `build()` first when the code imports the library: a stale build makes imports fail.
     """
     key = cache_key(code, heartbeats)
-    if use_cache:
-        hit = _cache_get(key)
-        if hit is not None:
-            msgs = [Message(**m) for m in hit.get("messages", [])]
-            return CheckResult(
-                ok=hit["ok"],
-                status=hit["status"],
-                messages=msgs,
-                sorries=hit.get("sorries", 0),
-                escapes=hit.get("escapes", []),
-                seconds=hit.get("seconds", 0.0),
-                key=key,
-                cached=True,
-            )
+    if use_cache and (hit := cache_get(key)) is not None:
+        return CheckResult.from_json(hit, key)
 
     lake = find_tool("lake")
     body, shift = _with_heartbeats(code, heartbeats)
@@ -291,17 +311,33 @@ def check(
                 timeout=timeout_s,
             )
         except subprocess.TimeoutExpired:
-            return CheckResult(
-                ok=False,
-                status="timeout",
-                seconds=time.monotonic() - started,
-                key=key,
-                escapes=find_escapes(code),
-            )
+            return _timed_out(code, started, key)
     finally:
         with contextlib.suppress(OSError):
             os.unlink(name)
 
+    result = _compiled(proc, code, started, key, shift)
+    data = result.to_json()
+    for derived in ("errors", "key", "cached"):
+        data.pop(derived, None)
+    cache_put(key, data)
+    return result
+
+
+def _timed_out(code: str, started: float, key: str = "") -> CheckResult:
+    return CheckResult(
+        ok=False, status="timeout", seconds=time.monotonic() - started, key=key, escapes=find_escapes(code)
+    )
+
+
+def _compiled(
+    proc: subprocess.CompletedProcess,
+    code: str,
+    started: float,
+    key: str = "",
+    shift: tuple[int, int] = (0, 0),
+) -> CheckResult:
+    """What Lean said about `code`, read from its `--json` output."""
     messages = parse_messages(proc.stdout)
     # Lean counts positions in the file it saw; give them back in the caller's numbering.
     for m in messages:
@@ -310,7 +346,7 @@ def check(
     if proc.stderr.strip():
         messages.append(Message("error", 0, 0, proc.stderr.strip()))
     has_error = any(m.severity == "error" for m in messages) or proc.returncode != 0
-    result = CheckResult(
+    return CheckResult(
         ok=not has_error,
         status="error" if has_error else "ok",
         messages=messages,
@@ -319,12 +355,63 @@ def check(
         seconds=round(time.monotonic() - started, 3),
         key=key,
     )
-    data = result.to_json()
-    data.pop("errors", None)
-    data.pop("key", None)
-    data.pop("cached", None)
-    _cache_put(key, data)
-    return result
+
+
+def compile_module(
+    code: str,
+    root: Path,
+    module: str,
+    *,
+    heartbeats: int = DEFAULT_HEARTBEATS,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+) -> CheckResult:
+    """Compile `code` as the module `module` under the folder `root`, its `.olean` beside its source.
+
+    It may import the library and any module compiled under `root` before it. The answer is not
+    cached, because what a caller needs is the `.olean`. Lean writes none when the file has an error.
+    """
+    lake = find_tool("lake")
+    source = root.joinpath(*module.split(".")).with_suffix(".lean")
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text(code, encoding="utf-8", newline="\n")
+    olean = source.with_suffix(".olean")
+    with contextlib.suppress(FileNotFoundError):
+        olean.unlink()  # an old one would pass for this file's
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(
+            [lake, "env", "lean", "--json", "-D", f"maxHeartbeats={heartbeats}"]
+            + ["-R", str(root), "-o", str(olean), str(source)],
+            cwd=LEAN_PROJECT,
+            env={**os.environ, "LEAN_PATH": str(root)},  # `lake env` adds the library after it
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return _timed_out(code, started)
+    return _compiled(proc, code, started)
+
+
+def run(source: Path, stdin: str, *, timeout_s: float = DEFAULT_TIMEOUT_S) -> RunResult:
+    """Run `main` in a Lean file of our own (`lean --run`) inside the project, `stdin` as its input."""
+    lake = find_tool("lake")
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(
+            [lake, "env", "lean", "--run", str(source)],
+            cwd=LEAN_PROJECT,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return RunResult("timeout", seconds=round(time.monotonic() - started, 3))
+    status = "ok" if proc.returncode == 0 else "error"
+    return RunResult(status, proc.stdout, proc.stderr, round(time.monotonic() - started, 3))
 
 
 # Names may contain apostrophes (`sum_odd_eq_sq'`), so the closing quote is found by what follows it.

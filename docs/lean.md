@@ -16,6 +16,8 @@ Every answer is plain data, and `python -m semagram lean ...` prints it as JSON.
 | `axioms(name)` | Which axioms does this declaration rest on? | the list, as Lean prints it with `#print axioms` |
 | `verify(name)` | Is this a real proof? | it exists, it compiles, and its axioms are a subset of `propext`, `Classical.choice` and `Quot.sound` |
 | `build()` | Does the library build? | `lake build` in `lean/` |
+| `compile_module(code, root, module)` | Does this file compile as a module of its own? | as `check`, and its `.olean` under `root`, for the cycle's gate |
+| `run(source, stdin)` | What does this Lean program of ours print? | its status and output; the gate runs its checker, `lean/Gate/Check.lean`, this way |
 
 ```
 $ python -m semagram lean verify Semagram.Sums.sum_odd_eq_sq
@@ -86,6 +88,11 @@ Results that need Mathlib live beside it, in `lean-mathlib/` (below).
 
 The three proofs of one fact are on purpose. Each takes a different route: layers, two triangles,
 and gaps between squares. Each route is a method the swarm can reuse on the next target.
+
+`lean/Gate/Check.lean` is not part of the library. It is the cycle gate's checker
+([architecture.md](architecture.md)), a tool of ours that imports `Lean` to replay modules through
+the kernel. `lake build` does not build it, and the library's rules on trust escapes do not cover
+it: it is `unsafe` only to run the library's own initializers.
 
 ## Mathlib beside the library (`lean-mathlib/`)
 

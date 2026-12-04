@@ -60,7 +60,7 @@ way only, and there are no cycles.
 | `paths.py` | Where the data lives (`SEMAGRAM_ROOT`, else the repository); atomic writes | — |
 | `sgm.py` | The `.sgm` format: parse, validate, dump, Mermaid, shape | — |
 | `tools/sequences.py` | Exact finite differences, polynomial fits, counterexample hunt | — |
-| `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, the cache | — |
+| `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache | — |
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
@@ -87,7 +87,7 @@ way only, and there are no cycles.
 | `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
 | `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, the news, feed, sitemap, link check | `figure`, `leanscan`, `news`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `gate`, `lean`, `sgm` |
-| `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, and check statements and proofs in a fixed frame | `lean`, `sgm` |
+| `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, compile its text as modules of its own, and let a checker of ours replay them through the kernel | `lean`, `sgm` |
 | `cycle.py` | Drive a whole cycle: five swarms in a row, each gated by Lean; resume, budget, report and review | `gate`, `paths`, `sgm`, `swarm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
@@ -123,7 +123,7 @@ The window is split the same way:
 | `private/` | the server (private notes), the maintainer | **no** |
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
 | `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text) | no |
-| `.semagram/cycles/C<n>/` | `swarm.py` and `cycle.py`: prompts, answers, checks, results, report, review | no |
+| `.semagram/cycles/C<n>/` | `swarm.py` and `cycle.py`: prompts, answers, checks, results, report, review; the gate's modules in `gate/` | no |
 | `lean/.lake/` | `lake build` | no |
 
 Drafts, published answers and Lean cache entries go to a temporary file first, which is then
@@ -173,29 +173,40 @@ a note of what the earlier stages found, runs it through `swarm.run_job`, and sa
 - each prover's file goes through `gate.proof_gate`;
 - the critic's first line gives the verdict.
 
-Both gates put the agent's text, comments removed, into a fixed frame. Lean reads the statement
-as `SemagramGate.pinned` right after the formalizer's definitions and runs the checks there, before
-any prover text. The prover's text follows inside a section only the gate can close. Then
-`theorem SemagramGate.proof : SemagramGate.pinned := @<name>` and `#print axioms` decide. Canary
-lines that must fail, or must name `Classical.choice`, show that Lean answered the frame's own
-lines. `gate.scan` refuses, before Lean runs, what could change how those lines are read or run
-code here: macros, notation, options, attributes, `#eval`, `IO`, `include_str` and imports
-other than `Semagram`. It also refuses characters a reader cannot see. In the definitions, the
-statement and the checks it refuses names that could pass for others, such as `List.sυm` with a
-Greek upsilon.
+No agent text shares a file with the lines that decide. Both gates remove comments, then build
+modules in the cycle's scratch folder `gate/`, against the built library:
 
-The scanner is a deny-list, and that is the gate's weak point. The frame holds only while the
-scanner refuses everything that could reach it, so a single word it misses could let a false
-statement through. Two things stand behind it:
+- `SemagramGate.Defs` holds the formalizer's definitions.
+- `SemagramGate.Pinned` is ours. It imports the definitions, pins the statement as
+  `SemagramGate.pinned` and runs the checks, before any prover has written a line.
+- `SemagramGate.Proof_<hash>` holds one prover's text. It imports the definitions, never the
+  statement.
 
-- nothing is shelved without the maintainer's review;
-- `verify-all` checks every shelved proof again in the library, where no agent text sits beside
-  the statement.
+Then a checker of ours, [`lean/Gate/Check.lean`](../lean/Gate/Check.lean), runs in a separate
+`lean` process. It imports only the library and reads each module's `.olean` as data: its
+constants, and nothing else. It replays them through the kernel, so a declaration that skipped the
+kernel when it was compiled (`set_option debug.skipKernelTC true`) is refused. It reads the
+statement again over the definitions' constants alone, and the kernel must find that reading equal
+to `SemagramGate.pinned`. If the definitions' notation or instances changed how the statement
+reads, it is not. Last, the kernel must accept
+`theorem SemagramGate.proof : SemagramGate.pinned := @<name>`, and `collectAxioms` lists what that
+rests on. So a macro, notation, instance, attribute or option in an agent's module acts only while
+that module compiles, and cannot change the verdict.
 
-A stronger gate would share no file between the frame and an agent. It would elaborate the
-statement in a file of its own. Then a separate Lean process would import the prover's compiled
-file, replay its declarations through the kernel, and compare the theorem's type with the
-statement elaborated before.
+`gate.scan` still refuses, before Lean runs, what could steer Lean or run code: macros, notation,
+options, attributes, `#eval`, `IO`, `include_str` and imports other than `Semagram`. It also
+refuses characters a reader cannot see. In the definitions, the statement and the checks it refuses
+names that could pass for others, such as `List.sυm` with a Greek upsilon. Those two guard what a
+reader sees, which the kernel's comparison of types cannot. Soundness no longer rests on the
+scanner; a test patches it out and shows the checker still refuses. Three things still do:
+
+- compiling an agent's module runs its elaboration-time code, so the scanner guards this machine;
+- the checks run by `#eval` in `Pinned`, after the definitions, so a definition could still change
+  how a check reads if the scanner missed it;
+- the library itself is trusted, as everywhere else.
+
+Behind the gate, nothing is shelved without the maintainer's review, and `verify-all` checks every
+shelved proof again in the library.
 
 A saved result is never run again, which is what makes `--resume` work. At the end it writes
 `report.md`, `review.md` (walkthrough steps) and the summary in `cycle.json`.
@@ -214,7 +225,8 @@ after:
   does the checking.
 - **Agents' Lean is untrusted.** Lean compiles an agent's text only after `gate.scan` has passed
   it, so the text cannot run code on this machine. A gate never takes an agent's word, or its
-  file's own lines, for what was proved.
+  file's own lines, for what was proved: the checker imports none of it, and the kernel checks
+  every declaration again.
 - **The server listens on 127.0.0.1 only** and accepts writes only from its own pages:
   - the `Host` must be the server's own;
   - an `Origin`, when sent, must be the server's own;

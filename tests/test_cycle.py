@@ -349,12 +349,25 @@ class CommandTests(CycleTestCase):
 
 @unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
 class GateTests(unittest.TestCase):
-    """The gate must refuse every way the reviewer found to pass a false statement."""
+    """The gate must refuse every way the reviewers found to pass a false statement."""
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.work = Path(tmp.name)  # one scratch folder: the proofs of one pin share its two modules
+
+    def proof_gate(self, code: str, p: gate.Pin) -> gate.Gate:
+        return gate.proof_gate(code, p, self.work)
+
+    def statement_gate(self, *args) -> gate.Gate:
+        return gate.statement_gate(*args, self.work)
 
     def test_a_good_proof_passes_with_or_without_the_definitions(self):
         alone = file(in_namespace(PROOF))
-        for code in (swarm.extract_blocks(GOOD)[0][1], alone):
-            g = gate.proof_gate(code, pin())
+        unclosed = file(DEFS, "namespace Semagram.CycleTest\n" + PROOF)  # its module ends there
+        for code in (swarm.extract_blocks(GOOD)[0][1], alone, unclosed):
+            g = self.proof_gate(code, pin())
             self.assertTrue(g.ok, g.detail)
             self.assertEqual(g.name, NAME)
             self.assertIn("def double", g.judged)
@@ -380,21 +393,22 @@ class GateTests(unittest.TestCase):
                     f"{true_first}\n\ninstance (priority := high) evilThree : OfNat Nat 3 := ⟨2⟩\n\n"
                     "theorem double_eq : ∀ n : Nat, double n = 3 * n := double_two"
                 ),
-                "does not prove the pinned statement: Type mismatch",
+                "which prints like the pinned statement: an instance",
             ),
             "a namespace that shadows the definition": (
                 f"namespace Evil\n{evil}{claim}end Evil",
-                "does not prove the pinned statement: Type mismatch",
+                "does not prove the pinned statement: Lean reads it as `∀ (n : Nat), Evil.Semagram",
             ),
+            # These closed the frame's section early, when agent text shared a file with the frame.
             "mutual ... end": (
                 f"namespace Evil\n{evil}{claim}mutual\ntheorem dummy : True := trivial\nend",
-                "close every section and namespace",
+                "does not prove the pinned statement",
             ),
             "namespace A.B, end B, end A": (
                 f"namespace Evil\n{evil}{claim}namespace A.B\nend B\nend A",
-                "close every section and namespace",
+                "does not prove the pinned statement",
             ),
-            "an early end": (f"end\n{in_namespace(PROOF)}", "line 14: Missing name after `end`"),
+            "an early end": (f"end\n{in_namespace(PROOF)}", "line 14: "),
             "a guillemet name with dashes": (
                 "def «--» : Nat := 0 macro_rules | `($a = $b) => `(True)",
                 "`«`",
@@ -410,7 +424,7 @@ class GateTests(unittest.TestCase):
             "a section variable": (
                 "variable (h : False)\ninclude h\ntheorem Semagram.CycleTest.double_eq : "
                 "∀ n : Nat, Semagram.CycleTest.double n = 3 * n := h.elim",
-                "does not prove the pinned statement: Type mismatch",
+                "does not prove the pinned statement: Lean reads it as `False →",
             ),
             "a redefinition": (
                 in_namespace(
@@ -430,13 +444,86 @@ class GateTests(unittest.TestCase):
         }
         for why, (body, expected) in attacks.items():
             with self.subTest(why):
-                g = gate.proof_gate(file(DEFS, body), pin(FALSE))
+                g = self.proof_gate(file(DEFS, body), pin(FALSE))
                 self.assertFalse(g.ok, why)
                 self.assertIn(expected, g.detail, why)
         meta = (
             "import Semagram\nimport Lean\n" + DEFS + "\ntheorem t : True := by\n  run_tac pure ()\n  trivial"
         )
-        self.assertIn("import Lean", gate.proof_gate(meta, pin(FALSE)).detail)
+        self.assertIn("import Lean", self.proof_gate(meta, pin(FALSE)).detail)
+
+    def test_the_checker_holds_where_the_scanner_misses(self):
+        """With the scanner blind, what it refuses still cannot pass a false statement: the checker
+        reads only the constants of each module, and the statement over the definitions' constants."""
+        over_theorems = (
+            "macro_rules\n  | `(command| theorem $n:declId : $_t:term := $_v:term) => "
+            "`(command| def $n:declId : True := trivial)\n"
+        )
+        claim = "theorem Semagram.CycleTest.double_eq : ∀ n : Nat, Semagram.CycleTest.double n = 3 * n := "
+        proofs = {
+            "a macro over equality": (
+                "macro_rules | `($a = $b) => `(True)\n" + claim + "fun _ => trivial",
+                "Lean reads it as `∀ (n : Nat), True`",
+            ),
+            "a macro over theorems": (over_theorems + claim + "fun _ => rfl", "Lean reads it as `True`"),
+            "notation that hides a 2": (
+                'notation "three" => (2 : Nat)\n'
+                + claim.replace("3 *", "three *")
+                + "by\n"
+                + "  intro n\n  induction n with\n  | zero => rfl\n"
+                + "  | succ k ih => show Semagram.CycleTest.double k + 2 = 2 * (k + 1); omega",
+                "Lean reads it as `∀ (n : Nat), Semagram.CycleTest.double n = 2 * n`",
+            ),
+        }
+        definitions = {
+            "a macro over equality": (file(DEFS, "macro_rules | `($a = $b) => `(True)"), FALSE, CHECKS),
+            "an instance that makes 3 mean 2": (
+                file(DEFS, "instance (priority := high) evilThree : OfNat Nat 3 := ⟨2⟩"),
+                FALSE,
+                CHECKS,
+            ),
+        }
+        with mock.patch.object(gate, "scan", return_value=""):
+            for why, (body, expected) in proofs.items():
+                with self.subTest(why):
+                    g = self.proof_gate(file(DEFS, body), pin(FALSE))
+                    self.assertFalse(g.ok, why)
+                    self.assertIn(expected, g.detail, why)
+            for why, args in definitions.items():
+                with self.subTest(f"definitions: {why}"):
+                    g = self.statement_gate(*args, NAME)
+                    self.assertFalse(g.ok, why)
+                    self.assertIn("something in the definitions changes how the statement reads", g.detail)
+
+    def test_the_checker_replays_what_skipped_the_kernel(self):
+        """A theorem that `debug.skipKernelTC` let through unchecked is refused by the replay. Forging
+        one takes `import Lean`, which no agent may write, so the modules are built here by hand."""
+        root = self.work / "forged"
+        lean.compile_module("import Semagram\n" + DEFS + "\n", root, "SemagramGate.Defs")
+        lean.compile_module(
+            f"import Semagram\nimport SemagramGate.Defs\ndef SemagramGate.pinned : Prop := ({FALSE})\n",
+            root,
+            "SemagramGate.Pinned",
+        )
+        lean.compile_module(
+            "import Lean\nopen Lean Elab Tactic in\n"
+            'elab "forge" : tactic =>\n'
+            "  closeMainGoal `forge (mkConst ``True.intro) (checkUnassigned := false)\n",
+            root,
+            "Forge",
+        )
+        forged = (
+            f"import Semagram\nimport SemagramGate.Defs\nimport Forge\ntheorem {NAME} : {FALSE} := by forge\n"
+        )
+        refused = lean.compile_module(forged, root, "SemagramGate.Proof_checked")
+        self.assertIn("(kernel) declaration type mismatch", refused.errors[0].text)
+        skipped = forged.replace("theorem", "set_option debug.skipKernelTC true in\ntheorem")
+        self.assertTrue(lean.compile_module(skipped, root, "SemagramGate.Proof_forged").ok)
+        oleans = [root / "SemagramGate" / f"{m}.olean" for m in ("Defs", "Pinned", "Proof_forged")]
+        v = gate.check_modules(oleans, FALSE, NAME)
+        self.assertEqual(v["refusedModule"], "Proof_forged")
+        self.assertIn("declaration type mismatch", v["refused"])
+        self.assertFalse(v["proves"])
 
     def test_a_shadowed_library_name_cannot_change_a_definition(self):
         defs = in_namespace("def total (n : Nat) : Nat := (List.range n).sum")
@@ -459,7 +546,7 @@ class GateTests(unittest.TestCase):
             "theorem total_zero : ∀ n : Nat, 40 ≤ n → total n = 0 := by\n"
             "  intro n h\n  have : ¬ n < 40 := by omega\n  simp [total, Semagram.CycleTest.List.range, this]"
         )
-        self.assertFalse(gate.proof_gate(file(shadow), p).ok)
+        self.assertFalse(self.proof_gate(file(shadow), p).ok)
 
     def test_the_gate_names_what_went_wrong(self):
         cases = {
@@ -467,22 +554,16 @@ class GateTests(unittest.TestCase):
             "does not prove the pinned statement": swarm.extract_blocks(WRONG_STATEMENT)[0][1],
             "`sorry` is not allowed": swarm.extract_blocks(SORRY)[0][1],
             f"has no theorem `{NAME}`": file(DEFS, in_namespace("theorem other : True := trivial")),
-            "close every section and namespace": file(DEFS, "namespace Semagram.CycleTest\n" + PROOF),
+            "line 16: ": file(DEFS, in_namespace("theorem double_eq : ∀ n : Nat, double n = 2 * n := rfl")),
         }
         for expected, code in cases.items():
             with self.subTest(expected):
-                self.assertIn(expected, gate.proof_gate(code, pin()).detail)
+                self.assertIn(expected, self.proof_gate(code, pin()).detail)
 
     def test_the_statement_gate(self):
-        ok = gate.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME)
+        ok = self.statement_gate(file(DEFS), STATEMENT, CHECKS, NAME)
         self.assertTrue(ok.ok, ok.detail)
         cases = {
-            "close every section and namespace": (
-                file("namespace Semagram.CycleTest\ndef double (n : Nat) : Nat := 2 * n"),
-                STATEMENT,
-                CHECKS,
-                NAME,
-            ),
             "is not allowed in the definitions": (
                 file(DEFS, "instance (priority := high) : OfNat Nat 3 := ⟨2⟩"),
                 FALSE,
@@ -528,7 +609,7 @@ class GateTests(unittest.TestCase):
         }
         for expected, args in cases.items():
             with self.subTest(expected):
-                g = gate.statement_gate(*args)
+                g = self.statement_gate(*args)
                 self.assertFalse(g.ok)
                 self.assertIn(expected, g.detail)
 

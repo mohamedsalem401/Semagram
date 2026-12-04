@@ -1,42 +1,34 @@
 """How the loop judges Lean that an agent wrote, without trusting the agent (docs/loop.md).
 
 A cycle counts as proved when a gate says so, so an agent's Lean may be wrong, or may game the gate.
-The gate therefore never compiles an agent's file as it stands:
+No agent text ever shares a file with the lines that reach the verdict. In a scratch folder:
 
-1. Comments are blanked, and Lean is given the text that is left. Where the scanner and Lean would
-   read a comment differently (`«--»`, `id'"'`, an interpolated string), nothing can hide: both
-   read the same characters.
-2. The scanner refuses what could change how Lean reads the lines after the agent's text (macros,
-   notation, options, attributes), run code on this machine (`#eval`, `IO`), or trust what Lean did
-   not check (`sorry`, `axiom`, `native_decide`, `unsafe`). It errs towards refusing.
-3. What is left goes into a fixed frame:
+1. The formalizer's definitions are a module of their own, `SemagramGate.Defs`.
+2. A module of ours, `SemagramGate.Pinned`, imports them and pins the statement as
+   `SemagramGate.pinned`. Lean elaborates it, and runs each check, before any prover has written a
+   line.
+3. Each prover's file is a module of its own. It imports the definitions, never the statement.
+4. A checker of ours (`lean/Gate/Check.lean`) runs in a separate `lean` process. It imports only the
+   library, reads the modules above as data (their constants, nothing else), and replays them
+   through the kernel. Then it reads the statement again over those constants alone. The kernel must
+   find that reading equal to `SemagramGate.pinned`, and must accept
+   `theorem SemagramGate.proof : SemagramGate.pinned := @<name>`. Last, it collects the axioms.
 
-       import Semagram
-       section SemagramGate
-       <the formalizer's definitions>
-       end SemagramGate
-       def _root_.SemagramGate.pinned : Prop := (<the statement>)
-       #eval ((<check>) : Bool)                       -- each must say true
-       theorem _root_.SemagramGate.canary : True := Classical.choice ⟨trivial⟩
-       section SemagramGate
-       <the prover's text>
-       end SemagramGate
-       theorem _root_.SemagramGate.proof : _root_.SemagramGate.pinned := @_root_.<name>
-       #print axioms _root_.SemagramGate.proof         -- the standard axioms only
-       #print axioms _root_.SemagramGate.canary        -- must say Classical.choice
-       example : (0 : Nat) = 1 := rfl                  -- must fail
+So nothing an agent writes reaches the verdict except as a constant the kernel has checked. A macro,
+a notation, an instance, an attribute, or an option such as `debug.skipKernelTC` acts only while
+its own module compiles. A false statement does not pass, even when the scanner misses one.
 
-Lean reads the statement and runs the checks before any prover text, so nothing a prover writes can
-change what they mean. No agent may write `SemagramGate`, so none can name the frame's constants or
-close its sections early: when `end SemagramGate` passes, every scope the agent opened was closed.
-The kernel checks `proof`, so whatever term stands behind the name, it proves the pinned proposition.
-The canaries are evidence that Lean reached the lines after the agent's text and answered them.
+Comments are still blanked (`strip_comments`) and the scanner still runs (`scan`): compiling an
+agent's module runs its elaboration-time code (`#eval`), so the scanner guards this machine.
+Soundness no longer rests on it.
 """
 
 from __future__ import annotations
 
+import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 
 from . import lean, sgm
 
@@ -167,7 +159,8 @@ _RAW_STRING_RE = re.compile(r'r(#*)"')
 def read_file(code: str) -> tuple[list[str], str]:
     """An agent's file as the gate reads it: its lines with comments and imports blanked, or why not.
 
-    Only `import Semagram` and its modules may be imported; the frame imports the whole library.
+    Only `import Semagram` and its modules may be imported; the gate's modules import the whole
+    library.
     """
     try:
         text = strip_comments(code)
@@ -247,7 +240,7 @@ def _attribute_problem(inside: str) -> str:
 
 
 def scan(text: str, *, defs: bool = False) -> str:
-    """Why the gate refuses this Lean text, or "" if it may go into the frame.
+    """Why the gate refuses this Lean text, or "" if Lean may compile it here.
 
     `text` has its comments blanked already (see `read_file`). `defs`: the formalizer's definitions,
     which Lean reads before the statement, so they may not declare instances or variables either,
@@ -303,7 +296,7 @@ _WHY = {
 
 
 def term_problem(text: str) -> str:
-    """Why a statement or a check cannot be pasted into the frame as one term, or ""."""
+    """Why a statement or a check cannot be pasted into the pinned module as one term, or ""."""
     if "\n" in text or "\r" in text:
         return "it must be on one line"
     if "--" in text or "/-" in text:
@@ -311,52 +304,197 @@ def term_problem(text: str) -> str:
     return sgm.unsafe_lean(text) or scan(text, defs=True)
 
 
-# ---------------------------------------------------------------- the frame
+# ---------------------------------------------------------------- the modules and the checker
+
+CHECKER = lean.LEAN_PROJECT / "Gate" / "Check.lean"
+DEFS_MODULE = f"{FRAME}.Defs"
+PINNED_MODULE = f"{FRAME}.Pinned"
+PROOF_PREFIX = "Proof_"  # a prover's module is `SemagramGate.Proof_<hash of its text>`
+_DEFS_HEADER = ["import Semagram"]
+_PROOF_HEADER = ["import Semagram", f"import {DEFS_MODULE}"]
+_STATEMENT_LINE = 3  # in the pinned module: the two imports, then the statement, then the checks
+
+
+def _defs_module(defs: list[str]) -> str:
+    return "\n".join(_DEFS_HEADER + defs) + "\n"
+
+
+def _pinned_module(statement: str, checks: list[tuple[str, str]]) -> str:
+    lines = ["import Semagram", f"import {DEFS_MODULE}", f"def {FRAME}.pinned : Prop := ({statement})"]
+    lines += [f"#eval (({expr}) : Bool)" for _, expr in checks]
+    return "\n".join(lines) + "\n"
+
+
+def _check_lines(checks: list[tuple[str, str]]) -> list[int]:
+    return [_STATEMENT_LINE + 1 + i for i in range(len(checks))]
 
 
 @dataclass
-class _Frame:
-    lines: list[str] = field(default_factory=lambda: ["import Semagram"])
-    parts: list[tuple[int, int, str, int]] = field(default_factory=list)  # start, count, whose, first
+class _Answers:
+    """What Lean said at each step. A step that did not run, because one before it failed, is None."""
 
-    def add(self, line: str) -> int:
-        self.lines.append(line)
-        return len(self.lines)
+    defs: lean.CheckResult
+    pinned: lean.CheckResult | None = None
+    proof: lean.CheckResult | None = None
+    checker: dict | None = None  # the checker's `Verdict`, or {"error": why it gave none}
 
-    def agent(self, whose: str, lines: list[str], first: int) -> None:
-        """Agent lines; `first` is the number of the first one in the agent's own file."""
-        self.parts.append((len(self.lines) + 1, len(lines), whose, first))
-        self.lines += lines
+    def timed_out(self) -> bool:
+        results = (self.defs, self.pinned, self.proof)
+        return (
+            any(r and r.status == "timeout" for r in results)
+            or (self.checker or {}).get("error") == "timeout"
+        )
 
-    def where(self, line: int) -> tuple[str, int]:
-        for start, count, whose, first in self.parts:
-            if start <= line < start + count:
-                return whose, first + line - start
-        return "", line
+    def to_json(self) -> dict:
+        def saved(r: lean.CheckResult | None) -> dict | None:
+            return (
+                None if r is None else {k: v for k, v in r.to_json().items() if k not in ("errors", "cached")}
+            )
 
-    def state(self, defs: list[str], statement: str, checks: list[tuple[str, str]]) -> dict:
-        marks = {"open": self.add(f"section {FRAME}")}
-        self.agent("defs", defs, 1)
-        marks["close"] = self.add(f"end {FRAME}")
-        marks["pinned"] = self.add(f"def _root_.{FRAME}.pinned : Prop := ({statement})")
-        marks["checks"] = [self.add(f"#eval (({expr}) : Bool)") for _, expr in checks]
-        return marks
+        return {
+            "defs": saved(self.defs),
+            "pinned": saved(self.pinned),
+            "proof": saved(self.proof),
+            "checker": self.checker,
+        }
 
-    def text(self) -> str:
-        return "\n".join(self.lines) + "\n"
+    @classmethod
+    def from_json(cls, d: dict) -> _Answers:
+        def read(r: dict | None) -> lean.CheckResult | None:
+            return None if r is None else lean.CheckResult.from_json(r)
+
+        return cls(read(d["defs"]), read(d["pinned"]), read(d["proof"]), d["checker"])
+
+
+def check_modules(oleans: list[Path], statement: str, name: str) -> dict:
+    """The checker's verdict on compiled modules, in the order given (`lean/Gate/Check.lean`).
+
+    The result is the checker's `Verdict` as a dict, or {"error": why} when it gave none.
+    """
+    request = json.dumps({"modules": [str(p) for p in oleans], "statement": statement, "theorem": name})
+    res = lean.run(CHECKER, request)
+    if res.status == "timeout":
+        return {"error": "timeout"}
+    last = res.stdout.strip().splitlines()[-1:]
+    try:
+        verdict = json.loads(last[0]) if last else None
+    except json.JSONDecodeError:
+        verdict = None
+    if res.status != "ok" or not isinstance(verdict, dict):
+        return {"error": _first(res.stderr) if res.stderr.strip() else _first(res.stdout)}
+    return verdict
+
+
+def _stem(module: str) -> str:
+    """How the checker names a module: its file's name."""
+    return module.rsplit(".", 1)[-1]
+
+
+def _olean(root: Path, module: str) -> Path:
+    return root.joinpath(*module.split(".")).with_suffix(".olean")
+
+
+def _pin_answers(root: Path, defs: str, pinned: str) -> _Answers:
+    """The definitions and the pinned statement, compiled under `root`; read back when they were.
+
+    Every proof of one pin is checked against the same two modules, so they are compiled once.
+    """
+    saved = root / "pin.json"
+    if saved.exists():
+        a = _Answers.from_json(json.loads(saved.read_text(encoding="utf-8")))
+        if not (a.pinned and a.pinned.ok) or _olean(root, PINNED_MODULE).exists():
+            return a
+    a = _Answers(lean.compile_module(defs, root, DEFS_MODULE))
+    if a.defs.ok:
+        a.pinned = lean.compile_module(pinned, root, PINNED_MODULE)
+    if not a.timed_out():
+        saved.write_text(json.dumps(a.to_json(), ensure_ascii=False), encoding="utf-8", newline="\n")
+    return a
+
+
+def _ask_lean(
+    work: Path, defs: str, statement: str, checks: list[tuple[str, str]], name: str, proof: str | None
+) -> _Answers:
+    """Compile the modules in order, then run the checker over them; every answer is cached.
+
+    `work` is the scratch folder, `proof` the prover's module, None for the statement gate.
+    """
+    pinned = _pinned_module(statement, checks)
+    checker = CHECKER.read_text(encoding="utf-8")
+    key = lean.answer_key("gate", checker, defs, pinned, proof or "", name, str(lean.DEFAULT_HEARTBEATS))
+    if (hit := lean.cache_get(key)) is not None:
+        return _Answers.from_json(hit)
+    root = work / lean.answer_key(defs, pinned)[:16]
+    a = _pin_answers(root, defs, pinned)
+    if a.pinned and a.pinned.ok:
+        oleans = [_olean(root, DEFS_MODULE), _olean(root, PINNED_MODULE)]
+        if proof is not None:
+            module = f"{FRAME}.{PROOF_PREFIX}{lean.answer_key(proof)[:12]}"
+            a.proof = lean.compile_module(proof, root, module)
+            oleans.append(_olean(root, module))
+        if proof is None or a.proof.ok:
+            a.checker = check_modules(oleans, statement, name)
+    if not a.timed_out() and "error" not in (a.checker or {}):
+        lean.cache_put(key, a.to_json())
+    return a
+
+
+# ---------------------------------------------------------------- the verdicts
 
 
 def _first(text: str) -> str:
     return text.strip().splitlines()[0] if text.strip() else "(no message)"
 
 
-def _check_problems(res: lean.CheckResult, checks: list[tuple[str, str]], lines: list[int]) -> list[str]:
+def _first_error(res: lean.CheckResult) -> lean.Message:
+    return sorted(res.errors, key=lambda m: m.line)[0]
+
+
+def _at(line: int, text: str) -> str:
+    """Lean's message, with the line of the agent's file it is about, if it is about one."""
+    return f"line {line}: {text}" if line >= 1 else text
+
+
+def _check_problems(res: lean.CheckResult, checks: list[tuple[str, str]]) -> list[str]:
     out = []
-    for (cid, _), line in zip(checks, lines, strict=True):
+    for (cid, _), line in zip(checks, _check_lines(checks), strict=True):
         said = [m.text.strip() for m in res.messages if m.line == line]
         if said != ["true"]:
             out.append(f"check `{cid}` gives {_first(said[0]) if said else 'nothing'}")
     return out
+
+
+def _pin_problems(a: _Answers, checks: list[tuple[str, str]]) -> list[str]:
+    """What is wrong with the definitions, the statement or the checks, as Lean compiled them."""
+    if not a.defs.ok:
+        m = _first_error(a.defs)
+        return [_at(m.line - len(_DEFS_HEADER), _first(m.text))]
+    if a.pinned is None:
+        return []
+    problems = []
+    if not a.pinned.ok:
+        m = _first_error(a.pinned)
+        if m.line == _STATEMENT_LINE:
+            problems.append(f"the statement does not elaborate: {_first(m.text)}")
+        elif m.line not in _check_lines(checks):
+            problems.append(f"line {m.line} of the gate: {_first(m.text)}")
+    return problems + _check_problems(a.pinned, checks)
+
+
+def _reading_problem(v: dict) -> str:
+    """What the checker found wrong with the definitions or the statement's reading, or ""."""
+    if v.get("error"):
+        return f"the gate's checker failed: {v['error']}"
+    if v["refused"] and v["refusedModule"] in (_stem(DEFS_MODULE), _stem(PINNED_MODULE)):
+        return f"Lean's kernel refused the definitions, though they compiled: {_first(v['refused'])}"
+    if v["unreadable"]:
+        return f"the statement does not read on the definitions' constants alone: {_first(v['unreadable'])}"
+    if v["readsDifferently"]:
+        return (
+            "something in the definitions changes how the statement reads: after them Lean reads "
+            f"`{v['pinned']}`, from their constants alone `{v['plain']}`"
+        )
+    return ""
 
 
 def _tidy(lines: list[str]) -> str:
@@ -367,13 +505,14 @@ def _defs_lines(pin_defs: str) -> list[str]:
     return pin_defs.split("\n") if pin_defs else []
 
 
-def statement_gate(code: str, statement: str, checks: list[tuple[str, str]], name: str) -> Gate:
+def statement_gate(code: str, statement: str, checks: list[tuple[str, str]], name: str, work: Path) -> Gate:
     """Does the statement read cleanly after the formalizer's definitions, is every check true, and
     is the theorem to prove still unnamed?
 
     `code` is the formalizer's Lean file: definitions and small-case examples, with no `sorry`. It is
-    "" when the library defines everything. The passing gate's `judged` holds the definitions as
-    Lean judged them, which every proof is then checked against.
+    "" when the library defines everything. `work` is the scratch folder for the modules. The
+    passing gate's `judged` holds the definitions as Lean judged them, which every proof is then
+    checked against.
     """
     if why := term_problem(statement):
         return Gate(False, f"the statement cannot be pinned: {why}", code=code)
@@ -387,32 +526,18 @@ def statement_gate(code: str, statement: str, checks: list[tuple[str, str]], nam
         why = scan("\n".join(defs), defs=True)
     if why:
         return Gate(False, why, code=code)
-    f = _Frame()
-    marks = f.state(defs, statement, checks)
-    fresh = f.add(f"#check @_root_.{name}")
-    res = lean.check(f.text())
-    if res.status == "timeout":
-        return Gate(False, "Lean timed out", code=code)
-    problems = []
-    for m in sorted(res.errors, key=lambda m: m.line):
-        if m.line == fresh:
-            continue
-        whose, n = f.where(m.line)
-        if whose:
-            problems.append(f"line {n}: {_first(m.text)}")
-        elif m.line == marks["close"]:
-            problems.append(f"close every section and namespace the file opens: {_first(m.text)}")
-        elif m.line == marks["pinned"]:
-            problems.append(f"the statement does not elaborate: {_first(m.text)}")
-        elif m.line not in marks["checks"]:
-            problems.append(f"line {m.line} of the gate: {_first(m.text)}")
-        break  # the first error explains the rest
-    problems += _check_problems(res, checks, marks["checks"])
-    if not any(m.line == fresh for m in res.errors):
-        problems.append(f"`{name}` already exists: the theorem to prove needs a new name")
+    judged = "\n".join(defs)
+    a = _ask_lean(work, _defs_module(defs), statement, checks, name, None)
+    if a.timed_out():
+        return Gate(False, "Lean timed out", code=code, judged=judged)
+    problems = _pin_problems(a, checks)
+    if a.checker is not None:
+        if why := _reading_problem(a.checker):
+            problems.append(why)
+        elif a.checker["found"]:
+            problems.append(f"`{name}` already exists: the theorem to prove needs a new name")
     if not checks and "Semagram." in statement:
         problems.append("no check ties the library's definitions to the claim")
-    judged = "\n".join(defs)
     if problems:
         return Gate(False, "; ".join(problems), code=code, judged=judged)
     return Gate(
@@ -420,11 +545,12 @@ def statement_gate(code: str, statement: str, checks: list[tuple[str, str]], nam
     )
 
 
-def proof_gate(code: str, pin: Pin) -> Gate:
+def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
     """Is `code` a complete proof of exactly the pinned statement, after the formalizer's definitions?
 
-    The file may open with a copy of the formalizer's definitions, which is then dropped (the frame
-    has them); any other definition of the same name is an error. What follows is the prover's own.
+    The file may open with a copy of the formalizer's definitions, which is then dropped (its module
+    imports them); any other definition of the same name is an error. What follows is the prover's
+    own, compiled as a module of its own in the scratch folder `work`.
     """
     lines, why = read_file(code)
     if why:
@@ -434,53 +560,45 @@ def proof_gate(code: str, pin: Pin) -> Gate:
     own = lines[start:]
     if why := scan("\n".join(own)):
         return Gate(False, why, code=code)
-    f = _Frame()
-    marks = f.state(defs, pin.statement, pin.checks)
-    canary = f"_root_.{FRAME}.canary"
-    f.add(f"theorem {canary} : True := Classical.choice ⟨trivial⟩")
-    f.add(f"section {FRAME}")
-    f.agent("prover", own, start + 1)
-    close = f.add(f"end {FRAME}")
-    proof = f.add(f"theorem _root_.{FRAME}.proof : _root_.{FRAME}.pinned := @_root_.{pin.name}")
-    axioms = f.add(f"#print axioms _root_.{FRAME}.proof")
-    canary_axioms = f.add(f"#print axioms {canary}")
-    false = f.add("example : (0 : Nat) = 1 := rfl")
-    res = lean.check(f.text())
     judged = "import Semagram\n\n" + _tidy(defs + [""] + own) + "\n"
 
     def refused(detail: str) -> Gate:
         return Gate(False, detail, code=code, judged=judged)
 
-    if res.status == "timeout":
+    proof = "\n".join(_PROOF_HEADER + own) + "\n"
+    a = _ask_lean(work, _defs_module(defs), pin.statement, pin.checks, pin.name, proof)
+    if a.timed_out():
         return refused("Lean timed out")
-    for m in sorted(res.errors, key=lambda m: m.line):
-        if m.line == false:
-            continue
-        whose, n = f.where(m.line)
-        text = _first(m.text)
-        if whose == "prover":
-            return refused(f"line {n}: {text}")
-        if m.line == close:
-            return refused(f"close every section and namespace your text opens: {text}")
-        if m.line == proof:
-            if text.startswith(("Unknown identifier", "Unknown constant", "unknown identifier")):
-                return refused(f"the file has no theorem `{pin.name}`")
-            return refused(f"`{pin.name}` does not prove the pinned statement: {text}")
-        return refused(f"the formalizer's part no longer compiles (line {m.line} of the gate): {text}")
-    if res.sorries or res.escapes:
+    if problems := _pin_problems(a, pin.checks):
+        return refused(f"the formalizer's part no longer passes: {'; '.join(problems)}")
+    if a.proof is None:
+        return refused("the formalizer's part no longer compiles")
+    if not a.proof.ok:
+        m = _first_error(a.proof)
+        return refused(_at(m.line - len(_PROOF_HEADER) + start, _first(m.text)))
+    if a.proof.sorries or a.proof.escapes:
         return refused("the proof uses sorry or another trust escape")
-    if problems := _check_problems(res, pin.checks, marks["checks"]):
-        return refused("; ".join(problems))
-    found = [a for m in res.messages if m.line == axioms if (a := lean.parse_axioms(m.text)) is not None]
-    if not found:
-        return refused("Lean gave no axioms for the proof")
-    if nonstandard := sorted(set(found[0]) - lean.STANDARD_AXIOMS):
+    v = a.checker or {"error": "it did not run"}
+    if why := _reading_problem(v):
+        return refused(why)
+    if v["refused"]:
+        return refused(
+            f"Lean's kernel refused a declaration of the file, though it compiled: {_first(v['refused'])}"
+        )
+    if not (v["found"] and v["declaredBy"].startswith(PROOF_PREFIX)):
+        return refused(f"the file has no theorem `{pin.name}`")
+    if not v["proves"]:
+        hidden = (
+            ", which prints like the pinned statement: an instance, a notation or a macro in the file "
+            "changes what it means"
+            if v["type"] == v["pinned"]
+            else ""
+        )
+        return refused(
+            f"`{pin.name}` does not prove the pinned statement: Lean reads it as `{v['type']}`{hidden}"
+        )
+    if nonstandard := sorted(set(v["axioms"]) - lean.STANDARD_AXIOMS):
         return refused(f"`{pin.name}` rests on {', '.join(nonstandard)}")
-    seen = [
-        a for m in res.messages if m.line == canary_axioms if (a := lean.parse_axioms(m.text)) is not None
-    ]
-    if seen != [["Classical.choice"]] or not any(m.line == false for m in res.errors):
-        return refused("the gate's canaries failed: Lean did not answer the lines after your text as written")
     return Gate(
         True, f"`{pin.name}` proves the pinned statement on the standard axioms", pin.name, code, judged
     )

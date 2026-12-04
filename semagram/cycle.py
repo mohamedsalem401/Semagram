@@ -139,6 +139,11 @@ def run_jobs(
     return [results[j.id] for j in jobs]
 
 
+def gate_dir(d: Path) -> Path:
+    """Where the gates compile each agent's module: a scratch folder inside the cycle's own."""
+    return d / "gate"
+
+
 def target_pin(target: str, cycle: str = "") -> Pin | None:
     """The statement and checks a target semagram already pins, if it pins one.
 
@@ -158,8 +163,11 @@ def target_pin(target: str, cycle: str = "") -> Pin | None:
     return Pin(s.statement, checks, name, "the target", s.headers.get("claim", ""))
 
 
-def formalizer_pin(answer: str, job_id: str) -> tuple[Pin | None, Gate]:
-    """The formalizer's statement, checks, theorem name and definitions, if they pass the statement gate."""
+def formalizer_pin(answer: str, job_id: str, work: Path) -> tuple[Pin | None, Gate]:
+    """The formalizer's statement, checks, theorem name and definitions, if they pass the statement gate.
+
+    `work` is the gate's scratch folder (`gate_dir`).
+    """
     stated = None
     why = "the answer has no ```sgm block with a `statement:` line"
     for body in _blocks(answer, "sgm"):
@@ -179,18 +187,18 @@ def formalizer_pin(answer: str, job_id: str) -> tuple[Pin | None, Gate]:
         return None, Gate(False, why)
     code = (_blocks(answer, "lean") or [""])[0]
     checks = [(c.name, c.expr) for c in stated.checks]
-    g = gate.statement_gate(code, stated.statement, checks, stated.lean[0])
+    g = gate.statement_gate(code, stated.statement, checks, stated.lean[0], work)
     if not g.ok:
         return None, g
     claim = stated.headers.get("claim", "")
     return Pin(stated.statement, checks, stated.lean[0], job_id, claim, g.judged), g
 
 
-def gate_answer(answer: str, pin: Pin) -> Gate:
+def gate_answer(answer: str, pin: Pin, work: Path) -> Gate:
     """The first Lean block in an answer that passes the proof gate, or why the last one failed."""
     g = Gate(False, "the answer has no ```lean block")
     for code in _blocks(answer, "lean"):
-        g = gate.proof_gate(code, pin)
+        g = gate.proof_gate(code, pin, work)
         if g.ok:
             break
     return g
@@ -217,14 +225,16 @@ def pin_note(pin: Pin) -> str:
         "# How the loop reads your file",
         "",
         "Start your file with the one below, exactly, then write your lemmas and the theorem. The loop "
-        "removes comments, reads the statement right after these definitions, then your text, then "
-        f"checks that `{pin.name}` proves the statement on the standard axioms. So:",
+        "removes comments and drops that copy of the definitions: it compiles them on their own, and "
+        "your text as a module that imports them. Then a checker of its own reads both modules' "
+        f"declarations, and Lean's kernel checks that `{pin.name}` proves the statement, as Lean "
+        "read it after the definitions alone, on the standard axioms. So:",
         "",
         "- import only `Semagram` (or its modules); do not change or redefine the definitions below;",
         "- no `sorry`, `axiom`, `native_decide`, `unsafe`, `#eval`, `IO`, macros, `notation` or "
         "`syntax`; `set_option` only for `maxHeartbeats` or `maxRecDepth`; attributes like `@[simp]` "
         "are fine;",
-        "- close every `section` and `namespace` you open.",
+        f"- declare `{pin.name}` at the top level, outside any `namespace`.",
         "",
         "```lean",
         defs_file(pin).rstrip(),
@@ -381,7 +391,7 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
     # state
     pin = target_pin(target, d.name)
     if pin is not None:
-        g = gate.statement_gate("", pin.statement, pin.checks, pin.name)
+        g = gate.statement_gate("", pin.statement, pin.checks, pin.name, gate_dir(d))
         stages.append({"stage": "state", "jobs": [], "gate": f"pinned by the target; {g.detail}"})
         if not g.ok:
             return finish("unstated")
@@ -393,7 +403,7 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
             if stated is None:
                 return finish("budget")
             answer = _answer(d, job.id)
-            pin, g = formalizer_pin(answer, "the formalizer")
+            pin, g = formalizer_pin(answer, "the formalizer", gate_dir(d))
             stages[-1]["gate"] = g.detail
             if pin is not None:
                 break
@@ -414,7 +424,10 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
         results = run("prove" if round_no == 0 else f"repair {round_no}", jobs, notes)
         if results is None:
             return finish("budget")
-        gates = [(j, r, gate_answer(_answer(d, j.id), pin)) for j, r in zip(jobs, results, strict=True)]
+        gates = [
+            (j, r, gate_answer(_answer(d, j.id), pin, gate_dir(d)))
+            for j, r in zip(jobs, results, strict=True)
+        ]
         stages[-1]["gate"] = "; ".join(f"{j.id}: {g.detail}" for j, _, g in gates)
         accepted += [(j.id, g) for j, _, g in gates if g.ok]
         if accepted or round_no == opts.repairs:
