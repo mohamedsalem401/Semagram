@@ -1,0 +1,50 @@
+{
+ "walkthrough": "S4",
+ "steps": {
+  "1": {
+   "status": "done",
+   "at": "2026-12-04T15:34:16"
+  },
+  "2": {
+   "status": "answered",
+   "choice": "keep",
+   "at": "2026-12-04T15:34:19"
+  },
+  "3": {
+   "status": "answered",
+   "choice": "keep",
+   "at": "2026-12-04T15:35:09"
+  },
+  "4": {
+   "status": "done",
+   "at": "2026-12-04T15:35:42"
+  },
+  "5": {
+   "status": "answered",
+   "choice": "accept",
+   "at": "2026-12-04T15:35:48"
+  },
+  "6": {
+   "status": "answered",
+   "choice": "send",
+   "at": "2026-12-04T15:36:37"
+  },
+  "7": {
+   "status": "answered",
+   "choice": "open",
+   "at": "2026-12-04T15:37:00"
+  },
+  "8": {
+   "status": "answered",
+   "choice": "side",
+   "at": "2026-12-04T15:37:29"
+  },
+  "9": {
+   "status": "answered",
+   "text": "# Semsagram\nwe should keep the results and publish updates regularely to the site.\n\nwe also need to keep the window open and it reloads when updates or new walkthroughs come along\n\nwe should also learn from lean code already existing proving big problems so that we try to extract patterns, check if our tools could have deduced them and if we're able to extract a reverse engineering or retrospective digestion of the methods\n\nAlso change the icon of the window to the app's icon",
+   "at": "2026-12-04T15:40:04"
+  }
+ },
+ "updated": "2026-12-04T17:40:05",
+ "finished": "2026-12-04T17:40:05"
+}

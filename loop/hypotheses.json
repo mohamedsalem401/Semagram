@@ -68,7 +68,7 @@
       "direction": "methods",
       "status": "testing",
       "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means. Exact uses, from Metamath's set.mm (atlas/metamath.md): leaving out logic and set theory, Real and complex functions (84.5%), Number theory (77.8%) and Analysis (71.2%) borrow most, and Category theory (6.5%) and Surreal numbers (0.2%) least. Across nine fields in both libraries, set.mm's borrowing and Mathlib's lemma citations rank alike (Spearman 0.75): how much a field borrows belongs to the field, not to the library. The re-proving half of the test is still to run. Prose, from ProofWiki (atlas/prose.md), whose proofs also link each result they use: its borrowing ranks with neither Mathlib's (Spearman -0.01 over 15 fields) nor set.mm's (-0.41 over 8). Its fields come from keyword-matched categories, and its largest field, Analysis, borrows least (14%). So the agreement holds between the two formal libraries only: how much a field borrows belongs to how a formal library builds it, not to the field alone.",
-      "approved": "while away, 4 Dec 2026, from the atlas"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     },
     {
       "id": "H8",
@@ -86,7 +86,7 @@
       "direction": "methods",
       "status": "supported",
       "evidence": "The digest of lefttosolve's 38,411 proof files (1,591,498 theorems; atlas/agents.md): computational and analytic tactics are 32.8% of tactic uses there and 24.8% in Mathlib's 191,895 theorems, 8.0 points higher. Like for like it holds: the OEIS proofs 36.3% against Mathlib's NumberTheory 28.0%, and the AI total is above every Mathlib field (the highest, Basic, 31.9%). Counted with grind and lia tagged as computational, which the atlas had missed (grind is general automation, so its tag is a judgement call); without them the gap was 9.3 points. Weighting each file equally instead of each theorem does not change the verdict (see atlas/agents.md). The AI proofs use omega in 22.4% of theorems; Mathlib now uses lia and grind (0.8%, 2.1%) and almost no omega. Isabelle's AFP (322,743 theorems; atlas/afp.md), written by people with Sledgehammer at hand, puts 51.7% of method uses on computational and analytic methods by the same tags, but Isabelle's auto does more per call than Lean's simp, so that number does not compare with the two Lean ones. It does not carry to HOL Light (atlas/provers.md): there the 17,735 theorems in files written by Claude and GPT models use less automation than the 38,464 written by people (9.8% against 14.3% of tagged tactic uses), and their proofs are about three times as long (median 14 tactics against 5); field by field the gap holds in combinatorics (7.7% against 13.8%) and logic (2.7% against 8.3%) and nearly closes in analysis. So the claim stands for AI provers working in Lean on Mathlib, not for AI provers in general.",
-      "approved": "while away, 4 Dec 2026, before the count"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     },
     {
       "id": "H10",
@@ -95,7 +95,7 @@
       "direction": "methods",
       "status": "refuted",
       "evidence": "Three libraries, compared on the AMS subjects they share (atlas/libraries.md). Mathlib against the AI-written proofs, over 15 subjects: Spearman 0.62. Mathlib against the AFP, over 11: -0.07; the AFP against the AI-written proofs, over 9: -0.22. The rankings agree only between the two Lean libraries, and the AI-written proofs import Mathlib and its simp set. So how much a field leans on automation follows the prover's automation, not the field, unlike borrowing (set.mm against Mathlib, 0.75). Two more provers (atlas/provers.md): Rocq's Mathematical Components ranks with Mathlib at 0.6 and with the AI-written proofs at 0.47, while HOL Light ranks with none (-0.14 against Mathlib, -0.88 against the AFP, -0.35 against Rocq). Over five systems no field leans on automation everywhere. Isabelle's own HOL library ranks with none of them either, not even the AFP built on it (-0.09 over 6 subjects).",
-      "approved": "while away, 4 Dec 2026, from the AFP digest"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     },
     {
       "id": "H11",
@@ -104,7 +104,7 @@
       "direction": "methods",
       "status": "refuted",
       "evidence": "Fourteen projects (atlas/projects.md), 25,903 theorems written by people. Of the 13 large enough, 6 differ from the Mathlib field they cite most by more than 5 points: PrimeNumberTheoremAnd +14.9 (its explicit tables are checked by norm_num; without them it is still +6.4), con-nf -11.4, infinity-cosmos -10.0, flt-regular -8.1, seymour -8.0 and FLT -5.1. Nine of the 13 sit below their field (median gap -2.1). Within Lean, a project's own style moves automation as much as the field does. A caveat: the field a project cites most is often a basic one (Algebra or Data), whose lemmas every proof cites.",
-      "approved": "while away, 4 Dec 2026, before the count"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     },
     {
       "id": "H12",
@@ -113,7 +113,7 @@
       "direction": "methods",
       "status": "refuted",
       "evidence": "Isabelle's HOL library (atlas/isabelle.md), 63,948 theorems in 41 sessions, against the AFP. Overall the two agree within a point (automation 52.3% against 51.7%), but field by field 5 of 11 shared fields differ by more than 5 points: Security +14.3 (the library's protocol proofs in Auth lean on blast), Number theory -9.7, Algebra -7.7, Set theory +6.3 and Concurrency -5.1 (AFP minus library). Over the 6 AMS subjects both cover, they rank -0.09. As with H11 in Lean, within one prover the library or project moves automation as much as the field.",
-      "approved": "while away, 4 Dec 2026, before the count"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     },
     {
       "id": "H13",
@@ -122,7 +122,7 @@
       "direction": "methods",
       "status": "supported",
       "evidence": "Seven releases (atlas/history.md), from 99,601 theorems at v4.0.0 (September 2023) to 190,982 at v4.36.0 (November 2026). Automation rises at every release: 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%. The rise is the computational share (18.4% to 23.2% of tagged uses) taken from the logical one (59.7% to 56.0%): simp reaches 25.4% of theorems from 19.9%, grind 2.1% from nothing since v4.24.0, and fun_prop, gcongr and positivity each grow from at most 0.1% to 0.6-0.8%. omega peaks at 0.6% in v4.18.0 and is gone by v4.30.0, when lia appears at 0.8%.",
-      "approved": "while away, 4 Dec 2026, before the count"
+      "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
     }
   ]
 }

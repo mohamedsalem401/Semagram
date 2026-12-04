@@ -26,6 +26,8 @@ walkthrough.
 | M18 | **Lean research projects.** Fourteen projects that build on Mathlib in their own repositories: how much is still `sorry`, how much they lean on automation against the Mathlib field they build on (H11), and which Mathlib fields they borrow from. | `atlas/projects.md`. |
 | M19 | **Isabelle's own library.** The HOL sessions of the Isabelle distribution, read as the AFP is: automation field by field against the AFP built on it (H12). | `atlas/isabelle.md`. |
 | M20 | **Mathlib through time.** Seven releases about six months apart, read as the atlas reads Mathlib today: automation and the spread of tactics such as `omega` and `grind` (H13). | `atlas/history.md`. |
+| M21 | **Retrospective digestion.** Big Lean proofs (FLT, PFR, Carleson and the other projects of M18) read backwards: the shape of each main theorem's proof (its lemma tree, the methods at each step), patterns that recur across projects, and whether the loop's own tools (the atlas's method signs, the swarm's roles) would have suggested each step. Asked for in S4's feedback. | A page per project, then one across them, and a hypothesis written before the count. |
+| M22 | **Mathlib beside the core library.** A second Lean package, `lean-mathlib/`, on Mathlib `v4.36.0` with its build cache, held by `verify-all` and the escape scan to the core library's rules, so the loop can state and prove the OEIS conjectures about primes, divisors, digits and limits. Approved in S4. | `lake build` passes; one OEIS conjecture proved there. |
 
 M1 to M20 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
 modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982

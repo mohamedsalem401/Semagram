@@ -1,6 +1,6 @@
 # OEIS drafts: A249264 and errata
 
-These are drafts for the maintainer to send to the OEIS. Nothing has been sent. Each one is signed with the placeholder `_<maintainer>_` and dated Dec 04 2026, the day it was drafted. Change the date when you send it.
+These are drafts for the maintainer to send to the OEIS. In walkthrough S4 (4 Dec 2026) the maintainer chose to send the comment and all ten errata; each is marked sent here once they say so. Nothing has been sent yet. Each one is signed with the placeholder `_<maintainer>_` and dated Dec 04 2026, the day it was drafted. Change the date when you send it.
 
 Terms are from the OEIS mirror (oeis/oeisdata at 121d610dbf, CC BY-SA 4.0). Its b-files are LFS pointers that were not fetched, so every check uses the entries' data lines. All arithmetic is in integers or exact fractions. lefttosolve.com's proofs (lefttosolve2/open-math-agents, `proofs/oeis-<a-number>.lean`) were read as text, not run.
 

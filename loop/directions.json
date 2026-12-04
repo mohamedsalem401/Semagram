@@ -1,6 +1,6 @@
 {
   "about": "Where the loop spends its effort. Weights are percent and add to 100; the loop spends cycles in these proportions and reports against them.",
-  "decided": "4 Dec 2026: the maintainer's answers to walkthrough S2 (answers/S2.md), which match its recommendation. No weekly cap on cycles: the loop runs while the laptop is on.",
+  "decided": "4 Dec 2026: the maintainer's answers to walkthroughs S2, S3 and S4 (answers/), each matching its recommendation. No weekly cap on cycles: the loop runs while the laptop is on. Next: open problems, working down the OEIS ranking families first (S4 step 7). Mathlib is approved in a second Lean package beside the core library (S4 step 8). From S4's feedback: publish updates to the site regularly, keep the window open and current, and digest the big Lean proofs retrospectively: extract their patterns and ask whether our tools would have found them.",
   "directions": [
     {
       "id": "open",
