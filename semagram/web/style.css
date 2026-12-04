@@ -48,6 +48,7 @@ main.page { max-width: 980px; margin: 0 auto; padding: 22px 24px 80px; }
 .s-tested { color: var(--tested); } .s-stated { color: var(--stated); }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .problems { color: var(--bad); }
+.t-closed, .s-tool { color: var(--accent); } .t-open { color: var(--warn); }
 .h-open { color: var(--muted); } .h-testing { color: var(--warn); } .h-supported { color: var(--accent); } .h-refuted { color: var(--bad); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 6px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }

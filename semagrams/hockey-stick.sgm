@@ -1,0 +1,33 @@
+semagram hockey-stick
+title: The hockey stick: one method for every power sum
+claim: Adding choose i k for i = 0 to n - 1 gives choose n (k + 1); since every power i^k is a sum of such columns, every sum of powers follows.
+fields: combinatorics, arithmetic
+tags: combinatorial, visual, algebraic
+status: proved
+level: method
+lean: Semagram.Powers.hockey_stick
+statement: ∀ k n : Nat, Semagram.Telescope.sumRange (fun i => Semagram.Powers.choose i k) n = Semagram.Powers.choose n (k + 1)
+uses: Semagram.Powers.two_mul_choose_two
+
+node diagonal picture : a diagonal of Pascal's triangle, read from the top down
+node blade picture : the entry just past the end, one column to the right: the blade of the stick
+node pascal tool : Pascal's rule: each entry is the sum of the two above it
+node claim claim : choose 0 k + choose 1 k + ... + choose (n - 1) k = choose n (k + 1)
+node powers example : k = 1 gives Gauss: 0 + 1 + ... + (n - 1) = choose n 2 = n (n - 1) / 2
+node question question : writing i^4 as a sum of choose i j columns gives the fourth powers by this method alone
+
+edge pascal -> claim proves : unfold the blade with Pascal's rule, again and again, along the diagonal
+edge diagonal -> blade sums-to : the shaft's entries add up to the blade
+edge powers -> claim instance-of : the first column beyond the ones is Gauss's triangle numbers
+
+step diagonal : Walk down one diagonal of Pascal's triangle.
+step pascal : Pascal's rule splits the entry below the walk into the last step and the entry beside it.
+step claim,blade : Repeating it, the whole walk adds up to one entry: the hockey stick's blade.
+step powers : With k = 1 this is Gauss's sum; with larger k, and i^k written in columns, it gives every power.
+
+match gauss-sum proves : 2 choose (n + 1) 2 = n (n + 1) is Gauss's sum
+match telescoping same-shape : the stick is telescoping with Pascal's rule as the gap
+match sum-of-fourth-powers proves : i^4 = 24 C(i,4) + 36 C(i,3) + 14 C(i,2) + C(i,1), then four hockey sticks
+
+check the-stick-sums-the-shaft : (List.range 9).all fun k => (List.range 12).all fun n => ((List.range n).map fun i => Semagram.Powers.choose i k).sum == Semagram.Powers.choose n (k + 1)
+check fourth-powers-in-columns : (List.range 30).all fun i => i ^ 4 == 24 * Semagram.Powers.choose i 4 + 36 * Semagram.Powers.choose i 3 + 14 * Semagram.Powers.choose i 2 + Semagram.Powers.choose i 1

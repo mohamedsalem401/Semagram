@@ -66,6 +66,7 @@ export function parseRoute(hash) {
     return { view: "walkthrough", id: parts[1], n: parts[2] ? Number(parts[2]) : null };
   }
   if (parts[0] === "doc" && parts.length > 1) return { view: "doc", path: parts.slice(1).join("/") };
+  if (parts[0] === "tree" && parts[1]) return { view: "tree", id: parts[1] };
   if (["gallery", "walkthroughs", "answers", "notes", "progress"].includes(parts[0])) return { view: parts[0] };
   return { view: "home" };
 }

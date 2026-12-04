@@ -268,6 +268,44 @@ Matches: [odd-squares](#odd-squares) (same-shape), [odds-from-triangles](#odds-f
 
 Source: [gauss-sum.sgm](gauss-sum.sgm)
 
+## The hockey stick: one method for every power sum
+
+`hockey-stick` · **proved** · method · combinatorics, arithmetic · #combinatorial #visual #algebraic
+
+> Adding choose i k for i = 0 to n - 1 gives choose n (k + 1); since every power i^k is a sum of such columns, every sum of powers follows.
+
+In Lean, as proved:
+
+```lean
+∀ k n : Nat, Semagram.Telescope.sumRange (fun i => Semagram.Powers.choose i k) n = Semagram.Powers.choose n (k + 1)
+```
+
+Tied to the claim by: `the-stick-sums-the-shaft`, `fourth-powers-in-columns`
+
+```mermaid
+flowchart LR
+  n_diagonal[/"diagonal: a diagonal of Pascal's triangle, read from the top down"/]
+  n_blade[/"blade: the entry just past the end, one column to the right: the b…"/]
+  n_pascal[["pascal: Pascal's rule: each entry is the sum of the two above it"]]
+  n_claim{{"claim: choose 0 k + choose 1 k + ... + choose (n - 1) k = choose n…"}}
+  n_powers>"powers: k = 1 gives Gauss: 0 + 1 + ... + (n - 1) = choose n 2 = n (…"]
+  n_question{"question: writing i^4 as a sum of choose i j columns gives the fourth…"}
+  n_pascal -->|proves| n_claim
+  n_diagonal -->|sums-to| n_blade
+  n_powers -->|instance-of| n_claim
+```
+
+1. Walk down one diagonal of Pascal's triangle.
+2. Pascal's rule splits the entry below the walk into the last step and the entry beside it.
+3. Repeating it, the whole walk adds up to one entry: the hockey stick's blade.
+4. With k = 1 this is Gauss's sum; with larger k, and i^k written in columns, it gives every power.
+
+Lean: `Semagram.Powers.hockey_stick`
+
+Matches: [gauss-sum](#gauss-sum) (proves), [telescoping](#telescoping) (same-shape), [sum-of-fourth-powers](#sum-of-fourth-powers) (proves)
+
+Source: [hockey-stick.sgm](hockey-stick.sgm)
+
 ## Dominoes: true at the start and passed along, so true everywhere
 
 `induction` · **proved** · method · logic, arithmetic, combinatorics · #logical
@@ -455,6 +493,42 @@ Matches: [gauss-sum](#gauss-sum) (uses), [odd-squares](#odd-squares) (proves)
 
 Source: [odds-from-triangles.sgm](odds-from-triangles.sgm)
 
+## Pascal's triangle: take the last thing or leave it
+
+`pascal` · **proved** · tool · combinatorics, algebra · #combinatorial #visual
+
+> Choosing k + 1 things from n + 1 either takes the last thing (then choose k from n) or leaves it (then choose k + 1 from n).
+
+In Lean, as proved:
+
+```lean
+∀ n k : Nat, Semagram.Powers.choose (n + 1) (k + 1) = Semagram.Powers.choose n k + Semagram.Powers.choose n (k + 1)
+```
+
+Tied to the claim by: `matches-the-factorial-formula`
+
+```mermaid
+flowchart LR
+  n_triangle[/"triangle: Pascal's triangle: each entry is the sum of the two above it"/]
+  n_last["last: the last of the n + 1 things"]
+  n_take(["take: picks that take the last thing: choose k more from the othe…"])
+  n_leave(["leave: picks that leave it: choose all k + 1 from the other n"])
+  n_rule{{"rule: choose (n + 1) (k + 1) = choose n k + choose n (k + 1)"}}
+  n_take -->|counts| n_rule
+  n_leave -->|counts| n_rule
+  n_rule -->|drawn-as| n_triangle
+```
+
+1. Single out the last thing.
+2. Every pick either takes it or leaves it, never both.
+3. So the count is a sum of two smaller counts, and the triangle builds itself row by row.
+
+Lean: `Semagram.Powers.pascal`
+
+Matches: [double-counting](#double-counting) (same-shape), [hockey-stick](#hockey-stick) (feeds)
+
+Source: [pascal.sgm](pascal.sgm)
+
 ## More pigeons than holes
 
 `pigeonhole` · **proved** · method · combinatorics, number-theory · #combinatorial
@@ -529,6 +603,45 @@ Lean: `Semagram.Methods.strong_induction`
 Matches: [induction](#induction) (generalizes), [infinite-descent](#infinite-descent) (same-shape)
 
 Source: [strong-induction.sgm](strong-induction.sgm)
+
+## Fourth powers, by the gaps of a degree-five shape
+
+`sum-of-fourth-powers` · **proved** · fact · arithmetic, algebra · #algebraic #computational
+
+> 1^4 + 2^4 + ... + n^4 = n(n + 1)(2n + 1)(3n^2 + 3n - 1) / 30.
+
+In Lean, as proved:
+
+```lean
+∀ n : Nat, 30 * Semagram.Telescope.sumRange (fun i => (i + 1) ^ 4) n + n * (n + 1) * (2 * n + 1) = 3 * (n * n) * ((n + 1) * (n + 1)) * (2 * n + 1)
+```
+
+Tied to the claim by: `sum-range-adds-the-first-n-fourth-powers`, `claim-as-written-with-thirtieth`
+
+```mermaid
+flowchart LR
+  n_sum["sum: 1^4 + 2^4 + ... + n^4"]
+  n_shape(("shape: F(n) = 3 n^2 (n + 1)^2 (2n + 1), a degree-five polynomial"))
+  n_correction(("correction: G(n) = n (n + 1)(2n + 1), six times the sum of squares"))
+  n_gap[["gap: F(k + 1) - F(k) = 30 (k + 1)^4 + G(k + 1) - G(k)"]]
+  n_claim{{"claim: 30 (1^4 + ... + n^4) + G(n) = F(n), so the sum is (F(n) - G…"}}
+  n_subtraction{"subtraction: the usual form has 3n^2 + 3n - 1; on the naturals the minus…"}
+  n_gap -->|measured-on| n_shape
+  n_sum -->|proves| n_claim
+  n_correction -->|balances| n_claim
+  n_subtraction -->|guards| n_claim
+```
+
+1. Guess a polynomial of degree five whose steps are fourth powers: F(n) = 3 n^2 (n + 1)^2 (2n + 1).
+2. Its steps are thirty fourth powers plus the steps of G(n) = n (n + 1)(2n + 1); a ring solver checks this.
+3. Add the steps from 0 to n: 30 times the sum, plus G(n), is F(n).
+4. Written this way there is no division and no subtraction, so the statement means the same in Lean as on paper.
+
+Lean: `Semagram.Powers.thirty_mul_sum_fourth`
+
+Matches: [sum-of-squares](#sum-of-squares) (feeds), [telescoping](#telescoping) (proves), [induction](#induction) (proves)
+
+Source: [sum-of-fourth-powers.sgm](sum-of-fourth-powers.sgm)
 
 ## Six pyramids of squares count out a box
 

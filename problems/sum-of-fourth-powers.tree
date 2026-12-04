@@ -1,0 +1,35 @@
+tree sum-of-fourth-powers
+title: The sum of fourth powers
+claim: 30 (1^4 + ... + n^4) + n (n + 1)(2n + 1) = 3 n^2 (n + 1)^2 (2n + 1)
+goal: ∀ n : Nat, 30 * Semagram.Telescope.sumRange (fun i => (i + 1) ^ 4) n + n * (n + 1) * (2 * n + 1) = 3 * (n * n) * ((n + 1) * (n + 1)) * (2 * n + 1)
+lean: Semagram.Powers.thirty_mul_sum_fourth
+fields: arithmetic, algebra
+source: Faulhaber; OEIS A000538
+
+# Backward, from the goal: what would give it?
+node one-step back
+  says: if the right side grows by exactly 30 (k + 1)^4 plus the growth of n (n + 1)(2n + 1), induction finishes
+  gives: goal
+  statement: ∀ k : Nat, 3 * ((k + 1) * (k + 1)) * ((k + 1 + 1) * (k + 1 + 1)) * (2 * (k + 1) + 1) + k * (k + 1) * (2 * k + 1) = 3 * (k * k) * ((k + 1) * (k + 1)) * (2 * k + 1) + 30 * (k + 1) ^ 4 + (k + 1) * (k + 1 + 1) * (2 * (k + 1) + 1)
+  lean: Semagram.Powers.fourth_gap
+
+node in-columns back
+  says: write i^4 in columns of Pascal's triangle, 24 C(i,4) + 36 C(i,3) + 14 C(i,2) + C(i,1), and add each column
+  gives: goal
+  tried: not finished: each column is a hockey stick, but turning the four sticks back into the polynomial needs the same degree-five algebra as the gap
+
+# Forward, from what we know.
+node induction fwd
+  says: true at 0, and passed from n to n + 1
+  gives: goal
+  lean: Semagram.Methods.induction
+
+node ring-solver fwd
+  says: Lean's grind decides identities between polynomials over the naturals
+  gives: one-step
+  tactic: grind
+
+node hockey fwd
+  says: the hockey stick: a diagonal of Pascal's triangle adds up to the entry past its end
+  gives: in-columns
+  lean: Semagram.Powers.hockey_stick

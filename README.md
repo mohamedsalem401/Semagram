@@ -44,6 +44,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
 | [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source |
+| [problems/](problems) | Problems in progress, each a proof tree grown from the goal and from what is known |
 | [notes/](notes) | Notes parked from the window's Notes page, and short records of decisions |
 
 ## Try it

@@ -21,7 +21,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from . import notes, paths, sgm, walkthrough
+from . import notes, paths, sgm, tree, walkthrough
 
 HYPOTHESIS_STATUSES = ("open", "testing", "supported", "refuted")
 DECL_RE = re.compile(
@@ -173,6 +173,7 @@ def build() -> dict:
     research_list = research()
     open_sgs = [s for s in sgs if s.status not in ("proved", "explained")]
     problem_files = sorted(_find("problems").glob("*.md")) if _find("problems").is_dir() else []
+    trees, tree_problems = tree.load_all()
     return {
         "about": about(),
         "counts": {
@@ -227,5 +228,15 @@ def build() -> dict:
             }
             for p in problem_files
         ],
-        "plan_problems": problems_in_plan() + [str(p) for p in sgm_problems],
+        "trees": [
+            {
+                "id": t.id,
+                "title": t.title,
+                "claim": t.headers.get("claim", ""),
+                "status": t.status,
+                "met": t.met(),
+            }
+            for t in trees
+        ],
+        "plan_problems": problems_in_plan() + [str(p) for p in sgm_problems] + tree_problems,
     }

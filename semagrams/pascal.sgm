@@ -1,0 +1,29 @@
+semagram pascal
+title: Pascal's triangle: take the last thing or leave it
+claim: Choosing k + 1 things from n + 1 either takes the last thing (then choose k from n) or leaves it (then choose k + 1 from n).
+fields: combinatorics, algebra
+tags: combinatorial, visual
+status: proved
+level: tool
+lean: Semagram.Powers.pascal
+statement: ∀ n k : Nat, Semagram.Powers.choose (n + 1) (k + 1) = Semagram.Powers.choose n k + Semagram.Powers.choose n (k + 1)
+uses: Semagram.Powers.choose_zero_right, Semagram.Powers.choose_eq_zero_of_lt
+
+node triangle picture : Pascal's triangle: each entry is the sum of the two above it
+node last object : the last of the n + 1 things
+node take operation : picks that take the last thing: choose k more from the other n
+node leave operation : picks that leave it: choose all k + 1 from the other n
+node rule claim : choose (n + 1) (k + 1) = choose n k + choose n (k + 1)
+
+edge take -> rule counts : one part of the picks
+edge leave -> rule counts : the other part
+edge rule -> triangle drawn-as : the two entries above, added
+
+step last : Single out the last thing.
+step take,leave : Every pick either takes it or leaves it, never both.
+step rule,triangle : So the count is a sum of two smaller counts, and the triangle builds itself row by row.
+
+match double-counting same-shape : one set of picks counted in two parts
+match hockey-stick feeds : Pascal's rule, applied down a diagonal, gives the hockey stick
+
+check matches-the-factorial-formula : (List.range 10).all fun n => (List.range (n + 1)).all fun k => Semagram.Powers.choose n k * ((List.range k).foldl (fun a i => a * (i + 1)) 1) * ((List.range (n - k)).foldl (fun a i => a * (i + 1)) 1) == (List.range n).foldl (fun a i => a * (i + 1)) 1

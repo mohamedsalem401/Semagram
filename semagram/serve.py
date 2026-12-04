@@ -12,6 +12,7 @@ Routes:
     PUT  /api/walkthroughs/S1/state         save the draft (on every change)
     POST /api/walkthroughs/S1/finish        publish the answers (answers/S1.md, .json)
     GET  /api/progress                      what Semagram is and where it stands (semagram/progress.py)
+    GET  /api/trees/sum-of-fourth-powers    one proof tree: its nodes and its diagram
     GET  /api/notes                         the parked notes, newest first, and the draft
     PUT  /api/notes/draft                   save what is in the notes box {text}
     POST /api/notes                         park a note {text}: notes/YYYY-MM-DD-<slug>.md
@@ -30,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import notes, paths, progress, sgm, walkthrough
+from . import notes, paths, progress, sgm, tree, walkthrough
 
 WEB = Path(__file__).resolve().parent / "web"
 DEFAULT_PORT = 47940
@@ -183,6 +184,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"draft": notes.read_draft(), "notes": notes.list_notes()})
         elif url.path == "/api/progress":
             self._json(200, progress.build())
+        elif m := re.match(r"^/api/trees/([a-z0-9-]+)$", url.path):
+            match = [t for t in tree.load_all()[0] if t.id == m.group(1)]
+            if match:
+                self._json(200, tree.to_json(match[0]))
+            else:
+                self._json(404, {"error": "no such tree"})
         elif (m := WT_RE.match(url.path)) and not m.group(2):
             try:
                 w = walkthrough.load(m.group(1))

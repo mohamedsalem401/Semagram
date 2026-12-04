@@ -732,9 +732,46 @@ async function viewProgress() {
     <h2>Research digested</h2>
     ${p.research.length ? `<ul>${p.research.map((r) => `<li>${docLink(r.file, r.title)} <span class="meta">${esc(r.kind)}</span><div class="meta">${inline(r.summary)}</div></li>`).join("")}</ul>` : `<p class="meta">Nothing yet.</p>`}
 
+    <h2>Proof trees</h2>
+    ${p.trees.length ? `<ul>${p.trees.map((t) => `<li><a href="#/tree/${esc(t.id)}">${esc(t.title)}</a> <span class="pill t-${esc(t.status)}">${esc(t.status)}</span>${t.met.length ? `<span class="meta">ready to combine: ${esc(t.met.join(", "))}</span>` : ""}<div class="meta">${esc(t.claim)}</div></li>`).join("")}</ul>` : `<p class="meta">No proof trees yet.</p>`}
+
     <h2>Problems</h2>
     ${p.problems.length ? `<ul>${p.problems.map((x) => `<li>${docLink(x.file, x.title)} <span class="pill s-${esc(x.status)}">${esc(x.status)}</span><div class="meta">${esc(x.claim)}</div></li>`).join("")}</ul>` : `<p class="meta">No open problems yet.</p>`}
   </main>`;
+}
+
+// A proof tree: subgoals grown back from the goal, facts grown forward from what we know.
+async function viewTree(id) {
+  setNav("progress");
+  let t;
+  try {
+    t = await api(`/api/trees/${encodeURIComponent(id)}`);
+  } catch (e) {
+    $view.innerHTML = `<main class="page"><div class="card problems">${esc(id)}: ${esc(e.message)}</div></main>`;
+    return;
+  }
+  document.title = `${t.title} — Semagram`;
+  const side = { goal: "goal", back: "from the goal", fwd: "from what we know" };
+  $view.innerHTML = `<main class="page">
+    <div class="meta"><a href="#/progress">Progress</a> · ${docLink(t.file)}</div>
+    <h1>${esc(t.title)} <span class="pill t-${esc(t.status)}">${esc(t.status)}</span></h1>
+    <p>${esc(t.claim)}</p>
+    ${t.goal ? `<div class="statement"><div class="label">The goal, in Lean${t.lean ? `, proved by <code>${esc(t.lean)}</code>` : ""}</div><code>${esc(t.goal)}</code></div>` : ""}
+    ${t.met.length ? `<div class="card meta">Ready to combine (every premise known): ${esc(t.met.join(", "))}</div>` : ""}
+    <pre class="mermaid">${esc(t.mermaid)}</pre>
+    <table class="grid"><thead><tr><th>Node</th><th>Side</th><th>Says</th><th>Gives</th><th>Status</th></tr></thead><tbody>
+    ${t.nodes
+      .filter((n) => n.side !== "goal")
+      .map(
+        (n) => `<tr><td><code>${esc(n.id)}</code></td><td>${esc(side[n.side])}</td>
+        <td>${esc(n.says)}${n.lean ? `<div class="meta">Lean: <code>${esc(n.lean)}</code></div>` : ""}${n.tactic ? `<div class="meta">Tactic: <code>${esc(n.tactic)}</code></div>` : ""}${n.tried ? `<div class="meta">Tried: ${esc(n.tried)}</div>` : ""}</td>
+        <td>${esc(n.gives.join(", "))}</td><td><span class="pill s-${esc(n.status)}">${esc(n.status)}</span></td></tr>`,
+      )
+      .join("")}
+    </tbody></table>
+    ${t.source ? `<p class="meta">Source: ${esc(t.source)}</p>` : ""}
+  </main>`;
+  renderDiagrams($view);
 }
 
 async function render() {
@@ -762,6 +799,7 @@ async function render() {
   if (route.view === "doc") return viewDoc(route.path);
   if (route.view === "notes") return viewNotes();
   if (route.view === "progress") return viewProgress();
+  if (route.view === "tree") return viewTree(route.id);
 }
 
 window.addEventListener("hashchange", render);

@@ -46,6 +46,7 @@ test("routes", () => {
   assert.deepEqual(parseRoute("#/doc/docs/vision.md"), { view: "doc", path: "docs/vision.md" });
   assert.deepEqual(parseRoute("#/notes"), { view: "notes" });
   assert.deepEqual(parseRoute("#/progress"), { view: "progress" });
+  assert.deepEqual(parseRoute("#/tree/sum-of-fourth-powers"), { view: "tree", id: "sum-of-fourth-powers" });
   assert.deepEqual(parseRoute(""), { view: "home" });
 });
 

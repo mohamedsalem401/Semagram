@@ -35,7 +35,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from . import progress, sgm
+from . import progress, sgm, tree
 
 REPO = Path(__file__).resolve().parent.parent
 SEMAGRAMS = REPO / "semagrams"
@@ -53,10 +53,11 @@ def _flag(args: list[str], name: str, default: str | None = None) -> str | None:
 
 def cmd_check(args: list[str]) -> int:
     sgs, problems = sgm.load_dir(SEMAGRAMS)
-    problems = [*problems, *progress.problems_in_plan()]
+    trees, tree_problems = tree.load_all()
+    problems = [*problems, *progress.problems_in_plan(), *tree_problems]
     for p in problems:
         print(p)
-    print(f"{len(sgs)} semagrams, {len(problems)} problems")
+    print(f"{len(sgs)} semagrams, {len(trees)} proof trees, {len(problems)} problems")
     return 1 if problems else 0
 
 
@@ -212,7 +213,29 @@ def cmd_verify_all(args: list[str]) -> int:
             why = "" if item.ok else f"  -- {item.detail.splitlines()[0] if item.detail else 'failed'}"
             print(f"{'ok ' if item.ok else 'BAD'} {s.id:24} {item.kind:10} {item.name}{why}")
             bad += 0 if item.ok else 1
-    print("all proved semagrams verified" if not bad else f"{bad} check(s) failed")
+    # 3. Every node of a proof tree that names a proof: the same two checks.
+    trees, tree_problems = tree.load_all()
+    for p in tree_problems:
+        print(p)
+    bad += len(tree_problems)
+    for t in trees:
+        for n in t.nodes.values():
+            if not n.lean:
+                continue
+            r = lean.verify(n.lean)
+            why = (
+                "" if r.verified else " not found" if not r.found else f" axioms: {', '.join(r.nonstandard)}"
+            )
+            print(f"{'ok ' if r.verified else 'BAD'} {t.id:24} axioms     {n.id}: {n.lean}{why}")
+            bad += 0 if r.verified else 1
+            if n.statement:
+                for item in lean.fidelity(n.statement, [n.lean], []):
+                    why = (
+                        "" if item.ok else f"  -- {item.detail.splitlines()[0] if item.detail else 'failed'}"
+                    )
+                    print(f"{'ok ' if item.ok else 'BAD'} {t.id:24} statement  {n.id}: {n.lean}{why}")
+                    bad += 0 if item.ok else 1
+    print("all proved semagrams and tree nodes verified" if not bad else f"{bad} check(s) failed")
     return 1 if bad else 0
 
 
