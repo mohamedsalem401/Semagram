@@ -29,6 +29,7 @@ Nothing yet.
 
 ## Silver
 
+- **2026-12-04**: [Big Lean proofs are not layered, and the atlas would have offered two thirds of their moves](atlas/retro/README.md). Nine main theorems read backwards, from Fermat's Last Theorem for regular primes to Carleson's theorem. Automation does not rise with depth (H14 refuted, 1 of 6 trees), and each step's field's 80% tactic set covers 54% to 81% of the moves, missing estimates such as linarith, gcongr and calc (H15 refuted, 5 of 6 trees below 75%). What recurs: one auxiliary theorem carries 66% to 99.9% of each tree.
 - **2026-12-04**: [Mathlib has leaned more on automation at every release for three years](atlas/history.md). Seven releases from September 2023 to November 2026: automation 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%, as simp spreads and grind arrives (2.1% of theorems by v4.36.0). H13, written before the count, is supported.
 - **2026-12-04**: [Isabelle's own library and the AFP built on it agree overall but not field by field](atlas/isabelle.md). 63,948 theorems of the HOL library against 322,743 in the AFP: automation 52.3% against 51.7%, yet 5 of 11 shared fields differ by more than 5 points, and the subjects rank -0.09 (H12 refuted, as H11 was in Lean).
 - **2026-12-04**: [Lean research projects do not lean on automation as Mathlib does](atlas/projects.md). Fourteen projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem: 6 of 13 differ by more than 5 points from the Mathlib field they cite most, most of them below it (H11 refuted). 1,613 of their 25,903 theorems are still sorry, 1,233 of them in Tao's Analysis I exercises.
@@ -40,6 +41,7 @@ Nothing yet.
 
 ## Notable
 
+- **2026-12-04**: [Nine big Lean proofs, read from the main theorem down](atlas/retro/README.md). A page per project: the lemma tree level by level, the longest path down, and what the top, middle and bottom of the tree use, from PFR's 300 theorems to Carleson's 1,476.
 - **2026-12-04**: [Ten OEIS conjectures that disagree with their own terms, drafted for correction](research/oeis-drafts.md). Each checked by exact arithmetic against the entry's data (A253687 fails at n = 9, A202303 at n = 22), with the A249264 comment; drafts for the maintainer to send, none sent.
 - **2026-12-04**: [Rocq and HOL Light, read: 82,326 more theorems by field](atlas/provers.md). Mathematical Components with the Odd Order and Four Colour proofs, and HOL Light's library, tagged as the atlas tags Lean: SSReflect proofs have a median of three tactics, HOL Light's seven; automation is 8.6% and 12.4% of tagged uses, against Mathlib's 24.8%.
 - **2026-12-04**: [ProofWiki's 19,234 proofs in prose, read beside the formal libraries](atlas/prose.md). Proofs in words name the same methods Mathlib's tactics use, in nearly the same order (Spearman 0.89), but borrowing between fields agrees only between the formal libraries.

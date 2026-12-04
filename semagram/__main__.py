@@ -34,6 +34,9 @@ Commands:
                             Mathlib: automation and tactics over time: writes atlas/history.*
   projects                  Lean research projects outside Mathlib (FLT, PFR, Carleson, ...) read as
                             text: open theorems, automation, what they borrow: writes atlas/projects.*
+  retro                     nine of those projects' main theorems read backwards, down their lemma
+                            trees: shape, methods by depth, what the atlas would have suggested:
+                            writes atlas/retro/
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
   libraries                 every digest on one page, and what holds across libraries (from the
                             digests' JSON only): writes atlas/libraries.*
@@ -572,6 +575,20 @@ def cmd_projects(args: list[str]) -> int:
     return 0
 
 
+def cmd_retro(args: list[str]) -> int:
+    from . import retro
+
+    r = retro.write(Path(args[0]) if args else None)
+    if not r["trees"]:
+        print("no projects under .semagram/corpus/lean-projects; see semagram/projects.py")
+        return 1
+    print(
+        f"retro: {len(r['trees'])} trees; H14 {r['h14']['verdict']}, H15 {r['h15']['verdict']} "
+        "-> atlas/retro/README.md"
+    )
+    return 0
+
+
 def cmd_news(args: list[str]) -> int:
     from . import paths
 
@@ -820,6 +837,7 @@ COMMANDS = {
     "prose": cmd_prose,
     "provers": cmd_provers,
     "projects": cmd_projects,
+    "retro": cmd_retro,
     "isabelle": cmd_isabelle,
     "history": cmd_history,
     "swarm": cmd_swarm,

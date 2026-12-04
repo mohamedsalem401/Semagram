@@ -78,6 +78,7 @@ way only, and there are no cycles.
 | `metamath.py` | Metamath's set.mm read as text: each proof's exact uses; borrowing between fields, beside the atlas's; which axioms each theorem rests on | `papers`, `paths` |
 | `provers.py` | Rocq's Mathematical Components (with Odd Order and Four Colour) and HOL Light read as text: tactics per theorem by field, tagged as the atlas tags Lean's; HOL Light's AI-written files apart | `paths` |
 | `projects.py` | Lean research projects outside Mathlib (FLT, PFR, Carleson and others) read as text: open theorems, automation against the Mathlib field each cites most, what they borrow from Mathlib; generated files apart | `atlas`, `paths` |
+| `retro.py` | Nine of those projects' main theorems read backwards: each lemma tree from the theorem down, its shape, what its top, middle and bottom thirds use, and how much of it the atlas's tactic sets by field cover | `atlas`, `paths`, `projects` |
 | `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |

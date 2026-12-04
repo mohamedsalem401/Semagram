@@ -153,6 +153,11 @@ That afternoon it went on to read other libraries of published proofs:
 - Mathlib through time, seven releases from September 2023 to November 2026
   ([atlas/history.md](atlas/history.md)). Its automation rose at every release, from 19.0% to
   24.7%, as `simp` spread and `grind` arrived.
+- Nine of those projects' main theorems, read backwards down their lemma trees
+  ([atlas/retro/](atlas/retro/README.md)). Each main theorem is a thin layer over one auxiliary
+  theorem that carries 66% to 99.9% of its tree, automation does not rise with depth, and the
+  atlas's tactics by field would have offered 54% to 81% of the moves, missing the estimates
+  (`linarith`, `gcongr`, `calc`).
 - All of them on one page ([atlas/libraries.md](atlas/libraries.md)). Fields rank alike for
   automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 AMS
   subjects), and not in the AFP: automation follows the prover and the library, not the field.

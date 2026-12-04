@@ -4,6 +4,20 @@
     {
       "date": "2026-12-04",
       "tier": "silver",
+      "title": "Big Lean proofs are not layered, and the atlas would have offered two thirds of their moves",
+      "link": "atlas/retro/README.md",
+      "why": "Nine main theorems read backwards, from Fermat's Last Theorem for regular primes to Carleson's theorem. Automation does not rise with depth (H14 refuted, 1 of 6 trees), and each step's field's 80% tactic set covers 54% to 81% of the moves, missing estimates such as linarith, gcongr and calc (H15 refuted, 5 of 6 trees below 75%). What recurs: one auxiliary theorem carries 66% to 99.9% of each tree."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "notable",
+      "title": "Nine big Lean proofs, read from the main theorem down",
+      "link": "atlas/retro/README.md",
+      "why": "A page per project: the lemma tree level by level, the longest path down, and what the top, middle and bottom of the tree use, from PFR's 300 theorems to Carleson's 1,476."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "silver",
       "title": "Mathlib has leaned more on automation at every release for three years",
       "link": "atlas/history.md",
       "why": "Seven releases from September 2023 to November 2026: automation 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%, as simp spreads and grind arrives (2.1% of theorems by v4.36.0). H13, written before the count, is supported."

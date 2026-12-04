@@ -1,0 +1,2822 @@
+{
+ "trees": [
+  {
+   "project": "FLT",
+   "repo": "ImperialCollegeLondon/FLT",
+   "title": "Fermat's Last Theorem",
+   "commit": "9b20655",
+   "date": "2026-11-29",
+   "theorem": "PNat.pow_add_pow_ne_pow",
+   "file": "FermatsLastTheorem.lean",
+   "declarations": 25,
+   "theorems": 18,
+   "open": 1,
+   "depth": 7,
+   "levels": [
+    1,
+    2,
+    1,
+    2,
+    3,
+    5,
+    7,
+    4
+   ],
+   "leaves": 22.2,
+   "children": [
+    [
+     "flt",
+     23
+    ],
+    [
+     "PNat.pow_add_pow_ne_pow_of_FermatLastTheorem",
+     1
+    ]
+   ],
+   "fan_out": 2,
+   "carried": 95.8,
+   "widest": 6,
+   "chain": [
+    "PNat.pow_add_pow_ne_pow",
+    "flt",
+    "FLT.Bosses.B1_proof",
+    "FLT.Bosses.B2_proof",
+    "FLT.Bosses.B3_proof",
+    "FLT.Bosses.B4_implies_B3",
+    "WeierstrassCurve.galoisRep",
+    "WeierstrassCurve.nTorsion"
+   ],
+   "field": "Algebra",
+   "automation": 22.0,
+   "bands": {
+    "top": {
+     "theorems": 6,
+     "automation": 33.3,
+     "top_tactics": [
+      [
+       "intro",
+       16.7
+      ],
+      [
+       "simp",
+       16.7
+      ],
+      [
+       "specialize",
+       16.7
+      ]
+     ],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": []
+    },
+    "middle": {
+     "theorems": 6,
+     "automation": 8.3,
+     "top_tactics": [
+      [
+       "exact",
+       50.0
+      ],
+      [
+       "apply",
+       33.3
+      ],
+      [
+       "intro",
+       33.3
+      ],
+      [
+       "obtain",
+       33.3
+      ],
+      [
+       "refine",
+       16.7
+      ]
+     ],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": [
+      [
+       "NumberTheory",
+       66.7
+      ],
+      [
+       "Basic",
+       33.3
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 6,
+     "automation": 26.9,
+     "top_tactics": [
+      [
+       "exact",
+       50.0
+      ],
+      [
+       "obtain",
+       50.0
+      ],
+      [
+       "refine",
+       33.3
+      ],
+      [
+       "rfl",
+       33.3
+      ],
+      [
+       "omega",
+       33.3
+      ]
+     ],
+     "methods": 50.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       33.3
+      ],
+      [
+       "contradiction",
+       16.7
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       66.7
+      ],
+      [
+       "Data",
+       23.8
+      ],
+      [
+       "Basic",
+       4.8
+      ]
+     ]
+    }
+   },
+   "rise": -6.4,
+   "coverage": {
+    "uses": 41,
+    "covered": 68.3,
+    "outside": [
+     [
+      "unfold",
+      4.9
+     ],
+     [
+      "omega",
+      4.9
+     ],
+     [
+      "specialize",
+      2.4
+     ],
+     [
+      "grind",
+      2.4
+     ],
+     [
+      "rcases",
+      2.4
+     ],
+     [
+      "by_contra",
+      2.4
+     ]
+    ]
+   },
+   "methods": 16.7,
+   "with_method": 3,
+   "method_steps": {
+    "case-analysis": 2,
+    "contradiction": 1
+   }
+  },
+  {
+   "project": "pfr",
+   "repo": "teorth/pfr",
+   "title": "The polynomial Freiman-Ruzsa conjecture",
+   "commit": "d22ce56",
+   "date": "2026-12-02",
+   "theorem": "PFR_conjecture",
+   "file": "PFR/Main.lean",
+   "declarations": 332,
+   "theorems": 300,
+   "open": 0,
+   "depth": 12,
+   "levels": [
+    1,
+    3,
+    18,
+    19,
+    30,
+    32,
+    44,
+    51,
+    55,
+    33,
+    25,
+    14,
+    7
+   ],
+   "leaves": 11.0,
+   "children": [
+    [
+     "PFR_conjecture_aux",
+     330
+    ],
+    [
+     "FiniteRange.fintype",
+     5
+    ],
+    [
+     "PFR_conjecture_pos_aux'",
+     1
+    ]
+   ],
+   "fan_out": 3,
+   "carried": 99.7,
+   "widest": 8,
+   "chain": [
+    "PFR_conjecture",
+    "PFR_conjecture_aux",
+    "entropic_PFR_conjecture",
+    "tau_strictly_decreases",
+    "tau_strictly_decreases_aux",
+    "sum_dist_diff_le",
+    "condRuzsaDist'_of_inj_map'",
+    "condRuzsaDist'_of_inj_map",
+    "condRuzsaDist_of_inj_map",
+    "ProbabilityTheory.condEntropy_of_injective",
+    "ProbabilityTheory.condEntropy_eq_sum",
+    "ProbabilityTheory.ae_mem_of_finiteRange",
+    "ProbabilityTheory.full_measure_of_finiteRange"
+   ],
+   "field": "MeasureTheory",
+   "automation": 22.1,
+   "bands": {
+    "top": {
+     "theorems": 100,
+     "automation": 24.2,
+     "top_tactics": [
+      [
+       "rw",
+       55.0
+      ],
+      [
+       "simp",
+       47.0
+      ],
+      [
+       "exact",
+       38.0
+      ],
+      [
+       "apply",
+       25.0
+      ],
+      [
+       "rfl",
+       25.0
+      ]
+     ],
+     "methods": 34.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       32.0
+      ],
+      [
+       "contradiction",
+       2.0
+      ],
+      [
+       "contraposition",
+       1.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "MeasureTheory",
+       31.9
+      ],
+      [
+       "Data",
+       20.9
+      ],
+      [
+       "Algebra",
+       16.8
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 100,
+     "automation": 22.8,
+     "top_tactics": [
+      [
+       "rw",
+       51.0
+      ],
+      [
+       "simp",
+       37.0
+      ],
+      [
+       "exact",
+       29.0
+      ],
+      [
+       "rfl",
+       24.0
+      ],
+      [
+       "simp_rw",
+       20.0
+      ]
+     ],
+     "methods": 27.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       26.0
+      ],
+      [
+       "contraposition",
+       2.0
+      ],
+      [
+       "double-counting",
+       1.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "MeasureTheory",
+       48.8
+      ],
+      [
+       "Algebra",
+       17.3
+      ],
+      [
+       "Data",
+       14.9
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 100,
+     "automation": 19.0,
+     "top_tactics": [
+      [
+       "rw",
+       65.0
+      ],
+      [
+       "simp",
+       42.0
+      ],
+      [
+       "exact",
+       34.0
+      ],
+      [
+       "refine",
+       25.0
+      ],
+      [
+       "congr",
+       19.0
+      ]
+     ],
+     "methods": 24.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       22.0
+      ],
+      [
+       "double-counting",
+       3.0
+      ],
+      [
+       "contraposition",
+       2.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "MeasureTheory",
+       46.7
+      ],
+      [
+       "Data",
+       17.8
+      ],
+      [
+       "Probability",
+       14.2
+      ]
+     ]
+    }
+   },
+   "rise": -5.2,
+   "coverage": {
+    "uses": 1236,
+    "covered": 65.4,
+    "outside": [
+     [
+      "ext",
+      3.2
+     ],
+     [
+      "congr",
+      2.9
+     ],
+     [
+      "linarith",
+      2.3
+     ],
+     [
+      "rwa",
+      1.9
+     ],
+     [
+      "fun_prop",
+      1.9
+     ],
+     [
+      "fin_cases",
+      1.9
+     ]
+    ]
+   },
+   "methods": 28.3,
+   "with_method": 85,
+   "method_steps": {
+    "case-analysis": 80,
+    "contraposition": 5,
+    "double-counting": 4,
+    "contradiction": 2
+   }
+  },
+  {
+   "project": "carleson",
+   "repo": "fpvandoorn/carleson",
+   "title": "Carleson's theorem",
+   "commit": "f7487cc",
+   "date": "2026-11-17",
+   "theorem": "classical_carleson",
+   "file": "Carleson/Classical/ClassicalCarleson.lean",
+   "declarations": 1699,
+   "theorems": 1476,
+   "open": 0,
+   "depth": 45,
+   "levels": [
+    1,
+    3,
+    5,
+    15,
+    24,
+    30,
+    42,
+    38,
+    33,
+    14,
+    18,
+    18,
+    21,
+    22,
+    43,
+    31,
+    23,
+    54,
+    44,
+    32,
+    39,
+    48,
+    68,
+    69,
+    74,
+    73,
+    65,
+    50,
+    48,
+    44,
+    33,
+    29,
+    36,
+    32,
+    45,
+    35,
+    57,
+    69,
+    75,
+    54,
+    48,
+    43,
+    22,
+    19,
+    8,
+    5
+   ],
+   "leaves": 7.5,
+   "children": [
+    [
+     "carleson_interval'",
+     1696
+    ],
+    [
+     "Function.Periodic.ae_of_ae_restrict",
+     63
+    ],
+    [
+     "partialFourierSum_periodic",
+     2
+    ]
+   ],
+   "fan_out": 3,
+   "carried": 99.9,
+   "widest": 38,
+   "chain": [
+    "classical_carleson",
+    "carleson_interval'",
+    "exceptional_set_carleson'",
+    "control_approximation_effect'",
+    "distribution_carlesonOperatorReal_le'",
+    "rcarleson_exceptional_set_estimate_specific''",
+    "rcarleson_exceptional_set_estimate_specific'",
+    "rcarleson_exceptional_set_estimate_specific",
+    "rcarleson_exceptional_set_estimate",
+    "rcarleson",
+    "rcarleson_general",
+    "two_sided_metric_carleson",
+    "metric_carleson",
+    "linearized_metric_carleson",
+    "R_truncation",
+    "R_truncation'",
+    "S_truncation",
+    "linearized_truncation",
+    "slice_G_subset",
+    "finitary_carleson_step",
+    "finitary_carleson",
+    "discrete_carleson",
+    "forest_union",
+    "forest_union_optimized",
+    "forest_union_aux",
+    "lintegral_carlesonSum_forest'",
+    "lintegral_carlesonSum_forest",
+    "forest_operator_le_volume",
+    "forest_operator'",
+    "forest_operator",
+    "TileStructure.Forest.forest_operator_g",
+    "TileStructure.Forest.forest_operator_g_main",
+    "TileStructure.Forest.row_correlation",
+    "TileStructure.Forest.correlation_separated_trees",
+    "TileStructure.Forest.correlation_separated_trees_of_subset",
+    "TileStructure.Forest.correlation_distant_tree_parts",
+    "TileStructure.Forest.holder_correlation_tree",
+    "TileStructure.Forest.enorm_holderFunction_le",
+    "TileStructure.Forest.global_tree_control2",
+    "TileStructure.Forest.local_tree_control",
+    "TileStructure.Forest.local_tree_control_sumsumsup",
+    "TileStructure.Forest.limited_scale_impact",
+    "TileStructure.Forest.limited_scale_impact_second_estimate",
+    "calculation_4",
+    "calculation_3",
+    "calculation_10"
+   ],
+   "field": "Algebra",
+   "automation": 29.3,
+   "bands": {
+    "top": {
+     "theorems": 492,
+     "automation": 29.0,
+     "top_tactics": [
+      [
+       "rw",
+       60.8
+      ],
+      [
+       "exact",
+       47.8
+      ],
+      [
+       "simp",
+       45.1
+      ],
+      [
+       "apply",
+       39.8
+      ],
+      [
+       "intro",
+       23.0
+      ]
+     ],
+     "methods": 26.8,
+     "top_methods": [
+      [
+       "case-analysis",
+       21.5
+      ],
+      [
+       "contraposition",
+       4.7
+      ],
+      [
+       "contradiction",
+       3.3
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       21.0
+      ],
+      [
+       "MeasureTheory",
+       18.5
+      ],
+      [
+       "Order",
+       15.4
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 492,
+     "automation": 27.5,
+     "top_tactics": [
+      [
+       "rw",
+       53.9
+      ],
+      [
+       "exact",
+       51.6
+      ],
+      [
+       "simp",
+       41.7
+      ],
+      [
+       "apply",
+       26.0
+      ],
+      [
+       "calc",
+       25.0
+      ]
+     ],
+     "methods": 27.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       17.9
+      ],
+      [
+       "contradiction",
+       5.9
+      ],
+      [
+       "contraposition",
+       5.5
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       26.8
+      ],
+      [
+       "Data",
+       22.9
+      ],
+      [
+       "MeasureTheory",
+       12.7
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 492,
+     "automation": 31.0,
+     "top_tactics": [
+      [
+       "rw",
+       61.8
+      ],
+      [
+       "exact",
+       59.6
+      ],
+      [
+       "simp",
+       44.5
+      ],
+      [
+       "apply",
+       41.3
+      ],
+      [
+       "calc",
+       33.3
+      ]
+     ],
+     "methods": 25.2,
+     "top_methods": [
+      [
+       "case-analysis",
+       16.9
+      ],
+      [
+       "contradiction",
+       6.9
+      ],
+      [
+       "contraposition",
+       4.7
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       29.4
+      ],
+      [
+       "Data",
+       17.2
+      ],
+      [
+       "Basic",
+       14.3
+      ]
+     ]
+    }
+   },
+   "rise": 2.0,
+   "coverage": {
+    "uses": 8443,
+    "covered": 53.6,
+    "outside": [
+     [
+      "gcongr",
+      4.3
+     ],
+     [
+      "calc",
+      3.6
+     ],
+     [
+      "norm_num",
+      2.9
+     ],
+     [
+      "linarith",
+      2.7
+     ],
+     [
+      "congr",
+      2.4
+     ],
+     [
+      "positivity",
+      2.3
+     ]
+    ]
+   },
+   "methods": 26.4,
+   "with_method": 389,
+   "method_steps": {
+    "case-analysis": 277,
+    "contradiction": 79,
+    "contraposition": 73,
+    "induction": 35,
+    "counterexample": 10,
+    "double-counting": 5,
+    "infinite-descent": 1
+   }
+  },
+  {
+   "project": "PrimeNumberTheoremAnd",
+   "repo": "AlexKontorovich/PrimeNumberTheoremAnd",
+   "title": "The prime number theorem and more",
+   "commit": "471f10c",
+   "date": "2026-11-26",
+   "theorem": "StrongPNT",
+   "file": "PrimeNumberTheoremAnd/StrongPNT.lean",
+   "declarations": 348,
+   "theorems": 276,
+   "open": 0,
+   "depth": 15,
+   "levels": [
+    1,
+    2,
+    29,
+    62,
+    57,
+    49,
+    37,
+    24,
+    22,
+    18,
+    14,
+    15,
+    12,
+    3,
+    2,
+    1
+   ],
+   "leaves": 23.2,
+   "children": [
+    [
+     "GenStrengthPNT",
+     230
+    ],
+    [
+     "LogDerivZetaBoundedAndHolo12",
+     179
+    ]
+   ],
+   "fan_out": 2,
+   "carried": 66.3,
+   "widest": 3,
+   "chain": [
+    "StrongPNT",
+    "LogDerivZetaBoundedAndHolo12",
+    "LogDerivZetaBndUnif12",
+    "FinIoo",
+    "Fequ",
+    "LogDerivZetaUniformLogSquaredBoundStrip",
+    "GlobalBound",
+    "ZetaAltFormula",
+    "Zeta0EqZeta",
+    "ZetaSum_aux2",
+    "ZetaSum_aux1",
+    "sum_eq_int_deriv",
+    "sum_eq_integral_add_integral_deriv",
+    "integral_deriv_mul_floor_add_one",
+    "intervalIntegrable_deriv_mul_B1",
+    "abs_B1_le_half"
+   ],
+   "field": "Analysis",
+   "automation": 30.9,
+   "bands": {
+    "top": {
+     "theorems": 92,
+     "automation": 31.8,
+     "top_tactics": [
+      [
+       "rw",
+       62.0
+      ],
+      [
+       "simp",
+       60.9
+      ],
+      [
+       "exact",
+       58.7
+      ],
+      [
+       "intro",
+       52.2
+      ],
+      [
+       "apply",
+       50.0
+      ]
+     ],
+     "methods": 31.5,
+     "top_methods": [
+      [
+       "case-analysis",
+       25.0
+      ],
+      [
+       "contradiction",
+       5.4
+      ],
+      [
+       "induction",
+       1.1
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       25.9
+      ],
+      [
+       "Analysis",
+       24.6
+      ],
+      [
+       "Basic",
+       13.8
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 92,
+     "automation": 28.1,
+     "top_tactics": [
+      [
+       "exact",
+       59.8
+      ],
+      [
+       "rw",
+       53.3
+      ],
+      [
+       "simp",
+       47.8
+      ],
+      [
+       "refine",
+       37.0
+      ],
+      [
+       "apply",
+       35.9
+      ]
+     ],
+     "methods": 18.5,
+     "top_methods": [
+      [
+       "case-analysis",
+       12.0
+      ],
+      [
+       "contradiction",
+       10.9
+      ],
+      [
+       "contraposition",
+       1.1
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       26.4
+      ],
+      [
+       "Analysis",
+       25.3
+      ],
+      [
+       "Basic",
+       20.2
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 92,
+     "automation": 32.4,
+     "top_tactics": [
+      [
+       "simp",
+       54.3
+      ],
+      [
+       "rw",
+       50.0
+      ],
+      [
+       "exact",
+       46.7
+      ],
+      [
+       "apply",
+       34.8
+      ],
+      [
+       "linarith",
+       31.5
+      ]
+     ],
+     "methods": 16.3,
+     "top_methods": [
+      [
+       "case-analysis",
+       7.6
+      ],
+      [
+       "contraposition",
+       5.4
+      ],
+      [
+       "contradiction",
+       3.3
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Analysis",
+       31.1
+      ],
+      [
+       "Algebra",
+       27.2
+      ],
+      [
+       "Basic",
+       10.0
+      ]
+     ]
+    }
+   },
+   "rise": 0.6,
+   "coverage": {
+    "uses": 1786,
+    "covered": 55.3,
+    "outside": [
+     [
+      "linarith",
+      5.0
+     ],
+     [
+      "norm_num",
+      2.5
+     ],
+     [
+      "ring_nf",
+      2.2
+     ],
+     [
+      "unfold",
+      2.0
+     ],
+     [
+      "ring",
+      1.9
+     ],
+     [
+      "use",
+      1.7
+     ]
+    ]
+   },
+   "methods": 22.1,
+   "with_method": 61,
+   "method_steps": {
+    "case-analysis": 41,
+    "contradiction": 18,
+    "contraposition": 7,
+    "induction": 3,
+    "counterexample": 1,
+    "telescoping": 1
+   }
+  },
+  {
+   "project": "sphere-eversion",
+   "repo": "leanprover-community/sphere-eversion",
+   "title": "Sphere eversion",
+   "commit": "33ab3d6",
+   "date": "2026-10-17",
+   "theorem": "sphere_eversion",
+   "file": "SphereEversion/Global/Immersion.lean",
+   "declarations": 154,
+   "theorems": 93,
+   "open": 0,
+   "depth": 8,
+   "levels": [
+    1,
+    7,
+    23,
+    24,
+    26,
+    38,
+    23,
+    11,
+    1
+   ],
+   "leaves": 8.6,
+   "children": [
+    [
+     "formalEversion_hol_near_zero_one",
+     116
+    ],
+    [
+     "formalEversion_one",
+     111
+    ],
+    [
+     "formalEversion_zero",
+     111
+    ],
+    [
+     "formalEversion",
+     110
+    ],
+    [
+     "immersionRel_satisfiesHPrincipleWith",
+     98
+    ],
+    [
+     "RelMfld.SatisfiesHPrincipleWith.bs",
+     52
+    ],
+    [
+     "Immersion",
+     1
+    ]
+   ],
+   "fan_out": 7,
+   "carried": 75.8,
+   "widest": 5,
+   "chain": [
+    "sphere_eversion",
+    "immersionRel_satisfiesHPrincipleWith",
+    "immersionRel_open",
+    "chartAt_image_immersionRel_eq",
+    "mem_immersionRel_iff'",
+    "oneJetBundle_chartAt_apply",
+    "oneJetBundle_trivializationAt",
+    "Trivialization.pullback_symmL",
+    "Trivialization.pullback_symm"
+   ],
+   "field": "Analysis",
+   "automation": 20.5,
+   "bands": {
+    "top": {
+     "theorems": 31,
+     "automation": 18.4,
+     "top_tactics": [
+      [
+       "rfl",
+       35.5
+      ],
+      [
+       "simp",
+       32.3
+      ],
+      [
+       "rw",
+       29.0
+      ],
+      [
+       "exact",
+       22.6
+      ],
+      [
+       "refine",
+       19.4
+      ]
+     ],
+     "methods": 12.9,
+     "top_methods": [
+      [
+       "case-analysis",
+       12.9
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Analysis",
+       32.6
+      ],
+      [
+       "Topology",
+       18.6
+      ],
+      [
+       "LinearAlgebra",
+       16.3
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 31,
+     "automation": 21.1,
+     "top_tactics": [
+      [
+       "rw",
+       41.9
+      ],
+      [
+       "exact",
+       32.3
+      ],
+      [
+       "simp",
+       32.3
+      ],
+      [
+       "rfl",
+       25.8
+      ],
+      [
+       "apply",
+       19.4
+      ]
+     ],
+     "methods": 19.4,
+     "top_methods": [
+      [
+       "case-analysis",
+       12.9
+      ],
+      [
+       "induction",
+       6.5
+      ],
+      [
+       "contradiction",
+       3.2
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Analysis",
+       45.0
+      ],
+      [
+       "Algebra",
+       18.8
+      ],
+      [
+       "Topology",
+       15.0
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 31,
+     "automation": 21.7,
+     "top_tactics": [
+      [
+       "rw",
+       38.7
+      ],
+      [
+       "rfl",
+       35.5
+      ],
+      [
+       "simp_rw",
+       32.3
+      ],
+      [
+       "simp",
+       32.3
+      ],
+      [
+       "exact",
+       22.6
+      ]
+     ],
+     "methods": 9.7,
+     "top_methods": [
+      [
+       "case-analysis",
+       9.7
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Analysis",
+       17.9
+      ],
+      [
+       "Topology",
+       16.2
+      ],
+      [
+       "Algebra",
+       14.5
+      ]
+     ]
+    }
+   },
+   "rise": 3.3,
+   "coverage": {
+    "uses": 297,
+    "covered": 71.0,
+    "outside": [
+     [
+      "change",
+      2.4
+     ],
+     [
+      "filter_upwards",
+      2.0
+     ],
+     [
+      "linarith",
+      2.0
+     ],
+     [
+      "suffices",
+      1.7
+     ],
+     [
+      "norm_num",
+      1.7
+     ],
+     [
+      "congr",
+      1.7
+     ]
+    ]
+   },
+   "methods": 14.0,
+   "with_method": 13,
+   "method_steps": {
+    "case-analysis": 11,
+    "induction": 2,
+    "contradiction": 1
+   }
+  },
+  {
+   "project": "flt-regular",
+   "repo": "leanprover-community/flt-regular",
+   "title": "Fermat's Last Theorem for regular primes",
+   "commit": "e66a0cf",
+   "date": "2026-11-29",
+   "theorem": "flt_regular",
+   "file": "FltRegular/FltRegular.lean",
+   "declarations": 172,
+   "theorems": 151,
+   "open": 0,
+   "depth": 20,
+   "levels": [
+    1,
+    3,
+    4,
+    9,
+    4,
+    4,
+    7,
+    12,
+    13,
+    18,
+    18,
+    15,
+    12,
+    18,
+    12,
+    9,
+    3,
+    4,
+    3,
+    1,
+    2
+   ],
+   "leaves": 19.2,
+   "children": [
+    [
+     "FltRegular.caseII",
+     143
+    ],
+    [
+     "FltRegular.caseI",
+     32
+    ],
+    [
+     "IsRegularPrime",
+     2
+    ]
+   ],
+   "fan_out": 3,
+   "carried": 83.6,
+   "widest": 9,
+   "chain": [
+    "flt_regular",
+    "FltRegular.caseII",
+    "FltRegular.not_exists_Int_solution'",
+    "FltRegular.not_exists_Int_solution",
+    "FltRegular.not_exists_solution'",
+    "FltRegular.not_exists_solution",
+    "exists_solution'",
+    "eq_pow_prime_of_unit_of_congruent",
+    "exists_pow_eq_of_zeta_sub_one_pow_dvd_sub_one",
+    "dvd_card_classGroup_of_unramified_isCyclic",
+    "exists_not_isPrincipal_and_isPrincipal_map",
+    "Hilbert92",
+    "almostHilbert92",
+    "Hilbert91",
+    "systemOfUnits.IsFundamental.existence",
+    "systemOfUnits.existence",
+    "systemOfUnits.existence''",
+    "systemOfUnits.existence'",
+    "systemOfUnits.ex_not_mem",
+    "systemOfUnits.finrank_spanA",
+    "CyclotomicIntegers.powerBasis_dim"
+   ],
+   "field": "Algebra",
+   "automation": 17.9,
+   "bands": {
+    "top": {
+     "theorems": 51,
+     "automation": 23.2,
+     "top_tactics": [
+      [
+       "exact",
+       56.9
+      ],
+      [
+       "rw",
+       54.9
+      ],
+      [
+       "obtain",
+       39.2
+      ],
+      [
+       "simp",
+       35.3
+      ],
+      [
+       "refine",
+       25.5
+      ]
+     ],
+     "methods": 13.7,
+     "top_methods": [
+      [
+       "case-analysis",
+       9.8
+      ],
+      [
+       "contradiction",
+       5.9
+      ],
+      [
+       "contraposition",
+       2.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       57.7
+      ],
+      [
+       "RingTheory",
+       14.2
+      ],
+      [
+       "Data",
+       12.7
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 50,
+     "automation": 14.1,
+     "top_tactics": [
+      [
+       "rw",
+       78.0
+      ],
+      [
+       "exact",
+       58.0
+      ],
+      [
+       "simp",
+       34.0
+      ],
+      [
+       "apply",
+       32.0
+      ],
+      [
+       "refine",
+       22.0
+      ]
+     ],
+     "methods": 6.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       2.0
+      ],
+      [
+       "contradiction",
+       2.0
+      ],
+      [
+       "contraposition",
+       2.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       54.6
+      ],
+      [
+       "RingTheory",
+       29.3
+      ],
+      [
+       "Data",
+       4.6
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 50,
+     "automation": 15.6,
+     "top_tactics": [
+      [
+       "rw",
+       58.0
+      ],
+      [
+       "exact",
+       52.0
+      ],
+      [
+       "simp",
+       40.0
+      ],
+      [
+       "rfl",
+       26.0
+      ],
+      [
+       "refine",
+       24.0
+      ]
+     ],
+     "methods": 20.0,
+     "top_methods": [
+      [
+       "case-analysis",
+       10.0
+      ],
+      [
+       "induction",
+       8.0
+      ],
+      [
+       "contradiction",
+       4.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       59.5
+      ],
+      [
+       "RingTheory",
+       14.0
+      ],
+      [
+       "Data",
+       11.6
+      ]
+     ]
+    }
+   },
+   "rise": -7.6,
+   "coverage": {
+    "uses": 548,
+    "covered": 80.8,
+    "outside": [
+     [
+      "rwa",
+      2.2
+     ],
+     [
+      "ring",
+      2.0
+     ],
+     [
+      "change",
+      2.0
+     ],
+     [
+      "lia",
+      1.3
+     ],
+     [
+      "by_cases",
+      0.9
+     ],
+     [
+      "grind",
+      0.7
+     ]
+    ]
+   },
+   "methods": 13.2,
+   "with_method": 20,
+   "method_steps": {
+    "case-analysis": 11,
+    "contradiction": 6,
+    "induction": 5,
+    "contraposition": 4,
+    "counterexample": 2
+   }
+  },
+  {
+   "project": "brownian-motion",
+   "repo": "RemyDegenne/brownian-motion",
+   "title": "Brownian motion",
+   "commit": "8fd8dc5",
+   "date": "2026-11-05",
+   "theorem": "ProbabilityTheory.isBrownianReal_brownian",
+   "file": "BrownianMotion/Gaussian/BrownianMotion.lean",
+   "declarations": 173,
+   "theorems": 147,
+   "open": 0,
+   "depth": 29,
+   "levels": [
+    1,
+    3,
+    5,
+    6,
+    9,
+    11,
+    8,
+    11,
+    10,
+    8,
+    9,
+    16,
+    7,
+    3,
+    4,
+    3,
+    2,
+    9,
+    8,
+    5,
+    5,
+    5,
+    10,
+    3,
+    3,
+    2,
+    2,
+    1,
+    2,
+    2
+   ],
+   "leaves": 19.0,
+   "children": [
+    [
+     "ProbabilityTheory.brownian",
+     171
+    ],
+    [
+     "ProbabilityTheory.isPreBrownianReal_preBrownian",
+     170
+    ],
+    [
+     "ProbabilityTheory.IsPreBrownianReal.isBrownianReal_mk",
+     155
+    ]
+   ],
+   "fan_out": 3,
+   "carried": 99.4,
+   "widest": 11,
+   "chain": [
+    "ProbabilityTheory.isBrownianReal_brownian",
+    "ProbabilityTheory.IsPreBrownianReal.isBrownianReal_mk",
+    "ProbabilityTheory.IsPreBrownianReal.mk_ae_eq",
+    "ProbabilityTheory.IsPreBrownianReal.exists_continuous_modification",
+    "ProbabilityTheory.exists_modification_holder_iSup",
+    "ProbabilityTheory.exists_modification_holder_iSup'",
+    "ProbabilityTheory.exists_modification_holder'''",
+    "ProbabilityTheory.exists_modification_holder''",
+    "ProbabilityTheory.exists_modification_holder_aux'",
+    "ProbabilityTheory.exists_edist_modification_holder_aux'",
+    "ProbabilityTheory.edist_modification_holderModification",
+    "ProbabilityTheory.ae_mem_holderSet",
+    "ProbabilityTheory.IsKolmogorovProcess.ae_iSup_rpow_edist_div_lt_top",
+    "ProbabilityTheory.countable_kolmogorov_chentsov",
+    "ProbabilityTheory.finite_kolmogorov_chentsov",
+    "ProbabilityTheory.finite_set_bound_of_edist_le",
+    "ProbabilityTheory.finite_set_bound_of_edist_le_of_diam_le",
+    "ProbabilityTheory.second_term_bound",
+    "ProbabilityTheory.lintegral_sup_rpow_edist_le_of_minimal_cover_two",
+    "ProbabilityTheory.lintegral_sup_rpow_edist_le_of_minimal_cover",
+    "ProbabilityTheory.lintegral_sup_rpow_edist_le_sum",
+    "ProbabilityTheory.lintegral_sup_rpow_edist_succ",
+    "MeasureTheory.AEEqProcess.coeFn_mk",
+    "MeasureTheory.AEEqProcess.mk_coeFn",
+    "MeasureTheory.AEEqProcess.cast",
+    "ProbabilityTheory.SquareIntegrable.out",
+    "ProbabilityTheory.SquareIntegrable",
+    "ProbabilityTheory.squareIntegrableSubmodule",
+    "ProbabilityTheory.IsAESquareIntegrable.const",
+    "ProbabilityTheory.IsSquareIntegrable.isAESquareIntegrable"
+   ],
+   "field": "MeasureTheory",
+   "automation": 29.2,
+   "bands": {
+    "top": {
+     "theorems": 49,
+     "automation": 28.4,
+     "top_tactics": [
+      [
+       "exact",
+       55.1
+      ],
+      [
+       "simp",
+       42.9
+      ],
+      [
+       "rw",
+       40.8
+      ],
+      [
+       "refine",
+       36.7
+      ],
+      [
+       "obtain",
+       24.5
+      ]
+     ],
+     "methods": 16.3,
+     "top_methods": [
+      [
+       "case-analysis",
+       16.3
+      ],
+      [
+       "contradiction",
+       2.0
+      ],
+      [
+       "induction",
+       2.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "MeasureTheory",
+       19.5
+      ],
+      [
+       "Topology",
+       18.6
+      ],
+      [
+       "Algebra",
+       16.9
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 49,
+     "automation": 24.2,
+     "top_tactics": [
+      [
+       "exact",
+       69.4
+      ],
+      [
+       "refine",
+       65.3
+      ],
+      [
+       "simp",
+       55.1
+      ],
+      [
+       "rw",
+       49.0
+      ],
+      [
+       "obtain",
+       30.6
+      ]
+     ],
+     "methods": 30.6,
+     "top_methods": [
+      [
+       "case-analysis",
+       28.6
+      ],
+      [
+       "contraposition",
+       4.1
+      ],
+      [
+       "contradiction",
+       2.0
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Order",
+       19.5
+      ],
+      [
+       "Topology",
+       18.7
+      ],
+      [
+       "Analysis",
+       17.1
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 49,
+     "automation": 34.8,
+     "top_tactics": [
+      [
+       "rw",
+       69.4
+      ],
+      [
+       "simp",
+       55.1
+      ],
+      [
+       "refine",
+       51.0
+      ],
+      [
+       "exact",
+       46.9
+      ],
+      [
+       "gcongr",
+       46.9
+      ]
+     ],
+     "methods": 26.5,
+     "top_methods": [
+      [
+       "case-analysis",
+       16.3
+      ],
+      [
+       "induction",
+       8.2
+      ],
+      [
+       "contradiction",
+       6.1
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Algebra",
+       22.7
+      ],
+      [
+       "Analysis",
+       17.2
+      ],
+      [
+       "Basic",
+       16.3
+      ]
+     ]
+    }
+   },
+   "rise": 6.4,
+   "coverage": {
+    "uses": 845,
+    "covered": 60.5,
+    "outside": [
+     [
+      "gcongr",
+      3.3
+     ],
+     [
+      "fun_prop",
+      2.2
+     ],
+     [
+      "suffices",
+      2.1
+     ],
+     [
+      "calc",
+      1.9
+     ],
+     [
+      "norm_cast",
+      1.9
+     ],
+     [
+      "norm_num",
+      1.8
+     ]
+    ]
+   },
+   "methods": 24.5,
+   "with_method": 36,
+   "method_steps": {
+    "case-analysis": 30,
+    "contradiction": 5,
+    "induction": 5,
+    "infinite-descent": 2,
+    "contraposition": 2
+   }
+  },
+  {
+   "project": "Sphere-Packing-Lean",
+   "repo": "thefundamentaltheor3m/Sphere-Packing-Lean",
+   "title": "Sphere packing in dimension 8",
+   "commit": "456ac8d",
+   "date": "2026-12-01",
+   "theorem": "SpherePacking.MainTheorem",
+   "file": "SpherePacking/MainTheorem.lean",
+   "declarations": 39,
+   "theorems": 23,
+   "open": 1,
+   "depth": 9,
+   "levels": [
+    1,
+    2,
+    6,
+    3,
+    4,
+    3,
+    7,
+    9,
+    2,
+    2
+   ],
+   "leaves": 8.7,
+   "children": [
+    [
+     "E8Packing",
+     34
+    ],
+    [
+     "SpherePackingConstant",
+     5
+    ]
+   ],
+   "fan_out": 2,
+   "carried": 89.5,
+   "widest": 7,
+   "chain": [
+    "SpherePacking.MainTheorem",
+    "E8Packing",
+    "E8_norm_lower_bound",
+    "E8_norm_eq_sqrt_even",
+    "E8_integral_self",
+    "span_E8Matrix",
+    "range_E8Matrix_row_subset",
+    "E8Matrix_row_mem_E8",
+    "Submodule.mem_evenLattice",
+    "Submodule.evenLattice"
+   ],
+   "field": "Data",
+   "automation": 25.7,
+   "bands": {
+    "top": {
+     "theorems": 8,
+     "automation": 26.5,
+     "top_tactics": [
+      [
+       "rw",
+       75.0
+      ],
+      [
+       "simp",
+       62.5
+      ],
+      [
+       "rfl",
+       50.0
+      ],
+      [
+       "exact",
+       37.5
+      ],
+      [
+       "obtain",
+       37.5
+      ]
+     ],
+     "methods": 12.5,
+     "top_methods": [
+      [
+       "contraposition",
+       12.5
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "Data",
+       54.2
+      ],
+      [
+       "LinearAlgebra",
+       20.8
+      ],
+      [
+       "Algebra",
+       16.7
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 8,
+     "automation": 42.1,
+     "top_tactics": [
+      [
+       "rw",
+       50.0
+      ],
+      [
+       "simp",
+       25.0
+      ],
+      [
+       "simpa",
+       25.0
+      ],
+      [
+       "norm_num",
+       25.0
+      ],
+      [
+       "decide",
+       25.0
+      ]
+     ],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": [
+      [
+       "Data",
+       43.8
+      ],
+      [
+       "Algebra",
+       31.2
+      ],
+      [
+       "LinearAlgebra",
+       25.0
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 7,
+     "automation": 19.2,
+     "top_tactics": [
+      [
+       "simp",
+       85.7
+      ],
+      [
+       "rw",
+       71.4
+      ],
+      [
+       "refine",
+       57.1
+      ],
+      [
+       "apply",
+       42.9
+      ],
+      [
+       "intro",
+       42.9
+      ]
+     ],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": [
+      [
+       "Data",
+       41.3
+      ],
+      [
+       "Algebra",
+       34.8
+      ],
+      [
+       "LinearAlgebra",
+       10.9
+      ]
+     ]
+    }
+   },
+   "rise": -7.3,
+   "coverage": {
+    "uses": 105,
+    "covered": 66.7,
+    "outside": [
+     [
+      "simp_rw",
+      3.8
+     ],
+     [
+      "use",
+      3.8
+     ],
+     [
+      "norm_num",
+      2.9
+     ],
+     [
+      "constructor",
+      2.9
+     ],
+     [
+      "rintro",
+      2.9
+     ],
+     [
+      "choose",
+      2.9
+     ]
+    ]
+   },
+   "methods": 4.3,
+   "with_method": 1,
+   "method_steps": {
+    "contraposition": 1
+   }
+  },
+  {
+   "project": "seymour",
+   "repo": "Ivan-Sergeyev/seymour",
+   "title": "Seymour's decomposition of regular matroids",
+   "commit": "2769b10",
+   "date": "2026-08-27",
+   "theorem": "Matroid.RankFinite.isRegular_iff_isGood",
+   "file": "Seymour/Results/HardDirection.lean",
+   "declarations": 47,
+   "theorems": 16,
+   "open": 1,
+   "depth": 6,
+   "levels": [
+    1,
+    4,
+    6,
+    7,
+    16,
+    12,
+    1
+   ],
+   "leaves": 43.8,
+   "children": [
+    [
+     "Matroid.IsGood.isRegular",
+     45
+    ],
+    [
+     "Matroid.IsGood",
+     39
+    ],
+    [
+     "Matroid.IsRegular.isGood_of_rankFinite",
+     2
+    ],
+    [
+     "Matroid.IsRegular",
+     1
+    ]
+   ],
+   "fan_out": 4,
+   "carried": 97.8,
+   "widest": 4,
+   "chain": [
+    "Matroid.RankFinite.isRegular_iff_isGood",
+    "Matroid.IsGood",
+    "Matroid.IsSum1of",
+    "standardReprSum1",
+    "union_disjoint_union",
+    "union_disjoint_union_aux",
+    "union_disjoint_union_iff"
+   ],
+   "field": "Data",
+   "automation": 17.4,
+   "bands": {
+    "top": {
+     "theorems": 6,
+     "automation": 11.1,
+     "top_tactics": [
+      [
+       "simp",
+       33.3
+      ],
+      [
+       "constructor",
+       33.3
+      ],
+      [
+       "intro",
+       33.3
+      ],
+      [
+       "rw",
+       33.3
+      ],
+      [
+       "exact",
+       16.7
+      ]
+     ],
+     "methods": 16.7,
+     "top_methods": [
+      [
+       "induction",
+       16.7
+      ]
+     ],
+     "mathlib_fields": [
+      [
+       "LinearAlgebra",
+       41.7
+      ],
+      [
+       "Data",
+       33.3
+      ],
+      [
+       "Logic",
+       25.0
+      ]
+     ]
+    },
+    "middle": {
+     "theorems": 5,
+     "automation": null,
+     "top_tactics": [],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": [
+      [
+       "Data",
+       100.0
+      ]
+     ]
+    },
+    "bottom": {
+     "theorems": 5,
+     "automation": 40.0,
+     "top_tactics": [
+      [
+       "simp",
+       40.0
+      ],
+      [
+       "rw",
+       40.0
+      ],
+      [
+       "exact",
+       20.0
+      ]
+     ],
+     "methods": 0.0,
+     "top_methods": [],
+     "mathlib_fields": [
+      [
+       "Data",
+       100.0
+      ]
+     ]
+    }
+   },
+   "rise": 28.9,
+   "coverage": {
+    "uses": 23,
+    "covered": 78.3,
+    "outside": [
+     [
+      "constructor",
+      8.7
+     ],
+     [
+      "aesop",
+      4.3
+     ],
+     [
+      "use",
+      4.3
+     ],
+     [
+      "specialize",
+      4.3
+     ]
+    ]
+   },
+   "methods": 6.2,
+   "with_method": 1,
+   "method_steps": {
+    "induction": 1
+   }
+  }
+ ],
+ "h14": {
+  "trees": 6,
+  "rising": [
+   "brownian-motion"
+  ],
+  "verdict": "refuted"
+ },
+ "h15": {
+  "trees": 6,
+  "below": [
+   "pfr",
+   "carleson",
+   "PrimeNumberTheoremAnd",
+   "sphere-eversion",
+   "brownian-motion"
+  ],
+  "verdict": "refuted"
+ },
+ "outside": [
+  [
+   "linarith",
+   4
+  ],
+  [
+   "norm_num",
+   4
+  ],
+  [
+   "congr",
+   3
+  ],
+  [
+   "rwa",
+   2
+  ],
+  [
+   "fun_prop",
+   2
+  ],
+  [
+   "gcongr",
+   2
+  ],
+  [
+   "calc",
+   2
+  ],
+  [
+   "ring",
+   2
+  ]
+ ],
+ "patterns": {
+  "carried": [
+   66.3,
+   75.8,
+   83.6,
+   99.4,
+   99.7,
+   99.9
+  ],
+  "widest": [
+   [
+    "pfr",
+    8,
+    12
+   ],
+   [
+    "carleson",
+    38,
+    45
+   ],
+   [
+    "PrimeNumberTheoremAnd",
+    3,
+    15
+   ],
+   [
+    "sphere-eversion",
+    5,
+    8
+   ],
+   [
+    "flt-regular",
+    9,
+    20
+   ],
+   [
+    "brownian-motion",
+    11,
+    29
+   ]
+  ],
+  "methods": 24.7,
+  "top_methods": [
+   [
+    "case-analysis",
+    18.4
+   ],
+   [
+    "contradiction",
+    4.5
+   ],
+   [
+    "contraposition",
+    3.7
+   ],
+   [
+    "induction",
+    2.0
+   ]
+  ]
+ },
+ "sets": {
+  "Algebra": [
+   "apply",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "AlgebraicGeometry": [
+   "apply",
+   "congr",
+   "dsimp",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "AlgebraicTopology": [
+   "apply",
+   "dsimp",
+   "exact",
+   "ext",
+   "intro",
+   "lia",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "Analysis": [
+   "apply",
+   "by_cases",
+   "calc",
+   "exact",
+   "ext",
+   "grind",
+   "intro",
+   "obtain",
+   "positivity",
+   "rcases",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "Basic": [
+   "apply",
+   "cases",
+   "exact",
+   "grind",
+   "lift",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "CategoryTheory": [
+   "apply",
+   "dsimp",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "simp"
+  ],
+  "Combinatorics": [
+   "apply",
+   "cases",
+   "exact",
+   "ext",
+   "grind",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "Computability": [
+   "apply",
+   "calc",
+   "cases",
+   "exact",
+   "ext",
+   "filter_upwards",
+   "funext",
+   "induction",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa",
+   "suffices"
+  ],
+  "Condensed": [
+   "apply",
+   "dsimp",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "Data": [
+   "apply",
+   "cases",
+   "exact",
+   "ext",
+   "grind",
+   "induction",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "Dynamics": [
+   "apply",
+   "calc",
+   "exact",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "rwa",
+   "simp",
+   "simpa"
+  ],
+  "FieldTheory": [
+   "apply",
+   "congr",
+   "exact",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "rwa",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "Geometry": [
+   "apply",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "GroupTheory": [
+   "apply",
+   "exact",
+   "ext",
+   "induction",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "InformationTheory": [
+   "by_cases",
+   "calc",
+   "exact",
+   "filter_upwards",
+   "fun_prop",
+   "refine",
+   "rfl",
+   "rw",
+   "rwa",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "LinearAlgebra": [
+   "apply",
+   "congr",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "Logic": [
+   "exact",
+   "ext",
+   "funext",
+   "grind",
+   "induction",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "MeasureTheory": [
+   "apply",
+   "by_cases",
+   "calc",
+   "exact",
+   "filter_upwards",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "ModelTheory": [
+   "apply",
+   "congr",
+   "exact",
+   "ext",
+   "induction",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp"
+  ],
+  "NumberTheory": [
+   "apply",
+   "congr",
+   "exact",
+   "ext",
+   "grind",
+   "intro",
+   "obtain",
+   "positivity",
+   "rcases",
+   "refine",
+   "rfl",
+   "ring",
+   "rw",
+   "rwa",
+   "simp",
+   "simp_rw",
+   "simpa",
+   "suffices"
+  ],
+  "Order": [
+   "apply",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "Probability": [
+   "by_cases",
+   "congr",
+   "exact",
+   "ext",
+   "filter_upwards",
+   "fun_prop",
+   "intro",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "RepresentationTheory": [
+   "congr",
+   "exact",
+   "ext",
+   "intro",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "RingTheory": [
+   "apply",
+   "congr",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "refine",
+   "rfl",
+   "rintro",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ],
+  "SetTheory": [
+   "apply",
+   "exact",
+   "intro",
+   "lift",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simpa"
+  ],
+  "Topology": [
+   "apply",
+   "exact",
+   "ext",
+   "intro",
+   "obtain",
+   "rcases",
+   "refine",
+   "rfl",
+   "rw",
+   "simp",
+   "simp_rw",
+   "simpa"
+  ]
+ },
+ "license": "Apache-2.0"
+}
