@@ -544,24 +544,42 @@ async function loadWalkthrough(id) {
 // Notes: park an idea at any time. The box is a draft, saved as you type; nobody acts on it until
 // it is parked into notes/, published with the next commit, and read by the loop.
 let noteTimer = null;
+let notePending = null; // text typed but not yet sent
+let noteSaving = Promise.resolve(); // the save in flight, if any; it never rejects
+let parking = false;
+
+const putNoteDraft = (text, opts = {}) =>
+  api("/api/notes/draft", { method: "PUT", body: JSON.stringify({ text }), ...opts });
+
 function saveNoteDraft(text) {
   clearTimeout(noteTimer);
+  notePending = text;
   $save.className = "save";
   $save.textContent = "Saving…";
-  noteTimer = setTimeout(async () => {
-    try {
-      await api("/api/notes/draft", { method: "PUT", body: JSON.stringify({ text }) });
-      $save.textContent = "Saved";
-    } catch (e) {
-      $save.className = "save err";
-      $save.textContent = `Not saved: ${e.message}`;
-    }
+  noteTimer = setTimeout(() => {
+    noteTimer = null;
+    notePending = null;
+    noteSaving = putNoteDraft(text).then(
+      () => {
+        $save.textContent = "Saved";
+      },
+      (e) => {
+        $save.className = "save err";
+        $save.textContent = `Not saved: ${e.message}`;
+      },
+    );
   }, 500);
 }
+window.addEventListener("beforeunload", () => {
+  if (notePending !== null) putNoteDraft(notePending, { keepalive: true });
+});
 
 // A note's links are relative to notes/; on this page they open in the document view.
 const noteLinks = (html) =>
-  html.replace(/href="(\.\.\/)?([\w./-]+\.(?:md|sgm|lean))"/g, (_, up, p) => `href="#/doc/${up ? p : `notes/${p}`}"`);
+  html.replace(
+    /href="(\.\.\/)?(?:\.\/)?([\w./-]+\.(?:md|sgm|lean|json|toml))"/g,
+    (_, up, p) => `href="#/doc/${up ? p : `notes/${p}`}"`,
+  );
 
 function noteCard(n) {
   return `<div class="card note">
@@ -600,20 +618,32 @@ async function viewNotes(flash = "") {
 }
 
 async function parkNote() {
-  const text = document.getElementById("note-pad")?.value ?? "";
-  if (!text.trim()) return;
+  const pad = document.getElementById("note-pad");
+  const btn = document.querySelector('[data-action="park-note"]');
+  const text = pad?.value ?? "";
+  if (!text.trim() || parking) return; // one park at a time: a double click or a held key sends one
+  parking = true;
   clearTimeout(noteTimer);
+  noteTimer = null;
+  notePending = null;
+  pad.readOnly = true;
+  btn.disabled = true;
+  await noteSaving; // a save already sent must land before the park clears the draft
   try {
     const res = await api("/api/notes", { method: "POST", body: JSON.stringify({ text }) });
     $save.className = "save";
     $save.textContent = "Parked";
-    viewNotes(`<div class="card meta">Parked as <code>${esc(res.file)}</code>. It is published with the next commit.</div>`);
+    await viewNotes(`<div class="card meta">Parked as <code>${esc(res.file)}</code>. It is published with the next commit.</div>`);
   } catch (e) {
+    pad.readOnly = false;
+    btn.disabled = false;
     saveNoteDraft(text); // the text stays a draft, so nothing typed is lost
     const hits = e.data?.hits?.map((h) => `${h.kind}: ${h.text}`).join("; ");
     const msg = hits ? `Not parked: it looks private (${hits}). Move that part to a private note.` : `Not parked: ${e.message}`;
     document.querySelector(".park-error")?.remove();
     document.querySelector(".actions").insertAdjacentHTML("afterend", `<div class="card problems park-error">${esc(msg)}</div>`);
+  } finally {
+    parking = false;
   }
 }
 

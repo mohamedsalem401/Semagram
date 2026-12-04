@@ -50,6 +50,43 @@ class NoteTests(ScratchRoot):
         bare = notes.describe("x.md", "first line\nsecond line")
         self.assertEqual((bare["title"], bare["excerpt"], bare["outcome"]), ("first line", "second line", ""))
 
+    def test_title_ignores_the_outcome_and_hash_words(self):
+        d = notes.describe("x.md", "first line\n\n## What came of it\nDone")
+        self.assertEqual((d["title"], d["outcome"]), ("first line", "Done"))
+        d = notes.describe("x.md", "#2 matters more\nbecause it is cheaper")
+        self.assertEqual((d["title"], d["excerpt"]), ("#2 matters more", "because it is cheaper"))
+        self.assertEqual(notes.describe("x.md", "\ufeff# Title\nbody")["title"], "Title")
+
+    def test_parks_at_once_never_overwrite(self):
+        results = []
+
+        def park():
+            results.append(notes.park("Same first line."))
+
+        threads = [threading.Thread(target=park) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        files = {r["file"] for r in results}
+        self.assertEqual(len(files), 8)
+        self.assertEqual(len(list(paths.notes().glob("*.md"))), 8)
+
+    def test_unreadable_bytes_do_not_break_the_list(self):
+        paths.notes().mkdir()
+        (paths.notes() / "2026-12-01-ansi.md").write_bytes(b"caf\xe9 au lait\n")
+        self.assertEqual(len(notes.list_notes()), 1)
+
+    def test_an_over_long_draft_is_refused_not_cut(self):
+        with self.assertRaises(ValueError):
+            notes.save_draft("x" * (notes.MAX_CHARS + 1))
+
+    def test_atomic_writes_leave_no_temporary_files(self):
+        notes.save_draft("one")
+        notes.save_draft("two")
+        self.assertEqual(notes.read_draft(), "two")
+        self.assertEqual(list(paths.state().glob("*.tmp")), [])
+
     def test_list_skips_the_readme_and_is_newest_first(self):
         paths.notes().mkdir()
         (paths.notes() / "README.md").write_text("# Notes\n", encoding="utf-8")
@@ -101,3 +138,7 @@ class NoteRouteTests(ScratchRoot):
         evil = self.call("POST", "/api/notes", {"text": "hi"}, {"Origin": "https://example.org"})
         self.assertEqual(evil[0], 403)
         self.assertEqual(len(self.call("GET", "/api/notes")[1]["notes"]), 1)
+
+    def test_reads_refuse_a_foreign_host(self):
+        self.assertEqual(self.call("GET", "/api/notes", headers={"Host": "rebound.example:47940"})[0], 403)
+        self.assertEqual(self.call("GET", "/api/notes")[0], 200)

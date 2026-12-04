@@ -160,7 +160,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 (the standard library's name)
         url = urlparse(self.path)
-        if url.path in STATIC:
+        if url.path.startswith("/api/") and self.headers.get("Host") not in self._own_hosts():
+            # A site that re-points its own name at 127.0.0.1 (DNS rebinding) must not read drafts.
+            self._json(403, {"error": "reads are answered only for this server's own pages"})
+        elif url.path in STATIC:
             name, ctype = STATIC[url.path]
             self._send(200, (WEB / name).read_bytes(), ctype)
         elif url.path == "/api/health":
@@ -214,6 +217,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "no such walkthrough"})
         except (ValueError, json.JSONDecodeError) as e:
             self._json(400, {"error": str(e)})
+        except OSError as e:
+            self._json(500, {"error": f"could not write the file: {e.strerror or e}"})
 
     def do_PUT(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
