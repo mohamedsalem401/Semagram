@@ -103,6 +103,37 @@ class PureTests(unittest.TestCase):
             manifest.unlink()
             self.assertEqual(empty, lean._library_digest(project))
 
+    def test_only_lean_s_own_verdicts_count_as_answers(self):
+        said = lean.CheckResult(
+            ok=False, status="error", messages=[lean.Message("error", 3, 0, "type mismatch")]
+        )
+        self.assertTrue(said.answered)
+        could_not_open = lean.CheckResult(
+            ok=False, status="error", messages=[lean.Message("error", 0, 0, "no such file or directory")]
+        )
+        self.assertFalse(could_not_open.answered)
+        self.assertFalse(lean.CheckResult(ok=False, status="timeout").answered)
+
+    def test_a_build_older_than_its_sources_is_not_current(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "lean"
+            (project / "Semagram").mkdir(parents=True)
+            source = project / "Semagram" / "A.lean"
+            source.write_text("def a := 1", encoding="utf-8")
+            self.assertFalse(lean.build_is_current(project))  # never built
+            olean = project / ".lake" / "build" / "lib" / "lean" / "Semagram" / "A.olean"
+            olean.parent.mkdir(parents=True)
+            olean.write_bytes(b"")
+            os.utime(source, (1_000_000, 1_000_000))
+            os.utime(olean, (2_000_000, 2_000_000))
+            self.assertTrue(lean.build_is_current(project))
+            os.utime(source, (3_000_000, 3_000_000))  # edited, or pulled, after the build
+            self.assertFalse(lean.build_is_current(project))
+
     def test_escapes_ignore_comments(self):
         self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])
         self.assertEqual(lean.find_escapes("theorem t : 1 = 1 := by sorry"), ["sorry"])

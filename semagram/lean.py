@@ -85,6 +85,16 @@ class CheckResult:
     def errors(self) -> list[Message]:
         return [m for m in self.messages if m.severity == "error"]
 
+    @property
+    def answered(self) -> bool:
+        """Lean judged the text: it did not time out, and nothing came back without a position.
+
+        A message at line 0 is Lean's stderr or a line that is not JSON: Lean could not start or
+        could not open the file (a wrong path, a missing toolchain). Such a result says nothing about
+        the text, so it is not cached; the next ask runs Lean again.
+        """
+        return self.status != "timeout" and not any(m.line == 0 for m in self.errors)
+
     def to_json(self) -> dict:
         d = asdict(self)
         d["errors"] = len(self.errors)
@@ -214,6 +224,26 @@ def answer_key(*parts: str, project: Path | None = None) -> str:
 
 def cache_key(code: str, heartbeats: int, project: Path | None = None) -> str:
     return answer_key(str(heartbeats), code.replace("\r\n", "\n"), project=project)
+
+
+def build_is_current(project: Path | None = None) -> bool:
+    """Every library file has an `.olean` at least as new as itself.
+
+    Lean answers from the built `.olean` files, not from the sources, while the cache key hashes
+    the sources. So an answer from a stale build (after a pull, before `lean build`) must not be
+    cached under the new sources' key, or it would be replayed after the build catches up.
+    """
+    project = _project(project)
+    lib = library(project)
+    build = project / ".lake" / "build" / "lib" / "lean"
+    sources = [project / f"{lib}.lean", *(project / lib).rglob("*.lean")]
+    for source in sources:
+        if not source.exists():
+            continue
+        olean = build / source.relative_to(project).with_suffix(".olean")
+        if not olean.exists() or olean.stat().st_mtime < source.stat().st_mtime:
+            return False
+    return True
 
 
 def cache_get(key: str) -> dict | None:
@@ -356,10 +386,11 @@ def check(
             os.unlink(name)
 
     result = _compiled(proc, code, started, key, shift)
-    data = result.to_json()
-    for derived in ("errors", "key", "cached"):
-        data.pop(derived, None)
-    cache_put(key, data)
+    if result.answered and build_is_current(project):
+        data = result.to_json()
+        for derived in ("errors", "key", "cached"):
+            data.pop(derived, None)
+        cache_put(key, data)
     return result
 
 
