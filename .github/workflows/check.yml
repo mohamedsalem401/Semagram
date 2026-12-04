@@ -4,37 +4,123 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  python:
+  lint:
+    name: lint (ruff, JavaScript syntax)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install ruff==0.16.4
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format
+        run: ruff format --check .
+      - name: JavaScript parses
+        run: for f in semagram/web/*.js semagram/web/*.mjs app/*.mjs; do node --check "$f" || exit 1; done
+
+  python:
+    name: python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
       - name: Semagrams are valid
         run: python -m semagram check
+      - name: Walkthroughs are valid
+        run: python -m semagram walkthroughs check
       - name: The gallery is up to date
         run: python -m semagram gallery --check
+      - name: Every relative link resolves
+        run: python -m semagram docs-check
       - name: Nothing private is published
         run: python -m semagram privacy-scan --all
-      - name: Tests (Lean tests skip here; the lean job runs them)
+      - name: Tests (the Lean tests skip here; the lean job runs them)
         run: python -m unittest discover -s tests -t . -v
 
   lean:
+    name: lean (build, escapes, verify)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Install elan (the toolchain comes from lean/lean-toolchain)
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build the library
-        run: python -m semagram lean build
+      - name: Build the library, warnings fail the build
+        working-directory: lean
+        run: lake build --wfail
+      - name: No trust escapes in the library
+        run: python -m semagram lean escapes
       - name: Every proved semagram verifies (standard axioms only)
         run: python -m semagram verify-all
       - name: Tests, with Lean
         run: python -m unittest discover -s tests -t . -v
+
+  web:
+    name: page and window helpers (node --test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Page helpers
+        run: node --test "semagram/web/*.test.mjs"
+      - name: Window helpers
+        working-directory: app
+        run: node --test "*.test.mjs"
+
+  window:
+    name: window opens (Electron, headless)
+    runs-on: ubuntu-latest
+    needs: [web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install Electron
+        run: |
+          npm ci --prefix app
+          node app/node_modules/electron/install.js
+          # Chromium's sandbox helper must be owned by root to run on the runner.
+          sudo chown root app/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 app/node_modules/electron/dist/chrome-sandbox
+      - name: Open the window on the first walkthrough and save a picture
+        run: xvfb-run -a npm start --prefix app -- --shot "$PWD/window.png" --route walkthroughs/S1/1
+      - name: The picture is not empty
+        run: test "$(stat -c %s window.png)" -gt 10000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window
+          path: window.png
+          if-no-files-found: ignore

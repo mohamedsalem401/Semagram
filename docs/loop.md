@@ -121,12 +121,12 @@ Built (v0.1):
 - the first library: three proofs of odd squares, Gauss's sum, and telescoping;
 - the cubes, proved by the swarm in [cycle C001](../cycles/C001.md);
 - the shape matcher, the sequence tools and the swarm planner and runner;
-- the viewer, the Mosaic workspace, the privacy guard, and CI.
+- the viewer, the Mosaic workspace, the privacy guard, and CI;
+- the walkthrough window, which goes step by step with marks, skips and private notes.
 
 Not built yet:
 
 - an automatic driver that runs whole cycles unattended;
-- a dashboard that shows walkthroughs and takes answers;
 - Mathlib;
 - a scheduler.
 

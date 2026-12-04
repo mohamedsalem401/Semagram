@@ -17,6 +17,7 @@ is the guard that makes that rule hold without anyone having to remember it:
 
 from __future__ import annotations
 
+import contextlib
 import re
 import subprocess
 from dataclasses import dataclass
@@ -30,7 +31,9 @@ ALLOWED_EMAIL_DOMAINS = ("users.noreply.github.com", "example.com", "example.org
 BUILTIN = {
     "email address": re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b"),
     "phone number": re.compile(r"(?<![\w.])\+\d[\d \-]{8,}\d\b"),
-    "home folder path": re.compile(r"(?i)\b(?:[A-Z]:[\\/]+Users[\\/]+|/home/|/Users/)(?!runner\b|<)[A-Za-z0-9._-]+"),
+    "home folder path": re.compile(
+        r"(?i)\b(?:[A-Z]:[\\/]+Users[\\/]+|/home/|/Users/)(?!runner\b|<)[A-Za-z0-9._-]+"
+    ),
     "API key or token": re.compile(
         r"\b(?:sk-ant-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b"
     ),
@@ -84,8 +87,9 @@ def _redact(s: str) -> str:
 
 
 def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, encoding="utf-8",
-                          check=True).stdout
+    return subprocess.run(
+        ["git", *args], cwd=REPO, capture_output=True, text=True, encoding="utf-8", check=True
+    ).stdout
 
 
 def staged_files() -> list[str]:
@@ -127,8 +131,6 @@ def install_hook() -> Path:
     hooks.mkdir(parents=True, exist_ok=True)
     target = hooks / "pre-commit"
     target.write_text(HOOK, encoding="utf-8", newline="\n")
-    try:
+    with contextlib.suppress(OSError):
         target.chmod(0o755)
-    except OSError:
-        pass
     return target

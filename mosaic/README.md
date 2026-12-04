@@ -14,7 +14,8 @@
 ```
 
 - **Viewer** (`python -m semagram serve`): the semagram gallery with its diagrams, the
-  walkthroughs and the answers.
+  walkthroughs and the answers. It is the same page as the walkthrough window, so you can
+  answer a walkthrough in this tile too.
 - **[Lean 4 web editor](https://live.lean-lang.org/)**: try a statement or a tactic without a
   local install.
 - **[Loogle](https://loogle.lean-lang.org/)**: search Lean and Mathlib by the shape of a type,

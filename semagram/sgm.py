@@ -31,21 +31,21 @@ ID_RE = re.compile(rf"^{ID}$")
 LEAN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.]*$")
 
 NODE_KINDS = (
-    "object",     # a thing being talked about: a number, a set, a function
-    "picture",    # a way to see it: dots, a path, a tiling, a graph
-    "claim",      # a statement that can be true or false
-    "tool",       # a reusable method or library entry used here
+    "object",  # a thing being talked about: a number, a set, a function
+    "picture",  # a way to see it: dots, a path, a tiling, a graph
+    "claim",  # a statement that can be true or false
+    "tool",  # a reusable method or library entry used here
     "operation",  # something done to an object: sum, swap, fold, project
-    "quantity",   # a number that is measured or counted
-    "example",    # a concrete instance, often the smallest one
-    "question",   # an open end: what we do not know yet
+    "quantity",  # a number that is measured or counted
+    "example",  # a concrete instance, often the smallest one
+    "question",  # an open end: what we do not know yet
 )
 
 STATUSES = (
-    "idea",       # imagined, not tested
-    "tested",     # numerically checked, no counterexample found
-    "stated",     # the Lean statement compiles (proof may be `sorry`)
-    "proved",     # Lean checks the proof, standard axioms only
+    "idea",  # imagined, not tested
+    "tested",  # numerically checked, no counterexample found
+    "stated",  # the Lean statement compiles (proof may be `sorry`)
+    "proved",  # Lean checks the proof, standard axioms only
     "explained",  # proved, and the explanation has been reviewed
 )
 
@@ -219,8 +219,11 @@ def parse(text: str, path: str = "<text>") -> Semagram:
             sg.matches.append(Match(parts[0], parts[1], prose, i))
             continue
 
-        bad(i, f"cannot read this line; it should start with a header (`title:` ...), "
-               f"`node`, `edge`, `step` or `match`")
+        bad(
+            i,
+            "cannot read this line; it should start with a header (`title:` ...), "
+            "`node`, `edge`, `step` or `match`",
+        )
 
     if sg is None:
         raise ParseError([Problem(path, 0, "the file is empty")])
@@ -289,11 +292,15 @@ def load_dir(directory: str | Path) -> tuple[list[Semagram], list[Problem]]:
         ids[sg.id] = sg.path or ""
         stem = Path(sg.path or "").stem
         if stem and stem != sg.id:
-            problems.append(Problem(sg.path or "", 0, f"file name `{stem}.sgm` should match its id `{sg.id}`"))
+            problems.append(
+                Problem(sg.path or "", 0, f"file name `{stem}.sgm` should match its id `{sg.id}`")
+            )
     for sg in sgs:
         for m in sg.matches:
             if m.target not in ids:
-                problems.append(Problem(sg.path or "", m.line, f"match points at `{m.target}`, which no semagram defines"))
+                problems.append(
+                    Problem(sg.path or "", m.line, f"match points at `{m.target}`, which no semagram defines")
+                )
     return sgs, problems
 
 

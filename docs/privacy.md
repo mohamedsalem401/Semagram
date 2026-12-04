@@ -27,7 +27,11 @@ contact details, locations, employers, finances, health, and accounts.
   partly hidden.
 - **CI scans the whole tree** (`privacy-scan --all`), so a commit made without the hook is still
   caught. CI has no `private/patterns.txt`, so it applies the built-in patterns only.
-- **Commits use the GitHub no-reply address**, not a personal email address.
+- **Publishing answers is scanned too.** The window's *Publish* button runs the same scan on
+  the public answer and refuses on a hit. Private notes go to `private/answers/S<n>.md`.
+- **Commit metadata is public.** Commits carry the author's name and email, and GitHub shows
+  them to anyone. The maintainer chose to commit under their own email; a contributor who
+  wants privacy there can use their GitHub no-reply address instead.
 
 ## For agents
 

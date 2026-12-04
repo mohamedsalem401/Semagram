@@ -35,12 +35,15 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [docs/semagram-format.md](docs/semagram-format.md) | The `.sgm` format: diagrams that LLMs read and write |
 | [docs/lean.md](docs/lean.md) | The Lean wrapper (check, axioms, verify, cache) and the library's house style |
 | [docs/library.md](docs/library.md) | How the library climbs: facts, tools, methods, theories |
+| [docs/architecture.md](docs/architecture.md) | How the code fits together: modules, files on disk, flows, boundaries |
+| [docs/clean-code.md](docs/clean-code.md) | How to write code here, and the review checklist |
 | [semagrams/](semagrams/README.md) | The semagrams, drawn |
 | [lean/](lean/Semagram) | The Lean library (core Lean 4, no Mathlib yet) |
 | [loop/roles/](loop/roles) | The swarm's role prompts |
 | [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
-| [notes/](notes) | Decisions and their reasons, dated |
+| [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
+| [notes/](notes) | Short records of design decisions |
 
 ## Try it
 
@@ -57,6 +60,15 @@ python -m semagram guess 1 9 36 100 225 441 784 --offset 1   # interpolate: sums
 python -m semagram serve                       # the viewer on http://127.0.0.1:47940/
 python -m unittest discover -s tests -t .      # the tests
 ```
+
+To answer a walkthrough, open the window. It needs [Node 20+](https://nodejs.org/):
+
+```bash
+npm install --prefix app     # once
+python -m semagram window    # step by step: mark, pick, skip, note, publish
+```
+
+![The walkthrough window](docs/window.png)
 
 To run a swarm you also need [Claude Code](https://claude.com/claude-code):
 
@@ -79,17 +91,17 @@ triangle number) in core Lean. The proof went into the library unchanged. The fo
 - a first library of 10 verified declarations, 2 of them written by the swarm;
 - the shape matcher and the sequence tools;
 - the swarm planner and runner;
-- the viewer;
+- the viewer, and a window for answering walkthroughs step by step;
 - the privacy guard;
 - CI.
 
-Not built yet: an unattended cycle driver, a dashboard for answering walkthroughs, and Mathlib.
+Not built yet: an unattended cycle driver, a scheduler, and Mathlib.
 [Walkthrough S1](walkthroughs/S1.md) decides what comes first.
 
 ## Built in public
 
-The loop keeps its own history in this repository: the walkthroughs, the maintainer's answers,
-the notes and the cycle records. Personal details stay out, enforced by a pre-commit scan
+What matters here is the output: proved semagrams and the library behind them. The reviews and
+cycle records that produced them are kept alongside, so every result can be traced. Personal details stay out, enforced by a pre-commit scan
 ([docs/privacy.md](docs/privacy.md)).
 
 ## License

@@ -5,24 +5,30 @@ from semagram import lean
 try:
     lean.find_tool("lake")
     HAVE_LEAN = True
-except lean.LeanNotFound:
+except lean.LeanNotFoundError:
     HAVE_LEAN = False
 
 
 class PureTests(unittest.TestCase):
     def test_parse_axioms(self):
-        self.assertEqual(lean.parse_axioms("'A.b' depends on axioms: [propext, Quot.sound]"), ["propext", "Quot.sound"])
+        self.assertEqual(
+            lean.parse_axioms("'A.b' depends on axioms: [propext, Quot.sound]"), ["propext", "Quot.sound"]
+        )
         self.assertEqual(lean.parse_axioms("'A.b'' depends on axioms: [sorryAx]"), ["sorryAx"])
         self.assertEqual(lean.parse_axioms("'A.b' does not depend on any axioms"), [])
         self.assertIsNone(lean.parse_axioms("Unknown constant `A.b`"))
 
     def test_parse_messages_keeps_non_json(self):
-        out = lean.parse_messages('{"severity":"error","pos":{"line":3,"column":2},"data":"boom"}\nplain text\n')
+        out = lean.parse_messages(
+            '{"severity":"error","pos":{"line":3,"column":2},"data":"boom"}\nplain text\n'
+        )
         self.assertEqual((out[0].severity, out[0].line, out[0].text), ("error", 3, "boom"))
         self.assertEqual((out[1].severity, out[1].text), ("error", "plain text"))
 
     def test_heartbeats_go_after_imports(self):
-        body, (after, by) = lean._with_heartbeats("import Semagram\nimport Foo\n\ntheorem x : True := trivial", 7)
+        body, (after, by) = lean._with_heartbeats(
+            "import Semagram\nimport Foo\n\ntheorem x : True := trivial", 7
+        )
         lines = body.split("\n")
         self.assertEqual(lines[:3], ["import Semagram", "import Foo", "set_option maxHeartbeats 7"])
         self.assertEqual((after, by), (3, 1))

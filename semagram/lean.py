@@ -18,6 +18,7 @@ a failed proof.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -46,7 +47,7 @@ DEFAULT_HEARTBEATS = 400_000  # 2x Lean's default; deterministic, unlike a clock
 DEFAULT_TIMEOUT_S = 300
 
 
-class LeanNotFound(RuntimeError):
+class LeanNotFoundError(RuntimeError):
     pass
 
 
@@ -60,13 +61,13 @@ class Message:
 
 @dataclass
 class CheckResult:
-    ok: bool                       # compiled with no errors
-    status: str                    # "ok" | "error" | "timeout"
+    ok: bool  # compiled with no errors
+    status: str  # "ok" | "error" | "timeout"
     messages: list[Message] = field(default_factory=list)
-    sorries: int = 0               # `declaration uses 'sorry'` warnings
+    sorries: int = 0  # `declaration uses 'sorry'` warnings
     escapes: list[str] = field(default_factory=list)  # trust escapes found in the source text
     seconds: float = 0.0
-    key: str = ""                  # cache key: toolchain + library + text
+    key: str = ""  # cache key: toolchain + library + text
     cached: bool = False
 
     @property
@@ -112,7 +113,7 @@ def find_tool(name: str) -> str:
     candidate = elan_home / "bin" / exe
     if candidate.exists():
         return str(candidate)
-    raise LeanNotFound(
+    raise LeanNotFoundError(
         f"`{name}` was not found on PATH or in {elan_home / 'bin'}. "
         "Install Lean with elan: https://lean-lang.org/install/"
     )
@@ -174,12 +175,14 @@ def parse_messages(stdout: str) -> list[Message]:
             out.append(Message("error", 0, 0, raw))
             continue
         pos = d.get("pos") or {}
-        out.append(Message(
-            severity=str(d.get("severity", "information")),
-            line=int(pos.get("line", 0)),
-            column=int(pos.get("column", 0)),
-            text=str(d.get("data", "")).strip(),
-        ))
+        out.append(
+            Message(
+                severity=str(d.get("severity", "information")),
+                line=int(pos.get("line", 0)),
+                column=int(pos.get("column", 0)),
+                text=str(d.get("data", "")).strip(),
+            )
+        )
     return out
 
 
@@ -226,8 +229,14 @@ def check(
         if hit is not None:
             msgs = [Message(**m) for m in hit.get("messages", [])]
             return CheckResult(
-                ok=hit["ok"], status=hit["status"], messages=msgs, sorries=hit.get("sorries", 0),
-                escapes=hit.get("escapes", []), seconds=hit.get("seconds", 0.0), key=key, cached=True,
+                ok=hit["ok"],
+                status=hit["status"],
+                messages=msgs,
+                sorries=hit.get("sorries", 0),
+                escapes=hit.get("escapes", []),
+                seconds=hit.get("seconds", 0.0),
+                key=key,
+                cached=True,
             )
 
     lake = find_tool("lake")
@@ -242,17 +251,23 @@ def check(
         try:
             proc = subprocess.run(
                 [lake, "env", "lean", "--json", name],
-                cwd=LEAN_PROJECT, capture_output=True, text=True, encoding="utf-8",
+                cwd=LEAN_PROJECT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
                 timeout=timeout_s,
             )
         except subprocess.TimeoutExpired:
-            return CheckResult(ok=False, status="timeout", seconds=time.monotonic() - started, key=key,
-                               escapes=find_escapes(code))
+            return CheckResult(
+                ok=False,
+                status="timeout",
+                seconds=time.monotonic() - started,
+                key=key,
+                escapes=find_escapes(code),
+            )
     finally:
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(name)
-        except OSError:
-            pass
 
     messages = parse_messages(proc.stdout)
     # Lean counts positions in the file it saw; give them back in the caller's numbering.
@@ -320,11 +335,21 @@ def build(timeout_s: float = 1800) -> CheckResult:
     lake = find_tool("lake")
     started = time.monotonic()
     try:
-        proc = subprocess.run([lake, "build"], cwd=LEAN_PROJECT, capture_output=True, text=True,
-                              encoding="utf-8", timeout=timeout_s)
+        proc = subprocess.run(
+            [lake, "build"],
+            cwd=LEAN_PROJECT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_s,
+        )
     except subprocess.TimeoutExpired:
         return CheckResult(ok=False, status="timeout", seconds=time.monotonic() - started)
     text = (proc.stdout + "\n" + proc.stderr).strip()
     msgs = [Message("error" if proc.returncode else "information", 0, 0, text)] if text else []
-    return CheckResult(ok=proc.returncode == 0, status="ok" if proc.returncode == 0 else "error",
-                       messages=msgs, seconds=round(time.monotonic() - started, 3))
+    return CheckResult(
+        ok=proc.returncode == 0,
+        status="ok" if proc.returncode == 0 else "error",
+        messages=msgs,
+        seconds=round(time.monotonic() - started, 3),
+    )

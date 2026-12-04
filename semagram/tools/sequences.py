@@ -11,9 +11,9 @@ Example: `guess([1, 4, 9, 16, 25])` finds `n^2 + 2n + 1` for n = 0, 1, 2, ... â€
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Callable, Iterable, Sequence
 
 
 def differences(seq: Sequence[int | Fraction]) -> list[list[Fraction]]:
@@ -21,7 +21,7 @@ def differences(seq: Sequence[int | Fraction]) -> list[list[Fraction]]:
     rows = [[Fraction(x) for x in seq]]
     while len(rows[-1]) > 1:
         prev = rows[-1]
-        rows.append([b - a for a, b in zip(prev, prev[1:])])
+        rows.append([b - a for a, b in zip(prev, prev[1:], strict=False)])
     return rows
 
 

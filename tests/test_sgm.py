@@ -75,8 +75,11 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(sgm.shape_overlap(cubes, cubes), 1.0)
 
     def test_mermaid_ids_avoid_keywords(self):
-        s = sgm.parse(GOOD.replace("node a object", "node end object").replace("edge a ->", "edge end ->")
-                      .replace("step a,b", "step end,b"))
+        s = sgm.parse(
+            GOOD.replace("node a object", "node end object")
+            .replace("edge a ->", "edge end ->")
+            .replace("step a,b", "step end,b")
+        )
         out = sgm.to_mermaid(s)
         self.assertIn("n_end", out)
         self.assertNotIn("\n  end", out)

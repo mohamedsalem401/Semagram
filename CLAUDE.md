@@ -4,7 +4,9 @@ An AI-assisted loop for explainable mathematics. Before you change anything, rea
 
 - [README.md](README.md);
 - [docs/vision.md](docs/vision.md), which says what it is for;
-- [docs/loop.md](docs/loop.md), which says how it works.
+- [docs/loop.md](docs/loop.md), which says how it works;
+- [docs/architecture.md](docs/architecture.md), which says how the code fits together;
+- [docs/clean-code.md](docs/clean-code.md), which says how to write it.
 
 ## Rules
 
@@ -24,8 +26,9 @@ An AI-assisted loop for explainable mathematics. Before you change anything, rea
   things in `private/` (git-ignored) and keep only a neutral summary in the public file. The
   pre-commit hook (`python -m semagram hooks install`) and CI both scan for leaks. Never bypass
   them with `--no-verify`. See [docs/privacy.md](docs/privacy.md).
-- **Commits are the maintainer's.** Commit as the repository's configured git user, with the
-  GitHub no-reply address. Do not add `Co-Authored-By` or other AI attribution trailers.
+- **Commits are the maintainer's.** Commit as the repository's configured git user (its local
+  `user.name` and `user.email`, which are the maintainer's own). Do not add `Co-Authored-By` or
+  other AI attribution trailers. Never write the maintainer's email address into a tracked file.
 - **No downloads without approval.** Mathlib, datasets and new toolchains each go through an
   `approve` step in a walkthrough. Lean itself was approved on 4 Dec 2026.
 - **Don't skip checks to save Claude calls.** Run the role, run the swarm, check the answer.
@@ -43,7 +46,17 @@ python -m semagram gallery --check     # semagrams/README.md is generated: run `
 python -m semagram lean build
 python -m semagram verify-all
 python -m semagram privacy-scan --all
+python -m semagram walkthroughs check  # every S<n>.md parses
+python -m semagram docs-check          # every relative link in the Markdown resolves
+python -m semagram lean escapes        # no trust escapes in lean/Semagram/
+ruff check . && ruff format --check .
+node --test "semagram/web/*.test.mjs"
+npm test --prefix app                  # after `npm install --prefix app`
+python -m semagram window              # the walkthrough window (Electron)
 ```
+
+CI runs all of these ([.github/workflows/check.yml](.github/workflows/check.yml)); a change is
+done when they pass.
 
 - The Python side uses the standard library only. Keep it that way unless a walkthrough
   approves a dependency.
@@ -53,4 +66,8 @@ python -m semagram privacy-scan --all
   `verify-all`.
 - A swarm cycle's working folder (`.semagram/cycles/`) is git-ignored. What is worth keeping is
   copied into `semagrams/`, `lean/` and a `cycles/C<n>.md` record by a reviewed step.
-- Notes on decisions go in `notes/YYYY-MM-DD-<topic>.md`: what was decided, and why.
+- The output is the point: semagrams, the Lean library and the tools. Write a note in `notes/`
+  only for a decision that the code and docs cannot show. Keep it short, and leave out the
+  conversation that led to it.
+- Keep commits few: one per finished piece of work, not one per step. Messages say what changed
+  and why in a few lines, without retelling the request.

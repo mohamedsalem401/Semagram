@@ -1,0 +1,175 @@
+# Architecture
+
+How the code is laid out, how the parts talk, and where each file on disk comes from. For *why*
+Semagram exists, read [vision.md](vision.md). For how the loop runs a cycle, read
+[loop.md](loop.md).
+
+## The parts
+
+```mermaid
+flowchart LR
+  subgraph people [People]
+    window["Window (app/, Electron)"]
+    browser[Browser or Mosaic tile]
+    cli["python -m semagram ..."]
+  end
+  subgraph server [Local server: serve.py]
+    page["Page (web/: app.js, lib.js)"]
+    api[JSON API]
+  end
+  window -->|starts or reuses| api
+  window --> page
+  browser --> page
+  page --> api
+  api --> wt[walkthrough.py]
+  api --> sgm[sgm.py]
+  cli --> sgm
+  cli --> lean[lean.py]
+  cli --> swarm[swarm.py]
+  cli --> privacy[privacy.py]
+  swarm -->|read-only jobs| claude[(claude CLI)]
+  swarm --> lean
+  swarm --> sgm
+  wt --> privacy
+  lean -->|lake env lean --json| leanbin[(Lean 4)]
+  wt --> files[(files on disk)]
+  sgm --> files
+```
+
+There is one process per role:
+
+- the **server** (`semagram/serve.py`) reads and writes the files;
+- the **window** (`app/main.mjs`) is a frame around the server's page;
+- the **CLI** (`semagram/__main__.py`) runs one command and exits.
+
+There is no database. The files in the repository *are* the state, so `git` is the history and
+the review tool.
+
+## Modules
+
+Each module has one job. The arrows below are its imports inside the package. They point one
+way only, and there are no cycles.
+
+| Module | Job | Imports |
+|---|---|---|
+| `paths.py` | Where the data lives (`SEMAGRAM_ROOT`, else the repository) | — |
+| `sgm.py` | The `.sgm` format: parse, validate, dump, Mermaid, shape | — |
+| `tools/sequences.py` | Exact finite differences, polynomial fits, counterexample hunt | — |
+| `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, the cache | — |
+| `privacy.py` | Scan text and staged files for private details; the git hook | — |
+| `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
+| `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
+| `workspace.py` | The Mosaic profile: validate it, list its pages | — |
+| `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough` |
+| `__main__.py` | The CLI: one function per command | `sgm` at the top; the rest inside the command that needs it |
+
+Apart from `sgm`, the CLI imports a module only inside the command that needs it, so
+`python -m semagram check` never loads the Lean or HTTP code.
+
+The page is split the same way:
+
+- `web/lib.js` holds pure functions: Markdown for one line, progress, routes, answer wording.
+  `node --test` checks them.
+- `web/app.js` holds the DOM, the events and the network calls.
+
+The window is split the same way:
+
+- `app/server.mjs` finds or starts the server; `node --test` checks it.
+- `app/main.mjs` is the Electron part.
+
+## Files on disk
+
+| Path | Written by | In git |
+|---|---|---|
+| `semagrams/*.sgm` | people, the explainer role, a reviewed shelving step | yes |
+| `semagrams/README.md` | `python -m semagram gallery` (generated) | yes |
+| `lean/Semagram/**` | people, a reviewed shelving step | yes |
+| `walkthroughs/S<n>.md` | the session that prepares a review | yes |
+| `answers/S<n>.md`, `.json` | the server, when the maintainer publishes | yes |
+| `cycles/C<n>.md`, `notes/*.md` | the session that runs or decides something | yes |
+| `private/` | the server (private notes), the maintainer | **no** |
+| `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
+| `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text) | no |
+| `.semagram/cycles/C<n>/` | `swarm.py`: prompts, answers, checks, report | no |
+| `lean/.lake/` | `lake build` | no |
+
+Drafts, published answers and Lean cache entries go to a temporary file first, which is then
+renamed into place. A crash can leave an old file, but never half a file.
+
+## Flows
+
+### Answering a walkthrough
+
+1. The window looks for a Semagram server on ports 47940–47949. It asks `/api/health` and reuses
+   a server that answers. Otherwise it starts `python -m semagram serve --port <first free>` and
+   waits for its ready line.
+2. The page loads `/api/walkthroughs/S<n>`, which returns the parsed steps and the saved
+   answers. It opens at the first step that is still pending.
+3. Each change goes to `PUT /api/walkthroughs/S<n>/state`, 350 ms after the last keystroke.
+   That covers a mark, a pick, a skip and a note. `walkthrough.clean_state` keeps only what a
+   step can hold, then the draft is written.
+4. **Publish** sends `POST /api/walkthroughs/S<n>/finish`. The server:
+   - renders `answers/S<n>.md` and `.json`;
+   - scans them with `privacy.py` and refuses with a 409 on a hit;
+   - moves private notes to `private/answers/S<n>.md`.
+   A Claude Code session reads the answers from there.
+
+### A swarm cycle
+
+`swarm plan` writes one prompt per job. Each prompt is made of:
+
+- the common rules;
+- the role;
+- its angle;
+- the target;
+- a digest of the library with shape overlaps.
+
+`swarm run` then runs each job as a read-only `claude -p` call. It extracts the ```` ```lean ````
+and ```` ```sgm ```` blocks from each answer and checks them with `lean.check` and `sgm.parse`.
+It writes a report. Nothing reaches the library until a reviewed step copies it there.
+
+### The verify gate
+
+`verify-all` asks Lean for the axioms of every `lean:` name in every proved semagram. CI runs it
+after:
+
+- `lake build --wfail`, which fails on any warning, so a `sorry` fails;
+- `lean escapes`, which fails on any trust escape in the source text.
+
+## Boundaries
+
+- **Agents cannot write.** Swarm jobs get the `Read`, `Grep` and `Glob` tools only. The loop
+  does the checking.
+- **The server listens on 127.0.0.1 only** and accepts writes only from its own pages:
+  - the `Host` must be the server's own;
+  - an `Origin`, when sent, must be the server's own;
+  - the body must be JSON.
+  A web page in a browser cannot post answers to it, and DNS rebinding fails on the `Host` check.
+- **Documents are read through an allow-list** (`serve.read_doc`). It allows only known folders
+  and `.md`, `.sgm`, `.lean`, `.json` or `.toml` files. It never reads `private/`, dot-folders or a `..` path.
+- **The window is sandboxed.** It runs with context isolation, a sandbox and no Node in the page.
+  Links to other sites open in the system browser.
+- **Private stays private.** The pre-commit hook, CI and the publish step all run the same
+  scanner ([privacy.md](privacy.md)).
+
+## Where to add things
+
+| To add | Change | Test in |
+|---|---|---|
+| a swarm role | `loop/roles/<role>.md`, `swarm.ROLES` | `tests/test_misc.py` |
+| a walkthrough step type | `walkthrough.STEP_TYPES` and its checks, `web/app.js` (`primary`, `actionsBlock`), `web/lib.js` (`describeAnswer`) | `tests/test_walkthrough.py`, `web/lib.test.mjs` |
+| a CLI command | a `cmd_<name>` in `__main__.py` and an entry in `COMMANDS` and the module docstring | the test for the module it calls |
+| a library file | `lean/Semagram/<Name>.lean`, its import in `lean/Semagram.lean`, a semagram | `verify-all` (CI) |
+| an API route | `serve.Handler`, with writes going through `_write` | `tests/test_walkthrough.py` (`ServerTests`) |
+
+## Continuous integration
+
+`.github/workflows/check.yml` runs on every push. A change merges only when every job passes.
+
+| Job | Checks |
+|---|---|
+| lint | `ruff check`, `ruff format --check`, every JavaScript file parses |
+| python (3.11 and 3.13, Linux and Windows) | semagrams, walkthroughs, the gallery is current, links resolve, no private details, unit tests |
+| lean | `lake build --wfail`, no trust escapes, `verify-all`, the unit tests with Lean |
+| web | `node --test` for the page and window helpers |
+| window | Electron opens on the first walkthrough under `xvfb` and saves a picture, kept as an artifact |

@@ -14,7 +14,11 @@ Commands:
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher
   swarm run <cycle-dir> [--parallel N]
                             run a planned cycle with Claude Code and check every answer with Lean
-  serve [--port N]          the read-only viewer: gallery, walkthroughs, answers
+  serve [--port N]          the local server: gallery, walkthroughs, answers
+  window [--shot FILE]      the desktop window (Electron, in app/): walkthroughs step by step
+  walkthroughs check        check every walkthrough's format
+  docs-check                every relative link in the Markdown files points at a real file
+  lean escapes              no sorry, axiom, native_decide, ... anywhere in the Lean library
   workspace [--print]       open the Mosaic workspace's pages in the browser
   privacy-scan [--staged|--all]
                             refuse to publish private details (see semagram/privacy.py)
@@ -23,7 +27,9 @@ Commands:
 
 from __future__ import annotations
 
+import contextlib
 import json
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -39,7 +45,7 @@ def _flag(args: list[str], name: str, default: str | None = None) -> str | None:
         i = args.index(name)
         if i + 1 < len(args):
             value = args[i + 1]
-            del args[i:i + 2]
+            del args[i : i + 2]
             return value
     return default
 
@@ -93,7 +99,9 @@ def gallery_text() -> str:
         if s.lean:
             out.append("Lean: " + ", ".join(f"`{n}`" for n in s.lean) + "\n")
         if s.matches:
-            out.append("Matches: " + ", ".join(f"[{m.target}](#{m.target}) ({m.relation})" for m in s.matches) + "\n")
+            out.append(
+                "Matches: " + ", ".join(f"[{m.target}](#{m.target}) ({m.relation})" for m in s.matches) + "\n"
+            )
         out.append(f"Source: [{s.id}.sgm]({s.id}.sgm)\n")
     return "\n".join(out)
 
@@ -133,8 +141,10 @@ def cmd_guess(args: list[str]) -> int:
     if fit is None:
         print("no polynomial fits with at least two terms to spare; give more terms")
         return 1
-    print(f"a(n) = {fit}   (degree {fit.degree}, n from {offset}, "
-          f"{fit.confirmed} term(s) beyond the minimum confirm it)")
+    print(
+        f"a(n) = {fit}   (degree {fit.degree}, n from {offset}, "
+        f"{fit.confirmed} term(s) beyond the minimum confirm it)"
+    )
     return 0
 
 
@@ -152,6 +162,15 @@ def cmd_lean(args: list[str]) -> int:
         r = lean.check(code)
         print(json.dumps(r.to_json(), indent=1))
         return 0 if r.ok else 1
+    if sub == "escapes":
+        bad = 0
+        for p in sorted((lean.LEAN_PROJECT / "Semagram").rglob("*.lean")):
+            found = lean.find_escapes(p.read_text(encoding="utf-8"))
+            if found:
+                print(f"{p.relative_to(REPO).as_posix()}: {', '.join(found)}")
+                bad += 1
+        print("no trust escapes in the library" if not bad else f"{bad} file(s) with trust escapes")
+        return 1 if bad else 0
     if sub == "verify":
         results = [lean.verify(n) for n in rest]
         print(json.dumps([r.to_json() for r in results], indent=1))
@@ -175,8 +194,11 @@ def cmd_verify_all(args: list[str]) -> int:
         for name in s.lean:
             r = lean.verify(name)
             mark = "ok " if r.verified else "BAD"
-            why = "" if r.verified else (
-                " not found" if not r.found else f" axioms: {', '.join(r.nonstandard)}")
+            why = (
+                ""
+                if r.verified
+                else (" not found" if not r.found else f" axioms: {', '.join(r.nonstandard)}")
+            )
             print(f"{mark} {s.id:24} {name}{why}")
             bad += 0 if r.verified else 1
     print("all proved semagrams verified" if not bad else f"{bad} declaration(s) failed")
@@ -197,8 +219,11 @@ def cmd_swarm(args: list[str]) -> int:
         parallel = int(_flag(rest, "--parallel", "3") or 3)
         d = Path(rest[0])
         results = swarm.run(d if d.is_absolute() else REPO / d, parallel=parallel)
-        print((d / "report.md").read_text(encoding="utf-8") if d.is_absolute() else
-              (REPO / d / "report.md").read_text(encoding="utf-8"))
+        print(
+            (d / "report.md").read_text(encoding="utf-8")
+            if d.is_absolute()
+            else (REPO / d / "report.md").read_text(encoding="utf-8")
+        )
         return 0 if all(r["status"] == "ok" for r in results) else 1
     print(f"unknown: swarm {sub}")
     return 2
@@ -234,8 +259,10 @@ def cmd_privacy_scan(args: list[str]) -> int:
     for h in hits:
         print(h)
     if hits:
-        print(f"\n{len(hits)} possible private detail(s). Move them to private/ (git-ignored), or, "
-              "if a hit is a false alarm, reword it. Nothing was committed.")
+        print(
+            f"\n{len(hits)} possible private detail(s). Move them to private/ (git-ignored), or, "
+            "if a hit is a false alarm, reword it. Nothing was committed."
+        )
         return 1
     return 0
 
@@ -250,11 +277,73 @@ def cmd_hooks(args: list[str]) -> int:
     return 2
 
 
+def cmd_window(args: list[str]) -> int:
+    import shutil
+    import subprocess
+
+    app_dir = REPO / "app"
+    exe = app_dir / "node_modules" / ".bin" / ("electron.cmd" if sys.platform == "win32" else "electron")
+    if not exe.exists():
+        print("The window is not installed. Run once:  npm install --prefix app")
+        return 1
+    npm = shutil.which("npm") or "npm"
+    extra = ["--", *args] if args else []
+    return subprocess.call([npm, "start", "--prefix", str(app_dir), *extra], shell=sys.platform == "win32")
+
+
+def cmd_walkthroughs(args: list[str]) -> int:
+    from . import walkthrough
+
+    if args[:1] != ["check"]:
+        print("usage: walkthroughs check")
+        return 2
+    problems = walkthrough.check_all()
+    for p in problems:
+        print(p)
+    print(f"{len(walkthrough.files())} walkthroughs, {len(problems)} problems")
+    return 1 if problems else 0
+
+
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+CODE_BLOCK_RE = re.compile(r"```.*?```", re.S)
+
+
+def cmd_docs_check(args: list[str]) -> int:
+    from . import privacy
+
+    bad = 0
+    for rel in privacy.tracked_files():
+        if not rel.endswith(".md"):
+            continue
+        text = (REPO / rel).read_text(encoding="utf-8")
+        text = CODE_BLOCK_RE.sub("", text)  # links inside code blocks are examples, not links
+        for target in LINK_RE.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            path = target.split("#", 1)[0]
+            if path and not (REPO / rel).parent.joinpath(path).exists():
+                print(f"{rel}: broken link to {target}")
+                bad += 1
+    print("all relative links resolve" if not bad else f"{bad} broken link(s)")
+    return 1 if bad else 0
+
+
 COMMANDS = {
-    "check": cmd_check, "render": cmd_render, "gallery": cmd_gallery, "match": cmd_match,
-    "guess": cmd_guess, "lean": cmd_lean, "verify-all": cmd_verify_all, "swarm": cmd_swarm,
-    "serve": cmd_serve, "workspace": cmd_workspace, "privacy-scan": cmd_privacy_scan,
+    "check": cmd_check,
+    "render": cmd_render,
+    "gallery": cmd_gallery,
+    "match": cmd_match,
+    "guess": cmd_guess,
+    "lean": cmd_lean,
+    "verify-all": cmd_verify_all,
+    "swarm": cmd_swarm,
+    "serve": cmd_serve,
+    "workspace": cmd_workspace,
+    "privacy-scan": cmd_privacy_scan,
     "hooks": cmd_hooks,
+    "window": cmd_window,
+    "walkthroughs": cmd_walkthroughs,
+    "docs-check": cmd_docs_check,
 }
 
 
@@ -263,10 +352,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args or args[0] in ("-h", "--help", "help") or args[0] not in COMMANDS:
         print(__doc__)
         return 0 if not args or args[0] in ("-h", "--help", "help") else 2
-    try:
+    with contextlib.suppress(AttributeError, ValueError):  # not every stream can be reconfigured
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    except (AttributeError, ValueError):
-        pass
     return COMMANDS[args[0]](args[1:])
 
 

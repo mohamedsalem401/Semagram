@@ -1,7 +1,6 @@
-# The founding note
+# Vision
 
-*Written on 4 December 2026, from the request that started the project. It says what Semagram is
-for; [loop.md](loop.md) says how it works.*
+*What Semagram is for. [loop.md](loop.md) says how it works.*
 
 ## What it is
 

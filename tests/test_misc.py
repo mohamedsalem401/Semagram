@@ -7,13 +7,16 @@ class PrivacyTests(unittest.TestCase):
     def test_catches_the_usual_leaks(self):
         # Built from pieces, so this file does not trip the very scan it tests.
         at, plus, key = "@", "+", "sk-" + "ant-abcdefghijklmnop"
-        text = (f"write to someone{at}gmail.com\ncall {plus}20 100 123 4567\nC:\\Users\\alice\\notes\n"
-                f"key {key}\nfine: 1+someone{at}users.noreply.github.com\n")
+        text = (
+            f"write to someone{at}gmail.com\ncall {plus}20 100 123 4567\nC:\\Users\\alice\\notes\n"
+            f"key {key}\nfine: 1+someone{at}users.noreply.github.com\n"
+        )
         kinds = [h.kind for h in privacy.scan_text(text, "x.md")]
         self.assertEqual(kinds, ["email address", "phone number", "home folder path", "API key or token"])
 
     def test_personal_patterns(self):
         import re
+
         hits = privacy.scan_text("I live in Springfield", "x.md", [re.compile("springfield", re.I)])
         self.assertEqual(len(hits), 1)
         self.assertNotIn("Springfield", str(hits[0]))  # the hit itself is redacted
@@ -24,16 +27,25 @@ class PrivacyTests(unittest.TestCase):
 
 class SwarmTests(unittest.TestCase):
     def test_job_spec(self):
-        jobs = swarm.parse_job_spec("imaginer:geometry, imaginer:physics, matcher, prover:induction, prover:induction")
-        self.assertEqual([j.id for j in jobs],
-                         ["imaginer-geometry", "imaginer-physics", "matcher", "prover-induction", "prover-induction-2"])
+        jobs = swarm.parse_job_spec(
+            "imaginer:geometry, imaginer:physics, matcher, prover:induction, prover:induction"
+        )
+        self.assertEqual(
+            [j.id for j in jobs],
+            ["imaginer-geometry", "imaginer-physics", "matcher", "prover-induction", "prover-induction-2"],
+        )
         with self.assertRaises(ValueError):
             swarm.parse_job_spec("wizard")
 
     def test_compose_includes_rules_role_target_and_library(self):
         text = swarm.compose(swarm.Job("imaginer-physics", "imaginer", "physics"), "cubes-from-triangles")
-        for part in ("Lean is the only judge", "Role: imaginer", "lens: **physics**",
-                     "semagram cubes-from-triangles", "| odd-squares |"):
+        for part in (
+            "Lean is the only judge",
+            "Role: imaginer",
+            "lens: **physics**",
+            "semagram cubes-from-triangles",
+            "| odd-squares |",
+        ):
             self.assertIn(part, text)
 
     def test_extract_blocks(self):
@@ -49,8 +61,17 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_validate_rejects_bad_sizes(self):
         with self.assertRaises(ValueError):
-            workspace.validate({"kind": "split", "dir": "row", "sizes": [0.5, 0.6], "children": [
-                {"kind": "leaf", "id": "a", "url": "https://a"}, {"kind": "leaf", "id": "b", "url": "https://b"}]})
+            workspace.validate(
+                {
+                    "kind": "split",
+                    "dir": "row",
+                    "sizes": [0.5, 0.6],
+                    "children": [
+                        {"kind": "leaf", "id": "a", "url": "https://a"},
+                        {"kind": "leaf", "id": "b", "url": "https://b"},
+                    ],
+                }
+            )
 
 
 if __name__ == "__main__":

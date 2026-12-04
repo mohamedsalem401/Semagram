@@ -8,6 +8,9 @@ private/
 lean/.lake/
 lean/.scratch/
 
+# Node (the window)
+node_modules/
+
 # Python
 __pycache__/
 *.pyc

@@ -4,103 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Semagram</title>
-<style>
-  :root {
-    --bg: #f7f6f2; --ink: #1d1c1a; --muted: #6b6860; --line: #dedbd2; --card: #ffffff;
-    --accent: #2f5d50; --idea: #9a7b2f; --proved: #2f5d50; --tested: #4a5f8a; --stated: #6b4a8a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161614; --ink: #ecebe6; --muted: #9c998f; --line: #2c2b27; --card: #1e1d1b;
-            --accent: #7fbfa8; --idea: #d6b15e; --proved: #7fbfa8; --tested: #8fa6d6; --stated: #b593d6; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { display: flex; align-items: baseline; gap: 20px; padding: 14px 24px;
-           border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
-  header h1 { font-size: 17px; margin: 0; letter-spacing: .02em; }
-  nav button { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer;
-               padding: 4px 8px; border-radius: 6px; }
-  nav button.on { color: var(--ink); background: var(--line); }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-          padding: 16px 18px; margin: 0 0 16px; }
-  .card h2 { font-size: 16px; margin: 0 0 4px; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px;
-          border: 1px solid currentColor; margin-right: 6px; }
-  .s-idea { color: var(--idea); } .s-proved, .s-explained { color: var(--proved); }
-  .s-tested { color: var(--tested); } .s-stated { color: var(--stated); }
-  .claim { margin: 8px 0; }
-  ol.steps { margin: 6px 0 6px 18px; padding: 0; }
-  details { margin-top: 8px; } summary { cursor: pointer; color: var(--muted); font-size: 13px; }
-  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
-        overflow: auto; font-size: 12.5px; }
-  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
-  .doc h1 { font-size: 20px; } .doc h2 { font-size: 17px; } .doc h3 { font-size: 15px; margin-top: 22px; }
-  .problems { color: #b3412f; }
-</style>
+<link rel="stylesheet" href="/style.css">
+<!-- Markdown and diagrams for long documents. Walkthrough steps need neither: without a
+     network the steps still work, and documents show as plain text. -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js" defer></script>
 </head>
 <body>
-<header>
+<header class="top">
   <h1>Semagram</h1>
   <nav id="nav">
-    <button data-view="gallery" class="on">Gallery</button>
-    <button data-view="walkthroughs">Walkthroughs</button>
-    <button data-view="answers">Answers</button>
+    <a href="#/walkthroughs" data-nav="walkthroughs">Walkthroughs</a>
+    <a href="#/gallery" data-nav="gallery">Gallery</a>
+    <a href="#/answers" data-nav="answers">Answers</a>
   </nav>
+  <span class="save" id="save"></span>
 </header>
-<main id="main">Loading…</main>
-<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict" });
-
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const md = (s) => (window.marked ? window.marked.parse(s) : `<pre>${esc(s)}</pre>`);
-  let data = null;
-  let view = "gallery";
-
-  function gallery() {
-    const probs = data.problems.length
-      ? `<div class="card problems"><b>Format problems</b><pre>${esc(data.problems.join("\n"))}</pre></div>` : "";
-    return probs + data.semagrams.map((s) => `
-      <div class="card" id="${esc(s.id)}">
-        <h2>${esc(s.title)}</h2>
-        <div class="meta"><span class="pill s-${esc(s.status)}">${esc(s.status)}</span>${esc(s.level)} · ${esc(s.fields.join(", "))}</div>
-        <p class="claim">${esc(s.claim)}</p>
-        <pre class="mermaid">${esc(s.mermaid)}</pre>
-        ${s.steps.length ? `<ol class="steps">${s.steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
-        ${s.lean.length ? `<div class="meta">Lean: ${s.lean.map((n) => `<code>${esc(n)}</code>`).join(", ")}</div>` : ""}
-        ${s.matches.length ? `<div class="meta">Matches: ${s.matches.map((m) => `<a href="#${esc(m.target)}">${esc(m.target)}</a> (${esc(m.relation)})`).join(", ")}</div>` : ""}
-        <details><summary>The .sgm text (what an LLM reads)</summary><pre>${esc(s.text)}</pre></details>
-      </div>`).join("");
-  }
-
-  function docs(list, empty) {
-    if (!list.length) return `<div class="card meta">${empty}</div>`;
-    return list.slice().reverse().map((d) => `<div class="card doc">${md(d.text)}</div>`).join("");
-  }
-
-  async function render() {
-    const main = document.getElementById("main");
-    main.innerHTML = view === "gallery" ? gallery()
-      : view === "walkthroughs" ? docs(data.walkthroughs, "No walkthroughs yet.")
-      : docs(data.answers, "No answers yet. Answer a walkthrough in a Claude Code session and they land here.");
-    if (view === "gallery") await mermaid.run({ querySelector: ".mermaid" });
-  }
-
-  document.getElementById("nav").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    view = b.dataset.view;
-    for (const x of document.querySelectorAll("nav button")) x.classList.toggle("on", x === b);
-    render();
-  });
-
-  data = await (await fetch("/api/index.json")).json();
-  render();
-</script>
+<div id="view"></div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

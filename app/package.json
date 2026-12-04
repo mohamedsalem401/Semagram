@@ -1,0 +1,15 @@
+{
+  "name": "semagram-window",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Semagram's window: the walkthroughs, step by step, in a desktop window.",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"*.test.mjs\""
+  },
+  "devDependencies": {
+    "electron": "44.4.3"
+  }
+}

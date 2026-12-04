@@ -32,8 +32,17 @@ ROLES_DIR = REPO / "loop" / "roles"
 CYCLES_DIR = REPO / ".semagram" / "cycles"
 SEMAGRAMS_DIR = REPO / "semagrams"
 
-ROLES = ("scout", "imaginer", "matcher", "interpolator", "formalizer", "prover", "critic",
-         "explainer", "librarian")
+ROLES = (
+    "scout",
+    "imaginer",
+    "matcher",
+    "interpolator",
+    "formalizer",
+    "prover",
+    "critic",
+    "explainer",
+    "librarian",
+)
 
 DEFAULT_MODEL = "opus"  # a Claude Code alias, so the newest Opus is used
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
@@ -69,8 +78,10 @@ def library_digest(target_id: str | None = None) -> str:
     lines = ["| id | level | status | claim | lean | overlap with target |", "|---|---|---|---|---|---|"]
     for s in sgs:
         overlap = f"{sgm.shape_overlap(target, s):.2f}" if target and s.id != target.id else ""
-        lines.append(f"| {s.id} | {s.headers.get('level', '')} | {s.status} | {s.headers.get('claim', '')} "
-                     f"| {', '.join(s.lean)} | {overlap} |")
+        lines.append(
+            f"| {s.id} | {s.headers.get('level', '')} | {s.status} | {s.headers.get('claim', '')} "
+            f"| {', '.join(s.lean)} | {overlap} |"
+        )
     lines.append("")
     lines.append("Shapes (edges with names erased: source kind, relation, target kind):")
     for s in sgs:
@@ -82,7 +93,10 @@ def target_text(target: str) -> tuple[str | None, str]:
     """A target is a semagram id (its file is given in full) or free text."""
     path = SEMAGRAMS_DIR / f"{target}.sgm"
     if sgm.ID_RE.match(target) and path.exists():
-        return target, f"The target is the semagram `{target}`:\n\n```sgm\n{path.read_text(encoding='utf-8')}```"
+        return (
+            target,
+            f"The target is the semagram `{target}`:\n\n```sgm\n{path.read_text(encoding='utf-8')}```",
+        )
     return None, f"The target, in the user's words:\n\n> {target}"
 
 
@@ -119,11 +133,19 @@ def plan(target: str, spec: str, note: str = "", model: str = DEFAULT_MODEL) -> 
     d.mkdir(parents=True)
     for j in jobs:
         (d / f"{j.id}.prompt.md").write_text(compose(j, target, note), encoding="utf-8", newline="\n")
-    (d / "plan.json").write_text(json.dumps({
-        "target": target, "note": note, "model": model,
-        "jobs": [j.__dict__ for j in jobs],
-        "planned": time.strftime("%Y-%m-%dT%H:%M:%S"),
-    }, indent=1), encoding="utf-8")
+    (d / "plan.json").write_text(
+        json.dumps(
+            {
+                "target": target,
+                "note": note,
+                "model": model,
+                "jobs": [j.__dict__ for j in jobs],
+                "planned": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            },
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
     return d
 
 
@@ -147,13 +169,18 @@ def check_answer(text: str) -> dict:
         else:
             try:
                 r = lean.check(body)
-                out["lean"].append({
-                    "ok": r.ok, "status": r.status, "sorries": r.sorries, "escapes": r.escapes,
-                    "complete": r.ok and r.sorries == 0 and not r.escapes,
-                    "errors": [f"{m.line}:{m.column} {m.text}" for m in r.errors][:10],
-                    "seconds": r.seconds,
-                })
-            except lean.LeanNotFound as e:
+                out["lean"].append(
+                    {
+                        "ok": r.ok,
+                        "status": r.status,
+                        "sorries": r.sorries,
+                        "escapes": r.escapes,
+                        "complete": r.ok and r.sorries == 0 and not r.escapes,
+                        "errors": [f"{m.line}:{m.column} {m.text}" for m in r.errors][:10],
+                        "seconds": r.seconds,
+                    }
+                )
+            except lean.LeanNotFoundError as e:
                 out["lean"].append({"ok": False, "status": "no-lean", "errors": [str(e)]})
     return out
 
@@ -161,20 +188,35 @@ def check_answer(text: str) -> dict:
 def find_claude() -> str:
     found = shutil.which("claude")
     if not found:
-        raise RuntimeError("the `claude` CLI (Claude Code) is not on PATH; see https://claude.com/claude-code")
+        raise RuntimeError(
+            "the `claude` CLI (Claude Code) is not on PATH; see https://claude.com/claude-code"
+        )
     return found
 
 
 def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
     prompt = (d / f"{job.id}.prompt.md").read_text(encoding="utf-8")
     tools = ",".join(READ_ONLY_TOOLS)
-    args = [find_claude(), "-p", "--output-format", "json", "--model", model,
-            "--tools", tools, "--allowedTools", tools,
-            "--setting-sources", "project", "--strict-mcp-config"]
+    args = [
+        find_claude(),
+        "-p",
+        "--output-format",
+        "json",
+        "--model",
+        model,
+        "--tools",
+        tools,
+        "--allowedTools",
+        tools,
+        "--setting-sources",
+        "project",
+        "--strict-mcp-config",
+    ]
     started = time.monotonic()
     try:
-        proc = subprocess.run(args, input=prompt, cwd=REPO, capture_output=True, text=True,
-                              encoding="utf-8", timeout=timeout_s)
+        proc = subprocess.run(
+            args, input=prompt, cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=timeout_s
+        )
     except subprocess.TimeoutExpired:
         return {"job": job.id, "status": "timeout", "seconds": round(time.monotonic() - started, 1)}
     try:
@@ -186,9 +228,13 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
     (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8", newline="\n")
     checks = check_answer(answer)
     (d / f"{job.id}.check.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
-    return {"job": job.id, "status": "failed" if failed or proc.returncode else "ok",
-            "seconds": round(time.monotonic() - started, 1), "checks": checks,
-            "stderr": proc.stderr.strip()[-500:] if proc.returncode else ""}
+    return {
+        "job": job.id,
+        "status": "failed" if failed or proc.returncode else "ok",
+        "seconds": round(time.monotonic() - started, 1),
+        "checks": checks,
+        "stderr": proc.stderr.strip()[-500:] if proc.returncode else "",
+    }
 
 
 def run(d: Path, parallel: int = 3, timeout_s: float = 900) -> list[dict]:
@@ -201,8 +247,12 @@ def run(d: Path, parallel: int = 3, timeout_s: float = 900) -> list[dict]:
 
 
 def report(p: dict, results: list[dict]) -> str:
-    lines = [f"# Cycle report: {p['target']}", "", "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) | s |",
-             "|---|---|---|---|---|"]
+    lines = [
+        f"# Cycle report: {p['target']}",
+        "",
+        "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) | s |",
+        "|---|---|---|---|---|",
+    ]
     for r in results:
         c = r.get("checks", {"lean": [], "sgm": []})
         lb = c["lean"]
@@ -210,7 +260,11 @@ def report(p: dict, results: list[dict]) -> str:
         lines.append(
             f"| {r['job']} | {r['status']} | {sum(1 for b in lb if b.get('complete'))} / "
             f"{sum(1 for b in lb if b.get('ok'))} / {len(lb)} | {sum(1 for b in sb if b['ok'])} / {len(sb)} "
-            f"| {r.get('seconds', '')} |")
-    lines += ["", "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
-              "Nothing here is in the library until a reviewed step copies it there."]
+            f"| {r.get('seconds', '')} |"
+        )
+    lines += [
+        "",
+        "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
+        "Nothing here is in the library until a reviewed step copies it there.",
+    ]
     return "\n".join(lines) + "\n"

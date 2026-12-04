@@ -25,7 +25,7 @@ class GuessTests(unittest.TestCase):
 
     def test_hunt(self):
         self.assertIsNone(seq.hunt(lambda n: sum(range(n + 1)) * 2, lambda n: n * (n + 1)))
-        c = seq.hunt(lambda n: n * n, lambda n: 2 ** n if n < 5 else n * n + 1)
+        c = seq.hunt(lambda n: n * n, lambda n: 2**n if n < 5 else n * n + 1)
         self.assertEqual(c.n, 0)
 
 
