@@ -10,6 +10,7 @@ Commands:
   lean check <file.lean|->  compile Lean text, print JSON
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
   verify-all                verify every `lean:` name of every proved semagram (the CI gate)
+  atlas [--corpus DIR]      count the tools each field of Mathlib uses: writes atlas/ (Mathlib read as text)
   swarm plan <target> <jobs> [--note TEXT] [--model M]
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher
   swarm run <cycle-dir> [--parallel N]
@@ -239,6 +240,26 @@ def cmd_swarm(args: list[str]) -> int:
     return 2
 
 
+def cmd_atlas(args: list[str]) -> int:
+    from . import atlas, paths
+
+    corpus = (
+        Path(args[args.index("--corpus") + 1])
+        if "--corpus" in args
+        else paths.state() / "corpus" / "mathlib4"
+    )
+    mathlib = corpus / "Mathlib"
+    if not mathlib.is_dir():
+        print(f"no Mathlib source at {mathlib}: clone it with")
+        print("  git clone --depth 1 https://github.com/leanprover-community/mathlib4.git " + str(corpus))
+        return 1
+    a = atlas.write(mathlib)
+    print(
+        f"atlas: {a['theorems']:,} theorems in {len(a['fields'])} fields -> atlas/README.md, atlas/atlas.json"
+    )
+    return 0
+
+
 def cmd_serve(args: list[str]) -> int:
     from . import serve
 
@@ -346,6 +367,7 @@ COMMANDS = {
     "guess": cmd_guess,
     "lean": cmd_lean,
     "verify-all": cmd_verify_all,
+    "atlas": cmd_atlas,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

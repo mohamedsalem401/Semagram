@@ -43,6 +43,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
 | [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
+| [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source |
 | [notes/](notes) | Notes parked from the window's Notes page, and short records of decisions |
 
 ## Try it

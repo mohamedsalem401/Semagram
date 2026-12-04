@@ -60,6 +60,7 @@ way only, and there are no cycles.
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
 | `progress.py` | The Progress page: counts, directions, hypotheses, tools, research and problems, read from files | `notes`, `paths`, `sgm`, `walkthrough` |
+| `atlas.py` | The tool atlas: tactics, methods and cited lemmas per field of Mathlib, read as text | `paths` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |

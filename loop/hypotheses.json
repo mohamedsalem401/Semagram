@@ -1,14 +1,19 @@
 {
   "about": "What the loop believes and is testing. A hypothesis is open until evidence supports or refutes it; each names the test that would settle it.",
-  "statuses": ["open", "testing", "supported", "refuted"],
+  "statuses": [
+    "open",
+    "testing",
+    "supported",
+    "refuted"
+  ],
   "hypotheses": [
     {
       "id": "H1",
       "claim": "A few tools do most of the work everywhere: a small set of tactics and lemmas appears in most proofs of every field, and the rest are specific to one field.",
       "test": "Count tactic and lemma use per field across Mathlib (the tool atlas).",
       "direction": "methods",
-      "status": "open",
-      "evidence": "",
+      "status": "supported",
+      "evidence": "The tool atlas over Mathlib (191,895 theorems, 26 fields; atlas/README.md): in the median field 12 tactics make up 80% of tactic uses, and exact, refine, rfl, rw and simp are in the top ten of every field. Field-specific tools stand out by lift: measurability ×10 in MeasureTheory, fun_prop ×11 in Probability, linear_combination ×24 in AlgebraicGeometry, norm_num ×9.6 in NumberTheory.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -16,8 +21,8 @@
       "claim": "Algebraic tools travel between fields more often than visual or combinatorial ones.",
       "test": "In the atlas, compare how many fields each tag's tools appear in.",
       "direction": "methods",
-      "status": "open",
-      "evidence": "",
+      "status": "testing",
+      "evidence": "Tactics only, from the atlas: algebraic tactics reach 4.6 of 26 fields on average, against 2.8 for analytic and 0.5 for combinatorial, so they do travel further than those; but logical (8.8) and computational (6.8) tactics travel further still. Visual tools are not tactics, so the atlas cannot see them yet. Next: tag lemmas and semagrams, not only tactics.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -55,6 +60,15 @@
       "status": "open",
       "evidence": "",
       "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H7",
+      "claim": "The fields that borrow most from other fields are where re-proving with another field's tools is cheapest: their proofs already cross.",
+      "test": "Re-prove known results in NumberTheory, Dynamics and RepresentationTheory (30-38% of cited lemmas their own) and in CategoryTheory (88% its own) with tools of another field; compare the attempts it takes.",
+      "direction": "methods",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026, from the atlas"
     }
   ]
 }

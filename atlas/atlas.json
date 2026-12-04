@@ -1,0 +1,3334 @@
+{
+ "theorems": 191895,
+ "fields": {
+  "Algebra": {
+   "files": 1411,
+   "theorems": 30353,
+   "tactic_proofs": 51.3,
+   "top_tactics": [
+    [
+     "rfl",
+     24.3
+    ],
+    [
+     "simp",
+     22.7
+    ],
+    [
+     "rw",
+     22.3
+    ],
+    [
+     "exact",
+     11.4
+    ],
+    [
+     "simpa",
+     7.1
+    ],
+    [
+     "ext",
+     5.7
+    ],
+    [
+     "obtain",
+     4.6
+    ],
+    [
+     "refine",
+     4.5
+    ],
+    [
+     "apply",
+     3.8
+    ],
+    [
+     "intro",
+     2.9
+    ],
+    [
+     "simp_rw",
+     2.2
+    ],
+    [
+     "rintro",
+     2.2
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [],
+   "tags": {
+    "logical": 55.9,
+    "computational": 24.0,
+    "algebraic": 19.6,
+    "analytic": 0.5,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 4.1,
+    "induction": 2.3,
+    "contraposition": 1.0,
+    "contradiction": 0.5,
+    "counterexample": 0.1,
+    "double-counting": 0.0,
+    "strong-induction": 0.0,
+    "invariant": 0.0,
+    "infinite-descent": 0.0,
+    "telescoping": 0.0
+   },
+   "cites_own_field": 75.1,
+   "cites_from": [
+    [
+     "Data",
+     10.1
+    ],
+    [
+     "Order",
+     5.8
+    ],
+    [
+     "Basic",
+     2.7
+    ],
+    [
+     "LinearAlgebra",
+     1.9
+    ],
+    [
+     "CategoryTheory",
+     1.6
+    ]
+   ]
+  },
+  "Analysis": {
+   "files": 821,
+   "theorems": 23958,
+   "tactic_proofs": 58.9,
+   "top_tactics": [
+    [
+     "rw",
+     27.0
+    ],
+    [
+     "simp",
+     26.6
+    ],
+    [
+     "exact",
+     19.3
+    ],
+    [
+     "rfl",
+     13.7
+    ],
+    [
+     "simpa",
+     11.5
+    ],
+    [
+     "refine",
+     10.3
+    ],
+    [
+     "apply",
+     6.4
+    ],
+    [
+     "obtain",
+     5.3
+    ],
+    [
+     "intro",
+     5.3
+    ],
+    [
+     "ext",
+     4.4
+    ],
+    [
+     "rcases",
+     4.4
+    ],
+    [
+     "simp_rw",
+     4.4
+    ]
+   ],
+   "tactics_for_80_percent": 16,
+   "distinctive": [
+    [
+     "field_simp",
+     4.21
+    ],
+    [
+     "bound",
+     4.21
+    ],
+    [
+     "positivity",
+     3.78
+    ],
+    [
+     "linarith",
+     3.59
+    ],
+    [
+     "nlinarith",
+     3.16
+    ],
+    [
+     "norm_num",
+     3.08
+    ]
+   ],
+   "tags": {
+    "logical": 51.8,
+    "computational": 23.2,
+    "algebraic": 20.4,
+    "analytic": 4.5,
+    "combinatorial": 0.1
+   },
+   "methods": {
+    "case-analysis": 7.8,
+    "induction": 1.3,
+    "contraposition": 1.1,
+    "contradiction": 0.6,
+    "counterexample": 0.1,
+    "double-counting": 0.1,
+    "strong-induction": 0.0,
+    "invariant": 0.0,
+    "infinite-descent": 0.0,
+    "telescoping": 0.0
+   },
+   "cites_own_field": 49.1,
+   "cites_from": [
+    [
+     "Algebra",
+     19.1
+    ],
+    [
+     "Topology",
+     8.3
+    ],
+    [
+     "Order",
+     7.4
+    ],
+    [
+     "Data",
+     6.8
+    ],
+    [
+     "Basic",
+     4.2
+    ]
+   ]
+  },
+  "Topology": {
+   "files": 709,
+   "theorems": 17581,
+   "tactic_proofs": 45.8,
+   "top_tactics": [
+    [
+     "rw",
+     19.6
+    ],
+    [
+     "rfl",
+     18.8
+    ],
+    [
+     "exact",
+     18.6
+    ],
+    [
+     "simp",
+     17.8
+    ],
+    [
+     "refine",
+     9.4
+    ],
+    [
+     "simpa",
+     6.9
+    ],
+    [
+     "intro",
+     5.2
+    ],
+    [
+     "obtain",
+     5.2
+    ],
+    [
+     "rcases",
+     4.6
+    ],
+    [
+     "apply",
+     4.5
+    ],
+    [
+     "ext",
+     4.4
+    ],
+    [
+     "simp_rw",
+     3.7
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [],
+   "tags": {
+    "logical": 62.4,
+    "computational": 18.3,
+    "algebraic": 17.6,
+    "analytic": 1.6,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 6.4,
+    "induction": 0.9,
+    "contradiction": 0.9,
+    "contraposition": 0.9,
+    "counterexample": 0.2,
+    "infinite-descent": 0.0,
+    "strong-induction": 0.0,
+    "invariant": 0.0,
+    "telescoping": 0.0
+   },
+   "cites_own_field": 52.8,
+   "cites_from": [
+    [
+     "Data",
+     16.8
+    ],
+    [
+     "Order",
+     16.1
+    ],
+    [
+     "Algebra",
+     7.1
+    ],
+    [
+     "Basic",
+     4.0
+    ],
+    [
+     "Analysis",
+     0.7
+    ]
+   ]
+  },
+  "Data": {
+   "files": 657,
+   "theorems": 17473,
+   "tactic_proofs": 56.2,
+   "top_tactics": [
+    [
+     "simp",
+     25.5
+    ],
+    [
+     "rw",
+     22.0
+    ],
+    [
+     "rfl",
+     21.3
+    ],
+    [
+     "exact",
+     11.9
+    ],
+    [
+     "ext",
+     6.0
+    ],
+    [
+     "induction",
+     4.7
+    ],
+    [
+     "simpa",
+     4.3
+    ],
+    [
+     "refine",
+     4.2
+    ],
+    [
+     "cases",
+     4.1
+    ],
+    [
+     "apply",
+     4.0
+    ],
+    [
+     "obtain",
+     3.5
+    ],
+    [
+     "intro",
+     3.3
+    ]
+   ],
+   "tactics_for_80_percent": 13,
+   "distinctive": [
+    [
+     "contradiction",
+     2.87
+    ],
+    [
+     "cases",
+     2.78
+    ]
+   ],
+   "tags": {
+    "logical": 57.5,
+    "computational": 23.8,
+    "algebraic": 18.4,
+    "analytic": 0.3,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 8.9,
+    "induction": 4.9,
+    "contraposition": 0.9,
+    "contradiction": 0.9,
+    "infinite-descent": 0.1,
+    "counterexample": 0.1,
+    "double-counting": 0.1,
+    "strong-induction": 0.1,
+    "pigeonhole": 0.0,
+    "invariant": 0.0
+   },
+   "cites_own_field": 77.6,
+   "cites_from": [
+    [
+     "Algebra",
+     9.4
+    ],
+    [
+     "Order",
+     7.4
+    ],
+    [
+     "Basic",
+     3.3
+    ],
+    [
+     "Logic",
+     1.1
+    ],
+    [
+     "SetTheory",
+     0.4
+    ]
+   ]
+  },
+  "RingTheory": {
+   "files": 738,
+   "theorems": 14773,
+   "tactic_proofs": 62.8,
+   "top_tactics": [
+    [
+     "rw",
+     34.7
+    ],
+    [
+     "simp",
+     29.2
+    ],
+    [
+     "exact",
+     23.3
+    ],
+    [
+     "rfl",
+     22.2
+    ],
+    [
+     "refine",
+     11.6
+    ],
+    [
+     "obtain",
+     10.6
+    ],
+    [
+     "simpa",
+     9.1
+    ],
+    [
+     "apply",
+     8.9
+    ],
+    [
+     "ext",
+     8.7
+    ],
+    [
+     "intro",
+     8.5
+    ],
+    [
+     "simp_rw",
+     4.1
+    ],
+    [
+     "congr",
+     4.1
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [
+    [
+     "ring_nf",
+     3.39
+    ],
+    [
+     "linear_combination",
+     3.12
+    ]
+   ],
+   "tags": {
+    "logical": 59.9,
+    "algebraic": 20.5,
+    "computational": 19.3,
+    "analytic": 0.3,
+    "combinatorial": 0.1
+   },
+   "methods": {
+    "case-analysis": 7.6,
+    "induction": 3.2,
+    "contraposition": 1.7,
+    "contradiction": 1.4,
+    "counterexample": 0.2,
+    "strong-induction": 0.2,
+    "infinite-descent": 0.1,
+    "double-counting": 0.1,
+    "invariant": 0.0
+   },
+   "cites_own_field": 44.0,
+   "cites_from": [
+    [
+     "Algebra",
+     33.9
+    ],
+    [
+     "Data",
+     8.4
+    ],
+    [
+     "Order",
+     4.7
+    ],
+    [
+     "LinearAlgebra",
+     3.8
+    ],
+    [
+     "Basic",
+     2.0
+    ]
+   ]
+  },
+  "CategoryTheory": {
+   "files": 1141,
+   "theorems": 12693,
+   "tactic_proofs": 57.6,
+   "top_tactics": [
+    [
+     "simp",
+     29.6
+    ],
+    [
+     "rfl",
+     25.3
+    ],
+    [
+     "rw",
+     21.2
+    ],
+    [
+     "exact",
+     15.7
+    ],
+    [
+     "apply",
+     8.6
+    ],
+    [
+     "refine",
+     7.7
+    ],
+    [
+     "dsimp",
+     7.7
+    ],
+    [
+     "ext",
+     7.3
+    ],
+    [
+     "obtain",
+     6.8
+    ],
+    [
+     "intro",
+     6.6
+    ],
+    [
+     "simpa",
+     5.8
+    ],
+    [
+     "rintro",
+     3.6
+    ]
+   ],
+   "tactics_for_80_percent": 10,
+   "distinctive": [
+    [
+     "erw",
+     5.56
+    ],
+    [
+     "dsimp",
+     4.68
+    ],
+    [
+     "left",
+     3.33
+    ],
+    [
+     "right",
+     3.09
+    ],
+    [
+     "subst",
+     2.74
+    ]
+   ],
+   "tags": {
+    "logical": 60.0,
+    "computational": 25.9,
+    "algebraic": 14.1,
+    "analytic": 0.0,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 1.8,
+    "induction": 1.1,
+    "contradiction": 0.1,
+    "contraposition": 0.1,
+    "counterexample": 0.0,
+    "strong-induction": 0.0
+   },
+   "cites_own_field": 87.9,
+   "cites_from": [
+    [
+     "Order",
+     3.9
+    ],
+    [
+     "Algebra",
+     2.1
+    ],
+    [
+     "Logic",
+     2.0
+    ],
+    [
+     "Data",
+     1.9
+    ],
+    [
+     "Basic",
+     0.9
+    ]
+   ]
+  },
+  "Order": {
+   "files": 335,
+   "theorems": 11760,
+   "tactic_proofs": 40.0,
+   "top_tactics": [
+    [
+     "rfl",
+     16.9
+    ],
+    [
+     "simp",
+     16.7
+    ],
+    [
+     "rw",
+     13.6
+    ],
+    [
+     "exact",
+     11.9
+    ],
+    [
+     "simpa",
+     5.2
+    ],
+    [
+     "refine",
+     5.1
+    ],
+    [
+     "obtain",
+     3.8
+    ],
+    [
+     "ext",
+     2.8
+    ],
+    [
+     "intro",
+     2.7
+    ],
+    [
+     "rintro",
+     2.7
+    ],
+    [
+     "apply",
+     2.4
+    ],
+    [
+     "simp_rw",
+     2.3
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [],
+   "tags": {
+    "logical": 60.6,
+    "computational": 22.6,
+    "algebraic": 16.5,
+    "analytic": 0.3,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 3.9,
+    "contraposition": 0.9,
+    "induction": 0.9,
+    "contradiction": 0.8,
+    "counterexample": 0.2,
+    "infinite-descent": 0.1,
+    "strong-induction": 0.0,
+    "invariant": 0.0,
+    "pigeonhole": 0.0,
+    "double-counting": 0.0
+   },
+   "cites_own_field": 74.8,
+   "cites_from": [
+    [
+     "Data",
+     17.6
+    ],
+    [
+     "Basic",
+     4.5
+    ],
+    [
+     "Algebra",
+     1.6
+    ],
+    [
+     "Logic",
+     1.0
+    ],
+    [
+     "CategoryTheory",
+     0.2
+    ]
+   ]
+  },
+  "LinearAlgebra": {
+   "files": 392,
+   "theorems": 10251,
+   "tactic_proofs": 60.2,
+   "top_tactics": [
+    [
+     "simp",
+     29.7
+    ],
+    [
+     "rw",
+     29.1
+    ],
+    [
+     "rfl",
+     23.7
+    ],
+    [
+     "exact",
+     14.8
+    ],
+    [
+     "ext",
+     11.7
+    ],
+    [
+     "simpa",
+     9.4
+    ],
+    [
+     "refine",
+     9.0
+    ],
+    [
+     "obtain",
+     5.8
+    ],
+    [
+     "intro",
+     5.3
+    ],
+    [
+     "simp_rw",
+     5.2
+    ],
+    [
+     "apply",
+     4.8
+    ],
+    [
+     "congr",
+     4.2
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [
+    [
+     "module",
+     6.76
+    ],
+    [
+     "fin_cases",
+     4.01
+    ]
+   ],
+   "tags": {
+    "logical": 56.7,
+    "computational": 22.6,
+    "algebraic": 20.3,
+    "combinatorial": 0.3,
+    "analytic": 0.2
+   },
+   "methods": {
+    "case-analysis": 6.1,
+    "induction": 2.2,
+    "contraposition": 1.1,
+    "contradiction": 1.0,
+    "double-counting": 0.3,
+    "counterexample": 0.2,
+    "strong-induction": 0.1
+   },
+   "cites_own_field": 47.9,
+   "cites_from": [
+    [
+     "Algebra",
+     26.4
+    ],
+    [
+     "Data",
+     13.8
+    ],
+    [
+     "Order",
+     3.7
+    ],
+    [
+     "Basic",
+     2.6
+    ],
+    [
+     "SetTheory",
+     1.6
+    ]
+   ]
+  },
+  "MeasureTheory": {
+   "files": 343,
+   "theorems": 10067,
+   "tactic_proofs": 64.0,
+   "top_tactics": [
+    [
+     "rw",
+     33.9
+    ],
+    [
+     "simp",
+     29.1
+    ],
+    [
+     "exact",
+     27.6
+    ],
+    [
+     "refine",
+     15.6
+    ],
+    [
+     "apply",
+     10.0
+    ],
+    [
+     "rfl",
+     9.9
+    ],
+    [
+     "simpa",
+     9.3
+    ],
+    [
+     "intro",
+     7.6
+    ],
+    [
+     "simp_rw",
+     6.7
+    ],
+    [
+     "rcases",
+     6.4
+    ],
+    [
+     "obtain",
+     5.6
+    ],
+    [
+     "by_cases",
+     5.3
+    ]
+   ],
+   "tactics_for_80_percent": 13,
+   "distinctive": [
+    [
+     "measurability",
+     10.31
+    ],
+    [
+     "bound",
+     5.72
+    ],
+    [
+     "filter_upwards",
+     5.64
+    ],
+    [
+     "fun_prop",
+     3.41
+    ],
+    [
+     "calc",
+     3.3
+    ],
+    [
+     "abel",
+     3.12
+    ]
+   ],
+   "tags": {
+    "logical": 55.8,
+    "algebraic": 21.5,
+    "computational": 19.2,
+    "analytic": 3.5,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 12.0,
+    "induction": 1.2,
+    "contraposition": 1.2,
+    "contradiction": 0.6,
+    "counterexample": 0.2,
+    "infinite-descent": 0.1,
+    "telescoping": 0.0,
+    "double-counting": 0.0,
+    "invariant": 0.0
+   },
+   "cites_own_field": 53.6,
+   "cites_from": [
+    [
+     "Order",
+     11.4
+    ],
+    [
+     "Data",
+     10.1
+    ],
+    [
+     "Algebra",
+     7.2
+    ],
+    [
+     "Topology",
+     6.8
+    ],
+    [
+     "Basic",
+     6.3
+    ]
+   ]
+  },
+  "Combinatorics": {
+   "files": 192,
+   "theorems": 6156,
+   "tactic_proofs": 67.8,
+   "top_tactics": [
+    [
+     "simp",
+     30.7
+    ],
+    [
+     "rw",
+     27.3
+    ],
+    [
+     "exact",
+     22.8
+    ],
+    [
+     "rfl",
+     17.7
+    ],
+    [
+     "refine",
+     10.9
+    ],
+    [
+     "obtain",
+     10.5
+    ],
+    [
+     "simpa",
+     8.3
+    ],
+    [
+     "simp_rw",
+     5.0
+    ],
+    [
+     "ext",
+     5.0
+    ],
+    [
+     "rintro",
+     4.9
+    ],
+    [
+     "intro",
+     4.8
+    ],
+    [
+     "apply",
+     4.6
+    ]
+   ],
+   "tactics_for_80_percent": 13,
+   "distinctive": [
+    [
+     "by_contra!",
+     3.55
+    ],
+    [
+     "tauto",
+     3.17
+    ],
+    [
+     "by_contra",
+     2.85
+    ]
+   ],
+   "tags": {
+    "logical": 56.3,
+    "computational": 22.6,
+    "algebraic": 19.2,
+    "analytic": 1.8,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 6.7,
+    "induction": 3.2,
+    "contradiction": 2.0,
+    "contraposition": 1.8,
+    "double-counting": 0.2,
+    "counterexample": 0.2,
+    "strong-induction": 0.1,
+    "pigeonhole": 0.1,
+    "telescoping": 0.0,
+    "infinite-descent": 0.0,
+    "invariant": 0.0
+   },
+   "cites_own_field": 41.8,
+   "cites_from": [
+    [
+     "Data",
+     31.9
+    ],
+    [
+     "Algebra",
+     12.4
+    ],
+    [
+     "Order",
+     8.0
+    ],
+    [
+     "Basic",
+     2.0
+    ],
+    [
+     "Analysis",
+     1.3
+    ]
+   ]
+  },
+  "NumberTheory": {
+   "files": 258,
+   "theorems": 6050,
+   "tactic_proofs": 76.0,
+   "top_tactics": [
+    [
+     "rw",
+     42.0
+    ],
+    [
+     "simp",
+     35.7
+    ],
+    [
+     "exact",
+     27.0
+    ],
+    [
+     "rfl",
+     19.3
+    ],
+    [
+     "refine",
+     16.6
+    ],
+    [
+     "simpa",
+     13.2
+    ],
+    [
+     "obtain",
+     10.1
+    ],
+    [
+     "apply",
+     8.9
+    ],
+    [
+     "simp_rw",
+     7.1
+    ],
+    [
+     "ext",
+     6.5
+    ],
+    [
+     "rcases",
+     6.2
+    ],
+    [
+     "intro",
+     5.6
+    ]
+   ],
+   "tactics_for_80_percent": 17,
+   "distinctive": [
+    [
+     "norm_num",
+     9.61
+    ],
+    [
+     "push_cast",
+     8.69
+    ],
+    [
+     "decide",
+     8.32
+    ],
+    [
+     "nlinarith",
+     8.01
+    ],
+    [
+     "ring_nf",
+     7.63
+    ],
+    [
+     "ring",
+     6.55
+    ]
+   ],
+   "tags": {
+    "logical": 51.0,
+    "algebraic": 22.8,
+    "computational": 22.4,
+    "analytic": 3.6,
+    "combinatorial": 0.3
+   },
+   "methods": {
+    "case-analysis": 11.6,
+    "induction": 2.5,
+    "contraposition": 2.0,
+    "contradiction": 1.6,
+    "double-counting": 0.3,
+    "counterexample": 0.2,
+    "strong-induction": 0.2,
+    "infinite-descent": 0.1,
+    "pigeonhole": 0.1,
+    "invariant": 0.0,
+    "telescoping": 0.0
+   },
+   "cites_own_field": 30.3,
+   "cites_from": [
+    [
+     "Algebra",
+     28.9
+    ],
+    [
+     "Data",
+     11.9
+    ],
+    [
+     "Analysis",
+     8.7
+    ],
+    [
+     "Order",
+     4.6
+    ],
+    [
+     "RingTheory",
+     4.4
+    ]
+   ]
+  },
+  "Geometry": {
+   "files": 172,
+   "theorems": 4985,
+   "tactic_proofs": 58.2,
+   "top_tactics": [
+    [
+     "rw",
+     31.2
+    ],
+    [
+     "simp",
+     26.2
+    ],
+    [
+     "exact",
+     21.5
+    ],
+    [
+     "rfl",
+     14.2
+    ],
+    [
+     "refine",
+     9.1
+    ],
+    [
+     "apply",
+     6.9
+    ],
+    [
+     "simpa",
+     6.8
+    ],
+    [
+     "intro",
+     5.6
+    ],
+    [
+     "simp_rw",
+     5.1
+    ],
+    [
+     "ext",
+     5.1
+    ],
+    [
+     "rcases",
+     4.1
+    ],
+    [
+     "obtain",
+     3.7
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [
+    [
+     "decide",
+     3.79
+    ],
+    [
+     "revert",
+     3.13
+    ]
+   ],
+   "tags": {
+    "logical": 52.8,
+    "algebraic": 23.8,
+    "computational": 21.5,
+    "analytic": 1.7,
+    "combinatorial": 0.2
+   },
+   "methods": {
+    "case-analysis": 6.9,
+    "contradiction": 0.5,
+    "induction": 0.5,
+    "contraposition": 0.4
+   },
+   "cites_own_field": 44.1,
+   "cites_from": [
+    [
+     "Analysis",
+     12.8
+    ],
+    [
+     "Data",
+     10.8
+    ],
+    [
+     "Algebra",
+     10.3
+    ],
+    [
+     "Topology",
+     8.2
+    ],
+    [
+     "LinearAlgebra",
+     5.4
+    ]
+   ]
+  },
+  "GroupTheory": {
+   "files": 179,
+   "theorems": 4359,
+   "tactic_proofs": 61.9,
+   "top_tactics": [
+    [
+     "rw",
+     34.2
+    ],
+    [
+     "simp",
+     26.8
+    ],
+    [
+     "rfl",
+     24.6
+    ],
+    [
+     "exact",
+     22.9
+    ],
+    [
+     "refine",
+     10.0
+    ],
+    [
+     "obtain",
+     10.0
+    ],
+    [
+     "simpa",
+     8.1
+    ],
+    [
+     "apply",
+     7.8
+    ],
+    [
+     "intro",
+     7.7
+    ],
+    [
+     "ext",
+     5.6
+    ],
+    [
+     "rintro",
+     5.2
+    ],
+    [
+     "rcases",
+     4.7
+    ]
+   ],
+   "tactics_for_80_percent": 13,
+   "distinctive": [
+    [
+     "contrapose",
+     2.87
+    ],
+    [
+     "lift",
+     2.71
+    ]
+   ],
+   "tags": {
+    "logical": 61.4,
+    "algebraic": 20.5,
+    "computational": 18.0,
+    "analytic": 0.1,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 9.2,
+    "induction": 4.0,
+    "contraposition": 2.3,
+    "contradiction": 1.4,
+    "counterexample": 0.2,
+    "infinite-descent": 0.1,
+    "strong-induction": 0.1,
+    "double-counting": 0.1,
+    "pigeonhole": 0.0,
+    "invariant": 0.0
+   },
+   "cites_own_field": 42.0,
+   "cites_from": [
+    [
+     "Algebra",
+     29.8
+    ],
+    [
+     "Data",
+     14.6
+    ],
+    [
+     "Order",
+     4.4
+    ],
+    [
+     "Basic",
+     3.1
+    ],
+    [
+     "Logic",
+     2.7
+    ]
+   ]
+  },
+  "Probability": {
+   "files": 140,
+   "theorems": 3513,
+   "tactic_proofs": 70.8,
+   "top_tactics": [
+    [
+     "rw",
+     39.9
+    ],
+    [
+     "simp",
+     33.2
+    ],
+    [
+     "exact",
+     26.3
+    ],
+    [
+     "refine",
+     17.4
+    ],
+    [
+     "rfl",
+     11.0
+    ],
+    [
+     "simp_rw",
+     10.4
+    ],
+    [
+     "ext",
+     9.4
+    ],
+    [
+     "fun_prop",
+     8.6
+    ],
+    [
+     "filter_upwards",
+     8.3
+    ],
+    [
+     "simpa",
+     6.5
+    ],
+    [
+     "intro",
+     5.5
+    ],
+    [
+     "by_cases",
+     4.8
+    ]
+   ],
+   "tactics_for_80_percent": 13,
+   "distinctive": [
+    [
+     "fun_prop",
+     11.41
+    ],
+    [
+     "filter_upwards",
+     8.83
+    ],
+    [
+     "specialize",
+     3.84
+    ],
+    [
+     "split_ifs",
+     3.11
+    ],
+    [
+     "simp_rw",
+     2.88
+    ],
+    [
+     "positivity",
+     2.86
+    ]
+   ],
+   "tags": {
+    "logical": 50.9,
+    "algebraic": 24.4,
+    "computational": 18.9,
+    "analytic": 5.9
+   },
+   "methods": {
+    "case-analysis": 8.8,
+    "induction": 1.1,
+    "contradiction": 0.9,
+    "contraposition": 0.7,
+    "telescoping": 0.3,
+    "counterexample": 0.1,
+    "infinite-descent": 0.1,
+    "strong-induction": 0.1,
+    "double-counting": 0.0
+   },
+   "cites_own_field": 38.2,
+   "cites_from": [
+    [
+     "MeasureTheory",
+     28.9
+    ],
+    [
+     "Order",
+     8.0
+    ],
+    [
+     "Algebra",
+     7.7
+    ],
+    [
+     "Data",
+     7.1
+    ],
+    [
+     "Basic",
+     4.0
+    ]
+   ]
+  },
+  "AlgebraicGeometry": {
+   "files": 141,
+   "theorems": 3245,
+   "tactic_proofs": 69.6,
+   "top_tactics": [
+    [
+     "rw",
+     39.6
+    ],
+    [
+     "simp",
+     31.7
+    ],
+    [
+     "rfl",
+     23.7
+    ],
+    [
+     "exact",
+     21.3
+    ],
+    [
+     "refine",
+     12.4
+    ],
+    [
+     "obtain",
+     9.4
+    ],
+    [
+     "apply",
+     8.6
+    ],
+    [
+     "intro",
+     7.6
+    ],
+    [
+     "ext",
+     7.4
+    ],
+    [
+     "simpa",
+     7.2
+    ],
+    [
+     "congr",
+     4.6
+    ],
+    [
+     "dsimp",
+     4.1
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [
+    [
+     "linear_combination",
+     24.3
+    ],
+    [
+     "erw",
+     9.47
+    ],
+    [
+     "delta",
+     8.65
+    ],
+    [
+     "change",
+     3.54
+    ],
+    [
+     "choose",
+     3.2
+    ],
+    [
+     "trivial",
+     3.18
+    ]
+   ],
+   "tags": {
+    "logical": 55.3,
+    "algebraic": 23.6,
+    "computational": 20.7,
+    "analytic": 0.2,
+    "combinatorial": 0.2
+   },
+   "methods": {
+    "case-analysis": 5.2,
+    "induction": 0.6,
+    "contradiction": 0.5,
+    "contraposition": 0.5
+   },
+   "cites_own_field": 51.0,
+   "cites_from": [
+    [
+     "Algebra",
+     16.4
+    ],
+    [
+     "CategoryTheory",
+     8.0
+    ],
+    [
+     "RingTheory",
+     7.6
+    ],
+    [
+     "Data",
+     5.8
+    ],
+    [
+     "Topology",
+     5.6
+    ]
+   ]
+  },
+  "SetTheory": {
+   "files": 56,
+   "theorems": 2703,
+   "tactic_proofs": 59.4,
+   "top_tactics": [
+    [
+     "rw",
+     29.0
+    ],
+    [
+     "exact",
+     20.5
+    ],
+    [
+     "simp",
+     18.9
+    ],
+    [
+     "rfl",
+     12.7
+    ],
+    [
+     "simpa",
+     12.2
+    ],
+    [
+     "lift",
+     10.1
+    ],
+    [
+     "apply",
+     8.7
+    ],
+    [
+     "refine",
+     7.7
+    ],
+    [
+     "obtain",
+     7.7
+    ],
+    [
+     "intro",
+     4.3
+    ],
+    [
+     "rcases",
+     4.0
+    ],
+    [
+     "rwa",
+     3.8
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [
+    [
+     "lift",
+     12.39
+    ]
+   ],
+   "tags": {
+    "logical": 58.1,
+    "algebraic": 21.4,
+    "computational": 20.1,
+    "analytic": 0.4,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 6.5,
+    "induction": 2.4,
+    "contraposition": 1.1,
+    "contradiction": 1.0,
+    "counterexample": 0.1,
+    "invariant": 0.0,
+    "strong-induction": 0.0,
+    "infinite-descent": 0.0
+   },
+   "cites_own_field": 70.3,
+   "cites_from": [
+    [
+     "Order",
+     12.5
+    ],
+    [
+     "Data",
+     8.3
+    ],
+    [
+     "Algebra",
+     5.3
+    ],
+    [
+     "Basic",
+     2.7
+    ],
+    [
+     "Logic",
+     0.6
+    ]
+   ]
+  },
+  "FieldTheory": {
+   "files": 87,
+   "theorems": 2277,
+   "tactic_proofs": 58.4,
+   "top_tactics": [
+    [
+     "rw",
+     34.2
+    ],
+    [
+     "exact",
+     23.2
+    ],
+    [
+     "rfl",
+     17.8
+    ],
+    [
+     "simp",
+     16.6
+    ],
+    [
+     "simpa",
+     10.5
+    ],
+    [
+     "refine",
+     9.9
+    ],
+    [
+     "obtain",
+     8.5
+    ],
+    [
+     "apply",
+     6.9
+    ],
+    [
+     "congr",
+     5.5
+    ],
+    [
+     "simp_rw",
+     5.0
+    ],
+    [
+     "rwa",
+     5.0
+    ],
+    [
+     "intro",
+     4.7
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [],
+   "tags": {
+    "logical": 58.8,
+    "algebraic": 24.7,
+    "computational": 16.3,
+    "analytic": 0.2,
+    "combinatorial": 0.0
+   },
+   "methods": {
+    "case-analysis": 6.6,
+    "induction": 2.4,
+    "contraposition": 1.8,
+    "contradiction": 1.5,
+    "counterexample": 0.4,
+    "strong-induction": 0.2,
+    "double-counting": 0.1,
+    "infinite-descent": 0.1,
+    "pigeonhole": 0.1,
+    "invariant": 0.0
+   },
+   "cites_own_field": 39.7,
+   "cites_from": [
+    [
+     "Algebra",
+     36.2
+    ],
+    [
+     "Data",
+     6.9
+    ],
+    [
+     "RingTheory",
+     5.1
+    ],
+    [
+     "Order",
+     3.8
+    ],
+    [
+     "SetTheory",
+     2.3
+    ]
+   ]
+  },
+  "Basic": {
+   "files": 52,
+   "theorems": 2182,
+   "tactic_proofs": 42.2,
+   "top_tactics": [
+    [
+     "simp",
+     18.5
+    ],
+    [
+     "rfl",
+     16.4
+    ],
+    [
+     "rw",
+     12.5
+    ],
+    [
+     "exact",
+     7.2
+    ],
+    [
+     "simpa",
+     5.1
+    ],
+    [
+     "obtain",
+     3.2
+    ],
+    [
+     "refine",
+     2.5
+    ],
+    [
+     "rcases",
+     1.8
+    ],
+    [
+     "apply",
+     1.7
+    ],
+    [
+     "cases",
+     1.7
+    ],
+    [
+     "simp_rw",
+     1.5
+    ],
+    [
+     "lift",
+     1.4
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [],
+   "tags": {
+    "logical": 53.0,
+    "computational": 29.1,
+    "algebraic": 17.3,
+    "analytic": 0.6
+   },
+   "methods": {
+    "case-analysis": 5.0,
+    "contraposition": 1.4,
+    "induction": 0.6,
+    "contradiction": 0.4,
+    "counterexample": 0.3,
+    "infinite-descent": 0.1,
+    "double-counting": 0.0
+   },
+   "cites_own_field": 56.4,
+   "cites_from": [
+    [
+     "Algebra",
+     24.2
+    ],
+    [
+     "Order",
+     11.6
+    ],
+    [
+     "Data",
+     7.0
+    ],
+    [
+     "Logic",
+     0.8
+    ],
+    [
+     "SetTheory",
+     0.0
+    ]
+   ]
+  },
+  "AlgebraicTopology": {
+   "files": 167,
+   "theorems": 1920,
+   "tactic_proofs": 63.2,
+   "top_tactics": [
+    [
+     "rfl",
+     36.2
+    ],
+    [
+     "simp",
+     31.7
+    ],
+    [
+     "rw",
+     26.3
+    ],
+    [
+     "exact",
+     19.5
+    ],
+    [
+     "dsimp",
+     15.7
+    ],
+    [
+     "obtain",
+     11.8
+    ],
+    [
+     "ext",
+     9.3
+    ],
+    [
+     "apply",
+     8.0
+    ],
+    [
+     "simpa",
+     7.4
+    ],
+    [
+     "refine",
+     7.1
+    ],
+    [
+     "intro",
+     5.9
+    ],
+    [
+     "rintro",
+     4.3
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [
+    [
+     "fin_cases",
+     10.95
+    ],
+    [
+     "dsimp",
+     9.49
+    ],
+    [
+     "decide",
+     5.62
+    ],
+    [
+     "subst",
+     3.89
+    ],
+    [
+     "aesop",
+     3.34
+    ]
+   ],
+   "tags": {
+    "logical": 59.2,
+    "computational": 26.4,
+    "algebraic": 13.6,
+    "combinatorial": 0.6,
+    "analytic": 0.2
+   },
+   "methods": {
+    "case-analysis": 5.3,
+    "induction": 3.2,
+    "contradiction": 1.1,
+    "counterexample": 0.2,
+    "contraposition": 0.1,
+    "double-counting": 0.1
+   },
+   "cites_own_field": 54.6,
+   "cites_from": [
+    [
+     "CategoryTheory",
+     16.0
+    ],
+    [
+     "Data",
+     12.2
+    ],
+    [
+     "Order",
+     10.2
+    ],
+    [
+     "Algebra",
+     3.4
+    ],
+    [
+     "Topology",
+     1.3
+    ]
+   ]
+  },
+  "Logic": {
+   "files": 47,
+   "theorems": 1433,
+   "tactic_proofs": 33.4,
+   "top_tactics": [
+    [
+     "rfl",
+     31.9
+    ],
+    [
+     "simp",
+     14.9
+    ],
+    [
+     "rw",
+     8.2
+    ],
+    [
+     "exact",
+     5.7
+    ],
+    [
+     "ext",
+     4.0
+    ],
+    [
+     "funext",
+     2.4
+    ],
+    [
+     "induction",
+     2.3
+    ],
+    [
+     "simpa",
+     2.0
+    ],
+    [
+     "refine",
+     1.8
+    ],
+    [
+     "obtain",
+     1.7
+    ],
+    [
+     "cases",
+     1.4
+    ],
+    [
+     "intro",
+     1.3
+    ]
+   ],
+   "tactics_for_80_percent": 8,
+   "distinctive": [
+    [
+     "funext",
+     4.09
+    ]
+   ],
+   "tags": {
+    "logical": 68.2,
+    "computational": 21.2,
+    "algebraic": 10.6
+   },
+   "methods": {
+    "case-analysis": 3.1,
+    "induction": 2.3,
+    "invariant": 0.5,
+    "counterexample": 0.3,
+    "contraposition": 0.3,
+    "contradiction": 0.1
+   },
+   "cites_own_field": 68.3,
+   "cites_from": [
+    [
+     "Data",
+     17.0
+    ],
+    [
+     "Basic",
+     7.4
+    ],
+    [
+     "Order",
+     7.0
+    ],
+    [
+     "Algebra",
+     0.3
+    ]
+   ]
+  },
+  "Computability": {
+   "files": 29,
+   "theorems": 1180,
+   "tactic_proofs": 56.9,
+   "top_tactics": [
+    [
+     "simp",
+     36.4
+    ],
+    [
+     "rfl",
+     23.8
+    ],
+    [
+     "exact",
+     17.8
+    ],
+    [
+     "rw",
+     17.5
+    ],
+    [
+     "induction",
+     12.2
+    ],
+    [
+     "refine",
+     10.9
+    ],
+    [
+     "cases",
+     10.6
+    ],
+    [
+     "intro",
+     7.0
+    ],
+    [
+     "rcases",
+     6.5
+    ],
+    [
+     "obtain",
+     5.7
+    ],
+    [
+     "simpa",
+     5.2
+    ],
+    [
+     "apply",
+     4.4
+    ]
+   ],
+   "tactics_for_80_percent": 16,
+   "distinctive": [
+    [
+     "right",
+     13.99
+    ],
+    [
+     "left",
+     11.96
+    ],
+    [
+     "tauto",
+     7.34
+    ],
+    [
+     "cases",
+     7.21
+    ],
+    [
+     "induction",
+     5.79
+    ],
+    [
+     "funext",
+     4.26
+    ]
+   ],
+   "tags": {
+    "logical": 63.8,
+    "computational": 22.6,
+    "algebraic": 11.2,
+    "analytic": 2.4
+   },
+   "methods": {
+    "case-analysis": 15.9,
+    "induction": 12.4,
+    "invariant": 0.4,
+    "contradiction": 0.3,
+    "strong-induction": 0.2,
+    "infinite-descent": 0.2,
+    "pigeonhole": 0.1
+   },
+   "cites_own_field": 60.3,
+   "cites_from": [
+    [
+     "Data",
+     15.6
+    ],
+    [
+     "Analysis",
+     7.2
+    ],
+    [
+     "Order",
+     6.9
+    ],
+    [
+     "Algebra",
+     5.6
+    ],
+    [
+     "Logic",
+     3.3
+    ]
+   ]
+  },
+  "ModelTheory": {
+   "files": 34,
+   "theorems": 1007,
+   "tactic_proofs": 51.8,
+   "top_tactics": [
+    [
+     "simp",
+     31.4
+    ],
+    [
+     "rfl",
+     28.6
+    ],
+    [
+     "rw",
+     24.7
+    ],
+    [
+     "exact",
+     21.3
+    ],
+    [
+     "refine",
+     14.7
+    ],
+    [
+     "ext",
+     9.5
+    ],
+    [
+     "intro",
+     7.6
+    ],
+    [
+     "induction",
+     6.6
+    ],
+    [
+     "rcases",
+     5.8
+    ],
+    [
+     "obtain",
+     5.5
+    ],
+    [
+     "congr",
+     4.6
+    ],
+    [
+     "apply",
+     4.5
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [
+    [
+     "funext",
+     5.82
+    ],
+    [
+     "induction",
+     3.11
+    ]
+   ],
+   "tags": {
+    "logical": 66.5,
+    "computational": 18.0,
+    "algebraic": 15.3,
+    "analytic": 0.2
+   },
+   "methods": {
+    "case-analysis": 9.1,
+    "induction": 6.7,
+    "contraposition": 1.0,
+    "counterexample": 0.2,
+    "contradiction": 0.2,
+    "strong-induction": 0.1
+   },
+   "cites_own_field": 46.4,
+   "cites_from": [
+    [
+     "Data",
+     25.3
+    ],
+    [
+     "Order",
+     7.7
+    ],
+    [
+     "SetTheory",
+     6.6
+    ],
+    [
+     "Basic",
+     5.5
+    ],
+    [
+     "Algebra",
+     3.6
+    ]
+   ]
+  },
+  "RepresentationTheory": {
+   "files": 45,
+   "theorems": 997,
+   "tactic_proofs": 55.8,
+   "top_tactics": [
+    [
+     "rfl",
+     41.6
+    ],
+    [
+     "simp",
+     36.8
+    ],
+    [
+     "ext",
+     13.8
+    ],
+    [
+     "rw",
+     13.6
+    ],
+    [
+     "simpa",
+     6.7
+    ],
+    [
+     "exact",
+     5.7
+    ],
+    [
+     "congr",
+     3.4
+    ],
+    [
+     "intro",
+     3.0
+    ],
+    [
+     "simp_all",
+     2.8
+    ],
+    [
+     "refine",
+     2.7
+    ],
+    [
+     "rcases",
+     2.3
+    ],
+    [
+     "induction",
+     2.1
+    ]
+   ],
+   "tactics_for_80_percent": 8,
+   "distinctive": [
+    [
+     "simp_all",
+     3.36
+    ]
+   ],
+   "tags": {
+    "logical": 58.0,
+    "computational": 31.0,
+    "algebraic": 10.7,
+    "combinatorial": 0.2,
+    "analytic": 0.1
+   },
+   "methods": {
+    "case-analysis": 3.8,
+    "induction": 2.1,
+    "contraposition": 0.7,
+    "counterexample": 0.1
+   },
+   "cites_own_field": 38.4,
+   "cites_from": [
+    [
+     "Algebra",
+     35.8
+    ],
+    [
+     "LinearAlgebra",
+     8.4
+    ],
+    [
+     "CategoryTheory",
+     4.8
+    ],
+    [
+     "Data",
+     3.6
+    ],
+    [
+     "RingTheory",
+     1.9
+    ]
+   ]
+  },
+  "Dynamics": {
+   "files": 37,
+   "theorems": 754,
+   "tactic_proofs": 54.8,
+   "top_tactics": [
+    [
+     "rw",
+     22.5
+    ],
+    [
+     "simp",
+     22.0
+    ],
+    [
+     "exact",
+     20.3
+    ],
+    [
+     "refine",
+     12.3
+    ],
+    [
+     "simpa",
+     8.6
+    ],
+    [
+     "rfl",
+     8.2
+    ],
+    [
+     "apply",
+     7.6
+    ],
+    [
+     "obtain",
+     6.5
+    ],
+    [
+     "rcases",
+     5.6
+    ],
+    [
+     "intro",
+     4.9
+    ],
+    [
+     "calc",
+     3.7
+    ],
+    [
+     "rwa",
+     3.3
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [
+    [
+     "calc",
+     2.78
+    ]
+   ],
+   "tags": {
+    "logical": 56.7,
+    "computational": 21.7,
+    "algebraic": 18.4,
+    "analytic": 3.2
+   },
+   "methods": {
+    "case-analysis": 6.4,
+    "contradiction": 1.2,
+    "induction": 0.9,
+    "contraposition": 0.9,
+    "invariant": 0.3,
+    "counterexample": 0.3
+   },
+   "cites_own_field": 29.5,
+   "cites_from": [
+    [
+     "Data",
+     18.0
+    ],
+    [
+     "Algebra",
+     13.8
+    ],
+    [
+     "Order",
+     13.4
+    ],
+    [
+     "Topology",
+     7.0
+    ],
+    [
+     "MeasureTheory",
+     6.3
+    ]
+   ]
+  },
+  "InformationTheory": {
+   "files": 9,
+   "theorems": 138,
+   "tactic_proofs": 65.9,
+   "top_tactics": [
+    [
+     "rw",
+     35.5
+    ],
+    [
+     "exact",
+     34.1
+    ],
+    [
+     "simp",
+     31.2
+    ],
+    [
+     "rfl",
+     19.6
+    ],
+    [
+     "refine",
+     18.1
+    ],
+    [
+     "by_cases",
+     13.8
+    ],
+    [
+     "fun_prop",
+     13.0
+    ],
+    [
+     "simpa",
+     9.4
+    ],
+    [
+     "calc",
+     6.5
+    ],
+    [
+     "simp_rw",
+     6.5
+    ],
+    [
+     "rwa",
+     6.5
+    ],
+    [
+     "filter_upwards",
+     5.1
+    ]
+   ],
+   "tactics_for_80_percent": 12,
+   "distinctive": [],
+   "tags": {
+    "logical": 51.6,
+    "algebraic": 21.4,
+    "computational": 19.6,
+    "analytic": 7.4
+   },
+   "methods": {
+    "case-analysis": 15.9,
+    "contraposition": 1.4,
+    "contradiction": 1.4,
+    "induction": 0.7
+   },
+   "cites_own_field": 32.4,
+   "cites_from": [
+    [
+     "MeasureTheory",
+     32.7
+    ],
+    [
+     "Algebra",
+     10.1
+    ],
+    [
+     "Basic",
+     9.0
+    ],
+    [
+     "Analysis",
+     6.4
+    ],
+    [
+     "Data",
+     2.9
+    ]
+   ]
+  },
+  "Condensed": {
+   "files": 32,
+   "theorems": 87,
+   "tactic_proofs": 65.5,
+   "top_tactics": [
+    [
+     "rw",
+     37.9
+    ],
+    [
+     "simp",
+     34.5
+    ],
+    [
+     "rfl",
+     27.6
+    ],
+    [
+     "exact",
+     25.3
+    ],
+    [
+     "apply",
+     20.7
+    ],
+    [
+     "ext",
+     13.8
+    ],
+    [
+     "intro",
+     13.8
+    ],
+    [
+     "obtain",
+     13.8
+    ],
+    [
+     "refine",
+     13.8
+    ],
+    [
+     "dsimp",
+     12.6
+    ],
+    [
+     "simpa",
+     8.0
+    ],
+    [
+     "specialize",
+     8.0
+    ]
+   ],
+   "tactics_for_80_percent": 11,
+   "distinctive": [],
+   "tags": {
+    "logical": 61.4,
+    "computational": 20.8,
+    "algebraic": 16.5,
+    "analytic": 1.3
+   },
+   "methods": {
+    "case-analysis": 2.3
+   },
+   "cites_own_field": 28.3,
+   "cites_from": [
+    [
+     "CategoryTheory",
+     45.1
+    ],
+    [
+     "Topology",
+     16.3
+    ],
+    [
+     "Data",
+     7.1
+    ],
+    [
+     "Logic",
+     1.1
+    ],
+    [
+     "Order",
+     1.1
+    ]
+   ]
+  }
+ },
+ "top_tactics": [
+  [
+   "rw",
+   25.8
+  ],
+  [
+   "simp",
+   25.6
+  ],
+  [
+   "rfl",
+   19.9
+  ],
+  [
+   "exact",
+   17.6
+  ],
+  [
+   "refine",
+   8.7
+  ],
+  [
+   "simpa",
+   7.8
+  ],
+  [
+   "obtain",
+   6.0
+  ],
+  [
+   "ext",
+   5.9
+  ],
+  [
+   "apply",
+   5.8
+  ],
+  [
+   "intro",
+   5.0
+  ],
+  [
+   "simp_rw",
+   3.6
+  ],
+  [
+   "rcases",
+   3.1
+  ],
+  [
+   "rintro",
+   2.9
+  ],
+  [
+   "congr",
+   2.4
+  ],
+  [
+   "rwa",
+   2.2
+  ],
+  [
+   "induction",
+   2.1
+  ],
+  [
+   "by_cases",
+   2.0
+  ],
+  [
+   "dsimp",
+   1.7
+  ],
+  [
+   "constructor",
+   1.5
+  ],
+  [
+   "cases",
+   1.5
+  ],
+  [
+   "suffices",
+   1.4
+  ],
+  [
+   "calc",
+   1.3
+  ],
+  [
+   "use",
+   1.0
+  ],
+  [
+   "filter_upwards",
+   0.9
+  ],
+  [
+   "simp_all",
+   0.8
+  ]
+ ],
+ "in_every_top_ten": [
+  "exact",
+  "refine",
+  "rfl",
+  "rw",
+  "simp"
+ ],
+ "tag_reach": {
+  "algebraic": {
+   "tactics": 17,
+   "mean_fields": 4.6,
+   "of": 26
+  },
+  "analytic": {
+   "tactics": 9,
+   "mean_fields": 2.8,
+   "of": 26
+  },
+  "combinatorial": {
+   "tactics": 2,
+   "mean_fields": 0.5,
+   "of": 26
+  },
+  "computational": {
+   "tactics": 12,
+   "mean_fields": 6.8,
+   "of": 26
+  },
+  "logical": {
+   "tactics": 48,
+   "mean_fields": 8.8,
+   "of": 26
+  }
+ },
+ "methods": {
+  "case-analysis": 6.6,
+  "induction": 2.2,
+  "contraposition": 1.0,
+  "contradiction": 0.8,
+  "counterexample": 0.1,
+  "double-counting": 0.1,
+  "strong-induction": 0.1,
+  "infinite-descent": 0.1,
+  "invariant": 0.0,
+  "telescoping": 0.0,
+  "pigeonhole": 0.0
+ },
+ "travellers": [
+  {
+   "lemma": "le_antisymm",
+   "fields": 23,
+   "home": "Order",
+   "citing_proofs": 2074
+  },
+  {
+   "lemma": "le_trans",
+   "fields": 23,
+   "home": "Order",
+   "citing_proofs": 1005
+  },
+  {
+   "lemma": "Set.mem_ofPred_eq",
+   "fields": 23,
+   "home": "Data",
+   "citing_proofs": 712
+  },
+  {
+   "lemma": "Set.mem_preimage",
+   "fields": 23,
+   "home": "Data",
+   "citing_proofs": 402
+  },
+  {
+   "lemma": "mul_comm",
+   "fields": 22,
+   "home": "Algebra",
+   "citing_proofs": 2493
+  },
+  {
+   "lemma": "mul_assoc",
+   "fields": 22,
+   "home": "Algebra",
+   "citing_proofs": 2104
+  },
+  {
+   "lemma": "mul_one",
+   "fields": 22,
+   "home": "Algebra",
+   "citing_proofs": 1628
+  },
+  {
+   "lemma": "one_mul",
+   "fields": 22,
+   "home": "Algebra",
+   "citing_proofs": 1388
+  },
+  {
+   "lemma": "Set.mem_univ",
+   "fields": 22,
+   "home": "Data",
+   "citing_proofs": 546
+  },
+  {
+   "lemma": "Set.mem_iUnion",
+   "fields": 22,
+   "home": "Order",
+   "citing_proofs": 418
+  },
+  {
+   "lemma": "not_lt",
+   "fields": 22,
+   "home": "Order",
+   "citing_proofs": 331
+  },
+  {
+   "lemma": "Set.mem_singleton_iff",
+   "fields": 22,
+   "home": "Data",
+   "citing_proofs": 317
+  },
+  {
+   "lemma": "le_rfl",
+   "fields": 21,
+   "home": "Order",
+   "citing_proofs": 1499
+  },
+  {
+   "lemma": "le_of_lt",
+   "fields": 21,
+   "home": "Order",
+   "citing_proofs": 574
+  },
+  {
+   "lemma": "le_refl",
+   "fields": 21,
+   "home": "Order",
+   "citing_proofs": 430
+  },
+  {
+   "lemma": "le_of_eq",
+   "fields": 21,
+   "home": "Order",
+   "citing_proofs": 337
+  },
+  {
+   "lemma": "Set.mem_range",
+   "fields": 21,
+   "home": "Data",
+   "citing_proofs": 234
+  },
+  {
+   "lemma": "Subtype.val_injective",
+   "fields": 21,
+   "home": "Data",
+   "citing_proofs": 196
+  },
+  {
+   "lemma": "eq_or_ne",
+   "fields": 20,
+   "home": "Basic",
+   "citing_proofs": 1317
+  },
+  {
+   "lemma": "pow_succ",
+   "fields": 20,
+   "home": "Algebra",
+   "citing_proofs": 514
+  },
+  {
+   "lemma": "zero_lt_one",
+   "fields": 20,
+   "home": "Algebra",
+   "citing_proofs": 447
+  },
+  {
+   "lemma": "Finset.mem_univ",
+   "fields": 20,
+   "home": "Data",
+   "citing_proofs": 437
+  },
+  {
+   "lemma": "le_top",
+   "fields": 20,
+   "home": "Order",
+   "citing_proofs": 419
+  },
+  {
+   "lemma": "not_le",
+   "fields": 20,
+   "home": "Order",
+   "citing_proofs": 391
+  },
+  {
+   "lemma": "Nat.cast_one",
+   "fields": 20,
+   "home": "Data",
+   "citing_proofs": 343
+  },
+  {
+   "lemma": "Set.mem_image",
+   "fields": 20,
+   "home": "Data",
+   "citing_proofs": 324
+  },
+  {
+   "lemma": "isEmpty_or_nonempty",
+   "fields": 20,
+   "home": "Basic",
+   "citing_proofs": 300
+  },
+  {
+   "lemma": "Set.ext",
+   "fields": 20,
+   "home": "Data",
+   "citing_proofs": 286
+  },
+  {
+   "lemma": "nsmul_eq_mul",
+   "fields": 20,
+   "home": "Algebra",
+   "citing_proofs": 243
+  },
+  {
+   "lemma": "DFunLike.ext",
+   "fields": 20,
+   "home": "Basic",
+   "citing_proofs": 225
+  },
+  {
+   "lemma": "Set.mem_ofPred",
+   "fields": 20,
+   "home": "Data",
+   "citing_proofs": 142
+  },
+  {
+   "lemma": "smul_eq_mul",
+   "fields": 19,
+   "home": "Algebra",
+   "citing_proofs": 958
+  },
+  {
+   "lemma": "lt_of_le_of_lt",
+   "fields": 19,
+   "home": "Order",
+   "citing_proofs": 452
+  },
+  {
+   "lemma": "smul_smul",
+   "fields": 19,
+   "home": "Algebra",
+   "citing_proofs": 414
+  },
+  {
+   "lemma": "pow_zero",
+   "fields": 19,
+   "home": "Algebra",
+   "citing_proofs": 408
+  },
+  {
+   "lemma": "lt_of_lt_of_le",
+   "fields": 19,
+   "home": "Order",
+   "citing_proofs": 362
+  },
+  {
+   "lemma": "Set.mem_range_self",
+   "fields": 19,
+   "home": "Data",
+   "citing_proofs": 326
+  },
+  {
+   "lemma": "le_or_gt",
+   "fields": 19,
+   "home": "Order",
+   "citing_proofs": 302
+  },
+  {
+   "lemma": "le_sup_left",
+   "fields": 19,
+   "home": "Order",
+   "citing_proofs": 252
+  },
+  {
+   "lemma": "le_sup_right",
+   "fields": 19,
+   "home": "Order",
+   "citing_proofs": 228
+  }
+ ],
+ "tactic_tags": {
+  "intro": "logical",
+  "intros": "logical",
+  "rintro": "logical",
+  "exact": "logical",
+  "exacts": "logical",
+  "apply": "logical",
+  "refine": "logical",
+  "refine'": "logical",
+  "constructor": "logical",
+  "use": "logical",
+  "exists": "logical",
+  "existsi": "logical",
+  "left": "logical",
+  "right": "logical",
+  "cases": "logical",
+  "cases'": "logical",
+  "rcases": "logical",
+  "obtain": "logical",
+  "by_cases": "logical",
+  "by_contra": "logical",
+  "by_contra!": "logical",
+  "contrapose": "logical",
+  "contrapose!": "logical",
+  "push_neg": "logical",
+  "exfalso": "logical",
+  "contradiction": "logical",
+  "absurd": "logical",
+  "tauto": "logical",
+  "induction": "logical",
+  "induction'": "logical",
+  "split_ifs": "logical",
+  "specialize": "logical",
+  "suffices": "logical",
+  "change": "logical",
+  "rfl": "logical",
+  "symm": "logical",
+  "subst": "logical",
+  "congr": "logical",
+  "congr!": "logical",
+  "ext": "logical",
+  "funext": "logical",
+  "choose": "logical",
+  "lift": "logical",
+  "generalize": "logical",
+  "revert": "logical",
+  "assumption": "logical",
+  "trivial": "logical",
+  "aesop": "logical",
+  "calc": "logical",
+  "filter_upwards": "logical",
+  "rw": "algebraic",
+  "rwa": "algebraic",
+  "erw": "algebraic",
+  "nth_rw": "algebraic",
+  "nth_rewrite": "algebraic",
+  "simp_rw": "algebraic",
+  "ring": "algebraic",
+  "ring_nf": "algebraic",
+  "noncomm_ring": "algebraic",
+  "field_simp": "algebraic",
+  "abel": "algebraic",
+  "abel_nf": "algebraic",
+  "group": "algebraic",
+  "linear_combination": "algebraic",
+  "module": "algebraic",
+  "conv": "algebraic",
+  "rw_mod_cast": "algebraic",
+  "simp": "computational",
+  "simp_all": "computational",
+  "dsimp": "computational",
+  "simpa": "computational",
+  "norm_num": "computational",
+  "decide": "computational",
+  "omega": "computational",
+  "simp_arith": "computational",
+  "norm_cast": "computational",
+  "push_cast": "computational",
+  "exact_mod_cast": "computational",
+  "unfold": "computational",
+  "delta": "computational",
+  "linarith": "analytic",
+  "nlinarith": "analytic",
+  "positivity": "analytic",
+  "gcongr": "analytic",
+  "bound": "analytic",
+  "continuity": "analytic",
+  "fun_prop": "analytic",
+  "measurability": "analytic",
+  "mono": "analytic",
+  "polyrith": "analytic",
+  "interval_cases": "combinatorial",
+  "fin_cases": "combinatorial"
+ },
+ "method_signs": {
+  "induction": [
+   "induction",
+   "induction'",
+   "Nat.le_induction",
+   "Finset.induction_on",
+   "Nat.rec"
+  ],
+  "strong-induction": [
+   "Nat.strong_induction_on",
+   "Nat.strongRecOn",
+   "Nat.case_strong_induction_on"
+  ],
+  "contradiction": [
+   "by_contra",
+   "by_contra!",
+   "exfalso",
+   "absurd",
+   "contradiction"
+  ],
+  "contraposition": [
+   "contrapose",
+   "contrapose!",
+   "not_imp_not",
+   "mt"
+  ],
+  "counterexample": [
+   "not_forall",
+   "not_forall_of_exists_not"
+  ],
+  "case-analysis": [
+   "by_cases",
+   "split_ifs",
+   "interval_cases",
+   "fin_cases",
+   "rcases",
+   "cases",
+   "cases'"
+  ],
+  "infinite-descent": [
+   "Nat.find",
+   "Nat.find_min",
+   "WellFounded.min",
+   "WellFounded.fix"
+  ],
+  "invariant": [
+   "Function.iterate_succ",
+   "Function.Commute.iterate_left",
+   "Function.iterate_fixed"
+  ],
+  "double-counting": [
+   "Finset.sum_comm",
+   "Finset.card_eq_sum_card_fiberwise",
+   "Finset.sum_product",
+   "Finset.card_sigma",
+   "Finset.sum_sigma"
+  ],
+  "pigeonhole": [
+   "Finset.exists_ne_map_eq_of_card_lt_of_maps_to",
+   "Fintype.exists_ne_map_eq_of_card_lt",
+   "Finite.exists_ne_map_eq_of_infinite"
+  ],
+  "telescoping": [
+   "Finset.sum_range_sub",
+   "Finset.sum_range_succ_sub_sum",
+   "Finset.prod_range_div"
+  ]
+ },
+ "mathlib_commit": "f32678fb6cd3",
+ "mathlib_date": "2026-12-03"
+}

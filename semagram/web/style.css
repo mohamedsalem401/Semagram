@@ -133,7 +133,7 @@ ul.decls li { margin: 3px 0; }
              padding: 8px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .doc .head code { font-size: 12.5px; }
 .md h1 { font-size: 21px; } .md h2 { font-size: 17px; margin-top: 22px; } .md h3 { font-size: 15px; margin-top: 18px; }
-.md table { border-collapse: collapse; font-size: 13.5px; } .md td, .md th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.md table { display: block; overflow-x: auto; max-width: 100%;  border-collapse: collapse; font-size: 13.5px; } .md td, .md th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
 .md blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
 
 .summary li { margin: 6px 0; }
