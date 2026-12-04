@@ -114,6 +114,15 @@
       "status": "refuted",
       "evidence": "Isabelle's HOL library (atlas/isabelle.md), 63,948 theorems in 41 sessions, against the AFP. Overall the two agree within a point (automation 52.3% against 51.7%), but field by field 5 of 11 shared fields differ by more than 5 points: Security +14.3 (the library's protocol proofs in Auth lean on blast), Number theory -9.7, Algebra -7.7, Set theory +6.3 and Concurrency -5.1 (AFP minus library). Over the 6 AMS subjects both cover, they rank -0.09. As with H11 in Lean, within one prover the library or project moves automation as much as the field.",
       "approved": "while away, 4 Dec 2026, before the count"
+    },
+    {
+      "id": "H13",
+      "claim": "Mathlib leans more on automation as it grows: the computational and analytic share of its tagged tactic uses rises as new tactics (omega, grind, fun_prop, gcongr) arrive.",
+      "test": "Read seven Mathlib releases about six months apart (v4.0.0, v4.6.0, v4.12.0, v4.18.0, v4.24.0, v4.30.0, v4.36.0) as the atlas reads Mathlib. Supported if automation is higher at v4.36.0 than at v4.0.0 and never falls by more than half a point from one release to the next; refuted otherwise.",
+      "direction": "methods",
+      "status": "supported",
+      "evidence": "Seven releases (atlas/history.md), from 99,601 theorems at v4.0.0 (September 2023) to 190,982 at v4.36.0 (November 2026). Automation rises at every release: 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%. The rise is the computational share (18.4% to 23.2% of tagged uses) taken from the logical one (59.7% to 56.0%): simp reaches 25.4% of theorems from 19.9%, grind 2.1% from nothing since v4.24.0, and fun_prop, gcongr and positivity each grow from at most 0.1% to 0.6-0.8%. omega peaks at 0.6% in v4.18.0 and is gone by v4.30.0, when lia appears at 0.8%.",
+      "approved": "while away, 4 Dec 2026, before the count"
     }
   ]
 }

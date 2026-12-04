@@ -30,6 +30,8 @@ Commands:
                             automation, AI-written against human-written: writes atlas/provers.*
   isabelle                  Isabelle's own HOL library read as text, field by field beside the AFP:
                             writes atlas/isabelle.*
+  history                   seven Mathlib releases about six months apart, read as the atlas reads
+                            Mathlib: automation and tactics over time: writes atlas/history.*
   projects                  Lean research projects outside Mathlib (FLT, PFR, Carleson, ...) read as
                             text: open theorems, automation, what they borrow: writes atlas/projects.*
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
@@ -439,6 +441,21 @@ def cmd_isabelle(args: list[str]) -> int:
     return 0
 
 
+def cmd_history(args: list[str]) -> int:
+    from . import history
+
+    r = history.write(Path(args[0]) if args else None)
+    if not r["releases"]:
+        print("no Mathlib releases under .semagram/corpus/mathlib-history; see semagram/history.py")
+        return 1
+    h = r["h13"]
+    print(
+        f"history: {len(r['releases'])} releases; automation "
+        f"{' -> '.join(f'{a}%' for a in h['automation'])}; H13 {h['verdict']} -> atlas/history.md"
+    )
+    return 0
+
+
 def cmd_projects(args: list[str]) -> int:
     from . import projects
 
@@ -703,6 +720,7 @@ COMMANDS = {
     "provers": cmd_provers,
     "projects": cmd_projects,
     "isabelle": cmd_isabelle,
+    "history": cmd_history,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

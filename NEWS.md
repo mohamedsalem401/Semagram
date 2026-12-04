@@ -29,6 +29,7 @@ Nothing yet.
 
 ## Silver
 
+- **2026-12-04**: [Mathlib has leaned more on automation at every release for three years](atlas/history.md). Seven releases from September 2023 to November 2026: automation 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%, as simp spreads and grind arrives (2.1% of theorems by v4.36.0). H13, written before the count, is supported.
 - **2026-12-04**: [Isabelle's own library and the AFP built on it agree overall but not field by field](atlas/isabelle.md). 63,948 theorems of the HOL library against 322,743 in the AFP: automation 52.3% against 51.7%, yet 5 of 11 shared fields differ by more than 5 points, and the subjects rank -0.09 (H12 refuted, as H11 was in Lean).
 - **2026-12-04**: [Lean research projects do not lean on automation as Mathlib does](atlas/projects.md). Fourteen projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem: 6 of 13 differ by more than 5 points from the Mathlib field they cite most, most of them below it (H11 refuted). 1,613 of their 25,903 theorems are still sorry, 1,233 of them in Tao's Analysis I exercises.
 - **2026-12-04**: [In HOL Light, AI-written proofs lean on automation less than people's](atlas/provers.md). 17,735 theorems in files Claude and GPT models wrote use automation in 9.8% of tagged tactic uses, against 14.3% for 38,464 written by people, and run three times as long: the reverse of what AI provers do in Lean (H9).
