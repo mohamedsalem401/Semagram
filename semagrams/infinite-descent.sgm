@@ -1,8 +1,11 @@
 semagram infinite-descent
 title: No endless fall through the naturals
 claim: If every number with property P has a smaller number with P, then no number has P.
+summary: If every number with some property has a smaller number with the same property, then no number has it, because you cannot walk down the natural numbers forever. Fermat used this to prove that some equations have no solutions.
+insight: A descent that never stops is impossible, because the natural numbers have a bottom.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.infinite_descent

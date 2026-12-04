@@ -1,8 +1,11 @@
 semagram telescoping
 title: A sum of gaps is last minus first
 claim: If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0).
+summary: Add up the rises of a staircase and you get its total height: the sum of g(i + 1) - g(i) for i < n is g(n) - g(0). In Lean's natural numbers subtraction stops at 0, so the rule needs g never to go down.
+insight: In the sum, every height in the middle is added once and taken away once; only the last and the first are left.
 fields: analysis, arithmetic, algebra
 tags: algebraic, visual
+importance: classical
 status: proved
 level: method
 lean: Semagram.Telescope.sumRange_sub

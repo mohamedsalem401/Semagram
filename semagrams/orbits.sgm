@@ -1,8 +1,11 @@
 semagram orbits
 title: Orbits: an invariant of counting up proves divisibility
 claim: If a system's orbit reaches every state, a property kept by every move and true at the start is true everywhere. Counting up from 0 reaches every number, so n^3 - n is a multiple of 3 and n^5 - n is a multiple of 5 (Fermat's little theorem for 5), because each step adds a multiple.
+summary: Treat counting up from 0 as a system whose orbit reaches every number. A property that holds at 0 and that every step keeps then holds for every number. With it, n^3 - n is always a multiple of 3, and n^5 - n is always a multiple of 5, which is Fermat's little theorem for 5.
+insight: From n to n + 1, the number n^3 - n grows by 3n(n + 1), a multiple of 3, so being a multiple of 3 is never lost.
 fields: dynamics, number theory
 tags: logical, algebraic
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Reaches.everywhere

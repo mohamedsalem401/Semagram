@@ -74,6 +74,10 @@ way only, and there are no cycles.
 | `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
+| `typeset.py` | Semagram prose as HTML for the site: variables in italics, exponents, signs, links | — |
+| `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
+| `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
+| `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, feed, sitemap, link check | `figure`, `leanscan`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
@@ -101,6 +105,7 @@ The window is split the same way:
 | `semagrams/README.md` | `python -m semagram gallery` (generated) | yes |
 | `loop/news.json` | the session that finishes a piece of work | yes |
 | `NEWS.md` | `python -m semagram news` (generated) | yes |
+| `site/` | `python -m semagram site` (generated: the public site) | no |
 | `lean/Semagram/**` | people, a reviewed shelving step | yes |
 | `walkthroughs/S<n>.md` | the session that prepares a review | yes |
 | `answers/S<n>.md`, `.json` | the server, when the maintainer publishes | yes |
@@ -177,6 +182,7 @@ after:
 | a swarm role | `loop/roles/<role>.md`, `swarm.ROLES` | `tests/test_misc.py` |
 | a walkthrough step type | `walkthrough.STEP_TYPES` and its checks, `web/app.js` (`primary`, `actionsBlock`), `web/lib.js` (`describeAnswer`) | `tests/test_walkthrough.py`, `web/lib.test.mjs` |
 | a CLI command | a `cmd_<name>` in `__main__.py` and an entry in `COMMANDS` and the module docstring | the test for the module it calls |
+| a page of the public site | a `*_page` function in `website.py`, a line in `website.build`, [site.md](site.md) | `tests/test_website.py` |
 | a library file | `lean/Semagram/<Name>.lean`, its import in `lean/Semagram.lean`, a semagram | `verify-all` (CI) |
 | an API route | `serve.Handler`, with writes going through `_write` | `tests/test_walkthrough.py` (`ServerTests`) |
 
@@ -187,7 +193,7 @@ after:
 | Job | Checks |
 |---|---|
 | lint | `ruff check`, `ruff format --check`, every JavaScript file parses |
-| python (3.11 and 3.13, Linux and Windows) | semagrams, walkthroughs, the gallery is current, links resolve, no private details, unit tests |
+| python (3.11 and 3.13, Linux and Windows) | semagrams, walkthroughs, the gallery is current, links resolve, the site builds with no broken link, no private details, unit tests |
 | lean | `lake build --wfail`, no trust escapes, `verify-all`, the unit tests with Lean |
 | web | `node --test` for the page and window helpers |
 | window | Electron opens on the first walkthrough under `xvfb` and saves a picture, kept as an artifact |

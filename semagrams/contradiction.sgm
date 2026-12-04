@@ -1,8 +1,11 @@
 semagram contradiction
 title: Suppose not, and find the impossible
 claim: If assuming that p is false leads to an absurdity, then p is true.
+summary: To prove something, assume it is false and reason until you reach something impossible. The classic example: the square root of 2 is not a fraction, because a fraction in lowest terms for it would have an even top and an even bottom.
+insight: A false assumption is the only way to reach an absurdity from sound steps, so reaching one shows the assumption was false.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.by_contradiction

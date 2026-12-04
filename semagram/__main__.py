@@ -47,6 +47,9 @@ Commands:
   docs-check                every relative link in the Markdown files points at a real file
   lean escapes              no sorry, axiom, native_decide, ... anywhere in the Lean library
   workspace [--print]       open the Mosaic workspace's pages in the browser
+  site [--out DIR] [--base-url URL] [--check]
+                            build the public site into site/ (static HTML; see docs/site.md);
+                            --check builds into a scratch folder and fails on a broken link
   privacy-scan [--staged|--all]
                             refuse to publish private details (see semagram/privacy.py)
   hooks install             install the pre-commit privacy hook
@@ -622,6 +625,45 @@ def cmd_docs_check(args: list[str]) -> int:
     return 1 if bad else 0
 
 
+def cmd_site(args: list[str]) -> int:
+    import datetime
+    import tempfile
+
+    from . import paths, website
+
+    repo_url = website.repo_url_from_git(paths.root())
+    owner_repo = repo_url.removeprefix("https://github.com/").split("/")
+    default_base = (
+        f"https://{owner_repo[0].lower()}.github.io/{owner_repo[1]}/" if len(owner_repo) == 2 else "/"
+    )
+    base_url = _flag(args, "--base-url", default_base) or default_base
+    out_flag = _flag(args, "--out")
+    today = datetime.date.today().isoformat()
+
+    def build_and_check(out: Path) -> int:
+        try:
+            written = website.build(out, base_url, repo_url, today)
+        except sgm.ParseError as e:
+            print(e)
+            return 1
+        problems = website.check_links(out)
+        for problem in problems:
+            print(problem)
+        pages = sum(1 for f in written if f.suffix == ".html")
+        print(
+            f"{pages} pages, {len(written)} files" + (f", {len(problems)} broken link(s)" if problems else "")
+        )
+        return 1 if problems else 0
+
+    if "--check" in args:
+        with tempfile.TemporaryDirectory() as scratch:
+            return build_and_check(Path(scratch) / "site")
+    out = Path(out_flag) if out_flag else paths.root() / "site"
+    code = build_and_check(out)
+    print(f"wrote {out}")
+    return code
+
+
 COMMANDS = {
     "check": cmd_check,
     "render": cmd_render,
@@ -650,6 +692,7 @@ COMMANDS = {
     "window": cmd_window,
     "walkthroughs": cmd_walkthroughs,
     "docs-check": cmd_docs_check,
+    "site": cmd_site,
 }
 
 

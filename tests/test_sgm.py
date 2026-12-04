@@ -68,6 +68,28 @@ class ParseTests(unittest.TestCase):
             sgm.parse(GOOD.replace("status: idea", "status: idea\ntags: pretty"))
         self.assertIn("tag `pretty`", str(cm.exception))
 
+    def test_summary_insight_and_refs_round_trip(self):
+        text = (
+            GOOD.replace("status: idea", "status: idea\nsummary: what it says\ninsight: the one move")
+            + "ref oeis : OEIS A000001 https://oeis.org/A000001\n"
+        )
+        s = sgm.parse(text)
+        self.assertEqual(s.headers["summary"], "what it says")
+        self.assertEqual(s.headers["insight"], "the one move")
+        self.assertEqual(
+            [(r.key, r.text) for r in s.refs], [("oeis", "OEIS A000001 https://oeis.org/A000001")]
+        )
+        again = sgm.parse(sgm.dump(s))
+        self.assertEqual([(r.key, r.text) for r in again.refs], [(r.key, r.text) for r in s.refs])
+        self.assertEqual(again.headers["summary"], "what it says")
+
+    def test_refs_need_a_key_and_unique_keys(self):
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(GOOD + "ref a : one\nref a : two\nref Bad Key : three\n")
+        text = str(cm.exception)
+        self.assertIn("reference `a` is given twice", text)
+        self.assertIn("a reference is `ref <key>", text)
+
 
 PROVED_HEAD = """\
 semagram tiny
@@ -96,6 +118,56 @@ class StatementTests(unittest.TestCase):
             sgm.parse(PROVED_HEAD.replace("statement: 1 + 1 = 2\n", "") + "node a object : one\n")
         self.assertIn("needs a `statement:`", str(cm.exception))
         self.assertIn("needs a `check`", str(cm.exception))
+
+    def test_open_problems_and_importance_round_trip(self):
+        refs = "ref oeis : OEIS A000001\nref first : someone else\n"
+        lines = (
+            "problem proved oeis open 2026-12-04 after first : The conjecture\n"
+            "problem reduced oeis closed 2026-12-01 : Another one\n"
+        )
+        s = sgm.parse(PROVED_HEAD + "importance: major\n" + PROVED_BODY + refs + lines)
+        self.assertEqual(s.importance, "major")
+        got = [(p.outcome, p.source, p.at_source, p.seen, p.after, p.text) for p in s.open_problems]
+        self.assertEqual(
+            got,
+            [
+                ("proved", "oeis", "open", "2026-12-04", "first", "The conjecture"),
+                ("reduced", "oeis", "closed", "2026-12-01", "", "Another one"),
+            ],
+        )
+        self.assertEqual([p.settled for p in s.open_problems], [True, False])
+        self.assertEqual(sgm.dump(sgm.parse(sgm.dump(s))), sgm.dump(s))
+
+    def test_only_lean_settles_an_open_problem(self):
+        text = (
+            PROVED_HEAD.replace("status: proved", "status: tested")
+            + PROVED_BODY
+            + "ref oeis : OEIS\nproblem solved oeis maybe 04-12-2026 after nobody : It\n"
+        )
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(text)
+        said = str(cm.exception)
+        for part in [
+            "outcome `solved` is not one of",
+            "`maybe` must say what the source says now",
+            "is not a date",
+            "problem names `nobody`, which is not a `ref` line",
+            "needs status proved or explained",
+        ]:
+            self.assertIn(part, said)
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(GOOD + "problem proved oeis : too short\n")
+        self.assertIn("a problem is `problem <proved|disproved|reduced>", str(cm.exception))
+
+    def test_the_top_tiers_are_kept_for_settled_open_problems(self):
+        for tier in ("landmark", "major"):
+            with self.assertRaises(sgm.ParseError) as cm:
+                sgm.parse(PROVED_HEAD + f"importance: {tier}\n" + PROVED_BODY)
+            self.assertIn("kept for really big results", str(cm.exception))
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(PROVED_HEAD + "importance: huge\n" + PROVED_BODY)
+        self.assertIn("importance `huge` is not one of", str(cm.exception))
+        self.assertEqual(sgm.parse(PROVED_HEAD + "importance: notable\n" + PROVED_BODY).importance, "notable")
 
     def test_statement_and_checks_must_stay_one_lean_term(self):
         for bad in ("True := trivial", "(1 = 1", "1 = 1) #eval 3", "(IO.println 1).toBaseIO", "run_cmd foo"):

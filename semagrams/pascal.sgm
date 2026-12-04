@@ -1,8 +1,11 @@
 semagram pascal
 title: Pascal's triangle: take the last thing or leave it
 claim: Choosing k + 1 things from n + 1 either takes the last thing (then choose k from n) or leaves it (then choose k + 1 from n).
+summary: The number of ways to choose k + 1 things from n + 1 is the sum of two smaller counts: the picks that take the last thing and the picks that leave it. That one rule builds Pascal's triangle row by row.
+insight: Single out one thing. Every pick either takes it or leaves it, never both.
 fields: combinatorics, algebra
 tags: combinatorial, visual
+importance: classical
 status: proved
 level: tool
 lean: Semagram.Powers.pascal

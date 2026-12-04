@@ -1,8 +1,11 @@
 semagram a249264
 title: Averages that are triangular numbers: the conjecture in OEIS A249264 fails first at a(986)
 claim: Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a triangular number. The entry conjectures a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6. This holds for 6 < n < 493 and at a(985), and then fails: a(986) = 608855, not 493 · 494/2 = 121771, because 121771 is already a(441) = 221 · 1102/2. Colin Barker's empirical g.f. in the entry encodes the same formulas, so it fails there too.
+summary: Build a sequence from 0 by always taking the least unused number that keeps the running average a triangular number. OEIS A249264 conjectures a pair of formulas for every term from the 13th on. They hold for a long time and then fail: this page proves in Lean that the formulas hold up to a(985), and that a(986) = 608855 rather than the predicted 121771. lefttosolve.com disproved the conjecture a week earlier, where the place of the break was known from a simulation.
+insight: The pattern breaks when a number it uses at an odd place, n(5n - 3)/2, is also a triangular number that a later even place needs. Such collisions are the solutions of a Pell equation, and the first one past the start is 121771 = 221 · 1102/2 = 493 · 494/2.
 fields: number theory, combinatorics
 tags: algebraic, computational
+importance: notable
 status: proved
 level: fact
 lean: Semagram.Greedy.A249264.refuted
@@ -32,6 +35,10 @@ step claim : So the formulas hold up to a(985), and at place 986 the average can
 
 match a249265 same-shape : the same greedy averages with Fibonacci numbers, where the pattern never breaks
 match a245621 same-shape : the same with cubes, where the matching question is a curve of genus one
+
+ref oeis : OEIS A249264, averages that are triangular numbers. https://oeis.org/A249264
+ref oma : lefttosolve.com, open-math-agents pull request 28544 (oeis-a249264), merged 28 Nov 2026. https://github.com/lefttosolve2/open-math-agents/pull/28544
+problem disproved oeis open 2026-12-04 after oma : The conjecture in the entry, that a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6
 
 check the-entrys-terms : (List.range 60).map (fun k => Semagram.Greedy.A249264.form (k + 1)) == [0, 2, 1, 9, 3, 21, 6, 38, 10, 60, 15, 87, 112, 28, 148, 36, 189, 45, 235, 55, 286, 66, 342, 78, 403, 91, 469, 105, 540, 120, 616, 136, 697, 153, 783, 171, 874, 190, 970, 210, 1071, 231, 1177, 253, 1288, 276, 1404, 300, 1525, 325, 1651, 351, 1782, 378, 1918, 406, 2059, 435, 2205, 465]
 check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 300).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 30).any fun m => Semagram.Greedy.tri m == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A249264.form (k + 1)

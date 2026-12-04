@@ -1,8 +1,11 @@
 semagram gnomons
 title: Gnomons: a square grown band by band turns pictures into sums
 claim: If a square starts empty, side(0) = 0, and grows from side(k) to side(k + 1) by an L-shaped band of piece(k) cells at each step, then piece(0) + ... + piece(n - 1) = side(n)^2. With bands of width 1 this sums the odd numbers; with bands of width k + 1 around the triangular squares it sums the cubes.
+summary: Grow a square from nothing by adding L-shaped bands, called gnomons. The bands then add up to the square. This one structure turns pictures into sums: bands of width 1 give the odd numbers, and wider bands around squares of triangular side give the cubes.
+insight: A band of width w around a square of side s has w (2s + w) cells. Choose the sides and the widths, and a sum of bands becomes a square.
 fields: geometry, arithmetic
 tags: visual, algebraic
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Gnomons.sum

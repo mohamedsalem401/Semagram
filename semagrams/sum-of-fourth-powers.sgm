@@ -1,8 +1,11 @@
 semagram sum-of-fourth-powers
 title: Fourth powers, by the gaps of a degree-five shape
 claim: 1^4 + 2^4 + ... + n^4 = n(n + 1)(2n + 1)(3n^2 + 3n - 1) / 30.
+summary: 1^4 + 2^4 + ... + n^4 = n(n + 1)(2n + 1)(3n^2 + 3n - 1)/30, a case of Faulhaber's formula. The proof guesses a polynomial of degree five whose steps are the fourth powers, then adds up the steps.
+insight: Find a function whose steps are the terms; the sum is then its last value minus its first. Here thirty fourth powers, plus the steps of n(n + 1)(2n + 1), are the steps of 3n^2 (n + 1)^2 (2n + 1).
 fields: arithmetic, algebra
 tags: algebraic, computational
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Powers.thirty_mul_sum_fourth
@@ -30,6 +33,8 @@ step subtraction : Written this way there is no division and no subtraction, so 
 match sum-of-squares feeds : G is six times the sum of squares, the previous power
 match telescoping proves : the steps of F, added up, are F(n) - F(0)
 match induction proves : the Lean proof is an induction on n using the gap
+
+ref oeis : OEIS A000538, the sums of fourth powers. https://oeis.org/A000538
 
 check sum-range-adds-the-first-n-fourth-powers : (List.range 25).all fun n => Semagram.Telescope.sumRange (fun i => (i + 1) ^ 4) n == ((List.range n).map fun i => (i + 1) ^ 4).sum
 check claim-as-written-with-thirtieth : (List.range 25).all fun n => 30 * ((List.range (n + 1)).map fun i => i ^ 4).sum == n * (n + 1) * (2 * n + 1) * (3 * n * n + 3 * n - 1)

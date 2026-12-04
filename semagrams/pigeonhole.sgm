@@ -1,8 +1,11 @@
 semagram pigeonhole
 title: More pigeons than holes
 claim: If n + 1 pigeons sit in n holes, two pigeons share a hole.
+summary: Put n + 1 pigeons in n holes and some hole gets two. It is the simplest counting fact, and it proves surprising things: among any six numbers, two differ by a multiple of 5.
+insight: There are more things than places, so not every thing can have a place of its own.
 fields: combinatorics, number-theory
 tags: combinatorial
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.pigeonhole

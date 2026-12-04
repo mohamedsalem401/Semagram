@@ -1,8 +1,11 @@
 semagram hockey-stick
 title: The hockey stick: one method for every power sum
 claim: Adding choose i k for i = 0 to n - 1 gives choose n (k + 1); since every power i^k is a sum of such columns, every sum of powers follows.
+summary: Add the numbers down a diagonal of Pascal's triangle and you get the entry just below the last one, one place over, in the shape of a hockey stick. Every power i^k can be written with the triangle's columns, so this one identity gives a formula for every sum of powers.
+insight: Pascal's rule splits the entry below the walk into the walk's last entry and its neighbour, and repeating the split unwinds the whole walk.
 fields: combinatorics, arithmetic
 tags: combinatorial, visual, algebraic
+importance: classical
 status: proved
 level: method
 lean: Semagram.Powers.hockey_stick

@@ -1,8 +1,11 @@
 semagram pascal-columns
 title: Pascal's columns: counting picks becomes arithmetic
 claim: Adding down a column of Pascal's triangle gives the next column. The columns are the ones, the counting numbers, the triangular numbers and the tetrahedral numbers, so Gauss's sum and the sum of the triangular numbers are read off the triangle.
+summary: Read Pascal's triangle by columns: the ones, the counting numbers, the triangular numbers, the tetrahedral numbers. Adding down one column gives the next, so sums such as 1 + 2 + ... + n, and the sum of the triangular numbers, can be read off the triangle.
+insight: Each column is the running total of the column before it, which is the hockey stick, so a sum becomes a look-up.
 fields: combinatorics, arithmetic
 tags: combinatorial, algebraic, visual
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Column.next
@@ -33,6 +36,8 @@ step tetra : Column 3 is the sum of the triangular numbers, and six copies of ch
 match hockey-stick proves : the bridge is the hockey stick, read as a sequence
 match gauss-sum proves : Gauss's sum, re-proved by counting
 match pascal proves : Pascal's rule drives every step
+
+ref pascal : Blaise Pascal, Traité du triangle arithmétique (1654).
 
 check adding-down-a-column-gives-the-next : (List.range 6).all fun k => (List.range 15).all fun n => Semagram.Telescope.sumRange (fun i => Semagram.Powers.choose (i + k) k) (n + 1) == Semagram.Powers.choose (n + (k + 1)) (k + 1)
 check triangular-is-column-two : (List.range 20).all fun n => ((List.range (n + 2)).sum) == Semagram.Powers.choose (n + 2) 2
