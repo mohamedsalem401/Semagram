@@ -1,0 +1,27 @@
+semagram cubes-from-triangles
+title: The cubes add up to a square triangle
+claim: 1^3 + 2^3 + ... + n^3 = (1 + 2 + ... + n)^2.
+fields: arithmetic, geometry
+status: idea
+level: fact
+source: Nicomachus of Gerasa (about 100 CE); a candidate first target for the loop
+
+node cubes object : the sum of the first n cubes
+node big-square picture : a square of side 1 + 2 + ... + n
+node gnomons picture : the square cut into L-shaped layers, the k-th of area k^3
+node claim claim : 1^3 + ... + n^3 = (1 + ... + n)^2
+node route question : which library pieces prove it: telescoping with g(k) = (k(k + 1)/2)^2, or layers like odd-squares?
+
+edge cubes -> gnomons drawn-as : the k-th layer holds k copies of a k by k square
+edge gnomons -> big-square builds : layers wrap like the odd-squares picture, one size up
+edge big-square -> claim proves : the side is Gauss's sum
+edge route -> claim asks : the loop's first job is to find which route Lean accepts
+
+step cubes : Write the sum of cubes.
+step gnomons : Cut a big square into L-shaped layers; the k-th layer has area k cubed.
+step big-square : The side of the big square is 1 + 2 + ... + n.
+step route : Open: telescoping, or layers? Both are already in the library.
+
+match gauss-sum uses : the side of the square is Gauss's sum
+match odd-squares same-shape : the same L-shaped layering, with fatter layers
+match telescoping candidate-method : g(k) = (sumTo k)^2 rises by exactly k^3

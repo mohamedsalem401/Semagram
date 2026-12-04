@@ -1,0 +1,114 @@
+# The semagram format (`.sgm`), version 0
+
+A semagram is one mathematical idea written as a small graph in plain text. It is built for two
+readers at once:
+
+- **An LLM** reads and writes it without tools. Each line stands alone, the ids are words,
+  nothing needs to be balanced or nested, and there is no layout to get wrong.
+- **A person** reads it as prose, or as a diagram drawn from the same text
+  (`python -m semagram render <id>`, or the [gallery](../semagrams/README.md)).
+
+It is also small enough to diff in git and strict enough for a parser to check.
+
+## An example
+
+```
+semagram odd-squares
+title: Odd numbers build squares
+claim: 1 + 3 + 5 + ... + (2n - 1) = n squared.
+fields: arithmetic, geometry
+status: proved
+level: fact
+lean: Semagram.Sums.sum_odd_eq_sq
+
+node layer picture : the k-th odd number 2k + 1 drawn as an L: k dots across, k down, one corner
+node square picture : a k by k square of dots
+node bigger picture : the (k + 1) by (k + 1) square
+node claim claim : 1 + 3 + ... + (2n - 1) = n * n
+
+edge layer -> square wraps : the L fits around two sides of the k by k square
+edge square -> bigger grows-to : k * k + (2k + 1) = (k + 1) * (k + 1)
+edge bigger -> claim proves : n layers make the n by n square
+
+step layer : Draw each odd number as an L.
+step square,layer : Wrap each new L around the square you have so far.
+step claim : After n layers it is an n by n square.
+
+match gauss-sum same-shape : both stack layers into a shape whose area is easy to count
+```
+
+## The grammar
+
+The file is read line by line. Blank lines and lines starting with `#` are ignored.
+**Everything after the first ` : ` (space, colon, space) on a line is free prose**, so prose
+may contain colons, formulas and any punctuation.
+
+| Line | Form | Notes |
+|---|---|---|
+| first | `semagram <id>` | `<id>` is lowercase words joined by hyphens; it must match the file name |
+| header | `<key>: <value>` | keys below; each at most once |
+| node | `node <id> <kind> : <text>` | ids are unique within the file |
+| edge | `edge <from> -> <to> <relation> : <why>` | both ends must be nodes; `<relation>` is one hyphenated word |
+| step | `step <node>[,<node>...] : <text>` | the explanation, in order; each names the nodes it uses |
+| match | `match <semagram-id> <relation> : <why>` | a link to another semagram; the target must exist in the library |
+
+### Headers
+
+| Key | Required | Value |
+|---|---|---|
+| `title` | yes | a short name a person would say |
+| `claim` | yes | the statement, in one sentence of plain words |
+| `status` | yes | `idea`, `tested`, `stated`, `proved` or `explained` (see [loop.md](loop.md)) |
+| `fields` | no | comma-separated: `arithmetic, geometry, probability, ...` |
+| `level` | no | `fact`, `tool`, `method` or `theory` (see [library.md](library.md)) |
+| `lean` | for `stated` and above | comma-separated Lean declaration names that check the claim |
+| `source` | no | where the idea is from: a person, a book, a century |
+| `author` | no | who or what wrote it (a role name, or a handle) |
+
+### Node kinds
+
+| Kind | For | Drawn as |
+|---|---|---|
+| `object` | a thing talked about: a number, a set, a sum | rectangle |
+| `picture` | a way to see it: dots, a path, a tiling | parallelogram |
+| `claim` | a statement | hexagon |
+| `tool` | a library entry used here | double-bordered box |
+| `operation` | something done: sum, swap, fold, cut | stadium |
+| `quantity` | a number that is counted or measured | circle |
+| `example` | a concrete instance | flag |
+| `question` | an open end | diamond |
+
+## Rules the checker enforces
+
+`python -m semagram check` (and the tests, and CI) refuses a file when:
+
+- any line cannot be read; every problem is reported at once, with its line number;
+- a required header is missing, or a status, level or node kind is unknown;
+- an edge or a step names a node that does not exist, or a node id is repeated;
+- the status is `stated` or higher with no `lean:` names;
+- a `match` points to a semagram that does not exist, two files share an id, or a file name
+  differs from its id.
+
+`python -m semagram verify-all` goes further. For every `proved` or `explained` semagram, it
+asks Lean whether each `lean:` name exists and rests only on the standard axioms.
+
+## Shape
+
+The **shape** of a semagram is the list of its edges with the names erased:
+`(kind of source, relation, kind of target)`. The matcher uses it to find the same argument in
+another field (see "Cross-matching" in [loop.md](loop.md)).
+
+Two habits make shapes comparable:
+
+- Use a small vocabulary of relation words: `drawn-as`, `builds`, `wraps`, `grows-to`, `counts`,
+  `proves`, `equals`, `pairs-with`, `cut-into`, `instance-of`, `uses`.
+- Use a new word only when none of these fits.
+
+## Why not JSON, YAML or Mermaid?
+
+- **JSON** is noisy for a model to write and painful to diff.
+- **YAML** is fragile with indentation, and its prose needs quoting.
+- **Mermaid** describes how a diagram *looks*, not what the parts *mean*: it has no claim,
+  status, steps or Lean link.
+
+The `.sgm` text is the source, and Mermaid is generated from it.

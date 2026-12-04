@@ -1,0 +1,71 @@
+import unittest
+
+from semagram import lean
+
+try:
+    lean.find_tool("lake")
+    HAVE_LEAN = True
+except lean.LeanNotFound:
+    HAVE_LEAN = False
+
+
+class PureTests(unittest.TestCase):
+    def test_parse_axioms(self):
+        self.assertEqual(lean.parse_axioms("'A.b' depends on axioms: [propext, Quot.sound]"), ["propext", "Quot.sound"])
+        self.assertEqual(lean.parse_axioms("'A.b'' depends on axioms: [sorryAx]"), ["sorryAx"])
+        self.assertEqual(lean.parse_axioms("'A.b' does not depend on any axioms"), [])
+        self.assertIsNone(lean.parse_axioms("Unknown constant `A.b`"))
+
+    def test_parse_messages_keeps_non_json(self):
+        out = lean.parse_messages('{"severity":"error","pos":{"line":3,"column":2},"data":"boom"}\nplain text\n')
+        self.assertEqual((out[0].severity, out[0].line, out[0].text), ("error", 3, "boom"))
+        self.assertEqual((out[1].severity, out[1].text), ("error", "plain text"))
+
+    def test_heartbeats_go_after_imports(self):
+        body, (after, by) = lean._with_heartbeats("import Semagram\nimport Foo\n\ntheorem x : True := trivial", 7)
+        lines = body.split("\n")
+        self.assertEqual(lines[:3], ["import Semagram", "import Foo", "set_option maxHeartbeats 7"])
+        self.assertEqual((after, by), (3, 1))
+
+    def test_escapes_ignore_comments(self):
+        self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])
+        self.assertEqual(lean.find_escapes("theorem t : 1 = 1 := by sorry"), ["sorry"])
+
+
+@unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
+class LeanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        r = lean.build()
+        assert r.ok, r.messages
+
+    def test_library_fact_is_verified(self):
+        r = lean.verify("Semagram.Sums.two_mul_sumTo", use_cache=False)
+        self.assertTrue(r.verified, r.to_json())
+
+    def test_sorry_is_caught_by_axioms(self):
+        code = "theorem bogus : 2 + 2 = 4 := by sorry\n#print axioms bogus\n"
+        r = lean.check(code, use_cache=False)
+        self.assertTrue(r.ok)
+        self.assertEqual(r.sorries, 1)
+        self.assertEqual(r.escapes, ["sorry"])
+        self.assertTrue(any("sorryAx" in m.text for m in r.messages))
+
+    def test_false_statement_fails_with_its_line(self):
+        r = lean.check("\n\ntheorem t : 2 + 2 = 5 := by decide\n", use_cache=False)
+        self.assertFalse(r.ok)
+        self.assertEqual(r.errors[0].line, 3)
+
+    def test_missing_name_is_not_found(self):
+        r = lean.verify("Semagram.DoesNotExist", use_cache=False)
+        self.assertFalse(r.found)
+        self.assertFalse(r.verified)
+
+    def test_answers_are_cached(self):
+        code = "example : 3 * 3 = 9 := by decide\n"
+        lean.check(code)
+        self.assertTrue(lean.check(code).cached)
+
+
+if __name__ == "__main__":
+    unittest.main()

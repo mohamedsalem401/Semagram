@@ -1,0 +1,27 @@
+semagram odd-squares
+title: Odd numbers build squares
+claim: 1 + 3 + 5 + ... + (2n - 1) = n squared.
+fields: arithmetic, geometry
+status: proved
+level: fact
+lean: Semagram.Sums.sum_odd_eq_sq, Semagram.Sums.sum_odd_eq_sq', Semagram.Telescope.sum_odd_eq_sq_by_telescope
+
+node odds object : the first n odd numbers 1, 3, 5, ..., 2n - 1
+node layer picture : the k-th odd number 2k + 1 drawn as an L: k dots across, k down, one corner
+node square picture : a k by k square of dots
+node bigger picture : the (k + 1) by (k + 1) square
+node claim claim : 1 + 3 + ... + (2n - 1) = n * n
+
+edge odds -> layer drawn-as : each odd number is one L-shaped layer
+edge layer -> square wraps : the L fits around two sides of the k by k square
+edge square -> bigger grows-to : k * k + (2k + 1) = (k + 1) * (k + 1)
+edge bigger -> claim proves : n layers make the n by n square
+
+step odds,layer : Draw each odd number as an L: 1 is one dot, 3 is an L of three, 5 an L of five.
+step square,layer : Wrap each new L around the square you have so far.
+step bigger : The square grows by one row and one column each time.
+step claim : After n layers it is an n by n square, so the sum is n squared.
+
+match gauss-sum same-shape : both stack layers into a shape whose area is easy to count
+match telescoping proved-by : each layer is the gap between neighbouring squares, so the sum telescopes
+match odds-from-triangles proved-by : the bridge turns Gauss's rectangle into this square

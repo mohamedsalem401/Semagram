@@ -1,0 +1,56 @@
+# Semagram
+
+An AI-assisted loop for explainable mathematics. Before you change anything, read:
+
+- [README.md](README.md);
+- [docs/vision.md](docs/vision.md), which says what it is for;
+- [docs/loop.md](docs/loop.md), which says how it works.
+
+## Rules
+
+- **Lean is the only judge.** Never mark a semagram `proved` or `explained` unless
+  `python -m semagram verify-all` passes for its `lean:` names. "It looks right" is `idea`.
+  "The numbers agree" is `tested`.
+- **No trust escapes in the library.** Do not add `sorry`, `admit`, `axiom`, `native_decide`,
+  `unsafe`, `implemented_by` or `extern` to `lean/Semagram/`. `verify` catches them through
+  `#print axioms`; do not work around it.
+- **The maintainer reviews; they don't edit.** Every question to them goes through a walkthrough
+  step (`walkthroughs/S<n>.md`, format in [walkthroughs/README.md](walkthroughs/README.md)).
+  Each step puts the recommendation first and always allows another answer. When they answer,
+  write it to `answers/S<n>.md`, in their words where possible.
+- **Private stays private.** This repository is public. Never write personal details into a
+  tracked file. That covers names beyond the public handle, contact details, location, employer,
+  money and health. It holds even when the maintainer mentions them in a conversation. Put such
+  things in `private/` (git-ignored) and keep only a neutral summary in the public file. The
+  pre-commit hook (`python -m semagram hooks install`) and CI both scan for leaks. Never bypass
+  them with `--no-verify`. See [docs/privacy.md](docs/privacy.md).
+- **Commits are the maintainer's.** Commit as the repository's configured git user, with the
+  GitHub no-reply address. Do not add `Co-Authored-By` or other AI attribution trailers.
+- **No downloads without approval.** Mathlib, datasets and new toolchains each go through an
+  `approve` step in a walkthrough. Lean itself was approved on 4 Dec 2026.
+- **Don't skip checks to save Claude calls.** Run the role, run the swarm, check the answer.
+  Weigh the cost only when one thing would take a large share of the weekly limit, and then
+  discuss it rather than skip it.
+- **Honest novelty.** Never call a result new unless the critic has looked for it in the
+  literature and in Mathlib. Name the likely source.
+
+## Working on it
+
+```bash
+python -m unittest discover -s tests -t .
+python -m semagram check
+python -m semagram gallery --check     # semagrams/README.md is generated: run `gallery` after editing .sgm files
+python -m semagram lean build
+python -m semagram verify-all
+python -m semagram privacy-scan --all
+```
+
+- The Python side uses the standard library only. Keep it that way unless a walkthrough
+  approves a dependency.
+- `semagrams/README.md` is generated. Edit the `.sgm` files, then run `python -m semagram gallery`.
+- Lean: core Lean 4 only, with the toolchain pinned in `lean/lean-toolchain`. Follow the house
+  style in [docs/lean.md](docs/lean.md). After changing the library, run `lean build`, then
+  `verify-all`.
+- A swarm cycle's working folder (`.semagram/cycles/`) is git-ignored. What is worth keeping is
+  copied into `semagrams/`, `lean/` and a `cycles/C<n>.md` record by a reviewed step.
+- Notes on decisions go in `notes/YYYY-MM-DD-<topic>.md`: what was decided, and why.

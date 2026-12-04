@@ -1,0 +1,330 @@
+"""A thin, deterministic wrapper around Lean 4: the loop's only judge of what is true.
+
+The loop's agents may guess, imagine and brute-force; nothing they write counts until this module
+says Lean accepted it. Three questions are asked of Lean, and each answer is plain data (JSON):
+
+- `check(code)`: does this Lean text compile, and what did Lean say about it?
+- `axioms(name)`: which axioms does a declaration rest on? A proof that leans on `sorryAx`, or on
+  an axiom someone added, is not a proof.
+- `verify(name)`: is the declaration there, free of `sorry`, and built only on Lean's three
+  standard axioms (`propext`, `Classical.choice`, `Quot.sound`)?
+
+Determinism: Lean is deterministic given the same toolchain, the same library and the same text,
+when work is bounded by heartbeats (`maxHeartbeats`), not wall time. So every answer is cached under
+a hash of those three things, and a repeat question costs nothing. Wall time is still capped with a
+timeout so a runaway tactic cannot hang the loop, but a timeout is reported as `timeout`, never as
+a failed proof.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+LEAN_PROJECT = REPO / "lean"
+CACHE_DIR = REPO / ".semagram" / "cache" / "lean"
+
+STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
+
+# Constructs that make Lean trust something it did not check. A shelved result may use none of them.
+# `native_decide` trusts the compiler (it adds `Lean.ofReduceBool`, which `axioms` also catches).
+TRUST_ESCAPES = re.compile(r"\b(sorry|admit|native_decide|implemented_by|extern|unsafe|axiom)\b")
+
+# Lean 4.36 quotes it with backticks; older versions used single quotes.
+_SORRY_RE = re.compile(r"declaration uses [`']sorry[`']")
+
+DEFAULT_HEARTBEATS = 400_000  # 2x Lean's default; deterministic, unlike a clock
+DEFAULT_TIMEOUT_S = 300
+
+
+class LeanNotFound(RuntimeError):
+    pass
+
+
+@dataclass
+class Message:
+    severity: str  # "error" | "warning" | "information"
+    line: int
+    column: int
+    text: str
+
+
+@dataclass
+class CheckResult:
+    ok: bool                       # compiled with no errors
+    status: str                    # "ok" | "error" | "timeout"
+    messages: list[Message] = field(default_factory=list)
+    sorries: int = 0               # `declaration uses 'sorry'` warnings
+    escapes: list[str] = field(default_factory=list)  # trust escapes found in the source text
+    seconds: float = 0.0
+    key: str = ""                  # cache key: toolchain + library + text
+    cached: bool = False
+
+    @property
+    def errors(self) -> list[Message]:
+        return [m for m in self.messages if m.severity == "error"]
+
+    def to_json(self) -> dict:
+        d = asdict(self)
+        d["errors"] = len(self.errors)
+        return d
+
+
+@dataclass
+class AxiomsResult:
+    name: str
+    found: bool
+    axioms: list[str]
+    nonstandard: list[str]  # anything outside STANDARD_AXIOMS, `sorryAx` included
+    check: CheckResult
+
+    @property
+    def verified(self) -> bool:
+        return self.found and not self.nonstandard and self.check.ok
+
+    def to_json(self) -> dict:
+        return {
+            "name": self.name,
+            "found": self.found,
+            "verified": self.verified,
+            "axioms": self.axioms,
+            "nonstandard": self.nonstandard,
+            "check": self.check.to_json(),
+        }
+
+
+def find_tool(name: str) -> str:
+    """`lake` or `lean`: on PATH, else in elan's default folder (elan may not have touched PATH)."""
+    found = shutil.which(name)
+    if found:
+        return found
+    exe = name + (".exe" if os.name == "nt" else "")
+    elan_home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+    candidate = elan_home / "bin" / exe
+    if candidate.exists():
+        return str(candidate)
+    raise LeanNotFound(
+        f"`{name}` was not found on PATH or in {elan_home / 'bin'}. "
+        "Install Lean with elan: https://lean-lang.org/install/"
+    )
+
+
+def toolchain() -> str:
+    return (LEAN_PROJECT / "lean-toolchain").read_text(encoding="utf-8").strip()
+
+
+def _library_digest() -> str:
+    """A hash of every .lean file in the library, so a cached answer goes stale when the library changes."""
+    h = hashlib.sha256()
+    for p in sorted((LEAN_PROJECT / "Semagram").rglob("*.lean")):
+        h.update(p.relative_to(LEAN_PROJECT).as_posix().encode())
+        h.update(b"\0")
+        h.update(p.read_bytes().replace(b"\r\n", b"\n"))
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def cache_key(code: str, heartbeats: int) -> str:
+    h = hashlib.sha256()
+    for part in (toolchain(), _library_digest(), str(heartbeats), code.replace("\r\n", "\n")):
+        h.update(part.encode())
+        h.update(b"\0")
+    return h.hexdigest()[:24]
+
+
+def _cache_get(key: str) -> dict | None:
+    p = CACHE_DIR / f"{key}.json"
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+def _cache_put(key: str, data: dict) -> None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    # A unique temporary name, so swarm jobs checking the same text at once cannot collide.
+    fd, tmp = tempfile.mkstemp(suffix=".tmp", dir=CACHE_DIR)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(json.dumps(data, indent=1))
+    os.replace(tmp, CACHE_DIR / f"{key}.json")
+
+
+def parse_messages(stdout: str) -> list[Message]:
+    """Lean's `--json` output: one JSON object per line. Lines that are not JSON are kept as errors,
+    so nothing Lean says is lost."""
+    out: list[Message] = []
+    for raw in stdout.splitlines():
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            d = json.loads(raw)
+        except json.JSONDecodeError:
+            out.append(Message("error", 0, 0, raw))
+            continue
+        pos = d.get("pos") or {}
+        out.append(Message(
+            severity=str(d.get("severity", "information")),
+            line=int(pos.get("line", 0)),
+            column=int(pos.get("column", 0)),
+            text=str(d.get("data", "")).strip(),
+        ))
+    return out
+
+
+def find_escapes(code: str) -> list[str]:
+    """Trust escapes in the text, ignoring comments. Crude on purpose: `axioms` is the real check."""
+    no_block = re.sub(r"/-.*?-/", " ", code, flags=re.S)
+    no_line = re.sub(r"--[^\n]*", " ", no_block)
+    return sorted(set(TRUST_ESCAPES.findall(no_line)))
+
+
+def _with_heartbeats(code: str, heartbeats: int) -> tuple[str, tuple[int, int]]:
+    """Put `set_option maxHeartbeats` after the header (imports must come first in a Lean file).
+
+    Returns the new text and (line after which lines moved, by how many) to map positions back.
+    """
+    lines = code.replace("\r\n", "\n").split("\n")
+    header_end = 0
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("import ") or stripped == "" or stripped.startswith("--"):
+            if stripped.startswith("import "):
+                header_end = i + 1
+            continue
+        break
+    option = f"set_option maxHeartbeats {heartbeats}"
+    # The option sits on line header_end + 1 (1-based); everything after it moved down by one.
+    return "\n".join(lines[:header_end] + [option] + lines[header_end:]), (header_end + 1, 1)
+
+
+def check(
+    code: str,
+    *,
+    heartbeats: int = DEFAULT_HEARTBEATS,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+    use_cache: bool = True,
+) -> CheckResult:
+    """Compile `code` as one Lean file inside the library's project, so `import Semagram` works.
+
+    Run `build()` first when the code imports the library: a stale build makes imports fail.
+    """
+    key = cache_key(code, heartbeats)
+    if use_cache:
+        hit = _cache_get(key)
+        if hit is not None:
+            msgs = [Message(**m) for m in hit.get("messages", [])]
+            return CheckResult(
+                ok=hit["ok"], status=hit["status"], messages=msgs, sorries=hit.get("sorries", 0),
+                escapes=hit.get("escapes", []), seconds=hit.get("seconds", 0.0), key=key, cached=True,
+            )
+
+    lake = find_tool("lake")
+    body, shift = _with_heartbeats(code, heartbeats)
+    scratch = LEAN_PROJECT / ".scratch"
+    scratch.mkdir(exist_ok=True)
+    fd, name = tempfile.mkstemp(suffix=".lean", prefix="check_", dir=scratch)
+    started = time.monotonic()
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+        try:
+            proc = subprocess.run(
+                [lake, "env", "lean", "--json", name],
+                cwd=LEAN_PROJECT, capture_output=True, text=True, encoding="utf-8",
+                timeout=timeout_s,
+            )
+        except subprocess.TimeoutExpired:
+            return CheckResult(ok=False, status="timeout", seconds=time.monotonic() - started, key=key,
+                               escapes=find_escapes(code))
+    finally:
+        try:
+            os.unlink(name)
+        except OSError:
+            pass
+
+    messages = parse_messages(proc.stdout)
+    # Lean counts positions in the file it saw; give them back in the caller's numbering.
+    for m in messages:
+        if m.line > shift[0]:
+            m.line -= shift[1]
+    if proc.stderr.strip():
+        messages.append(Message("error", 0, 0, proc.stderr.strip()))
+    has_error = any(m.severity == "error" for m in messages) or proc.returncode != 0
+    result = CheckResult(
+        ok=not has_error,
+        status="error" if has_error else "ok",
+        messages=messages,
+        sorries=sum(1 for m in messages if _SORRY_RE.search(m.text)),
+        escapes=find_escapes(code),
+        seconds=round(time.monotonic() - started, 3),
+        key=key,
+    )
+    data = result.to_json()
+    data.pop("errors", None)
+    data.pop("key", None)
+    data.pop("cached", None)
+    _cache_put(key, data)
+    return result
+
+
+# Names may contain apostrophes (`sum_odd_eq_sq'`), so the closing quote is found by what follows it.
+_AXIOMS_RE = re.compile(r"'(?P<name>.+?)' depends on axioms: \[(?P<list>[^\]]*)\]", re.S)
+_NO_AXIOMS_RE = re.compile(r"'(?P<name>.+?)' does not depend on any axioms")
+
+
+def parse_axioms(text: str) -> list[str] | None:
+    """The axiom list from `#print axioms` output, or None if the output is not that."""
+    m = _AXIOMS_RE.search(text)
+    if m:
+        return [a.strip() for a in m.group("list").replace("\n", " ").split(",") if a.strip()]
+    if _NO_AXIOMS_RE.search(text):
+        return []
+    return None
+
+
+def axioms(name: str, *, imports: tuple[str, ...] = ("Semagram",), use_cache: bool = True) -> AxiomsResult:
+    """Which axioms `name` rests on, according to Lean itself."""
+    code = "".join(f"import {i}\n" for i in imports) + f"#print axioms {name}\n"
+    res = check(code, use_cache=use_cache)
+    found_axioms: list[str] | None = None
+    for m in res.messages:
+        parsed = parse_axioms(m.text)
+        if parsed is not None:
+            found_axioms = parsed
+            break
+    if found_axioms is None:
+        return AxiomsResult(name, found=False, axioms=[], nonstandard=[], check=res)
+    nonstandard = sorted(a for a in found_axioms if a not in STANDARD_AXIOMS)
+    return AxiomsResult(name, found=True, axioms=found_axioms, nonstandard=nonstandard, check=res)
+
+
+def verify(name: str, **kw) -> AxiomsResult:
+    """True proof or not: the declaration exists and rests only on the standard axioms."""
+    return axioms(name, **kw)
+
+
+def build(timeout_s: float = 1800) -> CheckResult:
+    """`lake build` the library. Needed before `check` can `import Semagram`."""
+    lake = find_tool("lake")
+    started = time.monotonic()
+    try:
+        proc = subprocess.run([lake, "build"], cwd=LEAN_PROJECT, capture_output=True, text=True,
+                              encoding="utf-8", timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        return CheckResult(ok=False, status="timeout", seconds=time.monotonic() - started)
+    text = (proc.stdout + "\n" + proc.stderr).strip()
+    msgs = [Message("error" if proc.returncode else "information", 0, 0, text)] if text else []
+    return CheckResult(ok=proc.returncode == 0, status="ok" if proc.returncode == 0 else "error",
+                       messages=msgs, seconds=round(time.monotonic() - started, 3))

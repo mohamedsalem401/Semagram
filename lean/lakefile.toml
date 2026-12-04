@@ -1,0 +1,9 @@
+name = "semagram"
+version = "0.1.0"
+defaultTargets = ["Semagram"]
+
+# Core Lean only for now: every proof here checks in seconds with no downloads.
+# Mathlib is a decision for a walkthrough (S1, step 6), not a default.
+
+[[lean_lib]]
+name = "Semagram"

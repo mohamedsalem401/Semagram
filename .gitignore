@@ -1,0 +1,21 @@
+# Personal: never published (docs/privacy.md)
+private/
+
+# The loop's working state: caches and in-progress cycles
+.semagram/
+
+# Lean build output and scratch files
+lean/.lake/
+lean/.scratch/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

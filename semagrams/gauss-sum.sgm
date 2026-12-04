@@ -1,0 +1,28 @@
+semagram gauss-sum
+title: Two staircases make a rectangle
+claim: 1 + 2 + ... + n = n(n + 1) / 2, because two copies of the sum fill an n by (n + 1) rectangle.
+fields: arithmetic, geometry, combinatorics
+status: proved
+level: fact
+lean: Semagram.Sums.two_mul_sumTo
+
+node staircase picture : the sum 1 + 2 + ... + n drawn as a staircase of n columns of dots
+node flipped picture : a second staircase, turned upside down
+node rectangle picture : the two staircases fitted together: n columns, each n + 1 tall
+node total quantity : the number of dots in the rectangle, n(n + 1)
+node sum object : the sum 1 + 2 + ... + n
+node claim claim : 2 * (1 + 2 + ... + n) = n * (n + 1)
+
+edge sum -> staircase drawn-as : column k holds k dots
+edge staircase -> rectangle pairs-with : the k-th column of one meets the (n + 1 - k)-th of the other
+edge flipped -> rectangle pairs-with : together every column has k + (n + 1 - k) = n + 1 dots
+edge rectangle -> total counts : n columns of n + 1
+edge total -> claim proves : two sums are one rectangle
+
+step sum,staircase : Draw the sum as a staircase: one dot, then two, up to n.
+step flipped : Take a second copy and turn it upside down.
+step rectangle : Push them together. Each column now has n + 1 dots, whichever column you look at.
+step total,claim : There are n columns, so twice the sum is n(n + 1).
+
+match odd-squares same-shape : both build a shape out of layers and count its area
+match odds-from-triangles feeds : this fact, with the bridge, gives the odd-squares fact a second proof

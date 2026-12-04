@@ -1,0 +1,26 @@
+semagram telescoping
+title: A sum of gaps is last minus first
+claim: If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0).
+fields: analysis, arithmetic, algebra
+status: proved
+level: method
+lean: Semagram.Telescope.sumRange_sub, Semagram.Telescope.sum_odd_eq_sq_by_telescope
+
+node heights picture : g(0), g(1), ..., g(n) as heights of steps on a staircase
+node gaps object : the rises g(i + 1) - g(i) between neighbouring steps
+node sum operation : adding all the rises
+node climb quantity : the total height climbed, g(n) - g(0)
+node naturals question : on natural numbers subtraction stops at zero, so g must not go down
+node use example : odd numbers are gaps between squares, so their sum is n squared
+
+edge gaps -> heights measured-on : each gap is one rise of the staircase
+edge sum -> climb equals : every middle height is added once and taken away once
+edge naturals -> sum guards : without the condition a rise could be cut off at zero
+edge use -> climb instance-of : g(i) = i * i gives 1 + 3 + ... + (2n - 1) = n * n
+
+step heights,gaps : Think of g as heights of a staircase and each term as one rise.
+step sum,climb : Add up all the rises: you climbed from g(0) to g(n), and nothing else.
+step naturals : In Lean's natural numbers 3 - 5 is 0, so the rule needs g never to go down.
+step use : Odd numbers are rises between square numbers; the method proves odd squares in one line.
+
+match odd-squares proves : the third Lean route to odd squares
