@@ -13,6 +13,7 @@ what the code is, not of what the maintainer wrote.
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 CODE = Path(__file__).resolve().parent.parent
@@ -39,6 +40,19 @@ def private() -> Path:
     return root() / "private"
 
 
+def notes() -> Path:
+    return root() / "notes"
+
+
 def state() -> Path:
     """Git-ignored working state: drafts, caches, cycles."""
     return root() / ".semagram"
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Write to a temporary file, then rename it into place: a crash never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, path)

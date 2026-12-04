@@ -446,6 +446,7 @@ $view.addEventListener("click", (ev) => {
     ui.doc = null;
     render();
   } else if (action === "publish") publish();
+  else if (action === "park-note") parkNote();
 });
 
 $view.addEventListener("input", (ev) => {
@@ -540,6 +541,82 @@ async function loadWalkthrough(id) {
   }
 }
 
+// Notes: park an idea at any time. The box is a draft, saved as you type; nobody acts on it until
+// it is parked into notes/, published with the next commit, and read by the loop.
+let noteTimer = null;
+function saveNoteDraft(text) {
+  clearTimeout(noteTimer);
+  $save.className = "save";
+  $save.textContent = "Saving…";
+  noteTimer = setTimeout(async () => {
+    try {
+      await api("/api/notes/draft", { method: "PUT", body: JSON.stringify({ text }) });
+      $save.textContent = "Saved";
+    } catch (e) {
+      $save.className = "save err";
+      $save.textContent = `Not saved: ${e.message}`;
+    }
+  }, 500);
+}
+
+// A note's links are relative to notes/; on this page they open in the document view.
+const noteLinks = (html) =>
+  html.replace(/href="(\.\.\/)?([\w./-]+\.(?:md|sgm|lean))"/g, (_, up, p) => `href="#/doc/${up ? p : `notes/${p}`}"`);
+
+function noteCard(n) {
+  return `<div class="card note">
+    <div class="meta">${esc(n.date)} · <a href="#/doc/${esc(n.file)}">${esc(n.file)}</a></div>
+    <h3>${esc(n.title)}</h3>
+    ${n.excerpt ? `<p>${noteLinks(inline(n.excerpt))}</p>` : ""}
+    ${
+      n.outcome
+        ? `<div class="statement"><div class="label">What came of it</div>${noteLinks(inline(n.outcome))}</div>`
+        : `<div class="meta">Waiting for the loop to read it.</div>`
+    }
+  </div>`;
+}
+
+async function viewNotes(flash = "") {
+  setNav("notes");
+  document.title = "Notes — Semagram";
+  const d = await api("/api/notes");
+  $view.innerHTML = `<main class="page">
+    <h1>Notes</h1>
+    <p class="meta">Park a note whenever one comes: an idea, a direction, a problem worth a look. The box is saved as you type and nobody acts on it. <b>Park it</b> publishes it to <code>notes/</code> with the next commit, and the loop reads it, acts where it should, and writes what came of it under the note.</p>
+    <textarea id="note-pad" class="notepad" rows="9" placeholder="A note for the loop…">${esc(d.draft)}</textarea>
+    <div class="actions"><button class="btn primary" data-action="park-note">Park it <kbd>Ctrl+Enter</kbd></button></div>
+    ${flash}
+    <h2>Parked</h2>
+    ${d.notes.length ? d.notes.map(noteCard).join("") : `<div class="card meta">No notes yet.</div>`}
+  </main>`;
+  const pad = document.getElementById("note-pad");
+  pad.addEventListener("input", () => saveNoteDraft(pad.value));
+  pad.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+      ev.preventDefault();
+      parkNote();
+    }
+  });
+}
+
+async function parkNote() {
+  const text = document.getElementById("note-pad")?.value ?? "";
+  if (!text.trim()) return;
+  clearTimeout(noteTimer);
+  try {
+    const res = await api("/api/notes", { method: "POST", body: JSON.stringify({ text }) });
+    $save.className = "save";
+    $save.textContent = "Parked";
+    viewNotes(`<div class="card meta">Parked as <code>${esc(res.file)}</code>. It is published with the next commit.</div>`);
+  } catch (e) {
+    saveNoteDraft(text); // the text stays a draft, so nothing typed is lost
+    const hits = e.data?.hits?.map((h) => `${h.kind}: ${h.text}`).join("; ");
+    const msg = hits ? `Not parked: it looks private (${hits}). Move that part to a private note.` : `Not parked: ${e.message}`;
+    document.querySelector(".park-error")?.remove();
+    document.querySelector(".actions").insertAdjacentHTML("afterend", `<div class="card problems park-error">${esc(msg)}</div>`);
+  }
+}
+
 async function render() {
   const route = parseRoute(location.hash);
   if (route.view === "home") {
@@ -563,6 +640,7 @@ async function render() {
   if (route.view === "gallery") return viewGallery();
   if (route.view === "answers") return viewAnswers();
   if (route.view === "doc") return viewDoc(route.path);
+  if (route.view === "notes") return viewNotes();
 }
 
 window.addEventListener("hashchange", render);

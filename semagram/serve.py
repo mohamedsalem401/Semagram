@@ -11,6 +11,9 @@ Routes:
     GET  /api/walkthroughs/S1               the parsed walkthrough and its saved answers
     PUT  /api/walkthroughs/S1/state         save the draft (on every change)
     POST /api/walkthroughs/S1/finish        publish the answers (answers/S1.md, .json)
+    GET  /api/notes                         the parked notes, newest first, and the draft
+    PUT  /api/notes/draft                   save what is in the notes box {text}
+    POST /api/notes                         park a note {text}: notes/YYYY-MM-DD-<slug>.md
 
 Writes accept only JSON from this server's own pages: the Host must be this server, and an
 Origin, when the browser sends one, must be too. Another website open in a browser therefore
@@ -26,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import paths, sgm, walkthrough
+from . import notes, paths, sgm, walkthrough
 
 WEB = Path(__file__).resolve().parent / "web"
 DEFAULT_PORT = 47940
@@ -157,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(403, {"error": "not a project document"})
             except FileNotFoundError:
                 self._json(404, {"error": "no such document"})
+        elif url.path == "/api/notes":
+            self._json(200, {"draft": notes.read_draft(), "notes": notes.list_notes()})
         elif (m := WT_RE.match(url.path)) and not m.group(2):
             try:
                 w = walkthrough.load(m.group(1))
@@ -194,16 +199,22 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": str(e)})
 
     def do_PUT(self) -> None:  # noqa: N802
-        m = WT_RE.match(urlparse(self.path).path)
+        path = urlparse(self.path).path
+        m = WT_RE.match(path)
         if m and m.group(2) == "/state":
             self._write(lambda body: {"state": walkthrough.save_draft(m.group(1), body)})
+        elif path == "/api/notes/draft":
+            self._write(lambda body: notes.save_draft(body.get("text", "")))
         else:
             self._json(404, {"error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802
-        m = WT_RE.match(urlparse(self.path).path)
+        path = urlparse(self.path).path
+        m = WT_RE.match(path)
         if m and m.group(2) == "/finish":
             self._write(lambda body: walkthrough.finish(m.group(1), body))
+        elif path == "/api/notes":
+            self._write(lambda body: notes.park(body.get("text", "")))
         else:
             self._json(404, {"error": "not found"})
 

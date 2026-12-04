@@ -44,6 +44,7 @@ test("routes", () => {
   assert.deepEqual(parseRoute("#/walkthroughs/S1/3"), { view: "walkthrough", id: "S1", n: 3 });
   assert.deepEqual(parseRoute("#/walkthroughs/S1/finish"), { view: "finish", id: "S1" });
   assert.deepEqual(parseRoute("#/doc/docs/vision.md"), { view: "doc", path: "docs/vision.md" });
+  assert.deepEqual(parseRoute("#/notes"), { view: "notes" });
   assert.deepEqual(parseRoute(""), { view: "home" });
 });
 

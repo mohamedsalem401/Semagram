@@ -1,0 +1,20 @@
+# Roadmap
+
+What gets built next, in order. Each milestone ends with something you can open and use. The
+loop may take its own recommendation on any choice below; you review those choices in the next
+walkthrough.
+
+| # | Milestone | Done when |
+|---|---|---|
+| M1 | **Notes page.** Park a note in the window; it is privacy-scanned and saved to `notes/`, then published with the next commit. | A note typed in the window appears in `notes/` and in the page's list. |
+| M2 | **Progress page.** What Semagram is and where it stands: counts, directions with their weights, hypotheses, tools and methods, research digested, problems. | The page shows every section from the repository's own files, with nothing typed by hand. |
+| M3 | **Methods, fields and tags.** Proof methods (induction, contradiction, contraposition, counterexample, double counting, pigeonhole, telescoping, ...) as semagrams, each with a Lean schema theorem. Every tool and method carries `fields:` and `tags:` (visual, algebraic, combinatorial, analytic, logical, computational). | `verify-all` passes for every method, and the progress page lists methods by tag. |
+| M4 | **The tool atlas.** Read Mathlib's source as a corpus of published proofs. Count which tactics and lemmas each field uses, and find which tools are field-specific and which are universal. | `atlas/README.md` (generated) answers "which tools does each field use, and which travel between fields", with the numbers. |
+| M5 | **Proof trees from both ends.** A problem keeps a tree: subgoals grown backward from the goal, facts grown forward from the library, and the places where the two meet. | `problems/<id>.tree` parses, is drawn in the page, and its proved nodes are checked by Lean. |
+| M6 | **Sums of powers, continued.** Fourth powers; a core `choose`; Pascal's identity, so that one method gives every power. Cheap models do the cheap jobs. | Fourth powers and Pascal's identity are proved and held to pinned statements. |
+| M7 | **Open problems.** Conjectures stated in OEIS entries are downloaded and ranked, and the elementary ones are attempted, each with a proof tree. | A ranked list, attempts with trees, and an honest novelty note for anything proved. |
+| M8 | **Cross-field proofs.** Re-prove known results, from simple to harder, using only tools from an unrelated field. The bridge between the fields is written as a Lean structure, never as an axiom. | At least three facts re-proved across fields, each tagged with both fields. |
+| M9 | **Papers to tools.** Paper abstracts are tagged with their fields and the tools they use, and the field-and-tool statistics are recomputed with them. | The atlas includes papers next to Mathlib. |
+
+The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
+[notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).

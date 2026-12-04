@@ -53,6 +53,14 @@ class Hit:
         return f"{self.path}:{self.line}: {self.kind}: {self.text}"
 
 
+class PrivacyRefusedError(Exception):
+    """Text meant for publishing holds something that looks private; nothing was written."""
+
+    def __init__(self, hits: list[Hit]):
+        super().__init__(f"{len(hits)} possible private detail(s) in text meant to be public")
+        self.hits = hits
+
+
 def load_patterns(path: Path = PRIVATE_PATTERNS) -> list[re.Pattern[str]]:
     if not path.exists():
         return []

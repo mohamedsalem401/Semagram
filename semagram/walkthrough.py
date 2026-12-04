@@ -14,9 +14,7 @@ is everything the window needs besides drawing:
 from __future__ import annotations
 
 import json
-import os
 import re
-import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -213,13 +211,7 @@ def draft_path(wid: str) -> Path:
     return paths.state() / "walkthroughs" / f"{wid}.json"
 
 
-def _write(path: Path, text: str) -> None:
-    """tmp, then rename: a crash never leaves half a file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-    os.replace(tmp, path)
+_write = paths.write_atomic
 
 
 def empty_state(wid: str) -> dict:
@@ -332,10 +324,7 @@ def render_private(w: Walkthrough, state: dict, date: str) -> str | None:
     return "\n".join(out)
 
 
-class PrivacyRefusedError(Exception):
-    def __init__(self, hits: list[privacy.Hit]):
-        super().__init__(f"{len(hits)} possible private detail(s) in the public answers")
-        self.hits = hits
+PrivacyRefusedError = privacy.PrivacyRefusedError
 
 
 def finish(wid: str, raw: dict | None = None) -> dict:
