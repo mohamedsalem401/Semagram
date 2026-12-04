@@ -123,6 +123,24 @@
       "status": "supported",
       "evidence": "Seven releases (atlas/history.md), from 99,601 theorems at v4.0.0 (September 2023) to 190,982 at v4.36.0 (November 2026). Automation rises at every release: 19.0%, 19.3%, 20.0%, 20.9%, 22.0%, 24.2%, 24.7%. The rise is the computational share (18.4% to 23.2% of tagged uses) taken from the logical one (59.7% to 56.0%): simp reaches 25.4% of theorems from 19.9%, grind 2.1% from nothing since v4.24.0, and fun_prop, gcongr and positivity each grow from at most 0.1% to 0.6-0.8%. omega peaks at 0.6% in v4.18.0 and is gone by v4.30.0, when lia appears at 0.8%.",
       "approved": "by the maintainer, walkthrough S4 (4 Dec 2026)"
+    },
+    {
+      "id": "H14",
+      "claim": "Big formal proofs are layered: near the main theorem the steps glue lemmas together, and the computation is done deep in the tree, so automation rises with depth.",
+      "test": "Read the lemma tree of the main theorem in nine Lean projects: Fermat's Last Theorem, PFR, Carleson's theorem, the prime number theorem, sphere eversion, Fermat's Last Theorem for regular primes, Brownian motion, sphere packing in dimension 8 and Seymour's matroid decomposition: every declaration of the project that the theorem's proof reaches through the names it cites, each at its shortest distance from the theorem. Supported if automation in the deepest third of a tree's theorems is at least 5 points above automation in its top third in at least two thirds of the trees with 30 or more theorems; refuted otherwise.",
+      "direction": "methods",
+      "status": "testing",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H15",
+      "claim": "The atlas would have suggested the moves of a big proof: the tactics that make up 80% of tactic uses in a step's Mathlib field make up most of the steps' tactic uses in these projects too.",
+      "test": "In the same trees, give each theorem the Mathlib field it cites most (the tree's most cited field when it cites none) and ask whether each of its tactics is in that field's 80% set, counted as the atlas counts it. Supported if those sets cover at least 75% of the tactic uses in every tree with 30 or more theorems; refuted otherwise. Reported beside it, with no prediction: the share of steps in which one of the atlas's named methods shows.",
+      "direction": "methods",
+      "status": "testing",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
     }
   ]
 }
