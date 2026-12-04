@@ -66,6 +66,7 @@ way only, and there are no cycles.
 | `afp.py` | Isabelle's Archive of Formal Proofs read as text: proof methods per theorem by topic, tagged as the atlas tags tactics; beside Mathlib | `papers`, `paths` |
 | `agents.py` | lefttosolve.com's AI-written Lean proofs, read as text: tactics by source against Mathlib's; which OEIS entries they settle | `atlas`, `paths` |
 | `conjectures.py` | google-deepmind/formal-conjectures read as text: statements by category, AMS subject and source; which lefttosolve settled | `agents`, `msc`, `paths` |
+| `isabelle.py` | Isabelle's own HOL library (`src/HOL` of the distribution) read as text with the AFP's reader: methods by session, automation field by field against the AFP | `afp`, `paths` |
 | `libraries.py` | Every digest on one page, from their JSON alone; automation by AMS subject across libraries | `msc`, `papers`, `paths`, `provers` |
 | `msc.py` | The AMS subjects (MSC2020) by two-digit code | — |
 | `metamath.py` | Metamath's set.mm read as text: each proof's exact uses; borrowing between fields, beside the atlas's; which axioms each theorem rests on | `papers`, `paths` |

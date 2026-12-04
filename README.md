@@ -146,6 +146,9 @@ That afternoon it went on to read other libraries of published proofs:
   25,903 theorems people wrote, 1,613 still `sorry` ([atlas/projects.md](atlas/projects.md)). Most
   lean on automation less than the Mathlib field they cite most, and six of thirteen differ from
   it by more than 5 points, so even within Lean the project matters as well as the field.
+- Isabelle's own HOL library, 63,948 theorems ([atlas/isabelle.md](atlas/isabelle.md)). It and
+  the AFP built on it lean on automation alike overall (52.3% against 51.7%) but not field by
+  field: the same finding in a second prover.
 - All of them on one page ([atlas/libraries.md](atlas/libraries.md)). Fields rank alike for
   automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 AMS
   subjects), and not in the AFP: automation follows the prover, not the field.

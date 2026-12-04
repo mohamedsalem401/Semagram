@@ -1,0 +1,835 @@
+{
+ "theorems": 63948,
+ "sessions": 41,
+ "all": {
+  "theorems": 63948,
+  "methods": {
+   "simp": 43.3,
+   "auto": 39.5,
+   "rule": 19.3,
+   "blast": 14.7,
+   "metis": 11.0,
+   "cases": 8.2,
+   "simp_all": 7.4,
+   "intro": 7.3,
+   "induct": 6.4,
+   "force": 5.0,
+   "subst": 3.8,
+   "fastforce": 3.8,
+   "induction": 3.4,
+   "erule": 3.0,
+   "meson": 2.9,
+   "transfer": 2.4,
+   "unfold": 2.3,
+   "fact": 2.0,
+   "rule_tac": 1.6,
+   "clarsimp": 1.4,
+   "safe": 1.3,
+   "drule": 1.3,
+   "fast": 1.3,
+   "smt": 1.3,
+   "verit": 1.3
+  },
+  "tags": {
+   "computational": 51.7,
+   "logical": 45.7,
+   "algebraic": 2.0,
+   "analytic": 0.6
+  },
+  "automation": 52.3,
+  "automation_with_search": 67.5,
+  "hammer": 13.4,
+  "one_method": 51.8,
+  "proof_methods": {
+   "induction": 10.2,
+   "case-analysis": 9.0
+  }
+ },
+ "afp_all": {
+  "theorems": 322743,
+  "methods": {
+   "auto": 44.1,
+   "simp": 41.2,
+   "rule": 18.3,
+   "blast": 16.2,
+   "metis": 15.9,
+   "cases": 10.7,
+   "induct": 7.2,
+   "fastforce": 6.3,
+   "intro": 6.0,
+   "simp_all": 5.9,
+   "induction": 5.6,
+   "force": 5.2,
+   "subst": 4.1,
+   "meson": 3.1,
+   "clarsimp": 2.5,
+   "smt": 2.0,
+   "lifting": 2.0,
+   "no_types": 1.9,
+   "unfold": 1.9,
+   "erule": 1.8,
+   "eval": 1.7,
+   "transfer": 1.6,
+   "fast": 1.6,
+   "verit": 1.4,
+   "fact": 1.4
+  },
+  "tags": {
+   "computational": 50.8,
+   "logical": 46.3,
+   "algebraic": 2.0,
+   "analytic": 0.9
+  },
+  "automation": 51.7,
+  "automation_with_search": 68.6,
+  "hammer": 18.6,
+  "one_method": 47.8,
+  "proof_methods": {
+   "induction": 13.3,
+   "case-analysis": 11.7
+  }
+ },
+ "rows": [
+  {
+   "session": "Main",
+   "field": null,
+   "theorems": 14309,
+   "automation": 57.0,
+   "hammer": 6.2,
+   "top_methods": [
+    [
+     "simp",
+     41.0
+    ],
+    [
+     "auto",
+     34.0
+    ],
+    [
+     "rule",
+     15.5
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Analysis",
+   "field": "Analysis",
+   "theorems": 12472,
+   "automation": 49.9,
+   "hammer": 32.5,
+   "top_methods": [
+    [
+     "simp",
+     43.9
+    ],
+    [
+     "auto",
+     43.8
+    ],
+    [
+     "metis",
+     26.2
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Library",
+   "field": null,
+   "theorems": 7689,
+   "automation": 56.4,
+   "hammer": 10.3,
+   "top_methods": [
+    [
+     "auto",
+     38.5
+    ],
+    [
+     "simp",
+     37.6
+    ],
+    [
+     "rule",
+     16.5
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Algebra",
+   "field": "Algebra",
+   "theorems": 2671,
+   "automation": 54.9,
+   "hammer": 21.0,
+   "top_methods": [
+    [
+     "auto",
+     46.8
+    ],
+    [
+     "simp",
+     45.7
+    ],
+    [
+     "rule",
+     17.9
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Computational_Algebra",
+   "field": "Algebra",
+   "theorems": 2556,
+   "automation": 57.7,
+   "hammer": 6.5,
+   "top_methods": [
+    [
+     "simp",
+     59.2
+    ],
+    [
+     "auto",
+     35.3
+    ],
+    [
+     "cases",
+     16.7
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "New_Algebra",
+   "field": "Algebra",
+   "theorems": 2422,
+   "automation": 48.8,
+   "hammer": 17.8,
+   "top_methods": [
+    [
+     "simp",
+     54.6
+    ],
+    [
+     "rule",
+     37.7
+    ],
+    [
+     "auto",
+     36.9
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "HOLCF",
+   "field": null,
+   "theorems": 2200,
+   "automation": 44.0,
+   "hammer": 0.3,
+   "top_methods": [
+    [
+     "simp",
+     59.7
+    ],
+    [
+     "rule",
+     33.8
+    ],
+    [
+     "auto",
+     15.5
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Auth",
+   "field": "Security",
+   "theorems": 1806,
+   "automation": 39.3,
+   "hammer": 5.2,
+   "top_methods": [
+    [
+     "auto",
+     41.4
+    ],
+    [
+     "blast",
+     40.1
+    ],
+    [
+     "erule",
+     33.7
+    ]
+   ],
+   "escapes": 4
+  },
+  {
+   "session": "Probability",
+   "field": "Probability theory",
+   "theorems": 1703,
+   "automation": 52.8,
+   "hammer": 7.0,
+   "top_methods": [
+    [
+     "auto",
+     57.2
+    ],
+    [
+     "simp",
+     49.9
+    ],
+    [
+     "rule",
+     31.2
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Decision_Procs",
+   "field": null,
+   "theorems": 1469,
+   "automation": 60.3,
+   "hammer": 4.1,
+   "top_methods": [
+    [
+     "auto",
+     50.7
+    ],
+    [
+     "simp",
+     37.4
+    ],
+    [
+     "induct",
+     33.3
+    ]
+   ],
+   "escapes": 4
+  },
+  {
+   "session": "UNITY",
+   "field": "Concurrency",
+   "theorems": 1402,
+   "automation": 50.8,
+   "hammer": 0.1,
+   "top_methods": [
+    [
+     "simp",
+     41.0
+    ],
+    [
+     "blast",
+     36.2
+    ],
+    [
+     "auto",
+     32.3
+    ]
+   ],
+   "escapes": 3
+  },
+  {
+   "session": "Bali",
+   "field": "Programming languages",
+   "theorems": 1358,
+   "automation": 55.8,
+   "hammer": 0.0,
+   "top_methods": [
+    [
+     "auto",
+     48.5
+    ],
+    [
+     "simp",
+     45.4
+    ],
+    [
+     "rule",
+     20.8
+    ]
+   ],
+   "escapes": 4
+  },
+  {
+   "session": "Nominal",
+   "field": null,
+   "theorems": 1345,
+   "automation": 48.8,
+   "hammer": 12.5,
+   "top_methods": [
+    [
+     "auto",
+     48.6
+    ],
+    [
+     "simp",
+     43.6
+    ],
+    [
+     "induct",
+     27.8
+    ]
+   ],
+   "escapes": 3
+  },
+  {
+   "session": "Nonstandard_Analysis",
+   "field": "Analysis",
+   "theorems": 1301,
+   "automation": 51.3,
+   "hammer": 11.7,
+   "top_methods": [
+    [
+     "simp",
+     42.1
+    ],
+    [
+     "transfer",
+     30.6
+    ],
+    [
+     "rule",
+     28.3
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Complex_Analysis",
+   "field": "Analysis",
+   "theorems": 1109,
+   "automation": 46.1,
+   "hammer": 29.4,
+   "top_methods": [
+    [
+     "auto",
+     56.9
+    ],
+    [
+     "simp",
+     50.8
+    ],
+    [
+     "rule",
+     37.5
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "MicroJava",
+   "field": "Programming languages",
+   "theorems": 1036,
+   "automation": 47.0,
+   "hammer": 0.1,
+   "top_methods": [
+    [
+     "simp",
+     62.6
+    ],
+    [
+     "auto",
+     40.5
+    ],
+    [
+     "unfold",
+     25.7
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Data_Structures",
+   "field": "Data structures",
+   "theorems": 859,
+   "automation": 54.3,
+   "hammer": 5.1,
+   "top_methods": [
+    [
+     "auto",
+     63.1
+    ],
+    [
+     "induction",
+     40.5
+    ],
+    [
+     "simp",
+     26.4
+    ]
+   ],
+   "escapes": 1
+  },
+  {
+   "session": "Real_Asymp",
+   "field": "Analysis",
+   "theorems": 650,
+   "automation": 59.1,
+   "hammer": 0.2,
+   "top_methods": [
+    [
+     "simp",
+     48.9
+    ],
+    [
+     "auto",
+     34.3
+    ],
+    [
+     "real_asymp",
+     18.8
+    ]
+   ],
+   "escapes": 1
+  },
+  {
+   "session": "Cardinals",
+   "field": "Set theory",
+   "theorems": 622,
+   "automation": 51.7,
+   "hammer": 23.0,
+   "top_methods": [
+    [
+     "auto",
+     52.4
+    ],
+    [
+     "blast",
+     31.4
+    ],
+    [
+     "simp",
+     17.8
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "IMP",
+   "field": "Programming languages",
+   "theorems": 560,
+   "automation": 51.0,
+   "hammer": 21.2,
+   "top_methods": [
+    [
+     "auto",
+     52.1
+    ],
+    [
+     "simp",
+     30.2
+    ],
+    [
+     "induction",
+     28.2
+    ]
+   ],
+   "escapes": 2
+  },
+  {
+   "session": "Number_Theory",
+   "field": "Number theory",
+   "theorems": 520,
+   "automation": 59.0,
+   "hammer": 15.2,
+   "top_methods": [
+    [
+     "auto",
+     55.2
+    ],
+    [
+     "simp",
+     52.9
+    ],
+    [
+     "rule",
+     14.6
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Combinatorics",
+   "field": "Combinatorics",
+   "theorems": 500,
+   "automation": 54.8,
+   "hammer": 14.2,
+   "top_methods": [
+    [
+     "simp",
+     54.0
+    ],
+    [
+     "auto",
+     43.8
+    ],
+    [
+     "rule",
+     20.4
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Homology",
+   "field": "Topology",
+   "theorems": 425,
+   "automation": 50.4,
+   "hammer": 44.2,
+   "top_methods": [
+    [
+     "simp",
+     56.5
+    ],
+    [
+     "auto",
+     46.6
+    ],
+    [
+     "metis",
+     38.6
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Matrix_LP",
+   "field": null,
+   "theorems": 383,
+   "automation": 61.4,
+   "hammer": 17.2,
+   "top_methods": [
+    [
+     "simp",
+     57.7
+    ],
+    [
+     "auto",
+     26.4
+    ],
+    [
+     "induct",
+     15.4
+    ]
+   ],
+   "escapes": 1
+  },
+  {
+   "session": "Imperative_HOL",
+   "field": null,
+   "theorems": 381,
+   "automation": 56.9,
+   "hammer": 0.3,
+   "top_methods": [
+    [
+     "simp",
+     56.4
+    ],
+    [
+     "auto",
+     46.5
+    ],
+    [
+     "induct",
+     23.6
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "TLA",
+   "field": "Concurrency",
+   "theorems": 358,
+   "automation": 64.1,
+   "hammer": 0.0,
+   "top_methods": [
+    [
+     "auto",
+     57.8
+    ],
+    [
+     "rule",
+     20.7
+    ],
+    [
+     "clarsimp",
+     19.3
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "SET_Protocol",
+   "field": "Security",
+   "theorems": 335,
+   "automation": 40.1,
+   "hammer": 0.6,
+   "top_methods": [
+    [
+     "auto",
+     44.5
+    ],
+    [
+     "blast",
+     43.9
+    ],
+    [
+     "erule",
+     33.7
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Hoare_Parallel",
+   "field": "Programming languages",
+   "theorems": 266,
+   "automation": 44.2,
+   "hammer": 0.0,
+   "top_methods": [
+    [
+     "simp",
+     61.7
+    ],
+    [
+     "force",
+     44.0
+    ],
+    [
+     "simp_all",
+     39.8
+    ]
+   ],
+   "escapes": 0
+  },
+  {
+   "session": "Hoare",
+   "field": "Programming languages",
+   "theorems": 220,
+   "automation": 53.6,
+   "hammer": 7.3,
+   "top_methods": [
+    [
+     "simp",
+     34.5
+    ],
+    [
+     "auto",
+     27.3
+    ],
+    [
+     "vcg_simp",
+     22.3
+    ]
+   ],
+   "escapes": 0
+  }
+ ],
+ "fields": [
+  {
+   "field": "Analysis",
+   "theorems": 15643,
+   "automation": 49.8,
+   "afp_theorems": 19974,
+   "afp_automation": 53.5,
+   "gap": 3.7
+  },
+  {
+   "field": "Algebra",
+   "theorems": 7649,
+   "automation": 53.8,
+   "afp_theorems": 35964,
+   "afp_automation": 46.1,
+   "gap": -7.7
+  },
+  {
+   "field": "Programming languages",
+   "theorems": 3599,
+   "automation": 49.9,
+   "afp_theorems": 51614,
+   "afp_automation": 51.2,
+   "gap": 1.3
+  },
+  {
+   "field": "Security",
+   "theorems": 2141,
+   "automation": 39.4,
+   "afp_theorems": 27137,
+   "afp_automation": 53.7,
+   "gap": 14.3
+  },
+  {
+   "field": "Concurrency",
+   "theorems": 1788,
+   "automation": 53.2,
+   "afp_theorems": 18412,
+   "afp_automation": 48.1,
+   "gap": -5.1
+  },
+  {
+   "field": "Probability theory",
+   "theorems": 1703,
+   "automation": 52.8,
+   "afp_theorems": 9642,
+   "afp_automation": 54.3,
+   "gap": 1.5
+  },
+  {
+   "field": "Data structures",
+   "theorems": 859,
+   "automation": 54.3,
+   "afp_theorems": 20965,
+   "afp_automation": 53.9,
+   "gap": -0.4
+  },
+  {
+   "field": "Set theory",
+   "theorems": 622,
+   "automation": 51.7,
+   "afp_theorems": 9810,
+   "afp_automation": 58.0,
+   "gap": 6.3
+  },
+  {
+   "field": "Number theory",
+   "theorems": 520,
+   "automation": 59.0,
+   "afp_theorems": 12105,
+   "afp_automation": 49.3,
+   "gap": -9.7
+  },
+  {
+   "field": "Combinatorics",
+   "theorems": 500,
+   "automation": 54.8,
+   "afp_theorems": 6045,
+   "afp_automation": 56.0,
+   "gap": 1.2
+  },
+  {
+   "field": "Topology",
+   "theorems": 425,
+   "automation": 50.4,
+   "afp_theorems": 3070,
+   "afp_automation": 52.7,
+   "gap": 2.3
+  }
+ ],
+ "h12": {
+  "fields": 11,
+  "off": [
+   "Algebra",
+   "Security",
+   "Concurrency",
+   "Set theory",
+   "Number theory"
+  ],
+  "within": 6,
+  "verdict": "refuted"
+ },
+ "license": "BSD-3-Clause"
+}

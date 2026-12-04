@@ -64,7 +64,11 @@ def _load(root: Path, name: str) -> dict | None:
 
 
 def automation_by_subject(
-    atlas: dict | None, afp: dict | None, agents: dict | None, provers: dict | None = None
+    atlas: dict | None,
+    afp: dict | None,
+    agents: dict | None,
+    provers: dict | None = None,
+    isabelle: dict | None = None,
 ) -> dict:
     """Each library's automation share by AMS subject, and how the libraries' rankings agree."""
     series: dict[str, dict[int, float]] = {}
@@ -76,6 +80,10 @@ def automation_by_subject(
         }
     if afp:
         series["AFP"] = {AFP_MSC[f["field"]]: f["automation"] for f in afp["fields"] if f["field"] in AFP_MSC}
+    if isabelle:
+        series["Isabelle HOL"] = {
+            AFP_MSC[f["field"]]: f["automation"] for f in isabelle["fields"] if f["field"] in AFP_MSC
+        }
     if agents and agents.get("by_subject"):
         series["AI proofs"] = {s["code"]: s["automation"] for s in agents["by_subject"]}
     for sysm in (provers or {}).get("systems", []):
@@ -114,6 +122,7 @@ def build(root: Path) -> dict:
     prose = _load(root, "atlas/prose.json")
     provers = _load(root, "atlas/provers.json")
     projects = _load(root, "atlas/projects.json")
+    isabelle = _load(root, "atlas/isabelle.json")
     rows = []
     if atlas:
         auto = agents["automation_share"]["mathlib"] if agents else None
@@ -155,6 +164,18 @@ def build(root: Path) -> dict:
                 len(afp["fields"]),
                 afp["all"]["automation"],
                 "afp.md",
+            ]
+        )
+    if isabelle:
+        rows.append(
+            [
+                "Isabelle's own HOL library",
+                "Isabelle",
+                "theorems",
+                isabelle["theorems"],
+                len(isabelle["fields"]),
+                isabelle["all"]["automation"],
+                "isabelle.md",
             ]
         )
     for sysm in (provers or {}).get("systems", []):
@@ -234,7 +255,7 @@ def build(root: Path) -> dict:
     return {
         "digests": rows,
         "borrowing": borrowing,
-        "automation": automation_by_subject(atlas, afp, agents, provers),
+        "automation": automation_by_subject(atlas, afp, agents, provers, isabelle),
     }
 
 

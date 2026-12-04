@@ -37,6 +37,15 @@
    "afp.md"
   ],
   [
+   "Isabelle's own HOL library",
+   "Isabelle",
+   "theorems",
+   63948,
+   11,
+   52.3,
+   "isabelle.md"
+  ],
+  [
    "Mathematical Components and its users",
    "Rocq",
    "theorems",
@@ -130,6 +139,7 @@
   "libraries": [
    "Mathlib",
    "AFP",
+   "Isabelle HOL",
    "AI proofs",
    "Rocq",
    "HOL Light"
@@ -139,6 +149,7 @@
     "Logic and foundations (03)",
     20.9,
     58.0,
+    51.7,
     24.8,
     8.4,
     4.0
@@ -147,6 +158,7 @@
     "Combinatorics (05)",
     26.8,
     56.0,
+    54.8,
     30.2,
     11.0,
     8.4
@@ -156,6 +168,7 @@
     24.5,
     48.7,
     null,
+    null,
     10.1,
     null
    ],
@@ -163,6 +176,7 @@
     "Number theory (11)",
     28.0,
     49.3,
+    59.0,
     34.7,
     7.8,
     16.1
@@ -170,6 +184,7 @@
    [
     "Field theory and polynomials (12)",
     16.7,
+    null,
     null,
     29.7,
     8.4,
@@ -179,6 +194,7 @@
     "Commutative algebra (13)",
     20.2,
     null,
+    null,
     17.8,
     8.6,
     16.5
@@ -187,6 +203,7 @@
     "Algebraic geometry (14)",
     21.2,
     null,
+    null,
     25.3,
     null,
     null
@@ -194,6 +211,7 @@
    [
     "Linear algebra and matrices (15)",
     23.6,
+    null,
     null,
     26.1,
     9.4,
@@ -205,11 +223,13 @@
     56.7,
     null,
     null,
+    null,
     null
    ],
    [
     "Group theory (20)",
     19.2,
+    null,
     null,
     22.9,
     6.6,
@@ -219,6 +239,7 @@
     "Real functions (26)",
     28.7,
     53.5,
+    49.8,
     37.1,
     10.3,
     14.8
@@ -227,6 +248,7 @@
     "Measure and integration (28)",
     23.3,
     56.6,
+    null,
     36.9,
     9.2,
     12.8
@@ -234,6 +256,7 @@
    [
     "Dynamical systems (37)",
     25.2,
+    null,
     null,
     39.2,
     null,
@@ -243,6 +266,7 @@
     "Geometry (51)",
     24.1,
     50.2,
+    null,
     32.5,
     null,
     16.8
@@ -251,6 +275,7 @@
     "General topology (54)",
     20.6,
     52.7,
+    50.4,
     15.6,
     9.0,
     12.9
@@ -259,6 +284,7 @@
     "Probability (60)",
     25.4,
     54.3,
+    52.8,
     36.8,
     12.2,
     10.3
@@ -267,6 +293,7 @@
     "Computer science (68)",
     25.8,
     59.8,
+    null,
     23.9,
     null,
     null
@@ -278,6 +305,12 @@
     "b": "AFP",
     "subjects": 11,
     "spearman": -0.07
+   },
+   {
+    "a": "Mathlib",
+    "b": "Isabelle HOL",
+    "subjects": 6,
+    "spearman": 0.14
    },
    {
     "a": "Mathlib",
@@ -299,6 +332,12 @@
    },
    {
     "a": "AFP",
+    "b": "Isabelle HOL",
+    "subjects": 6,
+    "spearman": -0.09
+   },
+   {
+    "a": "AFP",
     "b": "AI proofs",
     "subjects": 9,
     "spearman": -0.22
@@ -314,6 +353,24 @@
     "b": "HOL Light",
     "subjects": 8,
     "spearman": -0.88
+   },
+   {
+    "a": "Isabelle HOL",
+    "b": "AI proofs",
+    "subjects": 6,
+    "spearman": -0.03
+   },
+   {
+    "a": "Isabelle HOL",
+    "b": "Rocq",
+    "subjects": 6,
+    "spearman": -0.14
+   },
+   {
+    "a": "Isabelle HOL",
+    "b": "HOL Light",
+    "subjects": 6,
+    "spearman": 0.03
    },
    {
     "a": "AI proofs",

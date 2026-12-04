@@ -28,6 +28,8 @@ Commands:
                             exact borrowing, beside Mathlib and set.mm: writes atlas/prose.*
   provers                   Rocq's Mathematical Components and HOL Light read as text: tactics by field,
                             automation, AI-written against human-written: writes atlas/provers.*
+  isabelle                  Isabelle's own HOL library read as text, field by field beside the AFP:
+                            writes atlas/isabelle.*
   projects                  Lean research projects outside Mathlib (FLT, PFR, Carleson, ...) read as
                             text: open theorems, automation, what they borrow: writes atlas/projects.*
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
@@ -421,6 +423,22 @@ def cmd_provers(args: list[str]) -> int:
     return 0
 
 
+def cmd_isabelle(args: list[str]) -> int:
+    from . import isabelle
+
+    folder = Path(args[0]) if args else isabelle.corpus()
+    if not (folder / "src" / "HOL").is_dir():
+        print(f"no Isabelle sources at {folder}; see semagram/isabelle.py")
+        return 1
+    r = isabelle.write(folder)
+    h = r["h12"]
+    print(
+        f"isabelle: {r['theorems']:,} theorems in {r['sessions']} sessions; H12 {h['verdict']} "
+        f"({h['within']} of {h['fields']} fields within the gap) -> atlas/isabelle.md"
+    )
+    return 0
+
+
 def cmd_projects(args: list[str]) -> int:
     from . import projects
 
@@ -684,6 +702,7 @@ COMMANDS = {
     "prose": cmd_prose,
     "provers": cmd_provers,
     "projects": cmd_projects,
+    "isabelle": cmd_isabelle,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

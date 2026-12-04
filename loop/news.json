@@ -4,6 +4,13 @@
     {
       "date": "2026-12-04",
       "tier": "silver",
+      "title": "Isabelle's own library and the AFP built on it agree overall but not field by field",
+      "link": "atlas/isabelle.md",
+      "why": "63,948 theorems of the HOL library against 322,743 in the AFP: automation 52.3% against 51.7%, yet 5 of 11 shared fields differ by more than 5 points, and the subjects rank -0.09 (H12 refuted, as H11 was in Lean)."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "silver",
       "title": "Lean research projects do not lean on automation as Mathlib does",
       "link": "atlas/projects.md",
       "why": "Fourteen projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem: 6 of 13 differ by more than 5 points from the Mathlib field they cite most, most of them below it (H11 refuted). 1,613 of their 25,903 theorems are still sorry, 1,233 of them in Tao's Analysis I exercises."

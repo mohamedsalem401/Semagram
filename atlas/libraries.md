@@ -10,6 +10,7 @@ Each digest reads one body of published mathematics as text and counts what its 
 | AI-written proofs (lefttosolve.com) | Lean 4 | theorems | 1,591,498 | 28 | 32.8% | [agents.md](agents.md) |
 | Lean research projects outside Mathlib | Lean 4 | theorems | 25,903 |  | 30.2% | [projects.md](projects.md) |
 | Archive of Formal Proofs | Isabelle | theorems | 322,743 | 39 | 51.7% | [afp.md](afp.md) |
+| Isabelle's own HOL library | Isabelle | theorems | 63,948 | 11 | 52.3% | [isabelle.md](isabelle.md) |
 | Mathematical Components and its users | Rocq | theorems | 26,127 | 15 | 8.6% | [provers.md](provers.md) |
 | HOL Light's library | HOL Light | theorems | 56,199 | 15 | 12.4% | [provers.md](provers.md) |
 | set.mm | Metamath | theorems | 48,514 | 21 |  | [metamath.md](metamath.md) |
@@ -27,12 +28,17 @@ Automation is the computational and analytic share of tactic or method uses, by 
 - **Borrowing**, ProofWiki's links against Mathlib's lemma citations, over 15 fields: Spearman -0.01.
 - **Borrowing**, ProofWiki's links against set.mm's exact uses, over 8 fields: Spearman -0.41.
 - **Automation by subject**, Mathlib against AFP, over 11 subjects: Spearman -0.07.
+- **Automation by subject**, Mathlib against Isabelle HOL, over 6 subjects: Spearman 0.14.
 - **Automation by subject**, Mathlib against AI proofs, over 15 subjects: Spearman 0.62.
 - **Automation by subject**, Mathlib against Rocq, over 12 subjects: Spearman 0.6.
 - **Automation by subject**, Mathlib against HOL Light, over 12 subjects: Spearman -0.14.
+- **Automation by subject**, AFP against Isabelle HOL, over 6 subjects: Spearman -0.09.
 - **Automation by subject**, AFP against AI proofs, over 9 subjects: Spearman -0.22.
 - **Automation by subject**, AFP against Rocq, over 8 subjects: Spearman 0.1.
 - **Automation by subject**, AFP against HOL Light, over 8 subjects: Spearman -0.88.
+- **Automation by subject**, Isabelle HOL against AI proofs, over 6 subjects: Spearman -0.03.
+- **Automation by subject**, Isabelle HOL against Rocq, over 6 subjects: Spearman -0.14.
+- **Automation by subject**, Isabelle HOL against HOL Light, over 6 subjects: Spearman 0.03.
 - **Automation by subject**, AI proofs against Rocq, over 11 subjects: Spearman 0.47.
 - **Automation by subject**, AI proofs against HOL Light, over 12 subjects: Spearman -0.19.
 - **Automation by subject**, Rocq against HOL Light, over 11 subjects: Spearman -0.35.
@@ -43,22 +49,22 @@ Borrowing is hypothesis H7 and automation H10 in [loop/hypotheses.json](../loop/
 
 AMS subjects that at least two libraries cover.
 
-| subject | Mathlib | AFP | AI proofs | Rocq | HOL Light |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Logic and foundations (03) | 20.9% | 58.0% | 24.8% | 8.4% | 4.0% |
-| Combinatorics (05) | 26.8% | 56.0% | 30.2% | 11.0% | 8.4% |
-| Order and lattices (06) | 24.5% | 48.7% |  | 10.1% |  |
-| Number theory (11) | 28.0% | 49.3% | 34.7% | 7.8% | 16.1% |
-| Field theory and polynomials (12) | 16.7% |  | 29.7% | 8.4% | 13.4% |
-| Commutative algebra (13) | 20.2% |  | 17.8% | 8.6% | 16.5% |
-| Algebraic geometry (14) | 21.2% |  | 25.3% |  |  |
-| Linear algebra and matrices (15) | 23.6% |  | 26.1% | 9.4% | 19.2% |
-| Category theory (18) | 26.3% | 56.7% |  |  |  |
-| Group theory (20) | 19.2% |  | 22.9% | 6.6% | 17.7% |
-| Real functions (26) | 28.7% | 53.5% | 37.1% | 10.3% | 14.8% |
-| Measure and integration (28) | 23.3% | 56.6% | 36.9% | 9.2% | 12.8% |
-| Dynamical systems (37) | 25.2% |  | 39.2% |  |  |
-| Geometry (51) | 24.1% | 50.2% | 32.5% |  | 16.8% |
-| General topology (54) | 20.6% | 52.7% | 15.6% | 9.0% | 12.9% |
-| Probability (60) | 25.4% | 54.3% | 36.8% | 12.2% | 10.3% |
-| Computer science (68) | 25.8% | 59.8% | 23.9% |  |  |
+| subject | Mathlib | AFP | Isabelle HOL | AI proofs | Rocq | HOL Light |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logic and foundations (03) | 20.9% | 58.0% | 51.7% | 24.8% | 8.4% | 4.0% |
+| Combinatorics (05) | 26.8% | 56.0% | 54.8% | 30.2% | 11.0% | 8.4% |
+| Order and lattices (06) | 24.5% | 48.7% |  |  | 10.1% |  |
+| Number theory (11) | 28.0% | 49.3% | 59.0% | 34.7% | 7.8% | 16.1% |
+| Field theory and polynomials (12) | 16.7% |  |  | 29.7% | 8.4% | 13.4% |
+| Commutative algebra (13) | 20.2% |  |  | 17.8% | 8.6% | 16.5% |
+| Algebraic geometry (14) | 21.2% |  |  | 25.3% |  |  |
+| Linear algebra and matrices (15) | 23.6% |  |  | 26.1% | 9.4% | 19.2% |
+| Category theory (18) | 26.3% | 56.7% |  |  |  |  |
+| Group theory (20) | 19.2% |  |  | 22.9% | 6.6% | 17.7% |
+| Real functions (26) | 28.7% | 53.5% | 49.8% | 37.1% | 10.3% | 14.8% |
+| Measure and integration (28) | 23.3% | 56.6% |  | 36.9% | 9.2% | 12.8% |
+| Dynamical systems (37) | 25.2% |  |  | 39.2% |  |  |
+| Geometry (51) | 24.1% | 50.2% |  | 32.5% |  | 16.8% |
+| General topology (54) | 20.6% | 52.7% | 50.4% | 15.6% | 9.0% | 12.9% |
+| Probability (60) | 25.4% | 54.3% | 52.8% | 36.8% | 12.2% | 10.3% |
+| Computer science (68) | 25.8% | 59.8% |  | 23.9% |  |  |
