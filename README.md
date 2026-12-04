@@ -43,7 +43,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
 | [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
-| [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source, and the same for [arXiv papers](atlas/papers.md) |
+| [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source, and the same for [arXiv papers](atlas/papers.md) and [AI-written proofs](atlas/agents.md) |
 | [research/](research) | Digests of published work: the OEIS's conjectures, read, tested on their terms and ranked |
 | [problems/](problems) | Problems in progress, each a proof tree grown from the goal and from what is known |
 | [notes/](notes) | Notes parked from the window's Notes page, and short records of decisions |
@@ -105,7 +105,10 @@ triangle number) in core Lean. The proof went into the library unchanged. The fi
   independent proof. The same argument reduces [A245621](semagrams/a245621.sgm) to one cubic curve,
   and proves in Lean that the conjecture in [A249264](semagrams/a249264.sgm), which lefttosolve
   refuted, holds up to a(985) and fails first at a(986);
-- tagged 158,558 arXiv abstracts with their fields and tools ([atlas/papers.md](atlas/papers.md)).
+- tagged 158,558 arXiv abstracts with their fields and tools ([atlas/papers.md](atlas/papers.md));
+- read lefttosolve.com's 38,411 AI-written Lean proofs ([atlas/agents.md](atlas/agents.md)). They
+  lean on automation more than Mathlib does (32.8% of tactic uses against 24.8%). They prove
+  10,015 of the OEIS entries in our ranking, which now lists those last, and refute part of 1,325.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
 library has 235 theorems. Also built:

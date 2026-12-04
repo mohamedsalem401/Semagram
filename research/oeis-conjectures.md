@@ -4,70 +4,72 @@
 
 **Result:** 25,370 conjectures found; 293 parse as formulas and agree with every known term, 39 parse but disagree with a known term, and 25,038 could not be tested by machine. 1,961 of them sit in 1,317 entries where another line says a conjecture was proved or refuted; lines that say only that a conjecture was checked up to some n stay in as open.
 
+**Settled elsewhere:** 11,966 of the conjectures, in 10,015 entries, sit in an entry that lefttosolve.com has proved in Lean (lefttosolve2/open-math-agents at 4f5c3f2de (2026-12-04)). Its statement joins all of an entry's conjectures, as it reads them, so each of these is settled; 52 of the first 60 by score are among them, and they are listed last. Another 1,651, in 1,325 entries, sit in an entry it refuted. A refutation shows only that one of the entry's conjectures fails, so these keep their place, marked in the test column.
+
 Ranked by how likely the loop can prove each in core Lean now: tested first, then sequences defined by a formula or a recurrence, then short claims; anything about primes, divisors, digits or limits goes down.
 
 | # | entry | sequence | conjecture | kind | test | score |
 |---|---|---|---|---|---|---|
-| 1 | [A210247](https://oeis.org/A210247) | a(n) = sign of the polylogarithm li(-n,-1/3) for n > 0, with a(0) = 1. | Conjecture: a(n) = -a(n-28). | recurrence | holds on 47 terms | 6.86 |
-| 2 | [A140320](https://oeis.org/A140320) | a(n) = A137576((3^n-1)/2). | Conjecture. a(n) = 2n*3^(n-1)+1. | closed form | holds on 28 terms | 6.84 |
-| 3 | [A292510](https://oeis.org/A292510) | a(n) = smallest k >= 1 such that {1, p(n,2), p(n,3), ..., p(n,k)} c... | Conjecture: a(n) = 7 for n > 5. | closed form | holds on 85 terms | 6.84 |
-| 4 | [A173644](https://oeis.org/A173644) | a(n) = smallest positive integer m such that n^2+7m is a square. | Conjecture: a(n)= +2*a(n-7) -a(n-14). | recurrence | holds on 85 terms | 6.82 |
-| 5 | [A027261](https://oeis.org/A027261) | a(n) = Sum_{k=0..2n} (k+1) * A025177(n, k). | Conjecture: a(n) = 6*a(n-1)-9*a(n-2), for n>3. | recurrence | holds on 23 terms | 6.77 |
-| 6 | [A152120](https://oeis.org/A152120) | a(n) = 2^n * Product_{k=1..(n-1)/2} (2 + 3*cos(k*Pi/n)^2). | Conjecture: a(n) = 14*a(n-2) - 9*a(n-4) for n > 4. | recurrence | holds on 20 terms | 6.75 |
-| 7 | [A024219](https://oeis.org/A024219) | a(n) = floor( (2nd elementary symmetric function of S(n))/(first el... | Conjecture: a(n) = 3*a(n-1) - 4*a(n-2) + 4*a(n-3) - 3*a(n-4) + a(n-5); | recurrence | holds on 47 terms | 6.65 |
-| 8 | [A047881](https://oeis.org/A047881) | a(n) = Sum_{h=0..n, k=0..n} T(h,k), array T counting knights' moves... | Conjecture: a(n) = a(n-1) + a(n-2) - 2*a(n-5) + a(n-8) + a(n-9) - a(n-10) for n > 11. | recurrence | holds on 27 terms | 6.58 |
-| 9 | [A108716](https://oeis.org/A108716) | a(n) = tan(Pi/14)^(-2n) + tan(3*Pi/14)^(-2n) + tan(5*Pi/14)^(-2n). | Conjecture: a(n) = 21*a(n-1)-35*a(n-2)+7*a(n-3). G.f.: -(35*x^2-42*x+3) / (7*x^3-35*x^2+21*x-1). | recurrence | holds on 13 terms | 6.52 |
-| 10 | [A024401](https://oeis.org/A024401) | a(n) = [ (3rd elementary symmetric function of S(n))/(2nd elementar... | Conjecture: a(n) = 2*a(n-1) - a(n-2) + a(n-3) - 2*a(n-4) + a(n-5). G.f. x*(-1-x-x^3-x^2+x^4) / ( (1+x+x^2)*(x-1)^3 ). | recurrence | holds on 38 terms | 6.42 |
-| 11 | [A039824](https://oeis.org/A039824) | Number of different coefficient values in expansion of Product (1+q... | Conjecture: for n>6, a(n) = n^2 - 3. | closed form | holds on 44 terms | 6.32 |
-| 12 | [A271005](https://oeis.org/A271005) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 6*2^n, n>2. | closed form | holds on 13 terms | 6.31 |
-| 13 | [A271061](https://oeis.org/A271061) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n, n>0. | closed form | holds on 15 terms | 6.31 |
-| 14 | [A273446](https://oeis.org/A273446) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n, n>2. | closed form | holds on 13 terms | 6.31 |
-| 15 | [A297557](https://oeis.org/A297557) | Number of maximum independent vertex sets in the n-triangular grid ... | Conjecture: a(n) = a(n-3) for n >= 12. | recurrence | holds on 26 terms | 6.31 |
-| 16 | [A270080](https://oeis.org/A270080) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4^n + 2*2^n - 8, n>2. | closed form | holds on 13 terms | 6.3 |
-| 17 | [A270682](https://oeis.org/A270682) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4^n + 4*2^n - 8, n>1. | closed form | holds on 14 terms | 6.3 |
-| 18 | [A273767](https://oeis.org/A273767) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = (2^(n+1) - 1)^2, n>2. | closed form | holds on 13 terms | 6.3 |
-| 19 | [A270088](https://oeis.org/A270088) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n + 1, n>2. | closed form | holds on 13 terms | 6.29 |
-| 20 | [A270130](https://oeis.org/A270130) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n + 1, n>2. | closed form | holds on 13 terms | 6.29 |
-| 21 | [A271055](https://oeis.org/A271055) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 12, n>1. | closed form | holds on 14 terms | 6.29 |
-| 22 | [A271092](https://oeis.org/A271092) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 8, n>1. | closed form | holds on 14 terms | 6.29 |
-| 23 | [A272743](https://oeis.org/A272743) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = (13*4^(n-1) - 1)/3, n>1. | closed form | holds on 14 terms | 6.29 |
-| 24 | [A273310](https://oeis.org/A273310) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 8, n>1. | closed form | holds on 14 terms | 6.29 |
-| 25 | [A273313](https://oeis.org/A273313) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 7, n>1. | closed form | holds on 14 terms | 6.29 |
-| 26 | [A273331](https://oeis.org/A273331) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = (53*4^(n-2) - 5)/3, n>2. | closed form | holds on 13 terms | 6.29 |
-| 27 | [A273418](https://oeis.org/A273418) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 7, n>1. | closed form | holds on 14 terms | 6.29 |
-| 28 | [A273570](https://oeis.org/A273570) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 2*4^n - 6*2^n + 13, n>1. | closed form | holds on 14 terms | 6.29 |
-| 29 | [A273676](https://oeis.org/A273676) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 3*4^n - 4*2^n + 1, n>1. | closed form | holds on 14 terms | 6.29 |
-| 30 | [A273828](https://oeis.org/A273828) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 2*4^n - 2*2^n - 3, n>2. | closed form | holds on 13 terms | 6.29 |
-| 31 | [A273832](https://oeis.org/A273832) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n - 3, n>1. | closed form | holds on 14 terms | 6.29 |
-| 32 | [A273848](https://oeis.org/A273848) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n + 1, n>2. | closed form | holds on 13 terms | 6.29 |
-| 33 | [A401496](https://oeis.org/A401496) | Number of labeled Riordan graphs of order n whose complement, with ... | Conjecture: a(n) = 8*a(n-2) - 4 for n >= 3. | recurrence | holds on 12 terms | 6.29 |
-| 34 | [A270084](https://oeis.org/A270084) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 10*2^n + 12, n>1. | closed form | holds on 14 terms | 6.28 |
-| 35 | [A271254](https://oeis.org/A271254) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 10*2^n + 12, n>1. | closed form | holds on 14 terms | 6.28 |
-| 36 | [A272586](https://oeis.org/A272586) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = (11*4^n-12*2^n-8)/3 , n>1. | closed form | holds on 14 terms | 6.28 |
-| 37 | [A024399](https://oeis.org/A024399) | a(n) = [ (3rd elementary symmetric function of S(n))/(first element... | Conjecture: a(n)= +4*a(n-1) -6*a(n-2) +5*a(n-3) -5*a(n-4) +6*a(n-5) -4*a(n-6) +a(n-7). G.f. x*(-5-11*x-7*x^2-5*x^3+x^4) / ( (1+x+x^2)*(x-... | recurrence | holds on 29 terms | 6.27 |
-| 38 | [A242448](https://oeis.org/A242448) | Number of distinct linear polynomials b+c*x in row n of array gener... | Conjecture: a(n) = 2*a(n-1) - a(n-3) for n>= 6. | recurrence | holds on 21 terms | 6.26 |
-| 39 | [A269815](https://oeis.org/A269815) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 14*4^(n-1) - 5*2^n + 1, n>0. | closed form | holds on 15 terms | 6.26 |
-| 40 | [A270165](https://oeis.org/A270165) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 14*4^(n-1) - 3*2^n + 1, n>3. | closed form | holds on 12 terms | 6.26 |
-| 41 | [A270287](https://oeis.org/A270287) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 47*4^(n-2) - 4*2^n + 1, n>2. | closed form | holds on 13 terms | 6.26 |
-| 42 | [A273145](https://oeis.org/A273145) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 14*4^(n-1) - 4*2^n + 1, n>1. | closed form | holds on 14 terms | 6.26 |
-| 43 | [A273251](https://oeis.org/A273251) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = (10*4^n - 12*2^n - 1)/3, n>0. | closed form | holds on 15 terms | 6.26 |
-| 44 | [A273565](https://oeis.org/A273565) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 43*4^(n-2) - 4*2^n + 1, n>1. | closed form | holds on 14 terms | 6.26 |
-| 45 | [A024220](https://oeis.org/A024220) | a(n) = [ (3rd elementary symmetric function of S(n))/(first element... | Conjecture: a(n) = 4*a(n-1) - 6*a(n-2) + 5*a(n-3) - 5*a(n-4) + 6*a(n-5) - 4*a(n-6) + a(n-7). G.f.: x*(-2-11*x-7*x^2-8*x^3+x^4) / ( (1+x+x... | recurrence | holds on 29 terms | 6.25 |
-| 46 | [A024385](https://oeis.org/A024385) | a(n) = [ (2nd elementary symmetric function of S(n))/(first element... | Conjecture: a(n) = 2*a(n-1) - a(n-2) + a(n-6) - 2*a(n-7) + a(n-8). G.f. x^2*(-3-3*x-x^2-2*x^3-2*x^4-2*x^5+x^6) / ( (1+x)*(1+x+x^2)*(x^2-x... | recurrence | holds on 36 terms | 6.25 |
-| 47 | [A178298](https://oeis.org/A178298) | Number of collinear point triples in a 5 X 5 X 5 X... n-dimensional... | Conjecture: a(n) = 7^n - 5^(n+1)/2 + 13^n/2 + 9^n. | closed form | holds on 10 terms | 6.25 |
-| 48 | [A183264](https://oeis.org/A183264) | Number of singly defective permutations of 1..n with exactly 1 maxi... | Conjecture: a(n) = n * (3*n-4) * 2^(n-3) for n > 1. | closed form | holds on 29 terms | 6.25 |
-| 49 | [A250128](https://oeis.org/A250128) | Number of triforces generated at iteration n in a Koch-Sierpiński N... | Conjecture: a(n) = 2*a(n-1) + 3*a(n-2) + 3*a(n-3). | recurrence | holds on 18 terms | 6.25 |
-| 50 | [A273389](https://oeis.org/A273389) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 5*4^(n-1) - 2^(n-1) - 51, n>5. | closed form | holds on 10 terms | 6.25 |
-| 51 | [A273327](https://oeis.org/A273327) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 19*4^(n-2) - 16*3^(n-3) + 1, n>2. | closed form | holds on 13 terms | 6.24 |
-| 52 | [A273796](https://oeis.org/A273796) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 2*4^n - 16*3^(n-2) + 2^n + 1, n>1. | closed form | holds on 14 terms | 6.24 |
-| 53 | [A272921](https://oeis.org/A272921) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 3*4^n - 4*3^(n-2) - 4*2^n + 1, n>1. | closed form | holds on 14 terms | 6.23 |
-| 54 | [A273489](https://oeis.org/A273489) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 2*4^n - 4*3^(n-1) + 2*2^n - 23, n>2. | closed form | holds on 13 terms | 6.22 |
-| 55 | [A272832](https://oeis.org/A272832) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 2*4^n - 16*3^(n-2) + 2^(n-1) + 1, n>2. | closed form | holds on 13 terms | 6.21 |
-| 56 | [A366058](https://oeis.org/A366058) | Number of n-step self-avoiding walks on a 3D cubic lattice where no... | Conjectured: a(n) = 6*(4*3^(n-1) - 4*2^(n-1) + 1), for n > 0. | closed form | holds on 28 terms | 6.2 |
-| 57 | [A211481](https://oeis.org/A211481) | Number of ordered triples (w,x,y) with all terms in {-n,...,0,...,n... | Conjecture: a(n) = a(n-1)+a(n-2)-a(n-4)-a(n-5)+a(n-6) for n>5. | recurrence | holds on 41 terms | 6.19 |
-| 58 | [A006428](https://oeis.org/A006428) | Number of loopless tree-rooted planar maps with 3 vertices and n fa... | Conjecture (for n > 1): a(n) = n*(n+1)*(n^3+6*n^2+11*n-42) / 24. | closed form | holds on 35 terms | 6.18 |
-| 59 | [A271912](https://oeis.org/A271912) | Number of ways to choose three distinct points from a 3 X n grid so... | Conjectured recurrence: a(n) = 2*a(n-1)-2*a(n-3)+a(n-4) for n > 6. | recurrence | holds on 46 terms | 6.17 |
-| 60 | [A271913](https://oeis.org/A271913) | Number of ways to choose three distinct points from a 4 X n grid so... | Conjectured recurrence: a(n) = 2*a(n-1)-2*a(n-3)+a(n-4) for n > 12. | recurrence | holds on 38 terms | 6.17 |
+| 1 | [A210247](https://oeis.org/A210247) | a(n) = sign of the polylogarithm li(-n,-1/3) for n > 0, with a(0) = 1. | Conjecture: a(n) = -a(n-28). | recurrence | holds on 47 terms; entry refuted in part on lefttosolve | 6.86 |
+| 2 | [A039824](https://oeis.org/A039824) | Number of different coefficient values in expansion of Product (1+q... | Conjecture: for n>6, a(n) = n^2 - 3. | closed form | holds on 44 terms | 6.32 |
+| 3 | [A271005](https://oeis.org/A271005) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 6*2^n, n>2. | closed form | holds on 13 terms | 6.31 |
+| 4 | [A271061](https://oeis.org/A271061) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n, n>0. | closed form | holds on 15 terms | 6.31 |
+| 5 | [A270088](https://oeis.org/A270088) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 4*2^n + 1, n>2. | closed form | holds on 13 terms; entry refuted in part on lefttosolve | 6.29 |
+| 6 | [A270084](https://oeis.org/A270084) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 4*4^n - 10*2^n + 12, n>1. | closed form | holds on 14 terms | 6.28 |
+| 7 | [A269815](https://oeis.org/A269815) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 14*4^(n-1) - 5*2^n + 1, n>0. | closed form | holds on 15 terms | 6.26 |
+| 8 | [A270287](https://oeis.org/A270287) | Number of active (ON, black) cells at stage 2^n-1 of the two-dimens... | Conjecture: a(n) = 47*4^(n-2) - 4*2^n + 1, n>2. | closed form | holds on 13 terms | 6.26 |
+| 9 | [A261878](https://oeis.org/A261878) | Number of distinct fractional parts of the sums 1/j+...+1/k with 1 ... | Clearly, part (i) of the conjecture implies that a(n) = n*(n-1)/2 - 3 for all n > 20. | closed form | holds on 40 terms | 6.08 |
+| 10 | [A226917](https://oeis.org/A226917) | Number of non-sphere-homeomorphic crossing optimal 2-page book draw... | Conjecture: a(n) = 4*a(n-1) - 2*a(n-2) - 8*a(n-3) + 8*a(n-4); g.f.: -x^2*(5*x^3-5*x^2+1) / ((2*x-1)^2*(2*x^2-1)). | recurrence | holds on 13 terms | 5.94 |
+| 11 | [A326169](https://oeis.org/A326169) | Iterations where ants mate in male/female Langton's ant variation. | Conjecture: a(n) = n + 128 for n >= 28. | closed form | holds on 27 terms | 5.8 |
+| 12 | [A186783](https://oeis.org/A186783) | Diameter of the symmetric group S_n when generated by the transposi... | Conjecture: a(n) = n*(n-1)/2 for all n>3. | closed form | holds on 10 terms; entry refuted in part on lefttosolve | 5.79 |
+| 13 | [A274334](https://oeis.org/A274334) | Numbers whose cube is the sum of 4 positive cubes. | Conjecture: a(n) = n + 21 for all n > 50. | closed form | holds on 22 terms | 5.79 |
+| 14 | [A246779](https://oeis.org/A246779) | Strictly increasing terms of the sequence A246776: a(1)= A246776(1)... | I conjecture that, a(n)=n+17 for all n, n>22. | closed form | holds on 46 terms | 5.78 |
+| 15 | [A246780](https://oeis.org/A246780) | Strictly increasing terms of the sequence A246778: a(1)= A246778(1)... | I conjecture that, a(n)=n+5 for all n, n>15. | closed form | holds on 50 terms | 5.78 |
+| 16 | [A032096](https://oeis.org/A032096) | "BHK" (reversible, identity, unlabeled) transform of 2,2,2,2,... | Conjecture: a(n) = 4*a(n-1) - 12*a(n-3) + 9*a(n-4). | recurrence | holds on 21 terms | 5.75 |
+| 17 | [A032098](https://oeis.org/A032098) | "BHK" (reversible, identity, unlabeled) transform of 3,3,3,3,... | Conjecture: a(n) = 3 * (2^(2*n-3) - 2^(n-2) + 1). | closed form | holds on 22 terms | 5.75 |
+| 18 | [A032098](https://oeis.org/A032098) | "BHK" (reversible, identity, unlabeled) transform of 3,3,3,3,... | Conjecture: a(n) = 7*a(n-1) - 14*a(n-2) + 8*a(n-3). | recurrence | holds on 19 terms | 5.75 |
+| 19 | [A179967](https://oeis.org/A179967) | Number of permutations p of [2*n+9] such that \|p(i)-p(i-1)\| > n f... | Conjecture: a(n) = ((154924827300000*n+5704752193340625)/31250000000)*20^n - (3073238635/354294)*18^n - (13406475/235298)*14^n - (105/819... | closed form | holds on 9 terms | 5.73 |
+| 20 | [A227589](https://oeis.org/A227589) | Maximum label within a minimal labeling of n identical 4-sided dice... | Conjecture: a(n) = (n^2 + 3n + 5 - (-1)^n)/2 for n > 1. | closed form | holds on 52 terms; entry refuted in part on lefttosolve | 5.72 |
+| 21 | [A288249](https://oeis.org/A288249) | 2 * largest possible area of a simple n-sided lattice polygon whose... | It is conjectured that a(n) = 2*n^2 - 9*(n-1) for all n>22. | closed form | holds on 6 terms | 5.71 |
+| 22 | [A214799](https://oeis.org/A214799) | Let S be a set of n positive numbers such that all n choose 2 pairw... | Conjecture: a(n) = 15 * 2^(n-3) for n >= 6 (_Robert Israel_) | closed form | holds on 5 terms; entry refuted in part on lefttosolve | 5.7 |
+| 23 | [A245621](https://oeis.org/A245621) | Sequence of distinct least nonnegative numbers such that the averag... | Conjecture: a(n) = 4*a(n-2)-6*a(n-4)+4*a(n-6)-a(n-8) for n>8. | recurrence | holds on 41 terms | 5.7 |
+| 24 | [A338024](https://oeis.org/A338024) | Minimal number of moves for the cyclic variant of Hanoi's tower for... | Conjecture: a(n) = a(n-1) + a(n-2) + a(n-3) - 2*a(n-5) for n > 11. | recurrence | holds on 10 terms | 5.67 |
+| 25 | [A366724](https://oeis.org/A366724) | First index k where A366574(k) = n. | Conjectured: for n > 1, a(n) = (n-1)*(n^3 + 3*n^2 - 10*n + 72)/24 . | closed form | holds on 45 terms | 5.67 |
+| 26 | [A365020](https://oeis.org/A365020) | Solutions k to the Diophantine equation k^5 = Sum_{i=1..7} y_i^5 wi... | Conjecture: sequence contains all integers >= 78 and a(n) = n+42 for n >= 36. | closed form | holds on 28 terms | 5.62 |
+| 27 | [A322048](https://oeis.org/A322048) | Final elements in rows when A322050 is displayed as a triangle. | Conjectures: a(n) = 2*a(n-1) + 11 for n >= 5; G.f. = x*(6*x^4+2*x^2+2*x+1)/((1-x)*(1-2*x)). | recurrence | holds on 12 terms | 5.54 |
+| 28 | [A025064](https://oeis.org/A025064) | Position of numbers of form 3*n^2 in A025060 (numbers of form j*k +... | It is conjectured that A000926 ends at 1848, in which case a(n) = 3*n^2+18*n-38 for all n >= 22. | closed form | holds on 17 terms | 5.52 |
+| 29 | [A227589](https://oeis.org/A227589) | Maximum label within a minimal labeling of n identical 4-sided dice... | Conjecture: a(n) = 2*a(n-1)-2*a(n-3)+a(n-4) for n>5. G.f.: (x^5-x^4-x^2+2*x+1) / ((x-1)^3*(x+1)). | recurrence | holds on 48 terms; entry refuted in part on lefttosolve | 5.51 |
+| 30 | [A288247](https://oeis.org/A288247) | 2 * smallest possible area of a simple n-sided lattice polygon whos... | It is conjectured that a(n) = n-2 for all n > 15, i.e. the bound of Pick's theorem is achievable for all larger n. | closed form | holds on 8 terms | 5.43 |
+| 31 | [A338089](https://oeis.org/A338089) | Minimal number of moves for the cyclic variant of Hanoi's tower for... | Conjecture: a(n) = a(n-1) + a(n-2) + a(n-3) - 2*a(n-5) for n > 9 (the same recurrence as conjectured in A292764 and A338024). | recurrence | holds on 12 terms | 5.38 |
+| 32 | [A395008](https://oeis.org/A395008) | Numbers k representable as a sum of three squares at which the mini... | Conjecture: a(n) = 4*a(n-5) for n >= 13, with initial terms a(1)..a(12) = 1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256, 445. | recurrence | holds on 34 terms | 5.38 |
+| 33 | [A395495](https://oeis.org/A395495) | Minimum number of cells in a connected polyomino on the square grid... | Conjecture: a(n) = (n^2 - n + 6)/2 for n >= 4, with a(n) = 2n - 1 for n in {1, 2, 3}. Equivalently a(n) = A000217(n-1) + 3 for n >= 4. Pr... | closed form | holds on 6 terms; entry refuted in part on lefttosolve | 5.22 |
+| 34 | [A003185](https://oeis.org/A003185) | a(n) = (4*n+1)*(4*n+5). | Conjecture: a(n+1)-a(n) = A063164(n+2). (End) | recurrence | no formula | 4.78 |
+| 35 | [A302689](https://oeis.org/A302689) | a(n) = 4 + 2^n - 4*n. | a(n) = A258547(n-5) for n > 5 (conjectured). | closed form | no formula; entry refuted in part on lefttosolve | 4.78 |
+| 36 | [A295089](https://oeis.org/A295089) | a(n) = 3*n^2 + n + 3. | a(n) = A131649(n+3) + 1, n >= 2 (conjectured). | closed form | no formula | 4.77 |
+| 37 | [A051179](https://oeis.org/A051179) | a(n) = 2^(2^n) - 1. | I conjecture that, for n > 7, omega(a(n)) > omega(a(n-1)) > n. | recurrence | no formula | 4.69 |
+| 38 | [A228518](https://oeis.org/A228518) | a(n) is the least r > 1 for which the interval (r*n, r*(n+1)) conta... | Conjecture: a(n) = 0 iff n = 1, 2, 3, 4, 5, 6, 9, 12, 14, 24, 56. | closed form | no formula | 4.67 |
+| 39 | [A077594](https://oeis.org/A077594) | Smallest number whose Reverse and Add! trajectory (presumably) cont... | Conjecture 1: For each k > 0 the trajectory of k eventually leads to a term in the trajectory of some j which belongs to A063048, i.e. wh... | closed form | holds on 8 terms | 4.39 |
+| 40 | [A091680](https://oeis.org/A091680) | Smallest number whose base-4 Reverse and Add! trajectory (presumabl... | Conjecture 1: For each k > 0 the trajectory of k eventually leads to a term in the trajectory of some j which belongs to A075421, i.e., w... | closed form | holds on 8 terms; entry refuted in part on lefttosolve | 4.38 |
+| 41 | [A145027](https://oeis.org/A145027) | a(n) = a(n-1) + a(n-2) + a(n-3) with a(1) = 2, a(2) = 3, a(3) = 4. | If the conjectured recurrence in A000382 is correct, then a(n) = A000382(n+2) - A000382(n+1), n>=4. | closed form | conditional | 4.0 |
+| 42 | [A005376](https://oeis.org/A005376) | a(n) = n - a(a(a(a(a(n-1))))). | a(n) = c*n + O(ln(n)), with c conjectured by Benoit Cloitre above; see Letouzey link and Dilcher 1993. (End) | closed form | no formula | 3.96 |
+| 43 | [A076935](https://oeis.org/A076935) | a(1)=1, a(n)=n-a(n-1)+a(a(n-1))-a(a(a(n-1)))+a(a(a(a(n-1))))-a(a(a(... | Conjecture: let c be the real root of 1-2*x+x^2-x^3+x^4-x^5, c=0.5974970086825179626770716964446..., then a(n)=floor(cn) +0 /+ 1 | closed form | unparsed; entry refuted in part on lefttosolve | 3.86 |
+| 44 | [A233293](https://oeis.org/A233293) | Smallest number that is the largest value in the Collatz (3x + 1) t... | No number that is the largest value in the 3x + 1 trajectories of exactly 2, 4, 5, 7, or 10 initial values exists, so a(n) = 0 at n = 2, ... | closed form | no formula | 3.81 |
+| 45 | [A171775](https://oeis.org/A171775) | a(n) = smallest number M such that there exist bases b_2, b_3, ...,... | Conjecture: a(n) = 2^((n-1)*(n-2)) for n >= 7. | closed form | holds on 5 terms; entry refuted in part on lefttosolve | 3.77 |
+| 46 | [A144743](https://oeis.org/A144743) | Recurrence sequence a(n)=a(n-1)^2-a(n-1)-1, a(0)=3. | Conjecture: A130282 and this sequence are disjoint. If this is true, for n >= 1, a(n+1) is the smallest m such that (m^2-1) / (a(n)^2-1) ... | recurrence | no formula | 3.73 |
+| 47 | [A052750](https://oeis.org/A052750) | a(n) = (2*n + 1)^(n - 1). | Put a(0) = 1. For n > 0, let x(n,k) = 2*cos((2*k-1)*Pi/(2*n+1)), k=1..n. Define the recurrences S(n;0,x(n,k)) = 1, S(n;1,x(n,k)) = x(n,k)... | closed form | no formula | 3.48 |
+| 48 | [A348667](https://oeis.org/A348667) | a(n) is the index of the first 0 term in the following sequence: X(... | Conjecture: a(n) > 0. | inequality | no formula | 3.4 |
+| 49 | [A114112](https://oeis.org/A114112) | a(1)=1, a(2)=2; thereafter a(n) = n+1 if n odd, n-1 if n even. | The g.f. for the b(n) sequence is x*(x^3-3*x^2+2*x+2)/((1-x)*(1-x^2)). - Conjectured (correctly) by _Colin Barker_, Mar 04 2018 | generating function | no formula | 3.37 |
+| 50 | [A326825](https://oeis.org/A326825) | a(n) is the number of iterations needed to reach 1 or 5 starting at... | The conjecture holds for all n <= 10^9. | inequality | no formula | 3.31 |
+| 51 | [A365400](https://oeis.org/A365400) | a(n) = 64 + A000720(n) - A365339(n). | It is conjectured that A365339(n) = PrimePi(n) + 64 for all n >= 31957 (Pollack et al.). Assuming this conjecture a(n) = 0 for n > 31956. | closed form | too few terms | 3.31 |
+| 52 | [A358354](https://oeis.org/A358354) | a(n) = n for n <= 3. Thereafter a(n) is the least m such that rad(m... | Conjecture: for n > 60, a(n) is squarefree. | inequality | no formula | 3.29 |
+| 53 | [A368630](https://oeis.org/A368630) | Expansion of e.g.f. A(x) satisfying A(x/A(x)^2) = exp(x*A(x)). | Conjecture: a(n) == 1 (mod 3) for n >= 0. | closed form | unparsed | 3.29 |
+| 54 | [A224898](https://oeis.org/A224898) | G.f.: Sum_{n>=0} (-1)^n* x^(n*(n+1)) / Product_{k=1..n} (1-x^k). | Conjecture: a(n+1) = A286744(n) - A286745(n). | recurrence | no formula; entry refuted in part on lefttosolve | 3.27 |
+| 55 | [A275206](https://oeis.org/A275206) | Expansion of (A(x)^2 - A(x^2))/2 where A(x) = A000108(x) - 1. | Conjecture: a(n) = 2*A050182(n-2) for n >= 2. | closed form | unparsed | 3.27 |
+| 56 | [A272342](https://oeis.org/A272342) | a(n) = 27*8^n. | a(n) are cubes that can be expressed as sum of exactly four distinct powers of two: a(n)=2^3n + 2^(3n+1) + 2^(3n+3) + 2^(3n+4). For examp... | closed form | no formula | 3.25 |
+| 57 | [A347943](https://oeis.org/A347943) | Number of ordered pairs (m,k) such that A000009(m) + A000009(k) = n. | Conjecture: a(n) = 0, 1, 2, 4, 6 for all n > 29696. | closed form | too few terms | 3.25 |
+| 58 | [A268298](https://oeis.org/A268298) | G.f.: Sum_{n=-oo..+oo} x^n * (1 - x^n)^(3*n). | For n>0, a(n) = 1 iff n = 3^k for k>=0 (conjecture). | closed form | no formula | 3.24 |
+| 59 | [A326825](https://oeis.org/A326825) | a(n) is the number of iterations needed to reach 1 or 5 starting at... | _Jim Nastos_ verified the conjecture for n <= 354999. | inequality | no formula | 3.23 |
+| 60 | [A326923](https://oeis.org/A326923) | a(n) is the number of iterations needed to reach 1 or 9 starting at... | _Jim Nastos_ verified the conjecture for n <= 64*10^5. | inequality | no formula | 3.23 |
 
 ## Disagreeing with the terms
 
@@ -75,41 +77,41 @@ Each of these parses as a formula but gives a different value from the entry's o
 
 | entry | conjecture | n | term | formula gives |
 |---|---|---|---|---|
-| [A272706](https://oeis.org/A272706) | Conjecture: a(n) = 3*4^n - 8*2^n + 9. | 0 | 1 | 4 |
-| [A076217](https://oeis.org/A076217) | Conjecture: a(n) = -a(n-1)+a(n-2)+a(n-3) for n>5. G.f.: -x*(27*x^28 +54*x^27 +27*x^26 +9*x^10 +18*x^9 +9*x^... | 9 | 9 | 0 |
-| [A068012](https://oeis.org/A068012) | Conjecture: a(n) = 2*a(n-1) for n > 2 and 3 does not divide n-1. | 4 | 3 | 4 |
 | [A270211](https://oeis.org/A270211) | Conjecture: a(n) = (14*4^(n-1) + 124*3^(n-3) - 159*2^(n-2) + 615)/3, n>5. | 6 | 14809 | 15755/3 |
-| [A007392](https://oeis.org/A007392) | Conjecture: a(n) = 3*a(n-2) - 3*a(n-4) + a(n-5) + a(n-6) - 2*a(n-7) + a(n-9) with g.f. x^10*(-5+3*x^2)/((x^... | 10 | 5 | 0 |
-| [A267502](https://oeis.org/A267502) | Conjecture: a(n) = 3/2*n^2 - 33/2*n + 45. The formula is correct for 5<=n<=11, but unknown for n>11. We ass... | 2 | 0 | 18 |
 | [A297741](https://oeis.org/A297741) | Conjecture: a(n) = 62*n^2 + 30*n - 55 for n >= 10. | 10 | 5233 | 6445 |
 | [A253687](https://oeis.org/A253687) | Conjecture: a(n) = 2*a(n-1)-a(n-2)+a(n-4)-2*a(n-5)+a(n-6) for n>7. | 9 | 167 | 171 |
-| [A009190](https://oeis.org/A009190) | It is (weakly) conjectured that a(n) = -1 for 14 <= n <= 19, which is why this entry has offset 20. | 20 | 7310131732015251470110369 | -1 |
 | [A024812](https://oeis.org/A024812) | Conjecture: a(n) = a(n-1) + a(n-3) - a(n-4); g.f.: x*(x^15-x^14+3*x^2+2*x+2) / ((x-1)^2*(x^2+x+1)). | 15 | 34 | 35 |
 | [A135909](https://oeis.org/A135909) | Conjecture: a(n) = a(n-1)+3*a(n-3)-3*a(n-4) for n>6. G.f.: -x^3*(x^6-x^5+2*x^3-x^2-x-2) / ((x-1)*(3*x^3-1)). | 8 | 15 | 14 |
 | [A221212](https://oeis.org/A221212) | Conjecture: a(n) = 3*a(n-2)-a(n-4) for n>5. G.f.: -x*(x+1)*(x^7-x^6-x^5+x^4+x^3+x^2-2*x-1) / ((x^2-x-1)*(x^... | 7 | 25 | 23 |
 | [A334138](https://oeis.org/A334138) | We have verified Conjecture 1 for n up to 10^8, parts (i) and (iii) of Conjecture 2 for n up to 5*10^7, and... | 1 | 2 | 1 |
 | [A081830](https://oeis.org/A081830) | Conjecture : a(n)/n -> 2. a(n)=2n for n=2, 14, 16, 802, 804, 806, 810, 814, 824, 826, 832, 1116, 1120, 1124... | 2 | 3 | 4 |
 | [A378174](https://oeis.org/A378174) | Except for n = 9, 10, 12, and 14, conjectured recursive formula is a(n) = a(n-5) + 4(n-4). In particular, c... | 6 | 12 | 8 |
-| [A354774](https://oeis.org/A354774) | The following is a conjectured explicit formula for a(n). Basically a(n) = n+2, except that there are four ... | 1 | 1 | 3 |
-| [A195060](https://oeis.org/A195060) | Conjectures: a(n) = 2*a(n-1) - 2*a(n-2) + 2*a(n-3) - a(n-4) + a(n-8) - 2*a(n-9) + 2*a(n-10) - 2*a(n-11) + a... | 12 | 22 | 21 |
 | [A231366](https://oeis.org/A231366) | Conjecture: max a(n) = 2. | 1 | 0 | 2 |
 | [A254687](https://oeis.org/A254687) | a(n)=0 for n = 1, 2, 3, 4, 6, 18, 79. It is conjectured that there is not any other n for which a(n)=0. | 5 | 1 | 0 |
 | [A254688](https://oeis.org/A254688) | a(n)=0 for n = 1, 2, 3, 7, 19, 31, 139. It is conjectured that there is not any other n for which a(n)=0. | 4 | 1 | 0 |
-| [A289386](https://oeis.org/A289386) | Conjecture: the set of n for which the permutation is a single n-cycle, and thus a(n) = n, has nonzero dens... | 4 | 2 | 4 |
 | [A232398](https://oeis.org/A232398) | This was motivated by A231201. We have verified the conjecture for n up to 2*10^8. It seems that a(n) = 1 f... | 1 | 0 | 1 |
-| [A231817](https://oeis.org/A231817) | Conjecture: a(n) = 0 for almost all n. | 1 | 1 | 0 |
-| [A202303](https://oeis.org/A202303) | Conjecture: a(n) = 1443*a(n-7)-1443*a(n-14)+a(n-21). | 22 | 52606009 | 52606008 |
-| [A387631](https://oeis.org/A387631) | Conjecture: a(n) = (3*n^3 - 9*n^2 + 24*n) / 2, for n > 4. | 5 | 68 | 135 |
 | [A202275](https://oeis.org/A202275) | Conjectures: Max a(n) = 15 for n = 195, 403, 434. For n >= 687, a(n) < 0. | 1 | 1 | 15 |
-| [A343144](https://oeis.org/A343144) | Conjecture: a(n) = 0 for more than 95% of the indices n in 1..1000. (End) | 1 | 1 | 0 |
 | [A389860](https://oeis.org/A389860) | It is conjectured that a(n) = -1 for n = 1, 2, and 3 (verified up to 2*10^8). | 4 | 6 | -1 |
 | [A107740](https://oeis.org/A107740) | I would rather conjecture the opposite. Of course a(n) >= m implies n >= A006064(m), having more than A2308... | 1 | 1 | 3 |
 | [A246133](https://oeis.org/A246133) | When e=3, the numbers binomial(2n, n) - 2 mod n^e are 0 whenever n is a prime greater than 3 (Wolstenholme'... | 4 | 4 | 0 |
 | [A351692](https://oeis.org/A351692) | a(n) = 0 for n = 1, 5, 7, 14, 16, 17, 18, 19, 33, 34, 43, 54, 77, 78, 80, 101, 127. Conjecture: these are a... | 2 | 1 | 0 |
 | [A249280](https://oeis.org/A249280) | The conjectures seem highly likely, especially since a(n) = 0 for almost all n. A lower bound for c is a(14... | 1 | 38 | 0 |
+| [A398745](https://oeis.org/A398745) | If n^2 + (n + 1)^2 = c^2 (n in A001652: 3, 20, 119, 696, 4059, ...), then +-c are fixed points of K_n for e... | 4 | 7 | 0 |
+| [A272706](https://oeis.org/A272706) | Conjecture: a(n) = 3*4^n - 8*2^n + 9. | 0 | 1 | 4 |
+| [A076217](https://oeis.org/A076217) | Conjecture: a(n) = -a(n-1)+a(n-2)+a(n-3) for n>5. G.f.: -x*(27*x^28 +54*x^27 +27*x^26 +9*x^10 +18*x^9 +9*x^... | 9 | 9 | 0 |
+| [A068012](https://oeis.org/A068012) | Conjecture: a(n) = 2*a(n-1) for n > 2 and 3 does not divide n-1. | 4 | 3 | 4 |
+| [A007392](https://oeis.org/A007392) | Conjecture: a(n) = 3*a(n-2) - 3*a(n-4) + a(n-5) + a(n-6) - 2*a(n-7) + a(n-9) with g.f. x^10*(-5+3*x^2)/((x^... | 10 | 5 | 0 |
+| [A267502](https://oeis.org/A267502) | Conjecture: a(n) = 3/2*n^2 - 33/2*n + 45. The formula is correct for 5<=n<=11, but unknown for n>11. We ass... | 2 | 0 | 18 |
+| [A009190](https://oeis.org/A009190) | It is (weakly) conjectured that a(n) = -1 for 14 <= n <= 19, which is why this entry has offset 20. | 20 | 7310131732015251470110369 | -1 |
+| [A354774](https://oeis.org/A354774) | The following is a conjectured explicit formula for a(n). Basically a(n) = n+2, except that there are four ... | 1 | 1 | 3 |
+| [A195060](https://oeis.org/A195060) | Conjectures: a(n) = 2*a(n-1) - 2*a(n-2) + 2*a(n-3) - a(n-4) + a(n-8) - 2*a(n-9) + 2*a(n-10) - 2*a(n-11) + a... | 12 | 22 | 21 |
+| [A289386](https://oeis.org/A289386) | Conjecture: the set of n for which the permutation is a single n-cycle, and thus a(n) = n, has nonzero dens... | 4 | 2 | 4 |
+| [A231817](https://oeis.org/A231817) | Conjecture: a(n) = 0 for almost all n. | 1 | 1 | 0 |
+| [A202303](https://oeis.org/A202303) | Conjecture: a(n) = 1443*a(n-7)-1443*a(n-14)+a(n-21). | 22 | 52606009 | 52606008 |
+| [A387631](https://oeis.org/A387631) | Conjecture: a(n) = (3*n^3 - 9*n^2 + 24*n) / 2, for n > 4. | 5 | 68 | 135 |
+| [A343144](https://oeis.org/A343144) | Conjecture: a(n) = 0 for more than 95% of the indices n in 1..1000. (End) | 1 | 1 | 0 |
 | [A037301](https://oeis.org/A037301) | a(5) = 10, a(6) = 11, a(7) = 12 and a(8) = 13 is the first time that four consecutive terms appear in this ... | 1 | 0 | 68630377364883 |
 | [A334765](https://oeis.org/A334765) | a(116) = 32770, a(117) = 32771 and a(118) = 32772 is the first time that three consecutive numbers appear i... | 1 | 0 | 2541865828329 |
-| [A398745](https://oeis.org/A398745) | If n^2 + (n + 1)^2 = c^2 (n in A001652: 3, 20, 119, 696, 4059, ...), then +-c are fixed points of K_n for e... | 4 | 7 | 0 |
 
 ## Kinds
 

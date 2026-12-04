@@ -136,7 +136,7 @@ Does a field that borrows on arXiv (its papers are cross-listed) also borrow in 
 | math.SG | Geometry | 62% | 4410% |
 | math.OA | Analysis | 62% | 4910% |
 | math.CT | CategoryTheory | 62% | 8790% |
-| math.RT | RepresentationTheory | 60% | 3840% |
+| math.RT | RepresentationTheory | 60% | 3850% |
 | math.AT | AlgebraicTopology | 57% | 5460% |
 | math.MG | Geometry | 56% | 4410% |
 | math.PR | Probability | 49% | 3820% |

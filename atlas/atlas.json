@@ -12,7 +12,7 @@
     ],
     [
      "simp",
-     22.7
+     22.6
     ],
     [
      "rw",
@@ -55,13 +55,13 @@
      2.2
     ]
    ],
-   "tactics_for_80_percent": 11,
+   "tactics_for_80_percent": 12,
    "distinctive": [],
    "tags": {
-    "logical": 55.9,
-    "computational": 24.0,
-    "algebraic": 19.6,
-    "analytic": 0.5,
+    "logical": 54.9,
+    "computational": 25.4,
+    "algebraic": 19.2,
+    "analytic": 0.4,
     "combinatorial": 0.0
    },
    "methods": {
@@ -80,7 +80,7 @@
    "cites_from": [
     [
      "Data",
-     10.1
+     10.2
     ],
     [
      "Order",
@@ -111,7 +111,7 @@
     ],
     [
      "simp",
-     26.6
+     26.5
     ],
     [
      "exact",
@@ -154,7 +154,7 @@
      4.4
     ]
    ],
-   "tactics_for_80_percent": 16,
+   "tactics_for_80_percent": 17,
    "distinctive": [
     [
      "field_simp",
@@ -162,7 +162,7 @@
     ],
     [
      "bound",
-     4.21
+     4.19
     ],
     [
      "positivity",
@@ -182,10 +182,10 @@
     ]
    ],
    "tags": {
-    "logical": 51.8,
-    "computational": 23.2,
-    "algebraic": 20.4,
-    "analytic": 4.5,
+    "logical": 51.1,
+    "computational": 24.3,
+    "algebraic": 20.2,
+    "analytic": 4.4,
     "combinatorial": 0.1
    },
    "methods": {
@@ -281,10 +281,10 @@
    "tactics_for_80_percent": 12,
    "distinctive": [],
    "tags": {
-    "logical": 62.4,
-    "computational": 18.3,
-    "algebraic": 17.6,
-    "analytic": 1.6,
+    "logical": 61.9,
+    "computational": 19.1,
+    "algebraic": 17.5,
+    "analytic": 1.5,
     "combinatorial": 0.0
    },
    "methods": {
@@ -348,6 +348,10 @@
      6.0
     ],
     [
+     "grind",
+     5.6
+    ],
+    [
      "induction",
      4.7
     ],
@@ -370,13 +374,9 @@
     [
      "obtain",
      3.5
-    ],
-    [
-     "intro",
-     3.3
     ]
    ],
-   "tactics_for_80_percent": 13,
+   "tactics_for_80_percent": 14,
    "distinctive": [
     [
      "contradiction",
@@ -385,12 +385,16 @@
     [
      "cases",
      2.78
+    ],
+    [
+     "grind",
+     2.67
     ]
    ],
    "tags": {
-    "logical": 57.5,
-    "computational": 23.8,
-    "algebraic": 18.4,
+    "logical": 55.0,
+    "computational": 27.2,
+    "algebraic": 17.6,
     "analytic": 0.3,
     "combinatorial": 0.0
    },
@@ -410,7 +414,7 @@
    "cites_from": [
     [
      "Algebra",
-     9.4
+     9.5
     ],
     [
      "Order",
@@ -484,7 +488,7 @@
      4.1
     ]
    ],
-   "tactics_for_80_percent": 12,
+   "tactics_for_80_percent": 13,
    "distinctive": [
     [
      "ring_nf",
@@ -496,9 +500,9 @@
     ]
    ],
    "tags": {
-    "logical": 59.9,
-    "algebraic": 20.5,
-    "computational": 19.3,
+    "logical": 59.4,
+    "algebraic": 20.3,
+    "computational": 19.9,
     "analytic": 0.3,
     "combinatorial": 0.1
    },
@@ -544,7 +548,7 @@
    "top_tactics": [
     [
      "simp",
-     29.6
+     29.3
     ],
     [
      "rfl",
@@ -615,9 +619,9 @@
     ]
    ],
    "tags": {
-    "logical": 60.0,
-    "computational": 25.9,
-    "algebraic": 14.1,
+    "logical": 59.6,
+    "computational": 26.3,
+    "algebraic": 14.0,
     "analytic": 0.0,
     "combinatorial": 0.0
    },
@@ -707,12 +711,12 @@
      2.3
     ]
    ],
-   "tactics_for_80_percent": 11,
+   "tactics_for_80_percent": 12,
    "distinctive": [],
    "tags": {
-    "logical": 60.6,
-    "computational": 22.6,
-    "algebraic": 16.5,
+    "logical": 59.4,
+    "computational": 24.2,
+    "algebraic": 16.1,
     "analytic": 0.3,
     "combinatorial": 0.0
    },
@@ -759,7 +763,7 @@
    "top_tactics": [
     [
      "simp",
-     29.7
+     29.6
     ],
     [
      "rw",
@@ -775,7 +779,7 @@
     ],
     [
      "ext",
-     11.7
+     11.6
     ],
     [
      "simpa",
@@ -818,10 +822,10 @@
     ]
    ],
    "tags": {
-    "logical": 56.7,
-    "computational": 22.6,
-    "algebraic": 20.3,
-    "combinatorial": 0.3,
+    "logical": 56.1,
+    "computational": 23.4,
+    "algebraic": 20.1,
+    "combinatorial": 0.2,
     "analytic": 0.2
    },
    "methods": {
@@ -837,7 +841,7 @@
    "cites_from": [
     [
      "Algebra",
-     26.4
+     26.3
     ],
     [
      "Data",
@@ -911,7 +915,7 @@
      5.3
     ]
    ],
-   "tactics_for_80_percent": 13,
+   "tactics_for_80_percent": 14,
    "distinctive": [
     [
      "measurability",
@@ -919,7 +923,7 @@
     ],
     [
      "bound",
-     5.72
+     5.9
     ],
     [
      "filter_upwards",
@@ -939,9 +943,9 @@
     ]
    ],
    "tags": {
-    "logical": 55.8,
-    "algebraic": 21.5,
-    "computational": 19.2,
+    "logical": 55.4,
+    "algebraic": 21.3,
+    "computational": 19.8,
     "analytic": 3.5,
     "combinatorial": 0.0
    },
@@ -1026,15 +1030,15 @@
      4.9
     ],
     [
-     "intro",
+     "grind",
      4.8
     ],
     [
-     "apply",
-     4.6
+     "intro",
+     4.8
     ]
    ],
-   "tactics_for_80_percent": 13,
+   "tactics_for_80_percent": 14,
    "distinctive": [
     [
      "by_contra!",
@@ -1050,10 +1054,10 @@
     ]
    ],
    "tags": {
-    "logical": 56.3,
-    "computational": 22.6,
-    "algebraic": 19.2,
-    "analytic": 1.8,
+    "logical": 54.5,
+    "computational": 25.1,
+    "algebraic": 18.6,
+    "analytic": 1.7,
     "combinatorial": 0.0
    },
    "methods": {
@@ -1104,7 +1108,7 @@
     ],
     [
      "simp",
-     35.7
+     35.6
     ],
     [
      "exact",
@@ -1147,7 +1151,7 @@
      5.6
     ]
    ],
-   "tactics_for_80_percent": 17,
+   "tactics_for_80_percent": 18,
    "distinctive": [
     [
      "norm_num",
@@ -1171,14 +1175,14 @@
     ],
     [
      "ring",
-     6.55
+     6.56
     ]
    ],
    "tags": {
-    "logical": 51.0,
-    "algebraic": 22.8,
-    "computational": 22.4,
-    "analytic": 3.6,
+    "logical": 49.6,
+    "computational": 24.5,
+    "algebraic": 22.2,
+    "analytic": 3.5,
     "combinatorial": 0.3
    },
    "methods": {
@@ -1229,7 +1233,7 @@
     ],
     [
      "simp",
-     26.2
+     26.1
     ],
     [
      "exact",
@@ -1261,7 +1265,7 @@
     ],
     [
      "ext",
-     5.1
+     5.0
     ],
     [
      "rcases",
@@ -1272,7 +1276,7 @@
      3.7
     ]
    ],
-   "tactics_for_80_percent": 12,
+   "tactics_for_80_percent": 13,
    "distinctive": [
     [
      "decide",
@@ -1284,9 +1288,9 @@
     ]
    ],
    "tags": {
-    "logical": 52.8,
-    "algebraic": 23.8,
-    "computational": 21.5,
+    "logical": 52.2,
+    "algebraic": 23.6,
+    "computational": 22.4,
     "analytic": 1.7,
     "combinatorial": 0.2
    },
@@ -1308,7 +1312,7 @@
     ],
     [
      "Algebra",
-     10.3
+     10.4
     ],
     [
      "Topology",
@@ -1316,7 +1320,7 @@
     ],
     [
      "LinearAlgebra",
-     5.4
+     5.3
     ]
    ]
   },
@@ -1374,7 +1378,7 @@
      4.7
     ]
    ],
-   "tactics_for_80_percent": 13,
+   "tactics_for_80_percent": 14,
    "distinctive": [
     [
      "contrapose",
@@ -1386,9 +1390,9 @@
     ]
    ],
    "tags": {
-    "logical": 61.4,
-    "algebraic": 20.5,
-    "computational": 18.0,
+    "logical": 60.6,
+    "algebraic": 20.3,
+    "computational": 19.1,
     "analytic": 0.1,
     "combinatorial": 0.0
    },
@@ -1486,7 +1490,7 @@
    "distinctive": [
     [
      "fun_prop",
-     11.41
+     11.45
     ],
     [
      "filter_upwards",
@@ -1510,10 +1514,10 @@
     ]
    ],
    "tags": {
-    "logical": 50.9,
-    "algebraic": 24.4,
-    "computational": 18.9,
-    "analytic": 5.9
+    "logical": 50.5,
+    "algebraic": 24.1,
+    "computational": 19.6,
+    "analytic": 5.8
    },
    "methods": {
     "case-analysis": 8.8,
@@ -1561,7 +1565,7 @@
     ],
     [
      "simp",
-     31.7
+     31.6
     ],
     [
      "rfl",
@@ -1632,9 +1636,9 @@
     ]
    ],
    "tags": {
-    "logical": 55.3,
-    "algebraic": 23.6,
-    "computational": 20.7,
+    "logical": 55.1,
+    "algebraic": 23.5,
+    "computational": 21.0,
     "analytic": 0.2,
     "combinatorial": 0.2
    },
@@ -1660,7 +1664,7 @@
     ],
     [
      "Data",
-     5.8
+     5.9
     ],
     [
      "Topology",
@@ -1683,7 +1687,7 @@
     ],
     [
      "simp",
-     18.9
+     18.8
     ],
     [
      "rfl",
@@ -1730,9 +1734,9 @@
     ]
    ],
    "tags": {
-    "logical": 58.1,
-    "algebraic": 21.4,
-    "computational": 20.1,
+    "logical": 57.8,
+    "algebraic": 21.3,
+    "computational": 20.5,
     "analytic": 0.4,
     "combinatorial": 0.0
    },
@@ -1827,9 +1831,9 @@
    "tactics_for_80_percent": 12,
    "distinctive": [],
    "tags": {
-    "logical": 58.8,
-    "algebraic": 24.7,
-    "computational": 16.3,
+    "logical": 58.6,
+    "algebraic": 24.6,
+    "computational": 16.5,
     "analytic": 0.2,
     "combinatorial": 0.0
    },
@@ -1876,7 +1880,7 @@
    "top_tactics": [
     [
      "simp",
-     18.5
+     18.4
     ],
     [
      "rfl",
@@ -1899,6 +1903,10 @@
      3.2
     ],
     [
+     "grind",
+     3.0
+    ],
+    [
      "refine",
      2.5
     ],
@@ -1917,19 +1925,15 @@
     [
      "simp_rw",
      1.5
-    ],
-    [
-     "lift",
-     1.4
     ]
    ],
-   "tactics_for_80_percent": 12,
+   "tactics_for_80_percent": 13,
    "distinctive": [],
    "tags": {
-    "logical": 53.0,
-    "computational": 29.1,
-    "algebraic": 17.3,
-    "analytic": 0.6
+    "logical": 51.3,
+    "computational": 31.4,
+    "algebraic": 16.8,
+    "analytic": 0.5
    },
    "methods": {
     "case-analysis": 5.0,
@@ -1975,7 +1979,7 @@
     ],
     [
      "simp",
-     31.7
+     31.6
     ],
     [
      "rw",
@@ -2014,11 +2018,11 @@
      5.9
     ],
     [
-     "rintro",
-     4.3
+     "lia",
+     5.6
     ]
    ],
-   "tactics_for_80_percent": 11,
+   "tactics_for_80_percent": 12,
    "distinctive": [
     [
      "fin_cases",
@@ -2027,6 +2031,10 @@
     [
      "dsimp",
      9.49
+    ],
+    [
+     "lia",
+     7.03
     ],
     [
      "decide",
@@ -2038,14 +2046,14 @@
     ],
     [
      "aesop",
-     3.34
+     3.37
     ]
    ],
    "tags": {
-    "logical": 59.2,
-    "computational": 26.4,
-    "algebraic": 13.6,
-    "combinatorial": 0.6,
+    "logical": 56.4,
+    "computational": 29.9,
+    "algebraic": 12.9,
+    "combinatorial": 0.5,
     "analytic": 0.2
    },
    "methods": {
@@ -2102,6 +2110,10 @@
      5.7
     ],
     [
+     "grind",
+     5.1
+    ],
+    [
      "ext",
      4.0
     ],
@@ -2128,13 +2140,9 @@
     [
      "cases",
      1.4
-    ],
-    [
-     "intro",
-     1.3
     ]
    ],
-   "tactics_for_80_percent": 8,
+   "tactics_for_80_percent": 9,
    "distinctive": [
     [
      "funext",
@@ -2142,9 +2150,9 @@
     ]
    ],
    "tags": {
-    "logical": 68.2,
-    "computational": 21.2,
-    "algebraic": 10.6
+    "logical": 64.3,
+    "computational": 25.7,
+    "algebraic": 10.0
    },
    "methods": {
     "case-analysis": 3.1,
@@ -2181,7 +2189,7 @@
    "top_tactics": [
     [
      "simp",
-     36.4
+     36.3
     ],
     [
      "rfl",
@@ -2228,7 +2236,7 @@
      4.4
     ]
    ],
-   "tactics_for_80_percent": 16,
+   "tactics_for_80_percent": 17,
    "distinctive": [
     [
      "right",
@@ -2244,7 +2252,7 @@
     ],
     [
      "cases",
-     7.21
+     7.22
     ],
     [
      "induction",
@@ -2256,9 +2264,9 @@
     ]
    ],
    "tags": {
-    "logical": 63.8,
-    "computational": 22.6,
-    "algebraic": 11.2,
+    "logical": 63.1,
+    "computational": 23.4,
+    "algebraic": 11.1,
     "analytic": 2.4
    },
    "methods": {
@@ -2348,7 +2356,7 @@
      4.5
     ]
    ],
-   "tactics_for_80_percent": 11,
+   "tactics_for_80_percent": 12,
    "distinctive": [
     [
      "funext",
@@ -2360,10 +2368,10 @@
     ]
    ],
    "tags": {
-    "logical": 66.5,
-    "computational": 18.0,
-    "algebraic": 15.3,
-    "analytic": 0.2
+    "logical": 66.3,
+    "computational": 18.3,
+    "algebraic": 15.2,
+    "analytic": 0.1
    },
    "methods": {
     "case-analysis": 9.1,
@@ -2471,11 +2479,11 @@
     "contraposition": 0.7,
     "counterexample": 0.1
    },
-   "cites_own_field": 38.4,
+   "cites_own_field": 38.5,
    "cites_from": [
     [
      "Algebra",
-     35.8
+     35.9
     ],
     [
      "LinearAlgebra",
@@ -2483,7 +2491,7 @@
     ],
     [
      "CategoryTheory",
-     4.8
+     4.7
     ],
     [
      "Data",
@@ -2557,10 +2565,10 @@
     ]
    ],
    "tags": {
-    "logical": 56.7,
-    "computational": 21.7,
-    "algebraic": 18.4,
-    "analytic": 3.2
+    "logical": 56.5,
+    "computational": 22.1,
+    "algebraic": 18.3,
+    "analytic": 3.1
    },
    "methods": {
     "case-analysis": 6.4,
@@ -2651,10 +2659,10 @@
    "tactics_for_80_percent": 12,
    "distinctive": [],
    "tags": {
-    "logical": 51.6,
-    "algebraic": 21.4,
-    "computational": 19.6,
-    "analytic": 7.4
+    "logical": 51.0,
+    "algebraic": 21.1,
+    "computational": 20.5,
+    "analytic": 7.3
    },
    "methods": {
     "case-analysis": 15.9,
@@ -2720,11 +2728,11 @@
      13.8
     ],
     [
-     "obtain",
+     "refine",
      13.8
     ],
     [
-     "refine",
+     "obtain",
      13.8
     ],
     [
@@ -2743,23 +2751,23 @@
    "tactics_for_80_percent": 11,
    "distinctive": [],
    "tags": {
-    "logical": 61.4,
-    "computational": 20.8,
-    "algebraic": 16.5,
-    "analytic": 1.3
+    "logical": 60.4,
+    "computational": 22.1,
+    "algebraic": 16.2,
+    "analytic": 1.2
    },
    "methods": {
     "case-analysis": 2.3
    },
-   "cites_own_field": 28.3,
+   "cites_own_field": 28.6,
    "cites_from": [
     [
      "CategoryTheory",
-     45.1
+     44.5
     ],
     [
      "Topology",
-     16.3
+     16.5
     ],
     [
      "Data",
@@ -2783,7 +2791,7 @@
   ],
   [
    "simp",
-   25.6
+   25.5
   ],
   [
    "rfl",
@@ -2838,6 +2846,10 @@
    2.2
   ],
   [
+   "grind",
+   2.1
+  ],
+  [
    "induction",
    2.1
   ],
@@ -2872,10 +2884,6 @@
   [
    "filter_upwards",
    0.9
-  ],
-  [
-   "simp_all",
-   0.8
   ]
  ],
  "in_every_top_ten": [
@@ -2902,8 +2910,8 @@
    "of": 26
   },
   "computational": {
-   "tactics": 12,
-   "mean_fields": 6.8,
+   "tactics": 14,
+   "mean_fields": 7.6,
    "of": 26
   },
   "logical": {
@@ -2954,13 +2962,13 @@
    "lemma": "mul_comm",
    "fields": 22,
    "home": "Algebra",
-   "citing_proofs": 2493
+   "citing_proofs": 2487
   },
   {
    "lemma": "mul_assoc",
    "fields": 22,
    "home": "Algebra",
-   "citing_proofs": 2104
+   "citing_proofs": 2097
   },
   {
    "lemma": "mul_one",
@@ -3008,7 +3016,7 @@
    "lemma": "le_of_lt",
    "fields": 21,
    "home": "Order",
-   "citing_proofs": 574
+   "citing_proofs": 573
   },
   {
    "lemma": "le_refl",
@@ -3104,7 +3112,7 @@
    "lemma": "DFunLike.ext",
    "fields": 20,
    "home": "Basic",
-   "citing_proofs": 225
+   "citing_proofs": 222
   },
   {
    "lemma": "Set.mem_ofPred",
@@ -3128,7 +3136,7 @@
    "lemma": "smul_smul",
    "fields": 19,
    "home": "Algebra",
-   "citing_proofs": 414
+   "citing_proofs": 412
   },
   {
    "lemma": "pow_zero",
@@ -3140,7 +3148,7 @@
    "lemma": "lt_of_lt_of_le",
    "fields": 19,
    "home": "Order",
-   "citing_proofs": 362
+   "citing_proofs": 361
   },
   {
    "lemma": "Set.mem_range_self",
@@ -3242,6 +3250,8 @@
   "norm_num": "computational",
   "decide": "computational",
   "omega": "computational",
+  "lia": "computational",
+  "grind": "computational",
   "simp_arith": "computational",
   "norm_cast": "computational",
   "push_cast": "computational",

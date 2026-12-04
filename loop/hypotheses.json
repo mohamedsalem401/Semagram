@@ -78,6 +78,15 @@
       "status": "refuted",
       "evidence": "Tested the same night: of the OEIS conjectures, 15 are linear recurrences that hold on every known term of a sequence defined by a least or smallest search. Only A173644 has the shape the sliding argument needs (the least m making n^2 + pm a square). The rest are greedy averages (A245621, A248982, A249265), Hanoi variants (A338024, A338089), dice labelings and others: different arguments, not one.",
       "approved": "while away, 4 Dec 2026, from C003"
+    },
+    {
+      "id": "H9",
+      "claim": "AI provers lean on automation more than Mathlib's authors: computational and analytic tactics (simp, omega, decide, norm_num, linarith, nlinarith, positivity) take a larger share of tactic uses in AI-written proofs than in Mathlib.",
+      "test": "Count tactics per theorem in lefttosolve.com's Lean proofs as the atlas counts them in Mathlib; supported if the computational and analytic share is at least 5 points higher, refuted if it is not higher.",
+      "direction": "methods",
+      "status": "supported",
+      "evidence": "The digest of lefttosolve's 38,411 proof files (1,591,498 theorems; atlas/agents.md): computational and analytic tactics are 32.8% of tactic uses there and 24.8% in Mathlib's 191,895 theorems, 8.0 points higher. Like for like it holds: the OEIS proofs 36.3% against Mathlib's NumberTheory 28.0%, and the AI total is above every Mathlib field (the highest, Basic, 31.9%). Counted with grind and lia tagged as computational, which the atlas had missed (grind is general automation, so its tag is a judgement call); without them the gap was 9.3 points. Weighting each file equally instead of each theorem does not change the verdict (see atlas/agents.md). The AI proofs use omega in 22.4% of theorems; Mathlib now uses lia and grind (0.8%, 2.1%) and almost no omega.",
+      "approved": "while away, 4 Dec 2026, before the count"
     }
   ]
 }

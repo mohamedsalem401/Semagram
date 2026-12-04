@@ -59,6 +59,12 @@ class AtlasTests(unittest.TestCase):
         self.assertNotIn("linarith", decls[0].body)
         self.assertEqual(decls[1].opens, ("Foo",))
 
+    def test_attribute_commands_are_not_uses_and_new_automation_is_tagged(self):
+        text = "theorem a : 1 = 1 := by\n  lia\n\nattribute [simp, grind] a\n\ntheorem b : True := trivial\n"
+        decls = atlas.declarations(text)
+        self.assertEqual(set(atlas.TOKEN_RE.findall(decls[0].body)) & set(atlas.TACTIC_TAGS), {"lia"})
+        self.assertEqual((atlas.TACTIC_TAGS["lia"], atlas.TACTIC_TAGS["grind"]), ("computational",) * 2)
+
     def test_counts_tactics_methods_and_citations_by_field(self):
         stats_fields = atlas.fields_of(self.root)
         self.assertEqual(sorted(stats_fields), ["Algebra", "NumberTheory"])

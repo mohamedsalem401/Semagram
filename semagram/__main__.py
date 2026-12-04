@@ -16,7 +16,10 @@ Commands:
   papers [--set S] [--since DATE]
                             count the tools papers name, per field: writes atlas/papers.* (counts only)
   oeis [--corpus DIR]       find the OEIS's conjectures, test them on the terms, rank them:
-                            writes research/oeis-conjectures.* (the OEIS mirror read as text)
+                            writes research/oeis-conjectures.* (the OEIS mirror read as text); entries
+                            settled on lefttosolve.com go last when its proofs are in the corpus
+  agents [--corpus DIR]     count the tactics in lefttosolve.com's AI-written Lean proofs, against
+                            Mathlib: writes atlas/agents.* (proofs read as text, never run)
   swarm plan <target> <jobs> [--note TEXT] [--model M]
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher@haiku;
                             M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
@@ -302,10 +305,49 @@ def cmd_oeis(args: list[str]) -> int:
     head = subprocess.run(
         ["git", "-C", str(corpus), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
     ).stdout.strip()
-    s = oeis.write(oeis.load(corpus), f"oeis/oeisdata at {head}" if head else "the OEIS data")
+    from . import agents
+
+    elsewhere, elsewhere_source = None, ""
+    if (agents.corpus() / "proofs").is_dir():
+        elsewhere = agents.settled_oeis_in(agents.corpus())
+        elsewhere_source = agents.describe(agents.corpus())
+    s = oeis.write(
+        oeis.load(corpus),
+        f"oeis/oeisdata at {head}" if head else "the OEIS data",
+        elsewhere=elsewhere,
+        elsewhere_source=elsewhere_source,
+    )
     print(
         f"oeis: {s['conjectures']:,} conjectures in {s['entries']:,} entries; {s['tested']:,} tested, "
         f"{s['refuted']:,} disagree with a term -> research/oeis-conjectures.md"
+    )
+    print(
+        f"oeis: {s['proved_elsewhere']:,} in entries lefttosolve proved, listed last; "
+        f"{s['refuted_elsewhere']:,} in entries it refuted, marked"
+        if elsewhere is not None
+        else f"oeis: no lefttosolve proofs at {agents.corpus()}, so nothing is marked as settled"
+    )
+    return 0
+
+
+def cmd_agents(args: list[str]) -> int:
+    from . import agents, paths
+
+    corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else agents.corpus()
+    mathlib = paths.state() / "corpus" / "mathlib4" / "Mathlib"
+    if not (corpus / "proofs").is_dir():
+        print(f"no proofs at {corpus}: fetch them (about 2.4 GB) with")
+        print(f"  git clone --depth 1 --filter=blob:none --no-checkout {agents.REPO} {corpus}")
+        print(f"  git -C {corpus} sparse-checkout set --no-cone 'proofs/*' && git -C {corpus} checkout HEAD")
+        return 1
+    if not mathlib.is_dir():
+        print(f"no Mathlib source at {mathlib}: run `python -m semagram atlas` first")
+        return 1
+    source = f"{agents.describe(corpus)}, against {agents.describe(mathlib.parent, 'Mathlib')}"
+    r = agents.write(corpus, mathlib, source)
+    print(
+        f"agents: {r['files']:,} proof files, {r['ai']['theorems']:,} theorems; automation "
+        f"{r['automation_share']['ai']}% vs Mathlib {r['automation_share']['mathlib']}% -> atlas/agents.md"
     )
     return 0
 
@@ -439,6 +481,7 @@ COMMANDS = {
     "atlas": cmd_atlas,
     "oeis": cmd_oeis,
     "papers": cmd_papers,
+    "agents": cmd_agents,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

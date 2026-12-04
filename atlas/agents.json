@@ -1,0 +1,803 @@
+{
+ "files": 38411,
+ "problems": 22531,
+ "steps": 15880,
+ "median_lines": 159,
+ "with_escapes": 0,
+ "disproofs": 3515,
+ "ai": {
+  "theorems": 1591498,
+  "tactics": {
+   "rw": 47.6,
+   "exact": 42.4,
+   "simp": 37.7,
+   "intro": 28.1,
+   "rfl": 25.7,
+   "omega": 22.4,
+   "obtain": 19.3,
+   "decide": 18.5,
+   "refine": 18.0,
+   "apply": 17.8,
+   "simpa": 13.9,
+   "ring": 12.8,
+   "rcases": 11.6,
+   "unfold": 11.1,
+   "norm_num": 10.3,
+   "linarith": 9.3,
+   "by_cases": 9.0,
+   "change": 9.0,
+   "calc": 7.8,
+   "induction": 7.3,
+   "positivity": 7.0,
+   "exact_mod_cast": 6.5,
+   "ext": 5.8,
+   "rintro": 5.5,
+   "constructor": 5.5,
+   "dsimp": 5.4,
+   "nlinarith": 5.2,
+   "push_cast": 4.9,
+   "cases": 4.1,
+   "subst": 4.1,
+   "congr": 3.9,
+   "field_simp": 3.7,
+   "by_contra": 3.5,
+   "split_ifs": 2.8,
+   "funext": 2.7,
+   "linear_combination": 2.3,
+   "rwa": 2.2,
+   "absurd": 2.0,
+   "filter_upwards": 1.8,
+   "simp_rw": 1.8,
+   "fin_cases": 1.4,
+   "by_contra!": 1.3,
+   "gcongr": 1.3,
+   "interval_cases": 1.1,
+   "right": 1.1,
+   "left": 1.0,
+   "fun_prop": 0.8,
+   "ring_nf": 0.8,
+   "simp_all": 0.7,
+   "bound": 0.7,
+   "exfalso": 0.7,
+   "choose": 0.6,
+   "symm": 0.5,
+   "trivial": 0.5,
+   "abel": 0.5,
+   "tauto": 0.5,
+   "generalize": 0.5,
+   "grind": 0.4,
+   "suffices": 0.3,
+   "norm_cast": 0.3,
+   "delta": 0.3,
+   "revert": 0.2,
+   "assumption": 0.2,
+   "push_neg": 0.2,
+   "conv": 0.2,
+   "use": 0.2,
+   "contradiction": 0.2,
+   "group": 0.2,
+   "exacts": 0.2,
+   "lift": 0.2,
+   "intros": 0.1,
+   "aesop": 0.1,
+   "specialize": 0.1,
+   "lia": 0.1,
+   "nth_rw": 0.1,
+   "mono": 0.1,
+   "contrapose!": 0.1,
+   "module": 0.1,
+   "congr!": 0.0,
+   "nth_rewrite": 0.0,
+   "erw": 0.0,
+   "refine'": 0.0,
+   "measurability": 0.0,
+   "continuity": 0.0,
+   "noncomm_ring": 0.0,
+   "induction'": 0.0,
+   "abel_nf": 0.0,
+   "cases'": 0.0,
+   "contrapose": 0.0,
+   "rw_mod_cast": 0.0,
+   "exists": 0.0
+  },
+  "methods": {
+   "case-analysis": 24.4,
+   "induction": 7.3,
+   "contradiction": 6.7,
+   "double-counting": 1.2,
+   "strong-induction": 0.5,
+   "contraposition": 0.2,
+   "infinite-descent": 0.1,
+   "counterexample": 0.1,
+   "telescoping": 0.0,
+   "pigeonhole": 0.0,
+   "invariant": 0.0
+  },
+  "tags": {
+   "logical": 51.5,
+   "algebraic": 15.1,
+   "computational": 27.7,
+   "analytic": 5.1,
+   "combinatorial": 0.5
+  },
+  "tactics_for_80_percent": 21
+ },
+ "mathlib": {
+  "theorems": 191895,
+  "tactics": {
+   "rw": 25.8,
+   "simp": 25.5,
+   "rfl": 19.9,
+   "exact": 17.6,
+   "refine": 8.7,
+   "simpa": 7.8,
+   "obtain": 6.0,
+   "ext": 5.9,
+   "apply": 5.8,
+   "intro": 5.0,
+   "simp_rw": 3.6,
+   "rcases": 3.1,
+   "rintro": 2.9,
+   "congr": 2.4,
+   "rwa": 2.2,
+   "grind": 2.1,
+   "induction": 2.1,
+   "by_cases": 2.0,
+   "dsimp": 1.7,
+   "constructor": 1.5,
+   "cases": 1.5,
+   "suffices": 1.4,
+   "calc": 1.3,
+   "use": 1.0,
+   "filter_upwards": 0.9,
+   "simp_all": 0.8,
+   "lift": 0.8,
+   "lia": 0.8,
+   "gcongr": 0.8,
+   "fun_prop": 0.8,
+   "change": 0.7,
+   "aesop": 0.7,
+   "positivity": 0.6,
+   "funext": 0.6,
+   "ring": 0.6,
+   "split_ifs": 0.6,
+   "subst": 0.5,
+   "unfold": 0.5,
+   "contrapose!": 0.4,
+   "norm_cast": 0.4,
+   "choose": 0.4,
+   "linarith": 0.4,
+   "by_contra": 0.3,
+   "trivial": 0.3,
+   "exacts": 0.3,
+   "specialize": 0.3,
+   "nth_rw": 0.2,
+   "symm": 0.2,
+   "contrapose": 0.2,
+   "by_contra!": 0.2,
+   "tauto": 0.2,
+   "decide": 0.2,
+   "assumption": 0.2,
+   "congr!": 0.2,
+   "push_cast": 0.2,
+   "norm_num": 0.2,
+   "ring_nf": 0.1,
+   "abel": 0.1,
+   "right": 0.1,
+   "linear_combination": 0.1,
+   "left": 0.1,
+   "revert": 0.1,
+   "absurd": 0.1,
+   "conv": 0.1,
+   "erw": 0.1,
+   "intros": 0.1,
+   "contradiction": 0.1,
+   "delta": 0.1,
+   "fin_cases": 0.1,
+   "field_simp": 0.1,
+   "bound": 0.1,
+   "generalize": 0.1,
+   "nth_rewrite": 0.1,
+   "nlinarith": 0.1,
+   "exfalso": 0.0,
+   "exists": 0.0,
+   "omega": 0.0,
+   "module": 0.0,
+   "measurability": 0.0,
+   "exact_mod_cast": 0.0,
+   "rw_mod_cast": 0.0,
+   "mono": 0.0,
+   "group": 0.0,
+   "interval_cases": 0.0,
+   "abel_nf": 0.0,
+   "continuity": 0.0,
+   "noncomm_ring": 0.0,
+   "refine'": 0.0,
+   "existsi": 0.0,
+   "induction'": 0.0
+  },
+  "methods": {
+   "case-analysis": 6.6,
+   "induction": 2.2,
+   "contraposition": 1.0,
+   "contradiction": 0.8,
+   "counterexample": 0.1,
+   "double-counting": 0.1,
+   "strong-induction": 0.1,
+   "infinite-descent": 0.1,
+   "invariant": 0.0,
+   "telescoping": 0.0,
+   "pigeonhole": 0.0
+  },
+  "tags": {
+   "logical": 55.9,
+   "algebraic": 19.2,
+   "computational": 23.2,
+   "analytic": 1.6,
+   "combinatorial": 0.1
+  },
+  "tactics_for_80_percent": 14
+ },
+ "automation_share": {
+  "ai": 32.8,
+  "mathlib": 24.8,
+  "ai_by_file": 32.0
+ },
+ "big_files": 1116,
+ "big_files_theorems": 35.7,
+ "leaned_on": [
+  [
+   "exact",
+   42.4,
+   17.6
+  ],
+  [
+   "intro",
+   28.1,
+   5.0
+  ],
+  [
+   "omega",
+   22.4,
+   0.0
+  ],
+  [
+   "obtain",
+   19.3,
+   6.0
+  ],
+  [
+   "decide",
+   18.5,
+   0.2
+  ],
+  [
+   "refine",
+   18.0,
+   8.7
+  ],
+  [
+   "apply",
+   17.8,
+   5.8
+  ],
+  [
+   "ring",
+   12.8,
+   0.6
+  ],
+  [
+   "rcases",
+   11.6,
+   3.1
+  ],
+  [
+   "unfold",
+   11.1,
+   0.5
+  ],
+  [
+   "norm_num",
+   10.3,
+   0.2
+  ],
+  [
+   "linarith",
+   9.3,
+   0.4
+  ],
+  [
+   "by_cases",
+   9.0,
+   2.0
+  ],
+  [
+   "change",
+   9.0,
+   0.7
+  ],
+  [
+   "calc",
+   7.8,
+   1.3
+  ],
+  [
+   "induction",
+   7.3,
+   2.1
+  ],
+  [
+   "positivity",
+   7.0,
+   0.6
+  ],
+  [
+   "exact_mod_cast",
+   6.5,
+   0.0
+  ],
+  [
+   "constructor",
+   5.5,
+   1.5
+  ],
+  [
+   "dsimp",
+   5.4,
+   1.7
+  ],
+  [
+   "nlinarith",
+   5.2,
+   0.1
+  ],
+  [
+   "push_cast",
+   4.9,
+   0.2
+  ],
+  [
+   "cases",
+   4.1,
+   1.5
+  ],
+  [
+   "subst",
+   4.1,
+   0.5
+  ],
+  [
+   "field_simp",
+   3.7,
+   0.1
+  ],
+  [
+   "by_contra",
+   3.5,
+   0.3
+  ],
+  [
+   "split_ifs",
+   2.8,
+   0.6
+  ],
+  [
+   "funext",
+   2.7,
+   0.6
+  ],
+  [
+   "linear_combination",
+   2.3,
+   0.1
+  ],
+  [
+   "absurd",
+   2.0,
+   0.1
+  ],
+  [
+   "filter_upwards",
+   1.8,
+   0.9
+  ],
+  [
+   "fin_cases",
+   1.4,
+   0.1
+  ],
+  [
+   "by_contra!",
+   1.3,
+   0.2
+  ],
+  [
+   "interval_cases",
+   1.1,
+   0.0
+  ],
+  [
+   "right",
+   1.1,
+   0.1
+  ],
+  [
+   "left",
+   1.0,
+   0.1
+  ]
+ ],
+ "sources": [
+  {
+   "source": "formal-conjectures",
+   "files": 16025,
+   "problems": 1981,
+   "steps": 14044,
+   "theorems": 982735,
+   "median_lines": 196,
+   "top_tactics": [
+    [
+     "exact",
+     45.6
+    ],
+    [
+     "rw",
+     44.8
+    ],
+    [
+     "simp",
+     35.2
+    ],
+    [
+     "intro",
+     29.6
+    ],
+    [
+     "rfl",
+     26.0
+    ],
+    [
+     "obtain",
+     20.5
+    ]
+   ],
+   "tags": {
+    "logical": 53.2,
+    "algebraic": 14.3,
+    "computational": 26.6,
+    "analytic": 5.5,
+    "combinatorial": 0.4
+   }
+  },
+  {
+   "source": "OEIS",
+   "files": 12665,
+   "problems": 11502,
+   "steps": 1163,
+   "theorems": 401083,
+   "median_lines": 196,
+   "top_tactics": [
+    [
+     "rw",
+     51.9
+    ],
+    [
+     "simp",
+     40.4
+    ],
+    [
+     "exact",
+     32.1
+    ],
+    [
+     "omega",
+     31.9
+    ],
+    [
+     "rfl",
+     25.1
+    ],
+    [
+     "intro",
+     22.3
+    ]
+   ],
+   "tags": {
+    "logical": 46.1,
+    "algebraic": 17.0,
+    "computational": 32.6,
+    "analytic": 3.7,
+    "combinatorial": 0.7
+   }
+  },
+  {
+   "source": "MathOverflow",
+   "files": 7954,
+   "problems": 7802,
+   "steps": 152,
+   "theorems": 105582,
+   "median_lines": 80.0,
+   "top_tactics": [
+    [
+     "rw",
+     54.7
+    ],
+    [
+     "simp",
+     45.7
+    ],
+    [
+     "exact",
+     45.1
+    ],
+    [
+     "intro",
+     33.5
+    ],
+    [
+     "rfl",
+     25.8
+    ],
+    [
+     "refine",
+     23.7
+    ]
+   ],
+   "tags": {
+    "logical": 52.5,
+    "algebraic": 16.2,
+    "computational": 24.5,
+    "analytic": 6.2,
+    "combinatorial": 0.6
+   }
+  },
+  {
+   "source": "arXiv",
+   "files": 959,
+   "problems": 866,
+   "steps": 93,
+   "theorems": 36119,
+   "median_lines": 159,
+   "top_tactics": [
+    [
+     "rw",
+     52.4
+    ],
+    [
+     "exact",
+     48.1
+    ],
+    [
+     "simp",
+     44.7
+    ],
+    [
+     "intro",
+     33.1
+    ],
+    [
+     "rfl",
+     26.1
+    ],
+    [
+     "omega",
+     24.1
+    ]
+   ],
+   "tags": {
+    "logical": 54.8,
+    "algebraic": 14.8,
+    "computational": 25.3,
+    "analytic": 4.4,
+    "combinatorial": 0.6
+   }
+  },
+  {
+   "source": "Math StackExchange",
+   "files": 226,
+   "problems": 163,
+   "steps": 63,
+   "theorems": 5554,
+   "median_lines": 80.5,
+   "top_tactics": [
+    [
+     "rw",
+     50.4
+    ],
+    [
+     "exact",
+     41.3
+    ],
+    [
+     "simp",
+     37.3
+    ],
+    [
+     "intro",
+     28.4
+    ],
+    [
+     "decide",
+     23.2
+    ],
+    [
+     "refine",
+     20.7
+    ]
+   ],
+   "tags": {
+    "logical": 44.4,
+    "algebraic": 16.9,
+    "computational": 28.9,
+    "analytic": 9.2,
+    "combinatorial": 0.6
+   }
+  },
+  {
+   "source": "Open Problem Garden",
+   "files": 214,
+   "problems": 102,
+   "steps": 112,
+   "theorems": 8099,
+   "median_lines": 248.5,
+   "top_tactics": [
+    [
+     "exact",
+     51.1
+    ],
+    [
+     "rw",
+     50.6
+    ],
+    [
+     "simp",
+     44.3
+    ],
+    [
+     "intro",
+     33.9
+    ],
+    [
+     "rfl",
+     29.3
+    ],
+    [
+     "obtain",
+     23.4
+    ]
+   ],
+   "tags": {
+    "logical": 58.2,
+    "algebraic": 13.1,
+    "computational": 24.5,
+    "analytic": 3.7,
+    "combinatorial": 0.4
+   }
+  },
+  {
+   "source": "Wikipedia",
+   "files": 205,
+   "problems": 54,
+   "steps": 151,
+   "theorems": 23030,
+   "median_lines": 394,
+   "top_tactics": [
+    [
+     "exact",
+     48.1
+    ],
+    [
+     "rw",
+     42.3
+    ],
+    [
+     "simp",
+     40.2
+    ],
+    [
+     "intro",
+     28.8
+    ],
+    [
+     "apply",
+     24.2
+    ],
+    [
+     "rfl",
+     21.3
+    ]
+   ],
+   "tags": {
+    "logical": 58.2,
+    "algebraic": 14.4,
+    "computational": 22.6,
+    "analytic": 4.4,
+    "combinatorial": 0.4
+   }
+  },
+  {
+   "source": "Erdős problems",
+   "files": 126,
+   "problems": 48,
+   "steps": 78,
+   "theorems": 24693,
+   "median_lines": 2263.5,
+   "top_tactics": [
+    [
+     "rw",
+     60.0
+    ],
+    [
+     "exact",
+     52.8
+    ],
+    [
+     "simp",
+     42.4
+    ],
+    [
+     "intro",
+     30.5
+    ],
+    [
+     "rfl",
+     26.5
+    ],
+    [
+     "obtain",
+     25.8
+    ]
+   ],
+   "tags": {
+    "logical": 52.5,
+    "algebraic": 17.6,
+    "computational": 22.0,
+    "analytic": 6.4,
+    "combinatorial": 1.4
+   }
+  },
+  {
+   "source": "other",
+   "files": 37,
+   "problems": 13,
+   "steps": 24,
+   "theorems": 4603,
+   "median_lines": 1376,
+   "top_tactics": [
+    [
+     "simp",
+     46.1
+    ],
+    [
+     "exact",
+     44.9
+    ],
+    [
+     "rw",
+     41.0
+    ],
+    [
+     "intro",
+     26.2
+    ],
+    [
+     "rfl",
+     24.9
+    ],
+    [
+     "simpa",
+     17.5
+    ]
+   ],
+   "tags": {
+    "logical": 53.6,
+    "algebraic": 14.3,
+    "computational": 25.9,
+    "analytic": 6.0,
+    "combinatorial": 0.2
+   }
+  }
+ ],
+ "oeis_settled": 11502,
+ "license": "Apache-2.0"
+}

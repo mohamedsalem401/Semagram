@@ -41,8 +41,8 @@ for _tag, _names in {
         "linear_combination module conv rw_mod_cast"
     ),
     "computational": (
-        "simp simp_all dsimp simpa norm_num decide omega simp_arith norm_cast push_cast exact_mod_cast "
-        "unfold delta"
+        "simp simp_all dsimp simpa norm_num decide omega lia grind simp_arith norm_cast push_cast "
+        "exact_mod_cast unfold delta"
     ),
     "analytic": "linarith nlinarith positivity gcongr bound continuity fun_prop measurability mono polyrith",
     "combinatorial": "interval_cases fin_cases",
@@ -93,8 +93,8 @@ METHOD_SIGNS: dict[str, tuple[str, ...]] = {
     "telescoping": ("Finset.sum_range_sub", "Finset.sum_range_succ_sub_sum", "Finset.prod_range_div"),
 }
 
-# Comments, docstrings and attributes (`@[simp, trans]`) are not tools.
-COMMENT_RE = re.compile(r"/-.*?-/|--[^\n]*|@\[[^\]]*\]", re.S)
+# Comments, docstrings and attributes (`@[simp, trans]`, `attribute [simp] f`) are not tools.
+COMMENT_RE = re.compile(r"/-.*?-/|--[^\n]*|@\[[^\]]*\]|^[ \t]*attribute[ \t]*\[[^\]]*\][^\n]*", re.S | re.M)
 # A name being defined is not a name being used: `have h :=`, a structure field `left := ...`.
 ASSIGN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\s*:=")
 # A name, Unicode included (h₁, α); never the tail of dot notation such as `h₁.trans` or `(f x).symm`.

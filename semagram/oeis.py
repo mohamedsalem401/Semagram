@@ -465,8 +465,24 @@ def _cell(text: str, width: int = 140) -> str:
     return text if len(text) <= width else text[: width - 3] + "..."
 
 
-def summarize(ranked: list[dict], entries: int, source: str) -> dict:
+def mark_elsewhere(ranked: list[dict], elsewhere: dict[str, str]) -> list[dict]:
+    """Note which entries are settled elsewhere (A-number -> "proved" or "disproved").
+
+    A proof there is of all the entry's conjectures together, so a proved entry's conjectures go last.
+    A disproof shows only that one of them fails, so a refuted entry's conjectures keep their place
+    and are only marked. The order within each group stays the ranking's."""
+    for c in ranked:
+        c["elsewhere"] = elsewhere.get(c["a"], "")
+    return sorted(ranked, key=lambda c: c["elsewhere"] == "proved")
+
+
+def summarize(
+    ranked: list[dict], entries: int, source: str, elsewhere_source: str = "", top: int = 60
+) -> dict:
     results = [c["test"]["result"] for c in ranked]
+    by_score = sorted(ranked, key=lambda c: (-c["score"], c["a"]))
+    proved = [c for c in ranked if c.get("elsewhere") == "proved"]
+    refuted = [c for c in ranked if c.get("elsewhere") == "disproved"]
     return {
         "source": source,
         "entries": entries,
@@ -478,6 +494,12 @@ def summarize(ranked: list[dict], entries: int, source: str) -> dict:
         "settled_entries": len({c["a"] for c in ranked if c["settled_in_entry"]}),
         "kinds": {k: sum(1 for c in ranked if c["kind"] == k) for k in sorted({c["kind"] for c in ranked})},
         "license": LICENSE,
+        "elsewhere_source": elsewhere_source,
+        "proved_elsewhere": len(proved),
+        "proved_elsewhere_entries": len({c["a"] for c in proved}),
+        "proved_elsewhere_in_top": sum(1 for c in by_score[:top] if c.get("elsewhere") == "proved"),
+        "refuted_elsewhere": len(refuted),
+        "refuted_elsewhere_entries": len({c["a"] for c in refuted}),
     }
 
 
@@ -496,6 +518,22 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
         f"{s['settled_entries']:,} entries where another line says a conjecture was proved or refuted; "
         "lines that say only that a conjecture was checked up to some n stay in as open.",
         "",
+        *(
+            [
+                f"**Settled elsewhere:** {s['proved_elsewhere']:,} of the conjectures, in "
+                f"{s['proved_elsewhere_entries']:,} entries, sit in an entry that lefttosolve.com has "
+                f"proved in Lean ({s['elsewhere_source']}). Its statement joins all of an entry's "
+                f"conjectures, as it reads them, so each of these is settled; "
+                f"{s['proved_elsewhere_in_top']} of the first {top} by score are among them, and they "
+                f"are listed last. Another {s['refuted_elsewhere']:,}, in "
+                f"{s['refuted_elsewhere_entries']:,} entries, sit in an entry it refuted. A refutation "
+                "shows only that one of the entry's conjectures fails, so these keep their place, "
+                "marked in the test column.",
+                "",
+            ]
+            if s.get("elsewhere_source")
+            else []
+        ),
         "Ranked by how likely the loop can prove each in core Lean now: tested first, then sequences "
         "defined by a formula or a recurrence, then short claims; anything about primes, divisors, "
         "digits or limits goes down.",
@@ -508,6 +546,10 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
         test = {"tested": f"holds on {t.get('checked')} terms", "refuted": f"fails at n = {t.get('n')}"}.get(
             t["result"], t["result"]
         )
+        test += {
+            "proved": "; proved on lefttosolve",
+            "disproved": "; entry refuted in part on lefttosolve",
+        }.get(c.get("elsewhere", ""), "")
         out.append(
             f"| {i} | [{c['a']}]({link}{c['a']}) | {_cell(c['name'], 70)} | {_cell(c['text'])} "
             f"| {c['kind']} | {test} | {c['score']} |"
@@ -543,9 +585,18 @@ def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
     return "\n".join(out)
 
 
-def write(entries: list[dict], source: str = "the OEIS mirror", top: int = 60) -> dict:
+def write(
+    entries: list[dict],
+    source: str = "the OEIS mirror",
+    top: int = 60,
+    elsewhere: dict[str, str] | None = None,
+    elsewhere_source: str = "",
+) -> dict:
     ranked = rank(entries)
-    summary = summarize(ranked, len(entries), source)
+    if elsewhere is not None:
+        ranked = mark_elsewhere(ranked, elsewhere)
+    marked_by = (elsewhere_source or "its proofs") if elsewhere is not None else ""
+    summary = summarize(ranked, len(entries), source, marked_by, top)
     out = paths.root() / "research"
     paths.write_atomic(out / "oeis-conjectures.md", markdown(ranked, summary, top))
     paths.write_atomic(
