@@ -4,7 +4,7 @@ claim: If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0)
 fields: analysis, arithmetic, algebra
 status: proved
 level: method
-lean: Semagram.Telescope.sumRange_sub, Semagram.Telescope.sum_odd_eq_sq_by_telescope
+lean: Semagram.Telescope.sumRange_sub, Semagram.Telescope.sum_odd_eq_sq_by_telescope, Semagram.Cubes.sum_cubes_eq_sq_sumTo
 
 node heights picture : g(0), g(1), ..., g(n) as heights of steps on a staircase
 node gaps object : the rises g(i + 1) - g(i) between neighbouring steps
@@ -24,3 +24,4 @@ step naturals : In Lean's natural numbers 3 - 5 is 0, so the rule needs g never 
 step use : Odd numbers are rises between square numbers; the method proves odd squares in one line.
 
 match odd-squares proves : the third Lean route to odd squares
+match cubes-from-triangles proves : the second fact it proves: g(k) = (1 + ... + k)^2 rises by (k + 1)^3

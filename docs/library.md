@@ -15,7 +15,7 @@ an explanation with no proof is only an idea.
 |---|---|---|---|
 | `fact` | one theorem | `sum_odd_eq_sq` | Lean checked it |
 | `tool` | a definition plus the lemmas that make it usable | `sumRange` with `sumRange_sub` | used by at least two facts |
-| `method` | a proof pattern that proves many facts | telescoping | proved at least two facts that did not need it to be stated |
+| `method` | a proof pattern that proves many facts | telescoping (odd squares, and the cubes) | proved at least two facts that did not need it to be stated |
 | `theory` | a structure or class that captures a pattern shared across fields | *none yet* | instances in at least two fields |
 
 The climb is the point. Brute force at the bottom of the library is expensive. Once a method or

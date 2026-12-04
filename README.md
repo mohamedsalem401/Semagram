@@ -1,0 +1,97 @@
+# Semagram
+
+**A high-level wrapper on Lean 4 for writing AI-assisted mathematical proofs in a human-readable
+way.** AI agents propose ideas and proofs, and Lean checks every one. Each checked proof is kept
+with a *semagram*: a diagram of the idea, written in plain text, that people and LLMs can both
+read. Around the wrapper runs a loop: a swarm of small agents imagines pictures, matches ideas
+across fields and interpolates between known results, and every result that survives joins a
+growing library.
+
+> In Ted Chiang's *Story of Your Life*, the story *Arrival* is based on, Louise uses the word
+> *semagram* for a single written unit of the heptapods' language: a whole thought, drawn at
+> once. Each entry in this library aims to be that: one idea, seen whole, readable by a person
+> and by a machine.
+
+```mermaid
+flowchart LR
+  n_layer[/"layer: the k-th odd number 2k + 1 drawn as an L"/]
+  n_square[/"square: a k by k square of dots"/]
+  n_bigger[/"bigger: the (k + 1) by (k + 1) square"/]
+  n_claim{{"claim: 1 + 3 + ... + (2n - 1) = n * n"}}
+  n_layer -->|wraps| n_square
+  n_square -->|grows-to| n_bigger
+  n_bigger -->|proves| n_claim
+```
+
+*Odd numbers build squares*, as a semagram (excerpt). Lean has checked it three ways: by layers,
+through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| [docs/vision.md](docs/vision.md) | **Start here.** What Semagram is for, and what "breakthrough" honestly means |
+| [docs/loop.md](docs/loop.md) | The cycle: the swarm's roles, the funnel from idea to proof, the human review |
+| [docs/semagram-format.md](docs/semagram-format.md) | The `.sgm` format: diagrams that LLMs read and write |
+| [docs/lean.md](docs/lean.md) | The Lean wrapper (check, axioms, verify, cache) and the library's house style |
+| [docs/library.md](docs/library.md) | How the library climbs: facts, tools, methods, theories |
+| [semagrams/](semagrams/README.md) | The semagrams, drawn |
+| [lean/](lean/Semagram) | The Lean library (core Lean 4, no Mathlib yet) |
+| [loop/roles/](loop/roles) | The swarm's role prompts |
+| [walkthroughs/](walkthroughs) | Reviews for the maintainer, one per milestone; [answers/](answers) holds the answers |
+| [notes/](notes) | Decisions and their reasons, dated |
+| [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
+
+## Try it
+
+You need Python 3.11+ and, for anything involving proofs,
+[Lean 4 through elan](https://lean-lang.org/install/). The Python side uses only the standard
+library.
+
+```bash
+python -m semagram check                       # validate the semagrams
+python -m semagram lean build                  # build the Lean library (seconds; no Mathlib)
+python -m semagram verify-all                  # ask Lean to verify every proved semagram
+python -m semagram match cubes-from-triangles  # cross-match candidates by shape
+python -m semagram guess 1 9 36 100 225 441 784 --offset 1   # interpolate: sums of cubes
+python -m semagram serve                       # the viewer on http://127.0.0.1:47940/
+python -m unittest discover -s tests -t .      # the tests
+```
+
+To run a swarm you also need [Claude Code](https://claude.com/claude-code):
+
+```bash
+python -m semagram swarm plan cubes-from-triangles imaginer:geometry,imaginer:physics,matcher,interpolator
+python -m semagram swarm run .semagram/cycles/C001 --parallel 4
+```
+
+Each agent is read-only. The loop pulls every Lean block out of the answers and checks it
+itself, and `report.md` shows which blocks Lean accepted.
+
+## Status
+
+Version 0.1 was built on 4 December 2026. Its first swarm test,
+[cycle C001](cycles/C001.md), proved Nicomachus's theorem (the cubes add up to the square of a
+triangle number) in core Lean. The proof went into the library unchanged. The following work:
+
+- the format, with its parser and validator;
+- the Lean wrapper;
+- a first library of 10 verified declarations, 2 of them written by the swarm;
+- the shape matcher and the sequence tools;
+- the swarm planner and runner;
+- the viewer;
+- the privacy guard;
+- CI.
+
+Not built yet: an unattended cycle driver, a dashboard for answering walkthroughs, and Mathlib.
+[Walkthrough S1](walkthroughs/S1.md) decides what comes first.
+
+## Built in public
+
+The loop keeps its own history in this repository: the walkthroughs, the maintainer's answers,
+the notes and the cycle records. Personal details stay out, enforced by a pre-commit scan
+([docs/privacy.md](docs/privacy.md)).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

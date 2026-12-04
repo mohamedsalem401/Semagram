@@ -1,0 +1,28 @@
+semagram cubes-times-table
+title: The multiplication table, cut into L's
+claim: The n by n multiplication table sums to (1 + ... + n)^2, and its k-th L-shaped layer sums to k^3.
+fields: arithmetic, geometry
+status: tested
+level: fact
+source: folklore; appears in many 19th-20th century recreational texts
+author: imaginer-geometry
+
+node table picture : an n by n grid, cell (i, j) holding i * j
+node total quantity : row by row the grid sums to (1 + ... + n) * (1 + ... + n)
+node layer picture : the cells with max(i, j) = k, an L-shape
+node layer-sum quantity : 2 * k * (1 + ... + k) - k * k = k^2 (k + 1) - k^2 = k^3
+node claim claim : 1^3 + ... + n^3 = (1 + ... + n)^2
+
+edge table -> total counts : factor each row sum as i * (1 + ... + n)
+edge table -> layer cut-into : the grid splits into L's, one for each k
+edge layer -> layer-sum counts : row k plus column k, minus the corner counted twice
+edge total -> claim proves : the two ways of counting the grid agree
+edge layer-sum -> claim proves : the L's sum to the cubes
+
+step table : Write the multiplication table up to n.
+step total : Add it row by row: you get (1 + ... + n)^2.
+step layer,layer-sum : Add it L by L: the k-th L gives k^3.
+step claim : Both totals count the same grid.
+
+match gauss-sum uses : 2 (1 + ... + k) = k (k + 1) makes the L sum a cube
+match cubes-from-triangles same-shape : the same L-layers, but holding numbers instead of area

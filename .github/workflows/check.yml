@@ -1,0 +1,40 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Semagrams are valid
+        run: python -m semagram check
+      - name: The gallery is up to date
+        run: python -m semagram gallery --check
+      - name: Nothing private is published
+        run: python -m semagram privacy-scan --all
+      - name: Tests (Lean tests skip here; the lean job runs them)
+        run: python -m unittest discover -s tests -t . -v
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install elan (the toolchain comes from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the library
+        run: python -m semagram lean build
+      - name: Every proved semagram verifies (standard axioms only)
+        run: python -m semagram verify-all
+      - name: Tests, with Lean
+        run: python -m unittest discover -s tests -t . -v

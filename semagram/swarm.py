@@ -1,0 +1,216 @@
+"""The swarm: many small agents on one target, each with one role and one angle, all judged by Lean.
+
+A cycle has a folder, `.semagram/cycles/C<n>/` (git-ignored while it runs; what is worth keeping
+is copied into `semagrams/`, `lean/` and `cycles/` by a reviewed step):
+
+    plan.json            the target, the jobs, the settings
+    <job>.prompt.md      exactly what the agent was given
+    <job>.out.md         what it answered
+    <job>.check.json     what the loop's deterministic checks made of the answer
+    report.md            one page for a person: what was tried, what Lean accepted
+
+Agents are Claude Code runs (`claude -p`), read-only: they may read the repository and must
+answer in text. The loop extracts ```lean and ```sgm blocks from each answer and checks them
+itself, so an agent cannot mark its own homework.
+"""
+
+from __future__ import annotations
+
+import concurrent.futures as cf
+import json
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import lean, sgm
+
+REPO = Path(__file__).resolve().parent.parent
+ROLES_DIR = REPO / "loop" / "roles"
+CYCLES_DIR = REPO / ".semagram" / "cycles"
+SEMAGRAMS_DIR = REPO / "semagrams"
+
+ROLES = ("scout", "imaginer", "matcher", "interpolator", "formalizer", "prover", "critic",
+         "explainer", "librarian")
+
+DEFAULT_MODEL = "opus"  # a Claude Code alias, so the newest Opus is used
+READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
+
+
+@dataclass
+class Job:
+    id: str
+    role: str
+    angle: str  # a lens for the imaginer, a strategy for the prover; "" for the rest
+
+
+def parse_job_spec(spec: str) -> list[Job]:
+    """`imaginer:geometry,imaginer:physics,matcher,prover:induction` -> jobs with unique ids."""
+    jobs: list[Job] = []
+    counts: dict[str, int] = {}
+    for part in [p.strip() for p in spec.split(",") if p.strip()]:
+        role, _, angle = part.partition(":")
+        if role not in ROLES:
+            raise ValueError(f"unknown role `{role}`; roles are: {', '.join(ROLES)}")
+        counts[role] = counts.get(role, 0) + 1
+        jid = f"{role}-{angle}" if angle else role
+        if any(j.id == jid for j in jobs):
+            jid = f"{jid}-{counts[role]}"
+        jobs.append(Job(jid, role, angle))
+    return jobs
+
+
+def library_digest(target_id: str | None = None) -> str:
+    """What every agent is told about the library: each semagram's header, shape and overlap."""
+    sgs, _ = sgm.load_dir(SEMAGRAMS_DIR)
+    target = next((s for s in sgs if s.id == target_id), None)
+    lines = ["| id | level | status | claim | lean | overlap with target |", "|---|---|---|---|---|---|"]
+    for s in sgs:
+        overlap = f"{sgm.shape_overlap(target, s):.2f}" if target and s.id != target.id else ""
+        lines.append(f"| {s.id} | {s.headers.get('level', '')} | {s.status} | {s.headers.get('claim', '')} "
+                     f"| {', '.join(s.lean)} | {overlap} |")
+    lines.append("")
+    lines.append("Shapes (edges with names erased: source kind, relation, target kind):")
+    for s in sgs:
+        lines.append(f"- {s.id}: " + "; ".join(f"{a} -{r}-> {b}" for a, r, b in sgm.shape(s)))
+    return "\n".join(lines)
+
+
+def target_text(target: str) -> tuple[str | None, str]:
+    """A target is a semagram id (its file is given in full) or free text."""
+    path = SEMAGRAMS_DIR / f"{target}.sgm"
+    if sgm.ID_RE.match(target) and path.exists():
+        return target, f"The target is the semagram `{target}`:\n\n```sgm\n{path.read_text(encoding='utf-8')}```"
+    return None, f"The target, in the user's words:\n\n> {target}"
+
+
+def compose(job: Job, target: str, note: str = "") -> str:
+    target_id, ttext = target_text(target)
+    common = (ROLES_DIR / "_common.md").read_text(encoding="utf-8")
+    role = (ROLES_DIR / f"{job.role}.md").read_text(encoding="utf-8")
+    angle = ""
+    if job.angle:
+        word = {"imaginer": "lens", "prover": "strategy"}.get(job.role, "angle")
+        angle = f"\n\nYour {word}: **{job.angle}**."
+    parts = [
+        common.strip(),
+        role.strip() + angle,
+        "# The target\n\n" + ttext,
+        "# The library now\n\n" + library_digest(target_id),
+        "# The format\n\nSemagrams follow docs/semagram-format.md; read it before writing one. "
+        "Lean declarations live in lean/Semagram/.",
+    ]
+    if note:
+        parts.append("# A note from the loop\n\n" + note)
+    return "\n\n".join(parts) + "\n"
+
+
+def next_cycle_dir() -> Path:
+    CYCLES_DIR.mkdir(parents=True, exist_ok=True)
+    nums = [int(m.group(1)) for p in CYCLES_DIR.iterdir() if (m := re.match(r"C(\d+)$", p.name))]
+    return CYCLES_DIR / f"C{(max(nums) + 1 if nums else 1):03d}"
+
+
+def plan(target: str, spec: str, note: str = "", model: str = DEFAULT_MODEL) -> Path:
+    jobs = parse_job_spec(spec)
+    d = next_cycle_dir()
+    d.mkdir(parents=True)
+    for j in jobs:
+        (d / f"{j.id}.prompt.md").write_text(compose(j, target, note), encoding="utf-8", newline="\n")
+    (d / "plan.json").write_text(json.dumps({
+        "target": target, "note": note, "model": model,
+        "jobs": [j.__dict__ for j in jobs],
+        "planned": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }, indent=1), encoding="utf-8")
+    return d
+
+
+BLOCK_RE = re.compile(r"```(lean|sgm)[^\n]*\n(.*?)```", re.S)
+
+
+def extract_blocks(text: str) -> list[tuple[str, str]]:
+    return [(m.group(1), m.group(2)) for m in BLOCK_RE.finditer(text)]
+
+
+def check_answer(text: str) -> dict:
+    """The deterministic half of a job: what Lean and the format parser make of an answer."""
+    out: dict = {"lean": [], "sgm": []}
+    for kind, body in extract_blocks(text):
+        if kind == "sgm":
+            try:
+                s = sgm.parse(body, "<answer>")
+                out["sgm"].append({"ok": True, "id": s.id, "status": s.status})
+            except sgm.ParseError as e:
+                out["sgm"].append({"ok": False, "problems": [str(p) for p in e.problems]})
+        else:
+            try:
+                r = lean.check(body)
+                out["lean"].append({
+                    "ok": r.ok, "status": r.status, "sorries": r.sorries, "escapes": r.escapes,
+                    "complete": r.ok and r.sorries == 0 and not r.escapes,
+                    "errors": [f"{m.line}:{m.column} {m.text}" for m in r.errors][:10],
+                    "seconds": r.seconds,
+                })
+            except lean.LeanNotFound as e:
+                out["lean"].append({"ok": False, "status": "no-lean", "errors": [str(e)]})
+    return out
+
+
+def find_claude() -> str:
+    found = shutil.which("claude")
+    if not found:
+        raise RuntimeError("the `claude` CLI (Claude Code) is not on PATH; see https://claude.com/claude-code")
+    return found
+
+
+def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
+    prompt = (d / f"{job.id}.prompt.md").read_text(encoding="utf-8")
+    tools = ",".join(READ_ONLY_TOOLS)
+    args = [find_claude(), "-p", "--output-format", "json", "--model", model,
+            "--tools", tools, "--allowedTools", tools,
+            "--setting-sources", "project", "--strict-mcp-config"]
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(args, input=prompt, cwd=REPO, capture_output=True, text=True,
+                              encoding="utf-8", timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        return {"job": job.id, "status": "timeout", "seconds": round(time.monotonic() - started, 1)}
+    try:
+        data = json.loads(proc.stdout)
+        answer = str(data.get("result", ""))
+        failed = bool(data.get("is_error"))
+    except json.JSONDecodeError:
+        answer, failed = proc.stdout, True
+    (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8", newline="\n")
+    checks = check_answer(answer)
+    (d / f"{job.id}.check.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
+    return {"job": job.id, "status": "failed" if failed or proc.returncode else "ok",
+            "seconds": round(time.monotonic() - started, 1), "checks": checks,
+            "stderr": proc.stderr.strip()[-500:] if proc.returncode else ""}
+
+
+def run(d: Path, parallel: int = 3, timeout_s: float = 900) -> list[dict]:
+    p = json.loads((d / "plan.json").read_text(encoding="utf-8"))
+    jobs = [Job(**j) for j in p["jobs"]]
+    with cf.ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
+        results = list(pool.map(lambda j: run_job(d, j, p["model"], timeout_s), jobs))
+    (d / "report.md").write_text(report(p, results), encoding="utf-8", newline="\n")
+    return results
+
+
+def report(p: dict, results: list[dict]) -> str:
+    lines = [f"# Cycle report: {p['target']}", "", "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) | s |",
+             "|---|---|---|---|---|"]
+    for r in results:
+        c = r.get("checks", {"lean": [], "sgm": []})
+        lb = c["lean"]
+        sb = c["sgm"]
+        lines.append(
+            f"| {r['job']} | {r['status']} | {sum(1 for b in lb if b.get('complete'))} / "
+            f"{sum(1 for b in lb if b.get('ok'))} / {len(lb)} | {sum(1 for b in sb if b['ok'])} / {len(sb)} "
+            f"| {r.get('seconds', '')} |")
+    lines += ["", "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
+              "Nothing here is in the library until a reviewed step copies it there."]
+    return "\n".join(lines) + "\n"

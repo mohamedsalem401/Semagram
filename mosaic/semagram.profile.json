@@ -1,0 +1,25 @@
+{
+  "_comment": "A Mosaic profile for working on Semagram: the viewer as the main tile, and three references beside it. Mosaic tiles pages borderless in one window; this is one entry of its profiles.json (see mosaic/README.md). Without Mosaic, `python -m semagram workspace` opens the same pages as browser tabs.",
+  "name": "semagram",
+  "root": {
+    "kind": "split",
+    "dir": "row",
+    "sizes": [0.6, 0.4],
+    "children": [
+      { "kind": "leaf", "id": "viewer", "url": "http://127.0.0.1:47940/" },
+      {
+        "kind": "split",
+        "dir": "col",
+        "sizes": [0.5, 0.25, 0.25],
+        "children": [
+          { "kind": "leaf", "id": "lean", "url": "https://live.lean-lang.org/" },
+          { "kind": "leaf", "id": "search", "url": "https://loogle.lean-lang.org/" },
+          { "kind": "leaf", "id": "sequences", "url": "https://oeis.org/" }
+        ]
+      }
+    ]
+  },
+  "gutter": 4,
+  "partition": "persist:semagram",
+  "zoom": 1
+}
