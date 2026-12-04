@@ -12,6 +12,11 @@ says Lean accepted it. Three questions are asked of Lean, and each answer is pla
 The cycle's gate (`gate.py`) asks two more: `compile_module` compiles one file to an `.olean` in a
 scratch folder, and `run` runs a Lean program of ours, such as the gate's checker.
 
+There are two Lean packages: the core library in `lean/` (`import Semagram`) and the Mathlib side
+package in `lean-mathlib/` (`import SemagramMathlib`). `check`, `axioms`, `verify`, `fidelity` and
+`build` take a `project`; a declaration's own project is found from its name (`project_for`), so a
+proof in `SemagramMathlib.` is checked in `lean-mathlib/` without being told.
+
 Determinism: Lean is deterministic given the same toolchain, the same library and the same text,
 when work is bounded by heartbeats (`maxHeartbeats`), not wall time. So every answer is cached under
 a hash of those three things, and a repeat question costs nothing. Wall time is still capped with a
@@ -35,6 +40,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LEAN_PROJECT = REPO / "lean"
+MATHLIB_PROJECT = REPO / "lean-mathlib"
+MATHLIB_LIBRARY = "SemagramMathlib"
 CACHE_DIR = REPO / ".semagram" / "cache" / "lean"
 
 STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
@@ -147,37 +154,66 @@ def find_tool(name: str) -> str:
     )
 
 
-def toolchain() -> str:
-    return (LEAN_PROJECT / "lean-toolchain").read_text(encoding="utf-8").strip()
+def _project(project: Path | None) -> Path:
+    """The project asked for, or the core library's (read late, so tests can move it)."""
+    return LEAN_PROJECT if project is None else project
 
 
-def _library_digest() -> str:
+def library(project: Path | None = None) -> str:
+    """The root module a project's library is imported by: `Semagram` or `SemagramMathlib`."""
+    return MATHLIB_LIBRARY if _project(project).name == MATHLIB_PROJECT.name else "Semagram"
+
+
+def project_for(name: str) -> Path:
+    """The project a declaration lives in, from its name: `SemagramMathlib.` is in `lean-mathlib/`."""
+    return MATHLIB_PROJECT if name.split(".")[0] == MATHLIB_LIBRARY else LEAN_PROJECT
+
+
+def toolchain(project: Path | None = None) -> str:
+    return (_project(project) / "lean-toolchain").read_text(encoding="utf-8").strip()
+
+
+def _library_digest(project: Path | None = None) -> str:
     """A hash of every .lean file in the library, so a cached answer goes stale when the library changes.
 
-    The root `Semagram.lean` counts too: it holds the imports, so adding a file changes what
-    `import Semagram` brings in even when no file under `Semagram/` changed.
+    The root file (`Semagram.lean`) counts too: it holds the imports, so adding a file changes what
+    `import Semagram` brings in even when no file under `Semagram/` changed. So does the lake
+    manifest when it pins packages (Mathlib's commit), so an answer goes stale when Mathlib moves.
     """
+    project = _project(project)
+    lib = library(project)
     h = hashlib.sha256()
-    root = [LEAN_PROJECT / "Semagram.lean"] if (LEAN_PROJECT / "Semagram.lean").exists() else []
-    for p in root + sorted((LEAN_PROJECT / "Semagram").rglob("*.lean")):
-        h.update(p.relative_to(LEAN_PROJECT).as_posix().encode())
+    root = [project / f"{lib}.lean"] if (project / f"{lib}.lean").exists() else []
+    for p in root + sorted((project / lib).rglob("*.lean")) + _pinned_packages(project):
+        h.update(p.relative_to(project).as_posix().encode())
         h.update(b"\0")
         h.update(p.read_bytes().replace(b"\r\n", b"\n"))
         h.update(b"\0")
     return h.hexdigest()
 
 
-def answer_key(*parts: str) -> str:
+def _pinned_packages(project: Path) -> list[Path]:
+    """The lake manifest, when it pins any package. The core library's pins none, so its hash is
+    unchanged by this."""
+    manifest = project / "lake-manifest.json"
+    try:
+        pins = json.loads(manifest.read_text(encoding="utf-8")).get("packages")
+    except (OSError, json.JSONDecodeError):
+        return []
+    return [manifest] if pins else []
+
+
+def answer_key(*parts: str, project: Path | None = None) -> str:
     """A cache key for an answer that depends on the toolchain, the library and `parts`."""
     h = hashlib.sha256()
-    for part in (toolchain(), _library_digest(), *parts):
+    for part in (toolchain(project), _library_digest(project), *parts):
         h.update(part.encode())
         h.update(b"\0")
     return h.hexdigest()[:24]
 
 
-def cache_key(code: str, heartbeats: int) -> str:
-    return answer_key(str(heartbeats), code.replace("\r\n", "\n"))
+def cache_key(code: str, heartbeats: int, project: Path | None = None) -> str:
+    return answer_key(str(heartbeats), code.replace("\r\n", "\n"), project=project)
 
 
 def cache_get(key: str) -> dict | None:
@@ -283,18 +319,21 @@ def check(
     heartbeats: int = DEFAULT_HEARTBEATS,
     timeout_s: float = DEFAULT_TIMEOUT_S,
     use_cache: bool = True,
+    project: Path | None = None,
 ) -> CheckResult:
-    """Compile `code` as one Lean file inside the library's project, so `import Semagram` works.
+    """Compile `code` as one Lean file inside a project, so `import Semagram` (or, in `lean-mathlib/`,
+    `import SemagramMathlib`) works.
 
     Run `build()` first when the code imports the library: a stale build makes imports fail.
     """
-    key = cache_key(code, heartbeats)
+    project = _project(project)
+    key = cache_key(code, heartbeats, project)
     if use_cache and (hit := cache_get(key)) is not None:
         return CheckResult.from_json(hit, key)
 
     lake = find_tool("lake")
     body, shift = _with_heartbeats(code, heartbeats)
-    scratch = LEAN_PROJECT / ".scratch"
+    scratch = project / ".scratch"
     scratch.mkdir(exist_ok=True)
     fd, name = tempfile.mkstemp(suffix=".lean", prefix="check_", dir=scratch)
     started = time.monotonic()
@@ -304,7 +343,7 @@ def check(
         try:
             proc = subprocess.run(
                 [lake, "env", "lean", "--json", name],
-                cwd=LEAN_PROJECT,
+                cwd=project,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
@@ -429,10 +468,18 @@ def parse_axioms(text: str) -> list[str] | None:
     return None
 
 
-def axioms(name: str, *, imports: tuple[str, ...] = ("Semagram",), use_cache: bool = True) -> AxiomsResult:
-    """Which axioms `name` rests on, according to Lean itself."""
+def axioms(
+    name: str,
+    *,
+    imports: tuple[str, ...] | None = None,
+    use_cache: bool = True,
+    project: Path | None = None,
+) -> AxiomsResult:
+    """Which axioms `name` rests on, according to Lean itself, asked in the name's own project."""
+    project = project_for(name) if project is None else project
+    imports = (library(project),) if imports is None else imports
     code = "".join(f"import {i}\n" for i in imports) + f"#print axioms {name}\n"
-    res = check(code, use_cache=use_cache)
+    res = check(code, use_cache=use_cache, project=project)
     found_axioms: list[str] | None = None
     for m in res.messages:
         parsed = parse_axioms(m.text)
@@ -463,8 +510,9 @@ def fidelity(
     names: list[str],
     checks: list[tuple[str, str]],
     *,
-    imports: tuple[str, ...] = ("Semagram",),
+    imports: tuple[str, ...] | None = None,
     use_cache: bool = True,
+    project: Path | None = None,
 ) -> list[FidelityItem]:
     """Is each proof about the claim? One Lean run answers two questions:
 
@@ -473,7 +521,12 @@ def fidelity(
 
     The texts are pasted into the file as single terms; `sgm.validate` refuses anything that could
     escape that (a new command, unbalanced brackets, a trust escape).
+
+    It runs in the project of the first name (`project_for`) unless told otherwise.
     """
+    if project is None:
+        project = project_for(names[0]) if names else LEAN_PROJECT
+    imports = (library(project),) if imports is None else imports
     lines = [f"import {i}" for i in imports]
     planned: list[tuple[str, str, int]] = []
     for name in names:
@@ -482,7 +535,7 @@ def fidelity(
     for check_id, expr in checks:
         lines.append(f"#eval (({expr}) : Bool)")
         planned.append(("check", check_id, len(lines)))
-    res = check("\n".join(lines) + "\n", use_cache=use_cache)
+    res = check("\n".join(lines) + "\n", use_cache=use_cache, project=project)
 
     # An error outside the planned lines (a failed import, a timeout) fails every item.
     planned_lines = {line for _, _, line in planned}
@@ -504,14 +557,18 @@ def fidelity(
     return items
 
 
-def build(timeout_s: float = 1800) -> CheckResult:
-    """`lake build` the library. Needed before `check` can `import Semagram`."""
+def build(timeout_s: float = 1800, project: Path | None = None) -> CheckResult:
+    """`lake build` a project's library. Needed before `check` can import it.
+
+    `lean-mathlib/` needs Mathlib's build cache first (`lake exe cache get` there), or Mathlib is
+    compiled from source, which takes hours.
+    """
     lake = find_tool("lake")
     started = time.monotonic()
     try:
         proc = subprocess.run(
             [lake, "build"],
-            cwd=LEAN_PROJECT,
+            cwd=_project(project),
             capture_output=True,
             text=True,
             encoding="utf-8",

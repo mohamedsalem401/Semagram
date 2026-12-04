@@ -246,6 +246,12 @@ class SiteTests(unittest.TestCase):
         self.assertIn("#print axioms Semagram.Sums.two_mul_sumTo", text)
         self.assertIn("#eval (((List.range 5).all fun n => 2 * n == n + n) : Bool)", text)
 
+    def test_a_mathlib_proofs_lean_file_imports_the_side_package(self):
+        text = website.lean_file(website.Entry(sgm.load(REPO / "semagrams" / "a084068.sgm")), REPO_URL)
+        self.assertIn("\nimport SemagramMathlib\n", text)
+        self.assertIn("cd lean-mathlib && lake env lean ../a084068.lean", text)
+        self.assertNotIn("import Semagram\n", text)
+
     def test_check_links_finds_a_broken_link(self):
         bad = self.out / "proofs" / "doubling" / "index.html"
         text = bad.read_text(encoding="utf-8")
@@ -299,6 +305,17 @@ class LeanFileTests(unittest.TestCase):
         lean.build()
         s = sgm.load(REPO / "semagrams" / "gauss-sum.sgm")
         res = lean.check(website.lean_file(website.Entry(s), REPO_URL))
+        self.assertEqual([m.text for m in res.errors], [])
+        said = [m.text for m in res.messages if m.severity == "information"]
+        self.assertEqual(said.count("true"), len(s.checks))
+
+    @unittest.skipUnless(
+        (lean.MATHLIB_PROJECT / ".lake" / "packages" / "mathlib").is_dir(), "lean-mathlib has no Mathlib yet"
+    )
+    def test_a_downloaded_mathlib_lean_file_checks(self):
+        lean.build(project=lean.MATHLIB_PROJECT)
+        s = sgm.load(REPO / "semagrams" / "a084068.sgm")
+        res = lean.check(website.lean_file(website.Entry(s), REPO_URL), project=lean.MATHLIB_PROJECT)
         self.assertEqual([m.text for m in res.errors], [])
         said = [m.text for m in res.messages if m.severity == "information"]
         self.assertEqual(said.count("true"), len(s.checks))

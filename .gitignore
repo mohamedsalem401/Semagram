@@ -11,6 +11,7 @@ site/
 lean/.lake/
 lean/.scratch/
 lean-mathlib/.lake/
+lean-mathlib/.scratch/
 
 # Node (the window)
 node_modules/

@@ -6,8 +6,8 @@ Commands:
   gallery                   regenerate semagrams/README.md (Mermaid diagrams GitHub can draw)
   match <id>                rank library entries by shape overlap with <id>: cross-match candidates
   guess <numbers...>        fit an exact polynomial to a sequence (Newton's differences)
-  lean build                build the Lean library
-  lean check <file.lean|->  compile Lean text, print JSON
+  lean build                build the Lean library, and lean-mathlib/ once its Mathlib is fetched
+  lean check <file.lean|->  compile Lean text, print JSON (--mathlib: in lean-mathlib/)
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
   verify-all                verify every `lean:` name of every proved semagram (the CI gate)
   atlas [--corpus DIR]      count the tools each field of Mathlib uses: writes atlas/ (Mathlib read as text)
@@ -207,19 +207,27 @@ def cmd_lean(args: list[str]) -> int:
 
     sub, rest = args[0], args[1:]
     if sub == "build":
-        r = lean.build()
-        for m in r.messages:
-            print(m.text)
-        return 0 if r.ok else 1
+        ok = True
+        for project in (lean.LEAN_PROJECT, lean.MATHLIB_PROJECT):
+            if project == lean.MATHLIB_PROJECT and not (project / ".lake" / "packages" / "mathlib").is_dir():
+                print("lean-mathlib/ skipped: run `lake exe cache get` there first, to fetch Mathlib's build")
+                continue
+            r = lean.build(project=project)
+            for m in r.messages:
+                print(m.text)
+            ok = ok and r.ok
+        return 0 if ok else 1
     if sub == "check":
+        project = lean.MATHLIB_PROJECT if "--mathlib" in rest else lean.LEAN_PROJECT
+        rest = [a for a in rest if a != "--mathlib"]
         code = sys.stdin.read() if rest[0] == "-" else Path(rest[0]).read_text(encoding="utf-8")
-        r = lean.check(code)
+        r = lean.check(code, project=project)
         print(json.dumps(r.to_json(), indent=1))
         return 0 if r.ok else 1
     if sub == "escapes":
         bad = 0
         # The Mathlib side package (lean-mathlib/) is held to the library's rules.
-        folders = (lean.LEAN_PROJECT / "Semagram", REPO / "lean-mathlib" / "SemagramMathlib")
+        folders = (lean.LEAN_PROJECT / "Semagram", lean.MATHLIB_PROJECT / lean.MATHLIB_LIBRARY)
         for p in sorted(p for f in folders for p in f.rglob("*.lean")):
             found = lean.find_escapes(p.read_text(encoding="utf-8"))
             if found:

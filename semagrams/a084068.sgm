@@ -1,0 +1,54 @@
+semagram a084068
+title: The gcd of a square-triangular pair: the conjecture in OEIS A084068
+claim: Let N be the n-th number whose triangular number N(N + 1)/2 is a square, and m the root of that square (OEIS A001108 and A001109). Then gcd(N, m) is a(n) from OEIS A084068, defined by a(1) = 1, a(2) = 2, a(2k) = 2a(2k - 1) - a(2k - 2) and a(2k + 1) = 4a(2k) - a(2k - 1), for every n >= 1.
+summary: Some triangular numbers are squares: 1, 36 = 1 + ... + 8 = 6^2, 1225 = 1 + ... + 49 = 35^2. Since July 2025 the OEIS entry A084068 has conjectured that the gcd of each pair (8 and 6, 49 and 35, ...) is the sequence 1, 2, 7, 12, 41, 70, ... that its own recurrence makes. Lean proves it for every n, with Mathlib, and checks that the pairs it uses are exactly the square-triangular ones, in order. The proof is short once Euler's classical description of these pairs is in place, so the fact may well be known; the entry still lists it as a conjecture.
+insight: N(N + 1) = 2m^2 splits into two coprime factors: one of N and N + 1 is a square and the other twice a square. With the Pell numbers P and their companions H, which satisfy H^2 - 2P^2 = +1 or -1 in turn, the pair is N = 2P^2, N + 1 = H^2 or the other way round, and m = PH. The gcd of N and m is then P or H, and the recurrence picks out exactly that.
+fields: number theory
+tags: algebraic
+importance: notable
+status: proved
+level: fact
+lean: SemagramMathlib.A084068.a084068_conjecture
+statement: ∀ (a : Nat → Int) (b c : Nat → Nat), SemagramMathlib.A084068.IsA084068 a → StrictMono b → Set.range b = {k | SemagramMathlib.A084068.TriangularIsSquare k} → StrictMono c → Set.range c = {m | SemagramMathlib.A084068.SquareIsTriangular m} → ∀ n, 1 ≤ n → a n = (Nat.gcd (b n) (c n) : Int)
+uses: SemagramMathlib.A084068.cassini, SemagramMathlib.A084068.xy_eq, SemagramMathlib.A084068.pair_is_pell, SemagramMathlib.A084068.range_N, SemagramMathlib.A084068.range_y, SemagramMathlib.A084068.gcd_eq, SemagramMathlib.A084068.a_eq, SemagramMathlib.A084068.eq_a, SemagramMathlib.A084068.a_isA084068
+source: OEIS A084068 (Benoit Cloitre, 2003); the conjecture is Joseph A. Stocke's (July 2025), still listed as a conjecture in the entry when read on 4 Dec 2026. The description of square-triangular numbers through Pell's equation is Euler's (1778); R. J. Mathar noted in the entry (2021) that a(n) is the Pell number P(n) for even n and its companion H(n) for odd n. No proof of the gcd conjecture was found in the entry, on lefttosolve.com, or in a web search; it follows in a few lines from those classical facts
+
+node pair picture : a triangle of N rows that rearranges into an m by m square: N(N + 1)/2 = m^2, such as 8 rows and 6 by 6
+node pell tool : (2N + 1)^2 - 8m^2 = 1 is Pell's equation, whose solutions are the powers of 3 + 2 sqrt 2 (Mathlib's Pell.eq_pell)
+node pellnums object : the Pell numbers P = 0, 1, 2, 5, 12, 29, ... and their companions H = 1, 1, 3, 7, 17, 41, ..., with H^2 - 2P^2 = (-1)^n
+node split object : the n-th pair in them: m = PH, and N = 2P^2, N + 1 = H^2 for even n, N = H^2, N + 1 = 2P^2 for odd n
+node coprime tool : H and 2P share no factor when H^2 - 2P^2 = 1, nor H and P when it is -1: any common factor divides 1
+node gcd quantity : gcd(N, m) = P for even n (gcd(2P^2, PH) = P gcd(2P, H)), and H for odd n (gcd(H^2, PH) = H gcd(H, P))
+node rec object : A084068's recurrence, which alternates the multipliers 2 and 4
+node claim claim : a(n) = gcd(A001108(n), A001109(n)) for every n >= 1
+node eight example : n = 2: N = 8 = 2 * 2^2, N + 1 = 9 = 3^2, m = 6 = 2 * 3, and gcd(8, 6) = 2 = P(2) = a(2)
+
+edge pair -> pell builds : multiply by 8 and add 1: (2N + 1)^2 = 8m^2 + 1
+edge pell -> split builds : the n-th power of 3 + 2 sqrt 2 is the square of (1 + sqrt 2)^n = H + P sqrt 2
+edge pellnums -> split builds : put x = H^2 + 2P^2 and y = PH into Pell's equation
+edge split -> gcd computes : take out the common factor P or H
+edge coprime -> gcd proves : what is left after the common factor has gcd 1
+edge rec -> claim proves : a(n) = P(n) at even places and H(n) at odd ones: 2H(n - 1) - P(n - 2) = P(n) and 4P(n - 1) - H(n - 2) = H(n)
+edge gcd -> claim proves : the gcd is the same P or H
+edge eight -> split instance-of : the case n = 2
+
+step pair : A triangle of N rows is a square of side m when N(N + 1) = 2m^2.
+step pell : That is Pell's equation (2N + 1)^2 - 8m^2 = 1, and Mathlib lists every solution, in order.
+step pellnums,split : In the Pell numbers the n-th solution is m = PH, with N and N + 1 being 2P^2 and H^2, in an order that alternates with n.
+step coprime,gcd : So gcd(N, m) is P when n is even and H when n is odd: what is left over has no common factor, because H^2 - 2P^2 is 1 or -1.
+step rec,claim : A084068's recurrence alternates in the same way: its even terms are P(n) and its odd terms H(n). So a(n) = gcd(N, m).
+step eight : For n = 2: 8 rows make a 6 by 6 square, and gcd(8, 6) = 2 = a(2).
+
+match odd-squares same-shape : a triangle or a run of odd numbers rearranged into a square
+match case-analysis proves : the parity of n decides which of N and N + 1 is the square
+match a173644 same-shape : a sequence pinned by its definition, then read off a closed form
+
+ref oeis : OEIS A084068, defined by its recurrence, with Joseph A. Stocke's conjecture (July 2025) and R. J. Mathar's formula in terms of A000129 and A001333 (2021). https://oeis.org/A084068
+ref a001108 : OEIS A001108, the N with N(N + 1)/2 a square. https://oeis.org/A001108
+ref a001109 : OEIS A001109, the m with m^2 triangular. https://oeis.org/A001109
+ref euler : Square triangular numbers, characterized by Euler in 1778 through Pell's equation. https://en.wikipedia.org/wiki/Square_triangular_number
+problem proved oeis open 2026-12-04 : Joseph A. Stocke's conjecture a(n) = gcd(A001108(n), A001109(n)) (2025)
+
+check the-entrys-terms : (List.range 23).map (fun i => SemagramMathlib.A084068.a (i + 1)) == [1, 2, 7, 12, 41, 70, 239, 408, 1393, 2378, 8119, 13860, 47321, 80782, 275807, 470832, 1607521, 2744210, 9369319, 15994428, 54608393, 93222358, 318281039]
+check the-pairs-by-search : (List.range 60000).filter (fun k => Nat.sqrt (k * (k + 1) / 2) * Nat.sqrt (k * (k + 1) / 2) == k * (k + 1) / 2) == (List.range 8).map SemagramMathlib.A084068.N
+check the-conjecture-by-search : ((List.range 60000).filter (fun k => Nat.sqrt (k * (k + 1) / 2) * Nat.sqrt (k * (k + 1) / 2) == k * (k + 1) / 2)).map (fun k => (Nat.gcd k (Nat.sqrt (k * (k + 1) / 2)) : Int)) == (List.range 8).map SemagramMathlib.A084068.a

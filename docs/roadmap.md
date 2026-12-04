@@ -29,7 +29,7 @@ walkthrough.
 | M21 | **Retrospective digestion.** Big Lean proofs (FLT, PFR, Carleson and the other projects of M18) read backwards: the shape of each main theorem's proof (its lemma tree, the methods at each step), patterns that recur across projects, and whether the atlas (its tactic sets by field and its method signs) would have suggested each step (H14, H15). The swarm's roles leave no trace in a finished proof, so they are not judged here. Asked for in S4's feedback. | `atlas/retro/`: a page per project, then one across them. |
 | M22 | **Mathlib beside the core library.** A second Lean package, `lean-mathlib/`, on Mathlib `v4.36.0` with its build cache, held by `verify-all` and the escape scan to the core library's rules, so the loop can state and prove the OEIS conjectures about primes, divisors, digits and limits. Approved in S4. | `lake build` passes; one OEIS conjecture proved there. |
 
-M1 to M21 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
+M1 to M22 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
 modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982
 (`lean/Semagram/Greedy.lean`). M8's bridges are in `lean/Semagram/Bridges.lean`. M9's digest is
 [atlas/papers.md](../atlas/papers.md), M10's is [atlas/agents.md](../atlas/agents.md), M11's is
@@ -38,7 +38,8 @@ M13's is [atlas/afp.md](../atlas/afp.md), M14's is [atlas/prose.md](../atlas/pro
 M16's is [NEWS.md](../NEWS.md), M17's is [atlas/provers.md](../atlas/provers.md), M18's is
 [atlas/projects.md](../atlas/projects.md), M19's is [atlas/isabelle.md](../atlas/isabelle.md), and M20's
 is [atlas/history.md](../atlas/history.md). M21's pages are in [atlas/retro/](../atlas/retro/README.md). M22's package, [lean-mathlib/](../lean-mathlib), builds on
-Mathlib v4.36.0; `verify-all` does not reach it yet, and no result lives there yet.
+Mathlib v4.36.0, `verify-all` checks its proofs there, and its first result is the conjecture in
+OEIS A084068 ([semagrams/a084068.sgm](../semagrams/a084068.sgm)), open in the entry since 2025.
 
 The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
 [notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).

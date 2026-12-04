@@ -43,7 +43,7 @@ class ScanTests(unittest.TestCase):
         cls.root = Path(tempfile.mkdtemp(prefix="semagram-leanscan-"))
         (cls.root / "Semagram").mkdir()
         (cls.root / "Semagram" / "Demo.lean").write_text(DEMO, encoding="utf-8")
-        cls.decls = leanscan.scan(cls.root)
+        cls.decls = leanscan.scan(cls.root, mathlib_dir=None)
 
     @classmethod
     def tearDownClass(cls):
@@ -76,6 +76,25 @@ class ScanTests(unittest.TestCase):
     def test_size_counts_a_proof_with_everything_it_rests_on(self):
         self.assertEqual(leanscan.size(self.decls, ["Demo.top"]), 2 + 3 + 1)
         self.assertEqual(leanscan.size(self.decls, ["Missing.name"]), 0)
+
+
+class MathlibScanTests(unittest.TestCase):
+    def test_the_side_package_is_scanned_and_an_exposed_section_is_a_section(self):
+        root = Path(tempfile.mkdtemp(prefix="semagram-leanscan-"))
+        try:
+            (root / "lean" / "Semagram").mkdir(parents=True)
+            (root / "lean-mathlib" / "SemagramMathlib").mkdir(parents=True)
+            (root / "lean-mathlib" / "SemagramMathlib" / "B.lean").write_text(
+                "module\n\n@[expose] public section\n\nnamespace SemagramMathlib.B\n\n"
+                "def two : Nat := 2\n\ntheorem two_eq : two = 2 := rfl\n\nend SemagramMathlib.B\n\nend\n"
+                "\ntheorem after : True := trivial\n",
+                encoding="utf-8",
+            )
+            decls = leanscan.scan(root / "lean", root / "lean-mathlib")
+            self.assertEqual(sorted(decls), ["SemagramMathlib.B.two", "SemagramMathlib.B.two_eq", "after"])
+            self.assertEqual(decls["SemagramMathlib.B.two"].path, "lean-mathlib/SemagramMathlib/B.lean")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 class LibraryTests(unittest.TestCase):

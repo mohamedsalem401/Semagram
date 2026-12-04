@@ -251,7 +251,7 @@ def load_site(base_url: str, repo_url: str, root: Path | None = None, lean_dir: 
     if problems:
         raise sgm.ParseError(problems)
     dates = git_dates(root)
-    lean = leanscan.scan(lean_dir or leanscan.LEAN_DIR)
+    lean = leanscan.scan(lean_dir, mathlib_dir=None) if lean_dir else leanscan.scan()
     entries = []
     for s in sgs:
         first, last = dates.get(f"semagrams/{s.id}.sgm", ("", ""))
@@ -733,13 +733,17 @@ def bibtex(site: Site, e: Entry) -> str:
 def lean_file(e: Entry, repo_url: str) -> str:
     """A Lean file that checks this entry's claim on its own, as `verify-all` does."""
     s = e.sg
+    # A proof that needs Mathlib lives in the side package, lean-mathlib/.
+    mathlib = any(n.split(".")[0] == "SemagramMathlib" for n in s.lean)
+    folder, library = ("lean-mathlib", "SemagramMathlib") if mathlib else ("lean", "Semagram")
+    build = "lake exe cache get && lake build" if mathlib else "python -m semagram lean build"
     lines = [
         f"-- {plain(s.title)}",
         f"-- The claim of semagrams/{s.id}.sgm, checked the way `verify-all` checks it.",
-        f"-- In a clone of {repo_url or 'the repository'}, after `python -m semagram lean build`:",
-        f"--   cd lean && lake env lean ../{s.id}.lean",
+        f"-- In a clone of {repo_url or 'the repository'}, after `{build}` in {folder}/:",
+        f"--   cd {folder} && lake env lean ../{s.id}.lean",
         "-- Lean prints the axioms of each proof, then `true` for each check.",
-        "import Semagram",
+        f"import {library}",
         "",
     ]
     for name in s.lean:

@@ -60,7 +60,7 @@ way only, and there are no cycles.
 | `paths.py` | Where the data lives (`SEMAGRAM_ROOT`, else the repository); atomic writes | — |
 | `sgm.py` | The `.sgm` format: parse, validate, dump, Mermaid, shape | — |
 | `tools/sequences.py` | Exact finite differences, polynomial fits, counterexample hunt | — |
-| `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache | — |
+| `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache; each asked in the package a name lives in (`lean/` or `lean-mathlib/`) | — |
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
@@ -122,7 +122,7 @@ The window is split the same way:
 | `cycles/C<n>.md`, `notes/*.md` | the session that runs or decides something | yes |
 | `private/` | the server (private notes), the maintainer | **no** |
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
-| `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text) | no |
+| `.semagram/cache/lean/` | `lean.py`: one JSON answer per (toolchain, library, text), the library being that package's files and pinned Mathlib | no |
 | `.semagram/cycles/C<n>/` | `swarm.py` and `cycle.py`: prompts, answers, checks, results, report, review; the gate's modules in `gate/` | no |
 | `lean/.lake/` | `lake build` | no |
 
@@ -213,10 +213,11 @@ A saved result is never run again, which is what makes `--resume` work. At the e
 
 ### The verify gate
 
-`verify-all` asks Lean for the axioms of every `lean:` name in every proved semagram. CI runs it
-after:
+`verify-all` asks Lean for the axioms of every `lean:` name in every proved semagram, in the
+package the name lives in: `lean/` for `Semagram.`, `lean-mathlib/` for `SemagramMathlib.`. CI runs
+it after:
 
-- `lake build --wfail`, which fails on any warning, so a `sorry` fails;
+- `lake build --wfail` in both packages, which fails on any warning, so a `sorry` fails;
 - `lean escapes`, which fails on any trust escape in the source text.
 
 ## Boundaries
@@ -247,7 +248,7 @@ after:
 | a walkthrough step type | `walkthrough.STEP_TYPES` and its checks, `web/app.js` (`primary`, `actionsBlock`), `web/lib.js` (`describeAnswer`) | `tests/test_walkthrough.py`, `web/lib.test.mjs` |
 | a CLI command | a `cmd_<name>` in `__main__.py` and an entry in `COMMANDS` and the module docstring | the test for the module it calls |
 | a page of the public site | a `*_page` function in `website.py`, a line in `website.build`, [site.md](site.md) | `tests/test_website.py` |
-| a library file | `lean/Semagram/<Name>.lean`, its import in `lean/Semagram.lean`, a semagram | `verify-all` (CI) |
+| a library file | `lean/Semagram/<Name>.lean`, its import in `lean/Semagram.lean`, a semagram; or, when it needs Mathlib, the same in `lean-mathlib/SemagramMathlib/` | `verify-all` (CI) |
 | an API route | `serve.Handler`, with writes going through `_write` | `tests/test_walkthrough.py` (`ServerTests`) |
 
 ## Continuous integration
@@ -258,6 +259,6 @@ after:
 |---|---|
 | lint | `ruff check`, `ruff format --check`, every JavaScript file parses |
 | python (3.11 and 3.13, Linux and Windows) | semagrams, walkthroughs, the gallery is current, links resolve, the site builds with no broken link, no private details, unit tests |
-| lean | `lake build --wfail`, no trust escapes, `verify-all`, the unit tests with Lean |
+| lean | `lake build --wfail` in `lean/`, Mathlib's cache and `lake build --wfail` in `lean-mathlib/`, no trust escapes, `verify-all`, the unit tests with Lean |
 | web | `node --test` for the page and window helpers |
 | window | Electron opens on the first walkthrough under `xvfb` and saves a picture, kept as an artifact |

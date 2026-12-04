@@ -62,42 +62,32 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
 
   lean:
-    name: lean (build, escapes, verify)
+    name: lean (both packages: build, escapes, verify)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install elan (the toolchain comes from lean/lean-toolchain)
+      - name: Install elan (each package pins its toolchain in lean-toolchain)
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build the library, warnings fail the build
+      - name: Build the core library, warnings fail the build
         working-directory: lean
         run: lake build --wfail
-      - name: No trust escapes in the library
-        run: python -m semagram lean escapes
-      - name: Every proved semagram verifies (standard axioms only)
-        run: python -m semagram verify-all
-      - name: Tests, with Lean
-        run: python -m unittest discover -s tests -t . -v
-
-  lean-mathlib:
-    name: lean-mathlib (the Mathlib side package)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install elan (the toolchain comes from lean-mathlib/lean-toolchain)
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Mathlib's build cache, so Mathlib is downloaded, not compiled
         working-directory: lean-mathlib
         run: lake exe cache get
-      - name: Build the package, warnings fail the build
+      - name: Build the Mathlib side package (lean-mathlib/), warnings fail the build
         working-directory: lean-mathlib
         run: lake build --wfail
+      - name: No trust escapes in either package
+        run: python -m semagram lean escapes
+      - name: Every proved semagram verifies (standard axioms only), in its own package
+        run: python -m semagram verify-all
+      - name: Tests, with Lean
+        run: python -m unittest discover -s tests -t . -v
 
   web:
     name: page and window helpers (node --test)

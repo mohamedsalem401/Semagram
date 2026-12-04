@@ -107,8 +107,18 @@ lake build
 ```
 
 It is held to the library's rules: `lean escapes` scans it, its files use Mathlib's module system
-(`module`, `public import`, `public section`), and CI builds it with warnings as errors. Its
-versions are pinned in `lake-manifest.json`, so every machine builds the same Mathlib.
+(`module`, `public import`, `@[expose] public section`, so that proofs may unfold its
+definitions), and CI builds it with warnings as errors. Its versions are pinned in
+`lake-manifest.json`, so every machine builds the same Mathlib, and that manifest is part of the
+cache key for every answer asked there.
+
+`verify-all` holds its proofs to their claims as it does the core library's. A semagram whose
+`lean:` names start with `SemagramMathlib.` is asked about in `lean-mathlib/`, with
+`import SemagramMathlib` (`lean.project_for`); its checks are evaluated there too, so they may use
+Mathlib. `python -m semagram lean build` builds both packages, the second once Mathlib's cache is
+fetched. Its first result is the conjecture in OEIS A084068 (`SemagramMathlib/A084068.lean`),
+which uses Mathlib's solution of Pell's equation (`Pell.eq_pell`) to list every square-triangular
+pair.
 
 ### House style for proofs
 

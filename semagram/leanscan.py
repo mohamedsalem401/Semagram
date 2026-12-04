@@ -20,6 +20,7 @@ from pathlib import Path
 from . import paths
 
 LEAN_DIR = paths.CODE / "lean"
+MATHLIB_DIR = paths.CODE / "lean-mathlib"
 
 _DECL = re.compile(
     r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial)\s+)*"
@@ -39,11 +40,14 @@ class Decl:
     words: frozenset[str]
 
 
-def scan(lean_dir: Path = LEAN_DIR) -> dict[str, Decl]:
-    """Every declaration in `lean_dir/Semagram`, by full name."""
+def scan(lean_dir: Path = LEAN_DIR, mathlib_dir: Path | None = MATHLIB_DIR) -> dict[str, Decl]:
+    """Every declaration in `lean_dir/Semagram` and `mathlib_dir/SemagramMathlib`, by full name."""
     found: dict[str, Decl] = {}
-    for path in sorted((lean_dir / "Semagram").rglob("*.lean")):
-        rel = path.relative_to(lean_dir.parent).as_posix()
+    folders = [(lean_dir, lean_dir / "Semagram")]
+    if mathlib_dir is not None:
+        folders.append((mathlib_dir, mathlib_dir / "SemagramMathlib"))
+    for package, path in sorted((pkg, p) for pkg, lib in folders for p in lib.rglob("*.lean")):
+        rel = path.relative_to(package.parent).as_posix()
         text = path.read_text(encoding="utf-8").splitlines()
         for name, namespace, start in _starts(text):
             end = start + 1
@@ -62,6 +66,8 @@ def _starts(text: list[str]) -> list[tuple[str, str, int]]:
     starts = []
     for number, line in enumerate(text):
         words = line.split()
+        while words and (words[0].startswith("@[") or words[0] in ("public", "private", "noncomputable")):
+            words = words[1:]  # `@[expose] public section` is a section
         if words[:1] == ["namespace"] and len(words) > 1:
             stack.append(("namespace", words[1]))
         elif words[:1] == ["section"]:

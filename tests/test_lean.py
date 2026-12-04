@@ -75,6 +75,34 @@ class PureTests(unittest.TestCase):
         self.assertEqual(body.split("\n")[1:4], ["/- c -/ ", option, "theorem x"])
         self.assertEqual(shift, (3, 2))
 
+    def test_a_name_says_which_package_checks_it(self):
+        self.assertEqual(lean.project_for("SemagramMathlib.A084068.a084068_conjecture"), lean.MATHLIB_PROJECT)
+        self.assertEqual(lean.project_for("Semagram.Sums.two_mul_sumTo"), lean.LEAN_PROJECT)
+        self.assertEqual(lean.project_for("SemagramMathlibX.t"), lean.LEAN_PROJECT)
+        self.assertEqual(lean.library(lean.MATHLIB_PROJECT), "SemagramMathlib")
+        self.assertEqual(lean.library(), "Semagram")
+
+    def test_a_package_pinned_by_its_manifest_goes_stale_when_the_pin_moves(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "lean-mathlib"
+            (project / "SemagramMathlib").mkdir(parents=True)
+            (project / "SemagramMathlib" / "A.lean").write_text("def a := 1", encoding="utf-8")
+            (project / "SemagramMathlib.lean").write_text("import SemagramMathlib.A", encoding="utf-8")
+            manifest = project / "lake-manifest.json"
+            manifest.write_text(json.dumps({"packages": [{"name": "mathlib", "rev": "a"}]}), "utf-8")
+            before = lean._library_digest(project)
+            manifest.write_text(json.dumps({"packages": [{"name": "mathlib", "rev": "b"}]}), "utf-8")
+            self.assertNotEqual(before, lean._library_digest(project))
+            # A manifest that pins nothing, as the core library's, does not count.
+            manifest.write_text(json.dumps({"packages": []}), "utf-8")
+            empty = lean._library_digest(project)
+            manifest.unlink()
+            self.assertEqual(empty, lean._library_digest(project))
+
     def test_escapes_ignore_comments(self):
         self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])
         self.assertEqual(lean.find_escapes("theorem t : 1 = 1 := by sorry"), ["sorry"])
@@ -133,6 +161,31 @@ class LeanTests(unittest.TestCase):
         code = "example : 3 * 3 = 9 := by decide\n"
         lean.check(code)
         self.assertTrue(lean.check(code).cached)
+
+
+HAVE_MATHLIB = HAVE_LEAN and (lean.MATHLIB_PROJECT / ".lake" / "packages" / "mathlib").is_dir()
+
+
+@unittest.skipUnless(HAVE_MATHLIB, "lean-mathlib has no Mathlib yet (`lake exe cache get` there)")
+class MathlibTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        r = lean.build(project=lean.MATHLIB_PROJECT)
+        assert r.ok, r.messages
+
+    def test_a_mathlib_proof_is_verified_in_its_own_package(self):
+        r = lean.verify("SemagramMathlib.A084068.a084068_conjecture", use_cache=False)
+        self.assertTrue(r.verified, r.to_json())
+
+    def test_fidelity_runs_where_its_names_live(self):
+        items = lean.fidelity(
+            "Nat.Prime 2",
+            ["SemagramMathlib.two_prime"],
+            [("primes", "(List.range 10).filter (fun p => decide (Nat.Prime p)) == [2, 3, 5, 7]")],
+            use_cache=False,
+        )
+        got = [(i.name, i.ok) for i in items]
+        self.assertEqual(got, [("SemagramMathlib.two_prime", True), ("primes", True)])
 
 
 if __name__ == "__main__":

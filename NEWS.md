@@ -18,7 +18,8 @@ Nothing yet.
 
 ## Platinum
 
-Nothing yet.
+- **2026-12-04**: [OEIS A084068: the gcd of each square-triangular pair is the entry's sequence, proved with Mathlib](semagrams/a084068.sgm). Joseph A. Stocke's conjecture of July 2025, still open in the entry: gcd(A001108(n), A001109(n)) = a(n) for every n. The pairs are Pell solutions, N and N + 1 are 2P^2 and H^2 in turn, and the gcd is P or H, as the recurrence makes a(n). The first result in lean-mathlib/, and the first held by verify-all there. It is a few lines from Euler's classical description of these pairs, so it may well be known in substance.
+  Searched for an earlier solution: the live OEIS entry (still a conjecture on 4 Dec 2026), lefttosolve.com's open-math-agents proofs and pull requests, and a web search on square-triangular numbers, Pell numbers and gcd; none proves it
 
 ## Gold
 

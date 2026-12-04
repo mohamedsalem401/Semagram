@@ -46,7 +46,7 @@ python -m unittest discover -s tests -t .
 python -m semagram check
 python -m semagram gallery --check     # semagrams/README.md is generated: run `gallery` after editing .sgm files
 python -m semagram news --check        # NEWS.md is generated from loop/news.json: run `news` after editing it
-python -m semagram lean build
+python -m semagram lean build          # both packages; lean-mathlib/ once `lake exe cache get` ran there
 python -m semagram verify-all
 python -m semagram privacy-scan --all
 python -m semagram walkthroughs check  # every S<n>.md parses
@@ -67,8 +67,9 @@ done when they pass.
 - `semagrams/README.md` is generated. Edit the `.sgm` files, then run `python -m semagram gallery`.
 - Lean: the library is core Lean 4 only, with the toolchain pinned in `lean/lean-toolchain`. A result
   that needs Mathlib goes in the side package `lean-mathlib/` (approved in S4), on Mathlib `v4.36.0`
-  with the same toolchain: `lake exe cache get`, then `lake build`, there. Follow the house
-  style in [docs/lean.md](docs/lean.md). After changing the library, run `lean build`, then
+  with the same toolchain: `lake exe cache get`, then `lake build`, there. Its names start with
+  `SemagramMathlib.`, and `verify-all` checks them there. Follow the house style in
+  [docs/lean.md](docs/lean.md). After changing either package, run `lean build`, then
   `verify-all`.
 - A swarm cycle's working folder (`.semagram/cycles/`) is git-ignored. What is worth keeping is
   copied into `semagrams/`, `lean/` and a `cycles/C<n>.md` record by a reviewed step.
