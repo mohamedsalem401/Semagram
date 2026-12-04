@@ -1,0 +1,838 @@
+{
+ "projects": [
+  {
+   "theorems": 2241,
+   "open": 1.6,
+   "median_tactics": 2,
+   "automation": 20.8,
+   "top_tactics": [
+    [
+     "rw",
+     45.1
+    ],
+    [
+     "exact",
+     38.3
+    ],
+    [
+     "simp",
+     38.0
+    ],
+    [
+     "rfl",
+     35.9
+    ],
+    [
+     "obtain",
+     22.5
+    ]
+   ],
+   "cites_mathlib": 78.6,
+   "mathlib_fields": [
+    [
+     "Algebra",
+     40.3
+    ],
+    [
+     "Data",
+     16.6
+    ],
+    [
+     "RingTheory",
+     9.8
+    ],
+    [
+     "GroupTheory",
+     5.9
+    ]
+   ],
+   "project": "FLT",
+   "repo": "ImperialCollegeLondon/FLT",
+   "title": "Fermat's Last Theorem",
+   "commit": "9b20655",
+   "date": "2026-11-29",
+   "generated": false,
+   "field": "Algebra",
+   "field_automation": 25.9,
+   "gap": -5.1
+  },
+  {
+   "theorems": 935,
+   "open": 0.6,
+   "median_tactics": 3,
+   "automation": 25.3,
+   "top_tactics": [
+    [
+     "rw",
+     56.3
+    ],
+    [
+     "simp",
+     50.4
+    ],
+    [
+     "exact",
+     38.9
+    ],
+    [
+     "apply",
+     25.2
+    ],
+    [
+     "rfl",
+     22.6
+    ]
+   ],
+   "cites_mathlib": 63.4,
+   "mathlib_fields": [
+    [
+     "MeasureTheory",
+     28.0
+    ],
+    [
+     "Data",
+     22.4
+    ],
+    [
+     "Algebra",
+     18.5
+    ],
+    [
+     "Probability",
+     11.0
+    ]
+   ],
+   "project": "pfr",
+   "repo": "teorth/pfr",
+   "title": "The polynomial Freiman-Ruzsa conjecture",
+   "commit": "d22ce56",
+   "date": "2026-12-02",
+   "generated": false,
+   "field": "MeasureTheory",
+   "field_automation": 23.3,
+   "gap": 2.0
+  },
+  {
+   "theorems": 2614,
+   "open": 0.3,
+   "median_tactics": 3,
+   "automation": 28.6,
+   "top_tactics": [
+    [
+     "rw",
+     51.9
+    ],
+    [
+     "exact",
+     45.4
+    ],
+    [
+     "simp",
+     41.4
+    ],
+    [
+     "apply",
+     31.4
+    ],
+    [
+     "calc",
+     19.2
+    ]
+   ],
+   "cites_mathlib": 76.6,
+   "mathlib_fields": [
+    [
+     "Algebra",
+     22.6
+    ],
+    [
+     "MeasureTheory",
+     17.4
+    ],
+    [
+     "Data",
+     15.1
+    ],
+    [
+     "Basic",
+     14.8
+    ]
+   ],
+   "project": "carleson",
+   "repo": "fpvandoorn/carleson",
+   "title": "Carleson's theorem",
+   "commit": "f7487cc",
+   "date": "2026-11-17",
+   "generated": false,
+   "field": "Algebra",
+   "field_automation": 25.9,
+   "gap": 2.7
+  },
+  {
+   "theorems": 8293,
+   "open": 2.7,
+   "median_tactics": 3,
+   "automation": 43.6,
+   "top_tactics": [
+    [
+     "norm_num",
+     54.4
+    ],
+    [
+     "exact",
+     36.9
+    ],
+    [
+     "rw",
+     36.5
+    ],
+    [
+     "nlinarith",
+     23.1
+    ],
+    [
+     "simp",
+     21.1
+    ]
+   ],
+   "cites_mathlib": 54.4,
+   "mathlib_fields": [
+    [
+     "Analysis",
+     31.3
+    ],
+    [
+     "Algebra",
+     26.9
+    ],
+    [
+     "Order",
+     11.8
+    ],
+    [
+     "MeasureTheory",
+     7.9
+    ]
+   ],
+   "project": "PrimeNumberTheoremAnd",
+   "repo": "AlexKontorovich/PrimeNumberTheoremAnd",
+   "title": "The prime number theorem and more",
+   "commit": "471f10c",
+   "date": "2026-11-26",
+   "generated": false,
+   "field": "Analysis",
+   "field_automation": 28.7,
+   "gap": 14.9
+  },
+  {
+   "theorems": 913,
+   "open": 0.3,
+   "median_tactics": 1,
+   "automation": 17.2,
+   "top_tactics": [
+    [
+     "rw",
+     34.4
+    ],
+    [
+     "exact",
+     28.0
+    ],
+    [
+     "rfl",
+     25.5
+    ],
+    [
+     "simp",
+     22.1
+    ],
+    [
+     "apply",
+     15.1
+    ]
+   ],
+   "cites_mathlib": 73.1,
+   "mathlib_fields": [
+    [
+     "Topology",
+     22.3
+    ],
+    [
+     "Data",
+     17.9
+    ],
+    [
+     "Analysis",
+     16.7
+    ],
+    [
+     "Algebra",
+     15.2
+    ]
+   ],
+   "project": "sphere-eversion",
+   "repo": "leanprover-community/sphere-eversion",
+   "title": "Sphere eversion",
+   "commit": "33ab3d6",
+   "date": "2026-10-17",
+   "generated": false,
+   "field": "Topology",
+   "field_automation": 20.6,
+   "gap": -3.4
+  },
+  {
+   "theorems": 159,
+   "open": 0.0,
+   "median_tactics": 3,
+   "automation": 17.8,
+   "top_tactics": [
+    [
+     "rw",
+     61.0
+    ],
+    [
+     "exact",
+     52.8
+    ],
+    [
+     "simp",
+     36.5
+    ],
+    [
+     "obtain",
+     25.8
+    ],
+    [
+     "rfl",
+     25.8
+    ]
+   ],
+   "cites_mathlib": 83.1,
+   "mathlib_fields": [
+    [
+     "Algebra",
+     57.1
+    ],
+    [
+     "RingTheory",
+     19.7
+    ],
+    [
+     "Data",
+     9.0
+    ],
+    [
+     "NumberTheory",
+     5.5
+    ]
+   ],
+   "project": "flt-regular",
+   "repo": "leanprover-community/flt-regular",
+   "title": "Fermat's Last Theorem for regular primes",
+   "commit": "e66a0cf",
+   "date": "2026-11-29",
+   "generated": false,
+   "field": "Algebra",
+   "field_automation": 25.9,
+   "gap": -8.1
+  },
+  {
+   "theorems": 1946,
+   "open": 0.0,
+   "median_tactics": 2,
+   "automation": 25.3,
+   "top_tactics": [
+    [
+     "simp",
+     41.9
+    ],
+    [
+     "exact",
+     26.5
+    ],
+    [
+     "rw",
+     25.4
+    ],
+    [
+     "rfl",
+     18.7
+    ],
+    [
+     "intro",
+     17.5
+    ]
+   ],
+   "cites_mathlib": 44.6,
+   "mathlib_fields": [
+    [
+     "Data",
+     42.5
+    ],
+    [
+     "Algebra",
+     33.0
+    ],
+    [
+     "Order",
+     7.6
+    ],
+    [
+     "GroupTheory",
+     4.5
+    ]
+   ],
+   "project": "equational_theories",
+   "repo": "teorth/equational_theories",
+   "title": "Implications between equational laws of magmas",
+   "commit": "02b063b",
+   "date": "2026-11-22",
+   "generated": false,
+   "field": "Data",
+   "field_automation": 27.4,
+   "gap": -2.1
+  },
+  {
+   "theorems": 12399,
+   "open": 0.0,
+   "median_tactics": 0,
+   "automation": 16.9,
+   "top_tactics": [
+    [
+     "intro",
+     16.0
+    ],
+    [
+     "obtain",
+     14.1
+    ],
+    [
+     "simp",
+     14.0
+    ],
+    [
+     "by_contra",
+     13.0
+    ],
+    [
+     "rw",
+     11.7
+    ]
+   ],
+   "cites_mathlib": 15.9,
+   "mathlib_fields": [
+    [
+     "Data",
+     67.8
+    ],
+    [
+     "Basic",
+     32.2
+    ]
+   ],
+   "project": "equational_theories (generated)",
+   "repo": "teorth/equational_theories",
+   "title": "Implications between equational laws of magmas",
+   "commit": "02b063b",
+   "date": "2026-11-22",
+   "generated": true,
+   "field": "Data",
+   "field_automation": 27.4,
+   "gap": -10.5
+  },
+  {
+   "theorems": 2751,
+   "open": 44.8,
+   "median_tactics": 1,
+   "automation": 25.4,
+   "top_tactics": [
+    [
+     "simp",
+     31.2
+    ],
+    [
+     "rw",
+     24.0
+    ],
+    [
+     "exact",
+     20.9
+    ],
+    [
+     "intro",
+     19.6
+    ],
+    [
+     "rfl",
+     17.0
+    ]
+   ],
+   "cites_mathlib": 64.9,
+   "mathlib_fields": [
+    [
+     "Data",
+     33.8
+    ],
+    [
+     "Order",
+     24.9
+    ],
+    [
+     "Algebra",
+     17.8
+    ],
+    [
+     "Topology",
+     12.4
+    ]
+   ],
+   "project": "analysis",
+   "repo": "teorth/analysis",
+   "title": "Tao's Analysis I, with its exercises",
+   "commit": "554b68e",
+   "date": "2026-11-28",
+   "generated": false,
+   "field": "Data",
+   "field_automation": 27.4,
+   "gap": -2.0
+  },
+  {
+   "theorems": 2833,
+   "open": 0.0,
+   "median_tactics": 2,
+   "automation": 9.4,
+   "top_tactics": [
+    [
+     "exact",
+     40.1
+    ],
+    [
+     "rfl",
+     38.4
+    ],
+    [
+     "rw",
+     37.5
+    ],
+    [
+     "simp",
+     22.4
+    ],
+    [
+     "intro",
+     21.1
+    ]
+   ],
+   "cites_mathlib": 37.0,
+   "mathlib_fields": [
+    [
+     "SetTheory",
+     25.2
+    ],
+    [
+     "Algebra",
+     22.8
+    ],
+    [
+     "Order",
+     20.5
+    ],
+    [
+     "Data",
+     17.6
+    ]
+   ],
+   "project": "con-nf",
+   "repo": "leanprover-community/con-nf",
+   "title": "The consistency of Quine's New Foundations",
+   "commit": "73f4033",
+   "date": "2026-11-22",
+   "generated": false,
+   "field": "SetTheory",
+   "field_automation": 20.8,
+   "gap": -11.4
+  },
+  {
+   "theorems": 1607,
+   "open": 1.3,
+   "median_tactics": 2,
+   "automation": 23.9,
+   "top_tactics": [
+    [
+     "exact",
+     43.1
+    ],
+    [
+     "simp",
+     38.3
+    ],
+    [
+     "rw",
+     37.5
+    ],
+    [
+     "refine",
+     29.1
+    ],
+    [
+     "obtain",
+     17.9
+    ]
+   ],
+   "cites_mathlib": 76.4,
+   "mathlib_fields": [
+    [
+     "Order",
+     24.2
+    ],
+    [
+     "MeasureTheory",
+     21.0
+    ],
+    [
+     "Data",
+     13.7
+    ],
+    [
+     "Topology",
+     13.4
+    ]
+   ],
+   "project": "brownian-motion",
+   "repo": "RemyDegenne/brownian-motion",
+   "title": "Brownian motion",
+   "commit": "8fd8dc5",
+   "date": "2026-11-05",
+   "generated": false,
+   "field": "Order",
+   "field_automation": 24.5,
+   "gap": -0.6
+  },
+  {
+   "theorems": 469,
+   "open": 0.2,
+   "median_tactics": 2,
+   "automation": 19.4,
+   "top_tactics": [
+    [
+     "rw",
+     38.8
+    ],
+    [
+     "simp",
+     36.2
+    ],
+    [
+     "exact",
+     32.6
+    ],
+    [
+     "rfl",
+     21.5
+    ],
+    [
+     "ext",
+     21.3
+    ]
+   ],
+   "cites_mathlib": 70.6,
+   "mathlib_fields": [
+    [
+     "Data",
+     42.5
+    ],
+    [
+     "LinearAlgebra",
+     30.3
+    ],
+    [
+     "Algebra",
+     14.6
+    ],
+    [
+     "Basic",
+     7.2
+    ]
+   ],
+   "project": "seymour",
+   "repo": "Ivan-Sergeyev/seymour",
+   "title": "Seymour's decomposition of regular matroids",
+   "commit": "2769b10",
+   "date": "2026-08-27",
+   "generated": false,
+   "field": "Data",
+   "field_automation": 27.4,
+   "gap": -8.0
+  },
+  {
+   "theorems": 137,
+   "open": 0.0,
+   "median_tactics": 2,
+   "automation": 16.4,
+   "top_tactics": [
+    [
+     "rw",
+     42.3
+    ],
+    [
+     "apply",
+     25.5
+    ],
+    [
+     "exact",
+     24.1
+    ],
+    [
+     "rfl",
+     21.2
+    ],
+    [
+     "simp",
+     16.8
+    ]
+   ],
+   "cites_mathlib": 61.4,
+   "mathlib_fields": [
+    [
+     "CategoryTheory",
+     65.9
+    ],
+    [
+     "AlgebraicTopology",
+     15.9
+    ],
+    [
+     "Logic",
+     9.1
+    ],
+    [
+     "Order",
+     4.5
+    ]
+   ],
+   "project": "infinity-cosmos",
+   "repo": "emilyriehl/infinity-cosmos",
+   "title": "Infinity-cosmoi",
+   "commit": "89d7dc3",
+   "date": "2026-11-02",
+   "generated": false,
+   "field": "CategoryTheory",
+   "field_automation": 26.4,
+   "gap": -10.0
+  },
+  {
+   "theorems": 916,
+   "open": 6.0,
+   "median_tactics": 2,
+   "automation": 29.1,
+   "top_tactics": [
+    [
+     "rw",
+     42.2
+    ],
+    [
+     "simp",
+     39.3
+    ],
+    [
+     "exact",
+     27.9
+    ],
+    [
+     "intro",
+     17.6
+    ],
+    [
+     "rfl",
+     15.1
+    ]
+   ],
+   "cites_mathlib": 71.6,
+   "mathlib_fields": [
+    [
+     "Algebra",
+     34.1
+    ],
+    [
+     "Analysis",
+     18.2
+    ],
+    [
+     "Basic",
+     14.2
+    ],
+    [
+     "Data",
+     8.8
+    ]
+   ],
+   "project": "Sphere-Packing-Lean",
+   "repo": "thefundamentaltheor3m/Sphere-Packing-Lean",
+   "title": "Sphere packing in dimension 8",
+   "commit": "456ac8d",
+   "date": "2026-12-01",
+   "generated": false,
+   "field": "Algebra",
+   "field_automation": 25.9,
+   "gap": 3.2
+  }
+ ],
+ "theorems": 38213,
+ "by_people": {
+  "projects": 14,
+  "theorems": 25903,
+  "open": 1613,
+  "automation": 30.2,
+  "median_tactics": 2,
+  "too_small": [
+   "cam-combi"
+  ]
+ },
+ "mathlib": {
+  "theorems": 191895,
+  "automation": 24.8,
+  "median_tactics": 1,
+  "fields": {
+   "Algebra": 25.9,
+   "AlgebraicGeometry": 21.2,
+   "AlgebraicTopology": 30.1,
+   "Analysis": 28.7,
+   "Basic": 31.9,
+   "CategoryTheory": 26.4,
+   "Combinatorics": 26.8,
+   "Computability": 25.8,
+   "Condensed": 23.3,
+   "Data": 27.4,
+   "Dynamics": 25.2,
+   "FieldTheory": 16.8,
+   "Geometry": 24.0,
+   "GroupTheory": 19.1,
+   "InformationTheory": 27.9,
+   "LinearAlgebra": 23.5,
+   "Logic": 25.7,
+   "MeasureTheory": 23.3,
+   "ModelTheory": 18.5,
+   "NumberTheory": 28.0,
+   "Order": 24.5,
+   "Probability": 25.4,
+   "RepresentationTheory": 31.1,
+   "RingTheory": 20.2,
+   "SetTheory": 20.8,
+   "Topology": 20.6
+  }
+ },
+ "h11": {
+  "projects": 13,
+  "off": [
+   "FLT",
+   "PrimeNumberTheoremAnd",
+   "flt-regular",
+   "con-nf",
+   "seymour",
+   "infinity-cosmos"
+  ],
+  "within": 7,
+  "verdict": "refuted"
+ },
+ "license": "Apache-2.0"
+}

@@ -28,6 +28,8 @@ Commands:
                             exact borrowing, beside Mathlib and set.mm: writes atlas/prose.*
   provers                   Rocq's Mathematical Components and HOL Light read as text: tactics by field,
                             automation, AI-written against human-written: writes atlas/provers.*
+  projects                  Lean research projects outside Mathlib (FLT, PFR, Carleson, ...) read as
+                            text: open theorems, automation, what they borrow: writes atlas/projects.*
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
   libraries                 every digest on one page, and what holds across libraries (from the
                             digests' JSON only): writes atlas/libraries.*
@@ -416,6 +418,21 @@ def cmd_provers(args: list[str]) -> int:
     return 0
 
 
+def cmd_projects(args: list[str]) -> int:
+    from . import projects
+
+    r = projects.write(Path(args[0]) if args else None)
+    if not r["projects"]:
+        print("no projects under .semagram/corpus/lean-projects; see semagram/projects.py")
+        return 1
+    h = r["h11"]
+    print(
+        f"projects: {len(r['projects'])} rows, {r['theorems']:,} theorems; H11 {h['verdict']} "
+        f"({h['within']} of {h['projects']} within the gap) -> atlas/projects.md"
+    )
+    return 0
+
+
 def cmd_news(args: list[str]) -> int:
     from . import paths
 
@@ -624,6 +641,7 @@ COMMANDS = {
     "news": cmd_news,
     "prose": cmd_prose,
     "provers": cmd_provers,
+    "projects": cmd_projects,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

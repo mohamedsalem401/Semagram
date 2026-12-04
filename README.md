@@ -128,6 +128,10 @@ That afternoon it went on to read other libraries of published proofs:
   theorems ([atlas/provers.md](atlas/provers.md)). In HOL Light the files written by Claude and GPT
   models use less automation than people's (9.8% against 14.3%) and run three times as long, the
   reverse of what AI provers do in Lean.
+- Fourteen Lean research projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem:
+  25,903 theorems people wrote, 1,613 still `sorry` ([atlas/projects.md](atlas/projects.md)). Most
+  lean on automation less than the Mathlib field they cite most, and six of thirteen differ from
+  it by more than 5 points, so even within Lean the project matters as well as the field.
 - All of them on one page ([atlas/libraries.md](atlas/libraries.md)). Fields rank alike for
   automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 AMS
   subjects), and not in the AFP: automation follows the prover, not the field.

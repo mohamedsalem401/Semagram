@@ -29,6 +29,7 @@ Nothing yet.
 
 ## Silver
 
+- **2026-12-04**: [Lean research projects do not lean on automation as Mathlib does](atlas/projects.md). Fourteen projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem: 6 of 13 differ by more than 5 points from the Mathlib field they cite most, most of them below it (H11 refuted). 1,613 of their 25,903 theorems are still sorry, 1,233 of them in Tao's Analysis I exercises.
 - **2026-12-04**: [In HOL Light, AI-written proofs lean on automation less than people's](atlas/provers.md). 17,735 theorems in files Claude and GPT models wrote use automation in 9.8% of tagged tactic uses, against 14.3% for 38,464 written by people, and run three times as long: the reverse of what AI provers do in Lean (H9).
 - **2026-12-04**: [Automation follows the prover, not the field (H10, refuted)](atlas/libraries.md). Fields rank alike for automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 subjects), and not in Isabelle's AFP (-0.07 and -0.22). Borrowing between fields does carry across provers (0.75).
 - **2026-12-04**: [The OEIS A245621 conjecture, reduced to a point on one curve](semagrams/a245621.sgm). Checked in Lean: the conjecture holds unless a genus-one curve has a certain point. The last step is still open.

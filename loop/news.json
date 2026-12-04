@@ -3,6 +3,13 @@
   "news": [
     {
       "date": "2026-12-04",
+      "tier": "silver",
+      "title": "Lean research projects do not lean on automation as Mathlib does",
+      "link": "atlas/projects.md",
+      "why": "Fourteen projects outside Mathlib, from Fermat's Last Theorem to Carleson's theorem: 6 of 13 differ by more than 5 points from the Mathlib field they cite most, most of them below it (H11 refuted). 1,613 of their 25,903 theorems are still sorry, 1,233 of them in Tao's Analysis I exercises."
+    },
+    {
+      "date": "2026-12-04",
       "tier": "gold",
       "title": "The OEIS A249264 conjecture fails first at a(986), proved in Lean",
       "link": "semagrams/a249264.sgm",

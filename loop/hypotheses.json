@@ -96,6 +96,15 @@
       "status": "refuted",
       "evidence": "Three libraries, compared on the AMS subjects they share (atlas/libraries.md). Mathlib against the AI-written proofs, over 15 subjects: Spearman 0.62. Mathlib against the AFP, over 11: -0.07; the AFP against the AI-written proofs, over 9: -0.22. The rankings agree only between the two Lean libraries, and the AI-written proofs import Mathlib and its simp set. So how much a field leans on automation follows the prover's automation, not the field, unlike borrowing (set.mm against Mathlib, 0.75). Two more provers (atlas/provers.md): Rocq's Mathematical Components ranks with Mathlib at 0.6 and with the AI-written proofs at 0.47, while HOL Light ranks with none (-0.14 against Mathlib, -0.88 against the AFP, -0.35 against Rocq). Over five systems no field leans on automation everywhere.",
       "approved": "while away, 4 Dec 2026, from the AFP digest"
+    },
+    {
+      "id": "H11",
+      "claim": "Within one prover, automation follows the prover: a Lean research project outside Mathlib leans on automation as much as the Mathlib field it builds on, within 5 points.",
+      "test": "Read fourteen Lean 4 research projects outside Mathlib as text (FLT, PFR, Carleson and others); for each, compare the computational and analytic share of tagged tactic uses with that of the Mathlib field it cites most. Refuted if more than a third of the projects differ by more than 5 points.",
+      "direction": "methods",
+      "status": "refuted",
+      "evidence": "Fourteen projects (atlas/projects.md), 25,903 theorems written by people. Of the 13 large enough, 6 differ from the Mathlib field they cite most by more than 5 points: PrimeNumberTheoremAnd +14.9 (its explicit tables are checked by norm_num; without them it is still +6.4), con-nf -11.4, infinity-cosmos -10.0, flt-regular -8.1, seymour -8.0 and FLT -5.1. Nine of the 13 sit below their field (median gap -2.1). Within Lean, a project's own style moves automation as much as the field does. A caveat: the field a project cites most is often a basic one (Algebra or Data), whose lemmas every proof cites.",
+      "approved": "while away, 4 Dec 2026, before the count"
     }
   ]
 }

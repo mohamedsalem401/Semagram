@@ -113,6 +113,7 @@ def build(root: Path) -> dict:
     oeis = _load(root, "research/oeis-conjectures.json")
     prose = _load(root, "atlas/prose.json")
     provers = _load(root, "atlas/provers.json")
+    projects = _load(root, "atlas/projects.json")
     rows = []
     if atlas:
         auto = agents["automation_share"]["mathlib"] if agents else None
@@ -129,6 +130,19 @@ def build(root: Path) -> dict:
                 len(agents.get("by_subject") or []) or None,  # AMS subjects with enough proofs
                 agents["automation_share"]["ai"],
                 "agents.md",
+            ]
+        )
+    if projects:
+        bp = projects["by_people"]
+        rows.append(
+            [
+                "Lean research projects outside Mathlib",
+                "Lean 4",
+                "theorems",
+                bp["theorems"],
+                None,
+                bp["automation"],
+                "projects.md",
             ]
         )
     if afp:

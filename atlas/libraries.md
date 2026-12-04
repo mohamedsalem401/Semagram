@@ -8,6 +8,7 @@ Each digest reads one body of published mathematics as text and counts what its 
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | Mathlib | Lean 4 | theorems | 191,895 | 26 | 24.8% | [README.md](README.md) |
 | AI-written proofs (lefttosolve.com) | Lean 4 | theorems | 1,591,498 | 28 | 32.8% | [agents.md](agents.md) |
+| Lean research projects outside Mathlib | Lean 4 | theorems | 25,903 |  | 30.2% | [projects.md](projects.md) |
 | Archive of Formal Proofs | Isabelle | theorems | 322,743 | 39 | 51.7% | [afp.md](afp.md) |
 | Mathematical Components and its users | Rocq | theorems | 26,127 | 15 | 8.6% | [provers.md](provers.md) |
 | HOL Light's library | HOL Light | theorems | 56,199 | 15 | 12.4% | [provers.md](provers.md) |
