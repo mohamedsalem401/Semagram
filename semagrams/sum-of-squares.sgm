@@ -1,0 +1,42 @@
+semagram sum-of-squares
+title: Six pyramids of squares count out a box
+claim: 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1) / 6.
+fields: arithmetic, geometry
+status: proved
+level: fact
+lean: Semagram.Squares.six_mul_sum_squares, Semagram.Squares.six_mul_sum_squares_by_telescope, Semagram.Squares.six_mul_sum_squares_by_cubes
+statement: ∀ n : Nat, 6 * Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1)) n = n * (n + 1) * (2 * n + 1)
+uses: Semagram.Squares.box_step, Semagram.Squares.cube_gap, Semagram.Telescope.sumRange_add, Semagram.Telescope.sumRange_mul, Semagram.Telescope.sumRange_one, Semagram.Telescope.sumRange_succ_eq_sumTo
+source: known since antiquity (Archimedes, On Spirals; Fibonacci, Liber Quadratorum); the p = 2 case of Faulhaber's formula; the pyramids-in-a-box picture is a known proof without words. Not new.
+author: swarm cycle C002 (three provers, formalizer, critic, explainer)
+
+node squares object : the sum 1^2 + 2^2 + ... + n^2
+node pyramid picture : a stepped pyramid of cubes: a 1 by 1 layer on a 2 by 2 layer on ... an n by n layer
+node six picture : six copies of the pyramid
+node box picture : an n by (n + 1) by (2n + 1) box of cubes
+node layers quantity : 6(k + 1)^2, one new (k + 1) by (k + 1) layer under each of the six pyramids
+node bigger picture : the next box, (k + 1) by (k + 2) by (2k + 3)
+node claim claim : 6 * (1^2 + ... + n^2) = n * (n + 1) * (2n + 1), so the sum is that box divided by 6
+node family question : which method climbs to 1^4 + ... + n^4, and then to every power?
+
+edge squares -> pyramid drawn-as : each square k^2 is one k by k layer of cubes
+edge six -> box equals : six pyramids hold exactly as many cubes as the box; Lean checks the count, not a physical fitting
+edge box -> bigger grows-to : k(k + 1)(2k + 1) + 6(k + 1)^2 = (k + 1)(k + 2)(2k + 3)
+edge layers -> bigger builds : the six new layers are exactly the cubes between one box and the next
+edge bigger -> claim proves : start from the empty box at n = 0 and grow one size at a time; the two counts never part
+edge claim -> family generalizes-to : the box picture does not climb to fourth powers; growing by an exact gap does
+
+step squares,pyramid : Draw each square k^2 as a k by k layer of cubes and stack the layers into a pyramid. It holds 1^2 + ... + n^2 cubes.
+step six,box : Six such pyramids hold as many cubes as an n by (n + 1) by (2n + 1) box. They can even be fitted together, but the proof only counts.
+step box : At n = 0 there are no layers and the box is empty, so both counts are 0.
+step layers,box,bigger : Going from size k to k + 1 puts one (k + 1) by (k + 1) layer under each of the six pyramids, which adds 6(k + 1)^2 cubes. Expanding the two boxes shows this is exactly the gap between the k box and the (k + 1) box (the lemma box_step).
+step claim : So the counts agree at every size. Lean checked it three ways: growing the box, telescoping its gaps, and adding the cube shells to Gauss's sum. The product is always a multiple of 6, so dividing by 6 is exact and gives the claim as written.
+step family : What climbs is the growth step: find a formula g whose gap g(k + 1) - g(k) is exactly the next power. For fourth powers g has degree 5; Faulhaber's and Pascal's formulas give one for every power.
+
+match telescoping proved-by : g(k) = k(k + 1)(2k + 1) rises by exactly 6(k + 1)^2, so the sum telescopes
+match cubes-from-triangles same-shape : the next power up, proved the same way: a shape grows by exactly the next term
+match gauss-sum proved-by : the third route adds the telescoped cube shells to Gauss's sum
+match odd-squares same-shape : grow a picture one layer at a time, and each layer is exactly the next term of the sum
+
+check sum-range-adds-the-first-n-squares : (List.range 30).all fun n => Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1)) n == ((List.range n).map fun i => (i + 1) ^ 2).sum
+check claim-as-written-with-sixth : (List.range 30).all fun n => ((List.range (n + 1)).map fun k => k ^ 2).sum == n * (n + 1) * (2 * n + 1) / 6

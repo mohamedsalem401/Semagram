@@ -52,4 +52,35 @@ theorem sum_odd_eq_sq_by_telescope (n : Nat) : Sums.sumOdd n = n * n := by
   rw [funext_gap, h]
   simp
 
+/-! Linearity: tools for moving sums apart and constants out. Found by the swarm in cycle C002
+(prover, bridge strategy), where they let two library facts be added together. Level: tool. -/
+
+/-- A sum of two rows is the sum of the rows added. -/
+theorem sumRange_add (f g : Nat → Nat) (n : Nat) :
+    sumRange (fun i => f i + g i) n = sumRange f n + sumRange g n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    simp only [sumRange, ih]
+    omega
+
+/-- A constant factor comes out of the sum. -/
+theorem sumRange_mul (c : Nat) (f : Nat → Nat) (n : Nat) :
+    sumRange (fun i => c * f i) n = c * sumRange f n := by
+  induction n with
+  | zero => simp only [sumRange, Nat.mul_zero]
+  | succ k ih => simp only [sumRange, ih, Nat.mul_add]
+
+/-- Adding `1` n times gives `n`. -/
+theorem sumRange_one (n : Nat) : sumRange (fun _ => 1) n = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih => simp only [sumRange, ih]
+
+/-- `1 + 2 + ... + n`, written with `sumRange`, is the triangle number `sumTo n`. -/
+theorem sumRange_succ_eq_sumTo (n : Nat) : sumRange (fun i => i + 1) n = Sums.sumTo n := by
+  induction n with
+  | zero => rfl
+  | succ k ih => simp only [sumRange, Sums.sumTo, ih]
+
 end Semagram.Telescope

@@ -80,8 +80,9 @@ Whether and when to add Mathlib is a walkthrough decision.
 | File | Contents |
 |---|---|
 | `Sums.lean` | `sumTo`, `sumOdd`; Gauss's sum; odd squares by induction; the bridge `sumOdd n + n = 2 * sumTo n`; odd squares again through the bridge |
-| `Telescope.lean` | `sumRange`; telescoping on the naturals (`sumRange_sub`); odd squares a third time, by telescoping |
+| `Telescope.lean` | `sumRange`; telescoping on the naturals (`sumRange_sub`); odd squares a third time, by telescoping; linearity tools (`sumRange_add`, `sumRange_mul`) from cycle C002 |
 | `Cubes.lean` | Nicomachus's theorem, `1^3 + ... + n^3 = (1 + ... + n)^2`, by telescoping `(sumTo k)^2`. Written by the swarm in cycle C001 and shelved unchanged |
+| `Squares.lean` | The sum of squares, `6 (1^2 + ... + n^2) = n(n + 1)(2n + 1)`, three ways: growing a box, telescoping, and cube shells plus Gauss. Written by the swarm in cycle C002 |
 
 The three proofs of one fact are on purpose. Each takes a different route: layers, two triangles,
 and gaps between squares. Each route is a method the swarm can reuse on the next target.

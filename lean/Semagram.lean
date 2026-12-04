@@ -11,3 +11,4 @@ Levels (see docs/library.md):
 import Semagram.Sums
 import Semagram.Telescope
 import Semagram.Cubes
+import Semagram.Squares

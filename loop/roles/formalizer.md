@@ -16,7 +16,7 @@ Do:
    The brute-force side must not use the definition it checks.
 
 Output one ```lean block: `import Semagram`, the statement ending in `:= by sorry`, and the
-small-case examples (which must not use `sorry`). Then output the semagram's new lines in a
-```sgm block: `statement:` with the proposition alone (fully qualified names, one line, no `:=`)
-and one `check <id> : <expression>` line per check. The loop will require every proof to prove
-exactly that statement.
+small-case examples (which must not use `sorry`). Then output the whole target semagram in a
+```sgm block, with `status: stated`, a `statement:` line (the proposition alone: fully qualified
+names, one line, no `:=`) and one `check <id> : <expression>` line per check. The loop will
+require every proof to prove exactly that statement.

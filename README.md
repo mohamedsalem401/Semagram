@@ -84,11 +84,13 @@ itself, and `report.md` shows which blocks Lean accepted.
 
 Version 0.1 was built on 4 December 2026. Its first swarm test,
 [cycle C001](cycles/C001.md), proved Nicomachus's theorem (the cubes add up to the square of a
-triangle number) in core Lean. The proof went into the library unchanged. The following work:
+triangle number) in core Lean. The proof went into the library unchanged. The first full cycle,
+[C002](cycles/C002.md), proved the sum of squares three ways. Every proof is held to its claim
+by a pinned Lean statement. The following work:
 
 - the format, with its parser and validator;
 - the Lean wrapper;
-- a first library of 10 verified declarations, 2 of them written by the swarm;
+- a library of 20 theorems, 11 of them written by the swarm;
 - the shape matcher and the sequence tools;
 - the swarm planner and runner;
 - the viewer, and a window for answering walkthroughs step by step;

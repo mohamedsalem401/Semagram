@@ -161,6 +161,51 @@ Matches: [gauss-sum](#gauss-sum) (uses), [odd-squares](#odd-squares) (proves)
 
 Source: [odds-from-triangles.sgm](odds-from-triangles.sgm)
 
+## Six pyramids of squares count out a box
+
+`sum-of-squares` · **proved** · fact · arithmetic, geometry
+
+> 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1) / 6.
+
+In Lean, as proved:
+
+```lean
+∀ n : Nat, 6 * Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1)) n = n * (n + 1) * (2 * n + 1)
+```
+
+Tied to the claim by: `sum-range-adds-the-first-n-squares`, `claim-as-written-with-sixth`
+
+```mermaid
+flowchart LR
+  n_squares["squares: the sum 1^2 + 2^2 + ... + n^2"]
+  n_pyramid[/"pyramid: a stepped pyramid of cubes: a 1 by 1 layer on a 2 by 2 laye…"/]
+  n_six[/"six: six copies of the pyramid"/]
+  n_box[/"box: an n by (n + 1) by (2n + 1) box of cubes"/]
+  n_layers(("layers: 6(k + 1)^2, one new (k + 1) by (k + 1) layer under each of …"))
+  n_bigger[/"bigger: the next box, (k + 1) by (k + 2) by (2k + 3)"/]
+  n_claim{{"claim: 6 * (1^2 + ... + n^2) = n * (n + 1) * (2n + 1), so the sum …"}}
+  n_family{"family: which method climbs to 1^4 + ... + n^4, and then to every p…"}
+  n_squares -->|drawn-as| n_pyramid
+  n_six -->|equals| n_box
+  n_box -->|grows-to| n_bigger
+  n_layers -->|builds| n_bigger
+  n_bigger -->|proves| n_claim
+  n_claim -->|generalizes-to| n_family
+```
+
+1. Draw each square k^2 as a k by k layer of cubes and stack the layers into a pyramid. It holds 1^2 + ... + n^2 cubes.
+2. Six such pyramids hold as many cubes as an n by (n + 1) by (2n + 1) box. They can even be fitted together, but the proof only counts.
+3. At n = 0 there are no layers and the box is empty, so both counts are 0.
+4. Going from size k to k + 1 puts one (k + 1) by (k + 1) layer under each of the six pyramids, which adds 6(k + 1)^2 cubes. Expanding the two boxes shows this is exactly the gap between the k box and the (k + 1) box (the lemma box_step).
+5. So the counts agree at every size. Lean checked it three ways: growing the box, telescoping its gaps, and adding the cube shells to Gauss's sum. The product is always a multiple of 6, so dividing by 6 is exact and gives the claim as written.
+6. What climbs is the growth step: find a formula g whose gap g(k + 1) - g(k) is exactly the next power. For fourth powers g has degree 5; Faulhaber's and Pascal's formulas give one for every power.
+
+Lean: `Semagram.Squares.six_mul_sum_squares`, `Semagram.Squares.six_mul_sum_squares_by_telescope`, `Semagram.Squares.six_mul_sum_squares_by_cubes`
+
+Matches: [telescoping](#telescoping) (proved-by), [cubes-from-triangles](#cubes-from-triangles) (same-shape), [gauss-sum](#gauss-sum) (proved-by), [odd-squares](#odd-squares) (same-shape)
+
+Source: [sum-of-squares.sgm](sum-of-squares.sgm)
+
 ## A sum of gaps is last minus first
 
 `telescoping` · **proved** · method · analysis, arithmetic, algebra
@@ -196,7 +241,7 @@ flowchart LR
 
 Lean: `Semagram.Telescope.sumRange_sub`
 
-Matches: [odd-squares](#odd-squares) (proves), [cubes-from-triangles](#cubes-from-triangles) (proves)
+Matches: [odd-squares](#odd-squares) (proves), [cubes-from-triangles](#cubes-from-triangles) (proves), [sum-of-squares](#sum-of-squares) (proves)
 
 Source: [telescoping.sgm](telescoping.sgm)
 

@@ -227,7 +227,7 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
         answer = str(data.get("result", ""))
         failed = bool(data.get("is_error"))
     except json.JSONDecodeError:
-        answer, failed = proc.stdout, True
+        data, answer, failed = {}, proc.stdout, True
     (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8", newline="\n")
     checks = check_answer(answer)
     (d / f"{job.id}.check.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
@@ -236,7 +236,25 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
         "status": "failed" if failed or proc.returncode else "ok",
         "seconds": round(time.monotonic() - started, 1),
         "checks": checks,
+        "spend": spend(data),
         "stderr": proc.stderr.strip()[-500:] if proc.returncode else "",
+    }
+
+
+def spend(data: dict) -> dict:
+    """What one `claude -p` answer used, so the loop can say when it needs more compute.
+
+    `cost_usd` is Claude Code's estimate at API prices; on a subscription it measures usage, not a bill.
+    """
+    usage = data.get("usage") or {}
+    return {
+        "cost_usd": round(float(data.get("total_cost_usd") or 0), 4),
+        "turns": int(data.get("num_turns") or 0),
+        "input_tokens": sum(
+            int(usage.get(k) or 0)
+            for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+        ),
+        "output_tokens": int(usage.get("output_tokens") or 0),
     }
 
 
@@ -253,8 +271,9 @@ def report(p: dict, results: list[dict]) -> str:
     lines = [
         f"# Cycle report: {p['target']}",
         "",
-        "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) | s |",
-        "|---|---|---|---|---|",
+        "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) "
+        "| s | turns | $ |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in results:
         c = r.get("checks", {"lean": [], "sgm": []})
@@ -263,9 +282,15 @@ def report(p: dict, results: list[dict]) -> str:
         lines.append(
             f"| {r['job']} | {r['status']} | {sum(1 for b in lb if b.get('complete'))} / "
             f"{sum(1 for b in lb if b.get('ok'))} / {len(lb)} | {sum(1 for b in sb if b['ok'])} / {len(sb)} "
-            f"| {r.get('seconds', '')} |"
+            f"| {r.get('seconds', '')} | {r.get('spend', {}).get('turns', '')} "
+            f"| {r.get('spend', {}).get('cost_usd', '')} |"
         )
+    spent = [r["spend"] for r in results if r.get("spend")]
     lines += [
+        "",
+        f"Spend: {sum(s['cost_usd'] for s in spent):.2f} USD at API prices; "
+        f"{sum(s['input_tokens'] for s in spent):,} input and "
+        f"{sum(s['output_tokens'] for s in spent):,} output tokens.",
         "",
         "A Lean block is *complete* when it compiles with no `sorry` and no trust escapes.",
         "Nothing here is in the library until a reviewed step copies it there.",

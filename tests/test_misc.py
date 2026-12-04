@@ -52,6 +52,15 @@ class SwarmTests(unittest.TestCase):
         text = "x\n```lean\ntheorem a : True := trivial\n```\ny\n```sgm\nsemagram q\n```\n```python\nno\n```"
         self.assertEqual([k for k, _ in swarm.extract_blocks(text)], ["lean", "sgm"])
 
+    def test_report_totals_what_the_cycle_spent(self):
+        answer = {"total_cost_usd": 0.25, "num_turns": 3, "usage": {"input_tokens": 5, "output_tokens": 7}}
+        job = {"job": "a", "status": "ok", "seconds": 1, "checks": {"lean": [], "sgm": []}}
+        text = swarm.report({"target": "t"}, [{**job, "spend": swarm.spend(answer)}] * 2)
+        self.assertIn("Spend: 0.50 USD at API prices; 10 input and 14 output tokens.", text)
+        self.assertEqual(
+            swarm.spend({}), {"cost_usd": 0.0, "turns": 0, "input_tokens": 0, "output_tokens": 0}
+        )
+
 
 class WorkspaceTests(unittest.TestCase):
     def test_profile_is_valid_and_opens_the_viewer_first(self):
