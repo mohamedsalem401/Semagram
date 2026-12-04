@@ -5,6 +5,7 @@ summary: 'If p then q' says the same as 'if not q then not p'. Proving the secon
 insight: Turn the arrow around, and start from the side that gives you more to work with.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.contraposition

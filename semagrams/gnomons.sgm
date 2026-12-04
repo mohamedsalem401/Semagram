@@ -5,6 +5,7 @@ summary: Grow a square from nothing by adding L-shaped bands, called gnomons. Th
 insight: A band of width w around a square of side s has w (2s + w) cells. Choose the sides and the widths, and a sum of bands becomes a square.
 fields: geometry, arithmetic
 tags: visual, algebraic
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Gnomons.sum

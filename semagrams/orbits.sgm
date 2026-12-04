@@ -5,6 +5,7 @@ summary: Treat counting up from 0 as a system whose orbit reaches every number. 
 insight: From n to n + 1, the number n^3 - n grows by 3n(n + 1), a multiple of 3, so being a multiple of 3 is never lost.
 fields: dynamics, number theory
 tags: logical, algebraic
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Reaches.everywhere

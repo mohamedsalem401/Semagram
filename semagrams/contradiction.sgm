@@ -5,6 +5,7 @@ summary: To prove something, assume it is false and reason until you reach somet
 insight: A false assumption is the only way to reach an absurdity from sound steps, so reaching one shows the assumption was false.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.by_contradiction

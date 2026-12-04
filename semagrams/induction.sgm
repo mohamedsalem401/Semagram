@@ -5,6 +5,7 @@ summary: If a statement holds for 0, and holding for n always makes it hold for 
 insight: You never check infinitely many cases. You check one, and one rule that carries the truth from each case to the next.
 fields: logic, arithmetic, combinatorics
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.induction

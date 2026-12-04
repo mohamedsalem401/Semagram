@@ -5,6 +5,7 @@ summary: To prove a statement for n, you may assume it for every smaller number,
 insight: Each case may lean on all the cases below it. There is no separate base case: at 0 there is nothing below, so the rule has to handle it alone.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.strong_induction

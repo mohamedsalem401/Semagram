@@ -5,6 +5,7 @@ summary: Replace 7 by any p >= 1 in OEIS A173644: a(n) is the smallest positive 
 insight: Slide n by p. The least step d that worked for n still works for n + p, because the gap grows by a multiple of p, and no smaller step can start working, because it would have worked for n too. So each slide adds the same 2d.
 fields: number theory
 tags: algebraic, computational
+importance: minor
 status: proved
 level: fact
 lean: Semagram.Oeis.least_square_recurrence

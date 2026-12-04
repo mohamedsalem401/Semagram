@@ -5,6 +5,7 @@ summary: Put n + 1 pigeons in n holes and some hole gets two. It is the simplest
 insight: There are more things than places, so not every thing can have a place of its own.
 fields: combinatorics, number-theory
 tags: combinatorial
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.pigeonhole

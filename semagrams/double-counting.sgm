@@ -5,6 +5,7 @@ summary: Count the entries of a table by rows, then by columns, and the totals a
 insight: Both ways of counting touch every entry exactly once, so they must give the same number.
 fields: combinatorics, arithmetic
 tags: combinatorial, visual
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.double_counting

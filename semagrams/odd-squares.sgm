@@ -5,6 +5,7 @@ summary: 1 + 3 + 5 + ... + (2n - 1) = n^2. Draw each odd number as an L of dots 
 insight: Going from a k by k square to a (k + 1) by (k + 1) square adds 2k + 1 dots, which is the next odd number.
 fields: arithmetic, geometry
 tags: visual, combinatorial
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Sums.sum_odd_eq_sq, Semagram.Sums.sum_odd_eq_sq', Semagram.Telescope.sum_odd_eq_sq_by_telescope

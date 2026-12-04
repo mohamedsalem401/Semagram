@@ -5,6 +5,7 @@ summary: Build a sequence from 0 by always taking the least unused number that k
 insight: Every step is forced unless a term at an even place is itself a Fibonacci number. The addition formula for Fibonacci numbers shows that the even-place terms F(n + 1) + 2n F(n) never are, so the pattern never breaks.
 fields: number theory, combinatorics
 tags: algebraic, computational
+importance: notable
 status: proved
 level: fact
 lean: Semagram.Greedy.A249265.conjecture
@@ -47,6 +48,7 @@ match counterexample same-shape : least means every smaller candidate is ruled o
 ref oeis : OEIS A249265, averages that are Fibonacci numbers, from 0. https://oeis.org/A249265
 ref fried : Sela Fried, the closed form for the related sequence A248982, arXiv:2410.07237 (2024).
 ref oma : lefttosolve.com, open-math-agents pull request 25325 (oeis-a249265), merged 28 Nov 2026. https://github.com/lefttosolve2/open-math-agents/pull/25325
+problem proved oeis open 2026-12-04 after oma : Colin Barker's recurrence a(n) = 2 a(n - 2) + a(n - 4) - 2 a(n - 6) - a(n - 8) for n > 15 (2014)
 
 check the-entrys-terms : (List.range 22).map (fun k => Semagram.Greedy.A249265.form (k + 1)) == [0, 2, 1, 5, 7, 3, 17, 29, 8, 58, 13, 109, 21, 203, 34, 370, 55, 667, 89, 1189, 144, 2102]
 check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 1000).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 20).any fun i => Semagram.Greedy.fib i == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A249265.form (k + 1)

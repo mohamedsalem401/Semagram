@@ -5,6 +5,7 @@ summary: If every number with some property has a smaller number with the same p
 insight: A descent that never stops is impossible, because the natural numbers have a bottom.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.infinite_descent

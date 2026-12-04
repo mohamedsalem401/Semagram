@@ -5,6 +5,7 @@ summary: The oldest move in proof: split into cases and handle each one. If a cl
 insight: Ask a yes-or-no question that every case answers. Each answer gives you something extra to work with, and between them they cover everything.
 fields: logic, number-theory
 tags: logical
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.by_cases

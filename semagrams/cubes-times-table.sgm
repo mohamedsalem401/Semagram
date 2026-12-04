@@ -5,6 +5,7 @@ summary: Add up the n by n multiplication table in two ways. Row by row it gives
 insight: The k-th L-shaped layer of the table holds 2k (1 + ... + k) - k^2, and that is k^3.
 fields: arithmetic, geometry
 tags: visual, combinatorial
+importance: classical
 status: tested
 level: fact
 source: folklore; appears in many 19th-20th century recreational texts

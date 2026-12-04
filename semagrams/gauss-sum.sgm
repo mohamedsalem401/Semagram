@@ -5,6 +5,7 @@ summary: The sum 1 + 2 + ... + n is n(n + 1)/2. Draw the sum as a staircase of d
 insight: Pair the k-th column of one staircase with the (n + 1 - k)-th column of the other: every pair has n + 1 dots.
 fields: arithmetic, geometry, combinatorics
 tags: visual, combinatorial
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Sums.two_mul_sumTo

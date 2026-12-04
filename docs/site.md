@@ -1,8 +1,9 @@
 # The site
 
 *How the public site is built and why it looks the way it does. `python -m semagram site` builds
-it from the semagrams; the code is in `semagram/website.py`, `semagram/figure.py` and
-`semagram/typeset.py`.*
+it from the semagrams; the code is in `semagram/website.py`, `semagram/figure.py`,
+`semagram/typeset.py` and `semagram/leanscan.py`. It is live at
+<https://mohamedsalem401.github.io/Semagram/>.*
 
 ## What it is for
 
@@ -25,8 +26,9 @@ Three rules decide most questions:
 
 | Path | Page | Made from |
 |---|---|---|
-| `/` | Home: what Semagram is, the latest results, where to start, how to read a page | every semagram |
-| `/proofs/` | The library: every entry, grouped by level, with a filter and a search | every semagram |
+| `/` | Home: what Semagram is, open problems in numbers, the latest results, how to read a page | every semagram |
+| `/proofs/` | The library: results ranked, then methods, tools and theories, with tags, filters, a search and a choice of order | every semagram |
+| `/problems/` | Open problems in numbers, how they are counted, and each problem with its source and who settled it first | `problem` lines |
 | `/proofs/<id>/` | One entry, as an article | `semagrams/<id>.sgm` |
 | `/fields/` | The fields, with their counts | `fields:` |
 | `/fields/<field>/` | One field's entries | `fields:` |
@@ -46,10 +48,13 @@ From top to bottom:
 
 1. **Breadcrumb** (Library › its first field) and a **kicker**: its level (Result, Method,
    Tool, Theory) and fields.
-2. **Title** and **summary** (`summary:`, else the claim). A meta line gives the status
-   seal, the reading time and the dates from git (first added, last changed).
+2. **Title** and **summary** (`summary:`, else the claim), then the **tags** (below). A meta
+   line gives the status seal, the rank, the reading time and the dates from git (first added,
+   last changed).
 3. **The statement** in a theorem box, labelled by level: Theorem, Method, Tool or Framework.
-   An entry that is only `tested` is labelled Conjecture.
+   An entry that is only `tested` is labelled Conjecture. Under it, **Open problems**: each
+   `problem` line, with what the proof does to it, what its source says, and citations into
+   the reference list.
 4. **Key idea** (`insight:`): the one move that makes it work, in a sentence or two.
 5. **Figure 1**: the semagram's graph, drawn as SVG at build time (`figure.py`). Nodes are
    boxes, labelled by kind and coloured by kind. Edges carry their relation word. Under it,
@@ -79,6 +84,27 @@ Three optional parts of the `.sgm` format feed the page
 
 Pages without them still build. The summary falls back to the claim, and the key idea is left
 out.
+
+## Ranking, tags and open problems
+
+The library ranks its results (`level: fact`) by `rank_key`: importance first, then checked
+before not, then the open problems an entry settles and takes on, then the size of its proof.
+Methods, tools and theories are listed after the results in the same order, without numbers.
+
+| Tag | From | Shown as |
+|---|---|---|
+| open problem | `problem` lines | *Open problem proved*, *3 open problems proved*, *disproved*, *reduced* |
+| importance | `importance:` | *Notable*, *Minor*, *Classical*; *Landmark* and *Major* are kept for really big results |
+| proof size | `leanscan.size`: the lines of Lean the proof takes, with every lemma and definition in the library it rests on | *Short* (under 50 lines), *Medium* (under 200), *Long* (under 1000), *Very long* |
+| thinking | `tags:` | *Visual*, *Algebraic*, … |
+
+Every tag links to the library filtered to it (`/proofs/?tag=notable`). The library's filter
+picks any value within a facet and all facets together, and keeps its state in the URL.
+
+The numbers on the home page, the library and `/problems/` are counted from the `problem` lines.
+Only an entry Lean has checked may carry one, so a problem counts as solved only when a checked
+proof settles it. A problem counts as closed only when its own source says so, and the date it
+was read is shown. When someone settled a problem first, the page says who.
 
 ## Typesetting the prose
 
@@ -120,8 +146,24 @@ navigation and keeps the article.
 - `sitemap.xml`, `robots.txt`, the Atom feed and `llms.txt`.
 - Clean URLs (`/proofs/gauss-sum/`) that never change while the id does not change.
 
+## Publishing
+
+`.github/workflows/pages.yml` builds the site on every push to `main` and deploys it to GitHub
+Pages. It checks out the whole history, since the dates come from git, and takes the base URL
+from GitHub's Pages settings, so the canonical links, the sitemap and the feed follow the
+address the site is served from.
+
+To move it to a domain of your own:
+
+1. Point the domain at GitHub Pages with your DNS provider: four `A` records for the apex
+   (185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153), or a `CNAME`
+   record from `www` to `mohamedsalem401.github.io`.
+2. Set it as the custom domain under the repository's Settings, Pages, and tick *Enforce HTTPS*
+   once the certificate is ready.
+3. Run the workflow again. The base URL, and with it every absolute link, moves to the domain.
+
 ## Checks
 
 `python -m semagram site --check` builds into a temporary folder and fails when a page has a
 broken internal link or an asset is missing. CI runs it. `tests/test_website.py`,
-`tests/test_figure.py` and `tests/test_typeset.py` test the parts.
+`tests/test_figure.py`, `tests/test_typeset.py` and `tests/test_leanscan.py` test the parts.

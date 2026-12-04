@@ -53,6 +53,7 @@ may contain colons, formulas and any punctuation.
 | match | `match <semagram-id> <relation> : <why>` | a link to another semagram; the target must exist in the library |
 | check | `check <id> : <Lean expression of type Bool>` | must evaluate to `true`; ties a definition to the claim's words |
 | ref | `ref <key> : <citation>` | one reference for the page's reference list; a URL in the citation becomes its link |
+| problem | `problem <outcome> <ref> <open\|closed> <yyyy-mm-dd> [after <ref>] : <the problem>` | an open problem the entry takes on (below) |
 
 ### Headers
 
@@ -66,6 +67,7 @@ may contain colons, formulas and any punctuation.
 | `fields` | no | comma-separated: `arithmetic, geometry, probability, ...` |
 | `tags` | no | the kind of thinking, from a fixed list: `visual`, `algebraic`, `combinatorial`, `analytic`, `logical`, `computational`. The tool atlas uses them to ask which kinds travel between fields |
 | `level` | no | `fact`, `tool`, `method` or `theory` (see [library.md](library.md)) |
+| `importance` | no | how much it matters, highest first: `landmark`, `major`, `notable`, `minor`, `classical` (below). The site ranks by it |
 | `lean` | for `stated` and above | comma-separated Lean names; each must prove exactly `statement` |
 | `statement` | for `stated` and above | the claim as one Lean proposition, with fully qualified names |
 | `uses` | no | supporting Lean names (lemmas, applications); checked for axioms only |
@@ -85,6 +87,37 @@ may contain colons, formulas and any punctuation.
 | `example` | a concrete instance | flag |
 | `question` | an open end | diamond |
 
+### Importance and open problems
+
+`importance:` says how much a result matters. The site ranks the library by it, then by the open
+problems an entry settles, then by the size of its proof.
+
+| Tier | Means |
+|---|---|
+| `landmark` | settles a famous problem, one mathematicians outside its field know by name |
+| `major` | settles an open problem from the research literature that experts care about |
+| `notable` | settles a conjecture its own source lists as open, such as an OEIS conjecture |
+| `minor` | progress without a settlement: a reduction, a partial case, or a generalization that is likely known |
+| `classical` | known mathematics, proved and explained here |
+
+The first two are kept for really big results. The checker refuses them unless a `problem` line
+says the entry proves or disproves something, and the maintainer gives them in a walkthrough
+answer.
+
+A `problem` line names an open problem and what the entry's Lean proof does to it:
+
+    problem proved oeis open 2026-12-04 after oma : Colin Barker's recurrence ... for n > 17 (2014)
+
+- the outcome is `proved` or `disproved` (it is settled), or `reduced` (turned into a simpler
+  question, not settled);
+- the first `ref` key says where the problem is posed: an OEIS entry, a paper;
+- `open` or `closed` says what that source itself says now, read on the date given. A proof
+  posted elsewhere, ours included, does not close a problem; only its source does;
+- `after <ref>`, if someone settled it first, names who.
+
+Only an entry Lean has checked may carry one, so the site's count of solved open problems is
+Lean's count.
+
 ## Rules the checker enforces
 
 `python -m semagram check` (and the tests, and CI) refuses a file when:
@@ -98,6 +131,9 @@ may contain colons, formulas and any punctuation.
   `:=`, a command word such as `def` or `run_cmd`, a trust escape, `IO`, or brackets that do not
   balance;
 - two `ref` lines share a key;
+- an importance is unknown, or `landmark` or `major` has no `problem` line it settles;
+- a `problem` line has an unknown outcome or source state, a bad date or a `ref` key that is
+  not given, or sits in an entry whose status is below `proved`;
 - a `match` points to a semagram that does not exist, two files share an id, or a file name
   differs from its id.
 

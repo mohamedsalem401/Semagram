@@ -5,6 +5,7 @@ summary: Add up the rises of a staircase and you get its total height: the sum o
 insight: In the sum, every height in the middle is added once and taken away once; only the last and the first are left.
 fields: analysis, arithmetic, algebra
 tags: algebraic, visual
+importance: classical
 status: proved
 level: method
 lean: Semagram.Telescope.sumRange_sub

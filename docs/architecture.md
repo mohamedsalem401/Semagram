@@ -70,7 +70,8 @@ way only, and there are no cycles.
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
 | `typeset.py` | Semagram prose as HTML for the site: variables in italics, exponents, signs, links | — |
 | `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
-| `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; feed, sitemap, link check | `figure`, `paths`, `sgm`, `typeset` |
+| `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
+| `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, feed, sitemap, link check | `figure`, `leanscan`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |

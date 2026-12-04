@@ -5,6 +5,7 @@ summary: Read Pascal's triangle by columns: the ones, the counting numbers, the 
 insight: Each column is the running total of the column before it, which is the hockey stick, so a sum becomes a look-up.
 fields: combinatorics, arithmetic
 tags: combinatorial, algebraic, visual
+importance: classical
 status: proved
 level: theory
 lean: Semagram.Bridges.Column.next

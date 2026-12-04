@@ -5,6 +5,7 @@ summary: However many cases agree, one failure refutes a claim about every case.
 insight: 'For every' needs a proof, but 'not for every' needs only one witness, and a computer can search for it.
 fields: logic, number-theory
 tags: logical, computational
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.counterexample

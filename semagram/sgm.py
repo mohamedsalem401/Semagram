@@ -30,6 +30,7 @@ a definition cannot quietly mean something other than the words.
 
 from __future__ import annotations
 
+import datetime
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -64,6 +65,7 @@ HEADERS = (
     "insight",
     "fields",
     "tags",
+    "importance",
     "status",
     "lean",
     "statement",
@@ -84,6 +86,20 @@ TAGS = (
     "logical",  # the shape of the argument: induction, contradiction, cases
     "computational",  # checking by evaluation, search or decision
 )
+# How much a result matters, highest first. The first two are kept for really big results: they
+# need a `problem` line the entry settles, and a maintainer's answer in a walkthrough.
+IMPORTANCE = (
+    "landmark",  # settles a famous problem, one mathematicians outside its field know by name
+    "major",  # settles an open problem from the research literature that experts care about
+    "notable",  # settles a conjecture its source lists as open, such as an OEIS conjecture
+    "minor",  # progress without a settlement: a reduction, a partial case, a likely-known generalization
+    "classical",  # known mathematics, proved and explained here
+)
+RESERVED_IMPORTANCE = ("landmark", "major")
+# What an entry's Lean proof does to an open problem. Only the first two settle it.
+OUTCOMES = ("proved", "disproved", "reduced")
+SETTLED = ("proved", "disproved")
+AT_SOURCE = ("open", "closed")  # what the problem's own source says now, not what anyone else posted
 
 
 @dataclass
@@ -137,6 +153,26 @@ class Ref:
 
 
 @dataclass
+class OpenProblem:
+    """A conjecture its source lists as open, and what this entry's Lean proof does to it.
+
+    `source` and `after` are `ref` keys: where the problem is posed, and who settled it first
+    elsewhere ("" if nobody did). `at_source` is what the source itself says, read on `seen`."""
+
+    outcome: str
+    source: str
+    at_source: str
+    seen: str  # yyyy-mm-dd
+    after: str
+    text: str
+    line: int
+
+    @property
+    def settled(self) -> bool:
+        return self.outcome in SETTLED
+
+
+@dataclass
 class Semagram:
     id: str
     headers: dict[str, str] = field(default_factory=dict)
@@ -146,6 +182,7 @@ class Semagram:
     matches: list[Match] = field(default_factory=list)
     checks: list[Check] = field(default_factory=list)
     refs: list[Ref] = field(default_factory=list)
+    open_problems: list[OpenProblem] = field(default_factory=list)
     path: str | None = None
 
     @property
@@ -183,6 +220,10 @@ class Semagram:
     @property
     def level(self) -> str:
         return self.headers.get("level", "")
+
+    @property
+    def importance(self) -> str:
+        return self.headers.get("importance", "")
 
     def node(self, node_id: str) -> Node | None:
         return next((n for n in self.nodes if n.id == node_id), None)
@@ -299,6 +340,22 @@ def parse(text: str, path: str = "<text>") -> Semagram:
             sg.refs.append(Ref(head, prose, i))
             continue
 
+        if word == "problem":
+            head, prose = _split_prose(rest)
+            parts = head.split()
+            if len(parts) == 4:
+                parts += ["after", ""]
+            if len(parts) != 6 or parts[4] != "after" or not prose:
+                bad(
+                    i,
+                    "a problem is `problem <proved|disproved|reduced> <ref> <open|closed> <yyyy-mm-dd> "
+                    "[after <ref>] : <the problem, in words>`",
+                )
+                continue
+            outcome, source, at_source, seen, _, after = parts
+            sg.open_problems.append(OpenProblem(outcome, source, at_source, seen, after, prose, i))
+            continue
+
         if word == "match":
             head, prose = _split_prose(rest)
             parts = head.split()
@@ -311,7 +368,7 @@ def parse(text: str, path: str = "<text>") -> Semagram:
         bad(
             i,
             "cannot read this line; it should start with a header (`title:` ...), "
-            "`node`, `edge`, `step`, `match`, `ref` or `check`",
+            "`node`, `edge`, `step`, `match`, `ref`, `problem` or `check`",
         )
 
     if sg is None:
@@ -362,6 +419,19 @@ def validate(sg: Semagram) -> list[Problem]:
     for r in sg.refs:
         if keys.count(r.key) > 1:
             out.append(Problem(path, r.line, f"reference `{r.key}` is given twice"))
+    importance = sg.importance
+    if importance and importance not in IMPORTANCE:
+        out.append(Problem(path, 0, f"importance `{importance}` is not one of: {', '.join(IMPORTANCE)}"))
+    if importance in RESERVED_IMPORTANCE and not any(p.settled for p in sg.open_problems):
+        out.append(
+            Problem(
+                path,
+                0,
+                f"importance `{importance}` is kept for really big results: it needs a `problem` line "
+                "the entry proves or disproves",
+            )
+        )
+    out.extend(_open_problem_problems(sg, path, keys))
     if not sg.nodes:
         out.append(Problem(path, 0, "a semagram needs at least one node"))
 
@@ -378,6 +448,31 @@ def validate(sg: Semagram) -> list[Problem]:
         for ref in s.nodes:
             if ref not in seen:
                 out.append(Problem(path, s.line, f"step uses `{ref}`, which is not a node"))
+    return out
+
+
+def _open_problem_problems(sg: Semagram, path: str, ref_keys: list[str]) -> list[Problem]:
+    out = []
+    for p in sg.open_problems:
+        if p.outcome not in OUTCOMES:
+            out.append(Problem(path, p.line, f"outcome `{p.outcome}` is not one of: {', '.join(OUTCOMES)}"))
+        if p.at_source not in AT_SOURCE:
+            out.append(
+                Problem(path, p.line, f"`{p.at_source}` must say what the source says now: open or closed")
+            )
+        try:
+            datetime.date.fromisoformat(p.seen)
+        except ValueError:
+            out.append(Problem(path, p.line, f"`{p.seen}` is not a date like 2026-12-04"))
+        for key in (p.source, p.after):
+            if key and key not in ref_keys:
+                out.append(Problem(path, p.line, f"problem names `{key}`, which is not a `ref` line"))
+        if sg.status not in ("proved", "explained"):
+            out.append(
+                Problem(
+                    path, p.line, "a `problem` line needs status proved or explained: only Lean settles one"
+                )
+            )
     return out
 
 
@@ -459,6 +554,14 @@ def dump(sg: Semagram) -> str:
     if sg.refs:
         lines.append("")
         lines += [f"ref {r.key} : {r.text}" for r in sg.refs]
+    if sg.open_problems:
+        lines.append("")
+        lines += [
+            f"problem {p.outcome} {p.source} {p.at_source} {p.seen}"
+            + (f" after {p.after}" if p.after else "")
+            + f" : {p.text}"
+            for p in sg.open_problems
+        ]
     if sg.checks:
         lines.append("")
         lines += [f"check {c.name} : {c.expr}" for c in sg.checks]

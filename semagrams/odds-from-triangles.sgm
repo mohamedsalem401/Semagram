@@ -5,6 +5,7 @@ summary: Cut an n by n square of dots along its diagonal, and let both halves ke
 insight: Two staircases make the square with its diagonal counted twice: n^2 + n = 2 (1 + 2 + ... + n).
 fields: arithmetic, geometry
 tags: visual, algebraic
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Sums.sumOdd_add_self

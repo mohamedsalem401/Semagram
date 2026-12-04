@@ -24,11 +24,10 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 
-from . import figure, paths, sgm
+from . import figure, leanscan, paths, sgm
 from .typeset import plain, prose
 
 ASSETS = Path(__file__).resolve().parent / "website_assets"
-LEAN_DIR = paths.CODE / "lean"
 SITE_NAME = "Semagram"
 TAGLINE = "Mathematics a machine has checked and a person can understand."
 
@@ -47,6 +46,27 @@ STATUS_TEXT = {
     "tested": "Tested on numbers, not proved",
     "idea": "An idea, not yet tested",
 }
+# How much a result matters (sgm.IMPORTANCE), as the site names and explains it.
+IMPORTANCE_TEXT = {
+    "landmark": ("Landmark", "settles a famous problem, one mathematicians outside its field know by name"),
+    "major": ("Major", "settles an open problem from the research literature that experts care about"),
+    "notable": ("Notable", "settles a conjecture its own source lists as open, such as an OEIS conjecture"),
+    "minor": (
+        "Minor",
+        "progress without a settlement: a reduction, a partial case, or a generalization that is "
+        "likely known",
+    ),
+    "classical": ("Classical", "known mathematics, proved and explained here"),
+}
+# Proof size: the lines of Lean a proof takes, with every lemma and definition it rests on.
+SIZES = (
+    (50, "short", "Short proof"),
+    (200, "medium", "Medium proof"),
+    (1000, "long", "Long proof"),
+    (None, "very-long", "Very long proof"),
+)
+OUTCOME_TEXT = {"proved": "Proved", "disproved": "Disproved", "reduced": "Reduced"}
+THINKING_TEXT = {t: t.capitalize() for t in sgm.TAGS}
 KIND_WORDS = {
     "object": "object",
     "picture": "picture",
@@ -67,6 +87,8 @@ class Entry:
     published: str = ""  # the first commit, as a UTC time (2026-12-04T07:17:31Z); "" without git
     updated: str = ""
     fields: list[str] = field(default_factory=list)  # field slugs
+    size: int = 0  # lines of Lean, with everything the proof rests on; 0 if it has no proof
+    rank: int = 0  # 1 for the top result; 0 for methods, tools and theories, which are not ranked
 
     @property
     def id(self) -> str:
@@ -79,6 +101,45 @@ class Entry:
     @property
     def checked(self) -> bool:
         return self.sg.status in CHECKED
+
+    @property
+    def importance(self) -> str:
+        return self.sg.importance if self.sg.importance in IMPORTANCE_TEXT else ""
+
+    @property
+    def problems(self) -> list[sgm.OpenProblem]:
+        return self.sg.open_problems
+
+    @property
+    def settled(self) -> list[sgm.OpenProblem]:
+        return [p for p in self.problems if p.settled]
+
+    @property
+    def size_band(self) -> tuple[str, str]:
+        """(slug, label) for the proof's size, or ("", "") when there is no proof to measure."""
+        if not (self.checked and self.size):
+            return "", ""
+        return next((slug, label) for limit, slug, label in SIZES if limit is None or self.size < limit)
+
+    def tags(self) -> list[tuple[str, str, str]]:
+        """(facet, slug, label) for every tag the entry shows, most telling first."""
+        out = []
+        for outcome in sgm.OUTCOMES:
+            n = sum(p.outcome == outcome for p in self.problems)
+            if n:
+                what = "Open problem" if n == 1 else f"{n} open problems"
+                out.append(("problem", f"problem-{outcome}", f"{what} {outcome}"))
+        if self.importance:
+            out.append(("importance", self.importance, IMPORTANCE_TEXT[self.importance][0]))
+        slug, label = self.size_band
+        if slug:
+            out.append(("size", f"size-{slug}", f"{label} · {self.size} lines"))
+        out += [("thinking", t, THINKING_TEXT[t]) for t in self.sg.tags if t in THINKING_TEXT]
+        return out
+
+    def tag_slugs(self) -> list[str]:
+        """What the library's filter matches on: every tag, and `open-problem` for any problem."""
+        return (["open-problem"] if self.problems else []) + [slug for _, slug, _ in self.tags()]
 
     @property
     def summary(self) -> str:
@@ -97,8 +158,8 @@ class Entry:
 class Site:
     base_url: str  # absolute, ending in "/"
     repo_url: str  # https://github.com/<owner>/<repo>, no trailing "/"
-    entries: list[Entry]
-    lean_lines: dict[str, tuple[str, int]]  # Lean name -> (repository path, line)
+    entries: list[Entry]  # in rank order
+    lean: dict[str, leanscan.Decl]  # the Lean library, by full name
 
     def entry(self, entry_id: str) -> Entry | None:
         return next((e for e in self.entries if e.id == entry_id), None)
@@ -113,6 +174,11 @@ class Site:
             for f in e.fields:
                 counts[f] = counts.get(f, 0) + 1
         return sorted(counts, key=lambda f: (-counts[f], f))
+
+    def problems(self) -> list[tuple[Entry, sgm.OpenProblem]]:
+        """Every open problem an entry takes on, settled ones first, in rank order."""
+        pairs = [(e, p) for e in self.entries for p in e.problems]
+        return sorted(pairs, key=lambda ep: not ep[1].settled)
 
 
 # ---------------------------------------------------------------- reading the repository
@@ -155,33 +221,11 @@ def git_dates(root: Path) -> dict[str, tuple[str, str]]:
     return dates
 
 
-_DECL = re.compile(
-    r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance)\s+([^\s(:{\[]+)"
-)
-
-
-def lean_lines(lean_dir: Path = LEAN_DIR) -> dict[str, tuple[str, int]]:
-    """Where each declaration in the Lean library is: full name -> (repository path, line).
-
-    Read as text, tracking `namespace` and `section` blocks, so it needs no Lean."""
-    found: dict[str, tuple[str, int]] = {}
-    for path in sorted((lean_dir / "Semagram").rglob("*.lean")):
-        rel = path.relative_to(lean_dir.parent).as_posix()
-        stack: list[tuple[str, str]] = []
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-            words = line.split()
-            if words[:1] == ["namespace"] and len(words) > 1:
-                stack.append(("namespace", words[1]))
-            elif words[:1] == ["section"]:
-                stack.append(("section", words[1] if len(words) > 1 else ""))
-            elif words[:1] == ["end"] and stack:
-                stack.pop()
-            elif m := _DECL.match(line):
-                prefix = ".".join(name for kind, name in stack if kind == "namespace")
-                full = f"{prefix}.{m.group(1)}" if prefix else m.group(1)
-                found.setdefault(full, (rel, number))
-    return found
+def rank_key(e: Entry) -> tuple:
+    """The order of the library: importance, then proved before not, then the open problems an
+    entry settles and takes on, then the size of its proof. The id breaks ties."""
+    tier = list(IMPORTANCE_TEXT).index(e.importance or "classical")
+    return (tier, not e.checked, -len(e.settled), -len(e.problems), -e.size, e.id)
 
 
 def repo_url_from_git(root: Path) -> str:
@@ -199,23 +243,24 @@ def repo_url_from_git(root: Path) -> str:
     return f"https://github.com/{m.group(1)}" if m else ""
 
 
-def load_site(base_url: str, repo_url: str, root: Path | None = None) -> Site:
-    """Every semagram in the library, with its dates and fields."""
+def load_site(base_url: str, repo_url: str, root: Path | None = None, lean_dir: Path | None = None) -> Site:
+    """Every semagram in the library, with its dates, fields and proof size, in rank order."""
     root = root or paths.root()
     sgs, problems = sgm.load_dir(root / "semagrams")
     if problems:
         raise sgm.ParseError(problems)
     dates = git_dates(root)
+    lean = leanscan.scan(lean_dir or leanscan.LEAN_DIR)
     entries = []
     for s in sgs:
         first, last = dates.get(f"semagrams/{s.id}.sgm", ("", ""))
         slugs = list(dict.fromkeys(field_slug(f) for f in s.fields if field_slug(f)))
-        entries.append(Entry(s, first, last, slugs))
-    # Newest first, so a reader sees what changed; the id breaks ties, and orders a build without git.
-    entries.sort(key=lambda e: e.id)
-    entries.sort(key=lambda e: e.published, reverse=True)
+        entries.append(Entry(s, first, last, slugs, leanscan.size(lean, s.lean)))
+    entries.sort(key=rank_key)
+    for number, e in enumerate((e for e in entries if e.level == "fact"), start=1):
+        e.rank = number
     base = base_url if base_url.endswith("/") else base_url + "/"
-    return Site(base, repo_url.rstrip("/"), entries, lean_lines())
+    return Site(base, repo_url.rstrip("/"), entries, lean)
 
 
 # ---------------------------------------------------------------- the page frame
@@ -291,6 +336,7 @@ def frame(site: Site, page: Page) -> str:
   <a class="brand" href="{r}">{_logo()}<span>{SITE_NAME}</span></a>
   <nav aria-label="Site">
     {nav("library", "proofs/", "Library")}
+    {nav("problems", "problems/", "Open problems")}
     {nav("fields", "fields/", "Fields")}
     {nav("about", "about/", "About")}
     {source}
@@ -303,8 +349,8 @@ def frame(site: Site, page: Page) -> str:
   <p><a class="brand small" href="{r}">{_logo()}<span>{SITE_NAME}</span></a> {esc(TAGLINE)}</p>
   <p>Every result marked <em>Checked by Lean</em> is proved in Lean 4 with its standard axioms only,
   and the proof is pinned to the statement on its page.</p>
-  <p class="links"><a href="{r}proofs/">Library</a> <a href="{r}fields/">Fields</a>
-  <a href="{r}about/">About</a>
+  <p class="links"><a href="{r}proofs/">Library</a> <a href="{r}problems/">Open problems</a>
+  <a href="{r}fields/">Fields</a> <a href="{r}about/">About</a>
   <a href="{r}feed.xml">Feed</a> <a href="{r}llms.txt">llms.txt</a> {source}
   <span>Text and code under the MIT licence; quoted sequences keep their own licence.</span></p>
 </footer>
@@ -348,16 +394,29 @@ def field_links(e: Entry, r: str) -> str:
     return ", ".join(f'<a href="{r}fields/{f}/">{esc(field_name(f))}</a>' for f in e.fields)
 
 
+def tag_list(e: Entry, r: str) -> str:
+    """The entry's tags. Each links to the library, filtered to entries with that tag."""
+    items = "".join(
+        f'<li><a class="tag {facet}" href="{r}proofs/?tag={slug}" data-tag="{slug}" '
+        f'data-facet="{facet}">{esc(label)}</a></li>'
+        for facet, slug, label in e.tags()
+    )
+    return f'<ul class="tags" aria-label="Tags">{items}</ul>' if items else ""
+
+
 def entry_row(e: Entry, r: str, heading: str = "h3") -> str:
-    """One entry in a list: title, summary and meta, with the data the filter reads."""
-    search = " ".join([e.sg.title, e.summary, e.sg.headers["claim"], e.id, *e.fields]).lower()
+    """One entry in a list: rank, title, summary, tags and meta, with the data the filter reads."""
+    words = [e.sg.title, e.summary, e.sg.headers["claim"], e.id, *e.fields]
+    search = " ".join(words + [label for _, _, label in e.tags()]).lower()
     fields = ", ".join(field_name(f) for f in e.fields)
+    rank = f'<span class="rank" title="Rank among the results">{e.rank}</span>' if e.rank else ""
     return (
-        f'<li class="entry" data-level="{e.level}" data-fields="{" ".join(e.fields)}" '
-        f'data-search="{esc(search)}">'
+        f'<li class="entry{" ranked" if e.rank else ""}" data-level="{e.level}" '
+        f'data-fields="{" ".join(e.fields)}" data-tags="{" ".join(e.tag_slugs())}" '
+        f'data-size="{e.size}" data-published="{e.published}" data-search="{esc(search)}">{rank}'
         f'<{heading} class="entry-title"><a href="{r}proofs/{e.id}/">'
         f"{prose(e.sg.title, links=False)}</a></{heading}>"
-        f'<p class="entry-summary">{prose(e.summary)}</p>'
+        f'<p class="entry-summary">{prose(e.summary)}</p>{tag_list(e, r)}'
         f'<p class="entry-meta"><span class="level">{LEVELS[e.level][0]}</span>'
         f"<span>{esc(fields)}</span>{seal(e)}</p></li>"
     )
@@ -370,8 +429,9 @@ def entry_list(entries: list[Entry], r: str, by_level: bool = True) -> str:
     for level in LEVEL_ORDER:
         group = [e for e in entries if e.level == level]
         if group:
+            ranked = ', <span class="ranked-note">ranked</span>' if level == "fact" else ""
             out.append(
-                f'<section class="group" data-group="{level}"><h2>{LEVELS[level][1]} '
+                f'<section class="group" data-group="{level}"><h2>{LEVELS[level][1]}{ranked} '
                 f'<span class="count">{len(group)}</span></h2>'
                 f'<ul class="entries">{"".join(entry_row(e, r) for e in group)}</ul></section>'
             )
@@ -393,6 +453,11 @@ def entry_page(site: Site, e: Entry) -> Page:
         else ""
     )
     dates = _dates(e)
+    rank = (
+        f'<a href="{r}proofs/">Ranked {e.rank} of {sum(1 for x in site.entries if x.rank)}</a>'
+        if e.rank
+        else ""
+    )
     minutes = reading_minutes(
         e.summary, e.insight, s.headers["claim"], *(st.text for st in s.steps), e.source
     )
@@ -404,6 +469,9 @@ def entry_page(site: Site, e: Entry) -> Page:
         'aria-label="Statement">'
         f'<p><span class="theorem-label">{label}.</span> {prose(s.headers["claim"])}</p></section>'
     )
+    if e.problems:
+        toc.append(("problems", "Open problems"))
+        parts.append(_problems_section(e))
     if e.insight:
         toc.append(("idea", "Key idea"))
         parts.append(
@@ -435,7 +503,8 @@ def entry_page(site: Site, e: Entry) -> Page:
   <p class="kicker"><span class="level">{LEVELS[e.level][0]}</span> <span>{field_links(e, r)}</span></p>
   <h1>{prose(s.title, links=False)}</h1>
   <p class="dek">{prose(e.summary)}</p>
-  <p class="meta">{seal(e)}<span>{minutes} min read</span>{dates}</p>
+  {tag_list(e, r)}
+  <p class="meta">{seal(e)}{rank}<span>{minutes} min read</span>{dates}</p>
 </header>
 {"".join(parts)}
 </article>
@@ -448,6 +517,33 @@ def entry_page(site: Site, e: Entry) -> Page:
         section="library",
         json_ld=_entry_json_ld(site, e),
         og_type="article",
+    )
+
+
+def _ref_link(e: Entry, key: str) -> str:
+    """A citation of the entry's `ref` line, numbered as in its reference list: [2]."""
+    keys = [r.key for r in e.sg.refs]
+    return f'<a class="cite" href="#ref-{esc(key)}">[{keys.index(key) + 1}]</a>'
+
+
+def at_source(p: sgm.OpenProblem) -> str:
+    state = "Still open at its source" if p.at_source == "open" else "Closed at its source"
+    return f'{state} on <time datetime="{p.seen}">{_long_date(p.seen)}</time>'
+
+
+def _problems_section(e: Entry) -> str:
+    items = []
+    for p in e.problems:
+        first = f" Settled first elsewhere {_ref_link(e, p.after)}." if p.after else ""
+        items.append(
+            f'<li><span class="outcome {p.outcome}">{OUTCOME_TEXT[p.outcome]}</span> '
+            f'<p class="problem-text">{prose(p.text)} {_ref_link(e, p.source)}</p>'
+            f'<p class="problem-note">{at_source(p)}.{first}</p></li>'
+        )
+    lead = "The open problems this entry takes on, and what its Lean proof does to each."
+    return (
+        f'<section id="problems" class="problems-box"><h2>Open problems</h2><p class="muted">{lead}</p>'
+        f'<ul class="problem-list">{"".join(items)}</ul></section>'
     )
 
 
@@ -541,10 +637,10 @@ def lean_layout(statement: str) -> str:
 
 
 def _lean_link(site: Site, name: str) -> str:
-    where = site.lean_lines.get(name)
+    where = site.lean.get(name)
     code = f"<code>{esc(name)}</code>"
     if where and site.repo_url:
-        return f'<a href="{esc(site.repo_url)}/blob/main/{where[0]}#L{where[1]}">{code}</a>'
+        return f'<a href="{esc(site.repo_url)}/blob/main/{where.path}#L{where.line}">{code}</a>'
     return code
 
 
@@ -653,7 +749,7 @@ def lean_file(e: Entry, repo_url: str) -> str:
 
 
 def _cite_section(site: Site, e: Entry) -> str:
-    modules = sorted({site.lean_lines[n][0] for n in e.sg.lean + e.sg.uses if n in site.lean_lines})
+    modules = sorted({site.lean[n].path for n in e.sg.lean + e.sg.uses if n in site.lean})
     downloads = [
         f'<li><a href="{esc(e.id)}.sgm" download>{esc(e.id)}.sgm</a> '
         "<span>the semagram itself: plain text an LLM can read and write</span></li>"
@@ -686,7 +782,9 @@ def _entry_json_ld(site: Site, e: Entry) -> list[dict]:
         "headline": plain(e.sg.title),
         "abstract": plain(e.summary),
         "about": [field_name(f) for f in e.fields],
-        "keywords": [field_name(f) for f in e.fields] + e.sg.tags + [LEVELS[e.level][0]],
+        "keywords": [field_name(f) for f in e.fields]
+        + [label for facet, _, label in e.tags() if facet != "size"]
+        + [LEVELS[e.level][0]],
         "url": url,
         "mainEntityOfPage": url,
         "isAccessibleForFree": True,
@@ -710,6 +808,104 @@ def _entry_json_ld(site: Site, e: Entry) -> list[dict]:
     return [article, crumbs]
 
 
+# ---------------------------------------------------------------- open problems
+
+
+def _plural(n: int, one: str, many: str) -> str:
+    return one if n == 1 else many
+
+
+def problem_numbers(site: Site, r: str, more: bool = True) -> str:
+    """The open problems in numbers. Lean does the counting: only an entry it has checked may
+    carry a `problem` line, so every problem counted as solved has a proof behind it."""
+    problems = [p for _, p in site.problems()]
+    if not problems:
+        return ""
+    settled = [p for p in problems if p.settled]
+    first = sum(bool(p.after) for p in settled)
+    n = {o: sum(p.outcome == o for p in problems) for o in sgm.OUTCOMES}
+    closed = sum(p.at_source == "closed" for p in problems)
+    stats = [
+        ("lead", len(settled), _plural(len(settled), "open problem solved", "open problems solved")),
+        ("", n["proved"], "proved"),
+        ("", n["disproved"], "disproved"),
+        ("", n["reduced"], "reduced, not yet solved"),
+        ("", closed, _plural(closed, "closed at its source", "closed at their source")),
+    ]
+    cells = "".join(
+        f'<div class="stat {cls}"><dt>{label}</dt><dd>{count}</dd></div>' for cls, count, label in stats
+    )
+    seen = max(p.seen for p in problems)
+    if not first:
+        elsewhere = ""
+    elif len(settled) == 1:
+        elsewhere = (
+            " It was settled first elsewhere, by a proof posted outside its source; the list says by whom."
+        )
+    else:
+        who = "All" if first == len(settled) else f"{first} of the"
+        elsewhere = (
+            f" {who} {len(settled)} were settled first elsewhere, by proofs posted outside their "
+            "sources; the list says by whom."
+        )
+    link = f' <a href="{r}problems/">Every open problem, one by one</a>' if more else ""
+    return f"""<section class="numbers" aria-labelledby="numbers-title">
+<h2 id="numbers-title">Open problems, in numbers</h2>
+<dl class="stat-grid">{cells}</dl>
+<p class="numbers-note">Each is a conjecture that its own source, an OEIS entry or a paper, lists as open,
+and a proof checked by Lean here proves or disproves it. A problem counts as closed only when its
+source says so; the sources were read on
+<time datetime="{seen}">{_long_date(seen)}</time>.{elsewhere}{link}</p>
+</section>"""
+
+
+def problems_page(site: Site) -> Page:
+    r = up(1)
+    cards = []
+    for e, p in site.problems():
+        refs = {ref.key: ref for ref in e.sg.refs}
+        verb = "Settled" if p.settled else "Reduced"
+        first = f"<dt>{verb} first by</dt><dd>{prose(refs[p.after].text)}</dd>" if p.after else ""
+        cards.append(
+            f'<li class="problem-card"><p class="problem-head"><span class="outcome {p.outcome}">'
+            f"{OUTCOME_TEXT[p.outcome]}</span>"
+            f'<span class="at-source {p.at_source}">{at_source(p)}</span></p>'
+            f'<p class="problem-text">{prose(p.text)}</p><dl class="problem-facts">'
+            f"<dt>Posed in</dt><dd>{prose(refs[p.source].text)}</dd>"
+            f'<dt>{verb} in</dt><dd><a href="{r}proofs/{e.id}/">{prose(e.sg.title, links=False)}</a> '
+            f"{seal(e)}</dd>{first}</dl></li>"
+        )
+    body = f"""<div class="listing">
+<header class="page-head"><h1>Open problems</h1>
+<p class="dek">Conjectures that their own source still lists as open, and what Semagram’s Lean proofs do to
+them. Lean does the counting: a problem is solved here only when a proof it has checked settles it.</p>
+</header>
+{problem_numbers(site, r, more=False)}
+<section class="counting"><h2>How they are counted</h2><ul>
+<li><strong>Solved</strong> means an entry’s Lean proof proves or disproves the conjecture, and
+<code>verify-all</code> passes: the proof proves exactly the entry’s pinned statement, with Lean’s standard
+axioms only.</li>
+<li><strong>Reduced</strong> means the proof turns the problem into a simpler question without settling it.
+It does not count as solved.</li>
+<li><strong>Closed at its source</strong> means the source itself says so: the OEIS entry, or the paper’s
+author. A proof posted anywhere else, here included, does not close a problem.</li>
+<li>When someone settled a problem first, the problem says who. It still counts as solved here, because
+Lean checked this proof, but it is never called new.</li>
+</ul></section>
+<section class="problem-section"><h2>The problems <span class="count">{len(cards)}</span></h2>
+<ol class="problem-cards">{"".join(cards)}</ol></section>
+</div>"""
+    settled = sum(p.settled for _, p in site.problems())
+    return Page(
+        "problems/",
+        "Open problems",
+        f"{settled} {_plural(settled, 'open problem', 'open problems')} solved in Semagram, each by a "
+        "proof Lean has checked, with what the sources say and who settled them first.",
+        body,
+        "problems",
+    )
+
+
 # ---------------------------------------------------------------- the other pages
 
 
@@ -719,7 +915,15 @@ def home_page(site: Site) -> Page:
     latest = sorted(site.entries, key=lambda e: (e.published, e.updated, e.id), reverse=True)
     latest = [e for e in latest if e.level == "fact"][:4]
     methods = [e for e in site.entries if e.level == "method"]
+    methods.sort(key=lambda e: e.id)
     fields = site.field_slugs
+    n_solved = sum(p.settled for _, p in site.problems())
+    solved = (
+        f'<a href="{r}problems/"><strong>{n_solved}</strong> '
+        f"{_plural(n_solved, 'open problem', 'open problems')} solved</a>"
+        if n_solved
+        else ""
+    )
     feature = "".join(
         f'<li><a class="feature" href="{r}proofs/{e.id}/">'
         f'<span class="kicker-small">{esc(", ".join(field_name(f) for f in e.fields))}</span>'
@@ -744,12 +948,13 @@ def home_page(site: Site) -> Page:
   Underneath, every result is proved in <a class="ext" href="https://lean-lang.org/">Lean</a>, and the
   page tells you exactly what
   was checked.</p>
-  <p class="stats"><span><strong>{len(checked)}</strong> checked by Lean</span>
+  <p class="stats">{solved}<span><strong>{len(checked)}</strong> checked by Lean</span>
   <span><strong>{len(site.entries)}</strong> entries</span>
   <span><strong>{len(fields)}</strong> fields</span></p>
   <p class="actions"><a class="button" href="{r}proofs/">Browse the library</a>
   <a class="button quiet" href="{r}about/">How it is checked</a></p>
 </section>
+{problem_numbers(site, r)}
 <section class="latest"><h2>Latest results</h2><ul class="features">{feature}</ul></section>
 <section class="how"><h2>How to read a page</h2>
 <ol class="anatomy">
@@ -781,27 +986,60 @@ def home_page(site: Site) -> Page:
     return Page("", SITE_NAME, description, body, "", [ld])
 
 
+def _pill(attrs: str, label: str, count: int) -> str:
+    return (
+        f'<button type="button" class="pill" {attrs} aria-pressed="false">{esc(label)} '
+        f"<span>{count}</span></button>"
+    )
+
+
+def _tag_pills(site: Site, facet: str, slugs_labels: list[tuple[str, str]]) -> str:
+    """A pill for each tag of `facet` that some entry has, with its count."""
+    out = []
+    for slug, label in slugs_labels:
+        n = sum(slug in e.tag_slugs() for e in site.entries)
+        if n:
+            out.append(_pill(f'data-tag="{slug}" data-facet="{facet}"', label, n))
+    return "".join(out)
+
+
 def library_page(site: Site) -> Page:
     r = up(1)
     level_chips = "".join(
-        f'<button type="button" class="pill" data-level="{lv}" aria-pressed="false">{LEVELS[lv][1]}</button>'
+        _pill(f'data-level="{lv}"', LEVELS[lv][1], sum(e.level == lv for e in site.entries))
         for lv in LEVEL_ORDER
         if any(e.level == lv for e in site.entries)
     )
     field_chips = "".join(
-        f'<button type="button" class="pill" data-field="{f}" aria-pressed="false">'
-        f"{esc(field_name(f))}</button>"
-        for f in site.field_slugs
+        _pill(f'data-field="{f}"', field_name(f), len(site.field_entries(f))) for f in site.field_slugs
+    )
+    quick = _tag_pills(site, "problem", [("open-problem", "Open problems")]) + _tag_pills(
+        site, "importance", [(slug, text[0]) for slug, text in IMPORTANCE_TEXT.items()]
+    )
+    sizes = _tag_pills(site, "size", [(f"size-{slug}", label) for _, slug, label in SIZES])
+    thinking = _tag_pills(site, "thinking", list(THINKING_TEXT.items()))
+    facets = [("Kind", level_chips), ("Proof size", sizes), ("Thinking", thinking), ("Field", field_chips)]
+    facet_html = "".join(
+        f'<div class="facet"><p class="facet-name">{name}</p><div class="pills">{pills}</div></div>'
+        for name, pills in facets
+        if pills
     )
     body = f"""<div class="listing">
 <header class="page-head"><h1>The library</h1>
-<p class="dek">Every entry, from single results to general methods. Each is proved in Lean unless its seal
+<p class="dek">Every entry, from single results to general methods. Results are ranked: by importance, then
+by the open problems they settle, then by the size of their proof. Each is proved in Lean unless its seal
 says otherwise.</p></header>
+{problem_numbers(site, r)}
 <form class="filters" role="search" hidden>
+  <div class="filter-top">
   <label class="search"><span class="visually-hidden">Search the library</span>
   <input type="search" id="q" placeholder="Search: Fibonacci, induction, squares…" autocomplete="off"></label>
-  <div class="pills" aria-label="Kind">{level_chips}</div>
-  <div class="pills" aria-label="Field">{field_chips}</div>
+  <label class="sort"><span>Order</span><select id="sort">
+  <option value="rank">Rank</option><option value="new">Newest</option>
+  <option value="size">Longest proof</option><option value="az">A to Z</option></select></label>
+  </div>
+  <div class="pills" aria-label="Importance">{quick}</div>
+  <details class="facets"><summary>More filters</summary>{facet_html}</details>
   <p class="filter-status" aria-live="polite"></p>
 </form>
 {entry_list(site.entries, r)}
@@ -872,6 +1110,18 @@ def field_page(site: Site, slug: str) -> Page:
 def about_page(site: Site) -> Page:
     fragment = (ASSETS / "about.html").read_text(encoding="utf-8")
     fragment = fragment.replace("{{repo}}", esc(site.repo_url or "https://github.com"))
+    tiers = "".join(
+        f"<tr><th>{label}</th><td>{esc(meaning)}</td>"
+        f"<td>{sum(e.importance == slug for e in site.entries)}</td></tr>"
+        for slug, (label, meaning) in IMPORTANCE_TEXT.items()
+    )
+    sizes = []
+    low = 0
+    for limit, _, label in SIZES:
+        span = f"{low} to {limit - 1}" if limit else f"{low} or more"
+        sizes.append(f"<tr><th>{label}</th><td>{span} lines</td></tr>")
+        low = limit or low
+    fragment = fragment.replace("{{importance}}", tiers).replace("{{sizes}}", "".join(sizes))
     return Page(
         "about/",
         "About",
@@ -952,11 +1202,19 @@ def llms_txt(site: Site) -> str:
     ]
     for e in site.entries:
         url = f"{site.base_url}proofs/{e.id}/"
+        rank = f"rank {e.rank}; " if e.rank else ""
+        importance = f"{IMPORTANCE_TEXT[e.importance][0].lower()}; " if e.importance else ""
         lines.append(
             f"- [{plain(e.sg.title)}]({url}): {plain(e.summary)} "
-            f"({STATUS_TEXT.get(e.sg.status, e.sg.status)}; text: {url}{e.id}.sgm)"
+            f"({rank}{importance}{STATUS_TEXT.get(e.sg.status, e.sg.status)}; text: {url}{e.id}.sgm)"
         )
-    lines += ["", "## About", "", f"- [How the pages are checked]({site.base_url}about/)"]
+    lines += [
+        "",
+        "## About",
+        "",
+        f"- [Open problems, and how they are counted]({site.base_url}problems/)",
+        f"- [How the pages are checked and ranked]({site.base_url}about/)",
+    ]
     if site.repo_url:
         lines.append(f"- [Source]({site.repo_url})")
     return "\n".join(lines) + "\n"
@@ -979,7 +1237,7 @@ def build(out: Path, base_url: str, repo_url: str, today: str, root: Path | None
         target.write_text(text, encoding="utf-8", newline="\n")
         written.append(target)
 
-    pages = [home_page(site), library_page(site), fields_page(site), about_page(site)]
+    pages = [home_page(site), library_page(site), problems_page(site), fields_page(site), about_page(site)]
     pages += [field_page(site, f) for f in site.field_slugs]
     pages += [entry_page(site, e) for e in site.entries]
     for page in pages:

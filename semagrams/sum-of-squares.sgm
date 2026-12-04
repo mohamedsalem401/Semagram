@@ -5,6 +5,7 @@ summary: 1^2 + 2^2 + ... + n^2 = n(n + 1)(2n + 1)/6. Stack each square as a laye
 insight: Growing from size k to k + 1 adds a layer of (k + 1)^2 cubes under each of the six pyramids, and that is exactly how much the box grows.
 fields: arithmetic, geometry
 tags: visual, algebraic
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Squares.six_mul_sum_squares, Semagram.Squares.six_mul_sum_squares_by_telescope, Semagram.Squares.six_mul_sum_squares_by_cubes

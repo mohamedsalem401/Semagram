@@ -5,6 +5,7 @@ summary: 1^4 + 2^4 + ... + n^4 = n(n + 1)(2n + 1)(3n^2 + 3n - 1)/30, a case of F
 insight: Find a function whose steps are the terms; the sum is then its last value minus its first. Here thirty fourth powers, plus the steps of n(n + 1)(2n + 1), are the steps of 3n^2 (n + 1)^2 (2n + 1).
 fields: arithmetic, algebra
 tags: algebraic, computational
+importance: classical
 status: proved
 level: fact
 lean: Semagram.Powers.thirty_mul_sum_fourth

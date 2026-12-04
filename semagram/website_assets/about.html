@@ -51,6 +51,35 @@ literature, in Lean’s libraries and in other projects that prove things with A
 first when someone did. Several results here were proved independently, and the page says so.</p>
 </section>
 
+<section id="ranking">
+<h2>How results are ranked and tagged</h2>
+<p>The library ranks its results by four things, in this order: how much the result matters, whether Lean
+has checked it, how many open problems it settles, and how long its proof is. Each result shows its tags,
+and each tag links to the other entries that have it.</p>
+<h3>Importance</h3>
+<p>The first two tiers are kept for really big results. A result reaches them only by settling an open
+problem, and only when the person who reviews Semagram agrees.</p>
+<table>
+  <thead><tr><th>Tier</th><th>Means</th><th>Entries</th></tr></thead>
+  <tbody>{{importance}}</tbody>
+</table>
+<h3>Proof size</h3>
+<p>The lines of Lean a proof takes, counting every lemma and definition in the library it rests on, but
+not Lean itself. It is measured from the source text, so it is close, not exact.</p>
+<table>
+  <thead><tr><th>Size</th><th>Lines of Lean</th></tr></thead>
+  <tbody>{{sizes}}</tbody>
+</table>
+<h3>Open problems</h3>
+<p>An open problem counts as solved here when a proof Lean has checked proves or disproves it. It counts as
+closed at its source only when the source says so, such as the OEIS entry or the paper’s author. A proof
+posted elsewhere, here included, does not close it. The <a href="../problems/">open problems page</a> lists
+each one, with who settled it first.</p>
+<h3>Thinking</h3>
+<p>Visual, algebraic, combinatorial, analytic, logical or computational: the kind of thinking the idea
+uses, so that you can find ideas of one kind across fields.</p>
+</section>
+
 <section>
 <h2>Who makes it</h2>
 <p>A loop of AI agents proposes pictures, matches between fields, formulas and proofs. Each agent can read but

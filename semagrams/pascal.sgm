@@ -5,6 +5,7 @@ summary: The number of ways to choose k + 1 things from n + 1 is the sum of two 
 insight: Single out one thing. Every pick either takes it or leaves it, never both.
 fields: combinatorics, algebra
 tags: combinatorial, visual
+importance: classical
 status: proved
 level: tool
 lean: Semagram.Powers.pascal

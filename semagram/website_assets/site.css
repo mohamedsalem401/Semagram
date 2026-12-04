@@ -15,6 +15,7 @@
   --checked-soft: #e2f1e8;
   --tested: #94620c;
   --tested-soft: #f7eedb;
+  --gold: #8a5a00;
 
   --k-object: #56657d;
   --k-picture: #2f6db3;
@@ -50,6 +51,7 @@
     --checked-soft: #17281f;
     --tested: #e7b45a;
     --tested-soft: #2a2213;
+    --gold: #f0c75e;
 
     --k-object: #9fb0c8;
     --k-picture: #7fb4f0;
@@ -424,6 +426,130 @@ a.chip:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Tags: a colour per facet, kept the same on every page. Open problems are green when settled. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.6rem;
+}
+
+.tag {
+  --t: var(--ink-3);
+  display: inline-block;
+  font: 600 0.72rem/1.25 var(--sans);
+  letter-spacing: 0.01em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  color: var(--t);
+  background: color-mix(in srgb, var(--t) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--t) 28%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.tag:hover {
+  background: color-mix(in srgb, var(--t) 16%, transparent);
+}
+
+a.tag.on {
+  background: var(--t);
+  border-color: var(--t);
+  color: var(--paper);
+}
+
+.tag.problem { --t: var(--checked); }
+.tag[data-tag="problem-reduced"] { --t: var(--tested); }
+.tag[data-tag="landmark"],
+.tag[data-tag="major"] { --t: var(--gold); }
+.tag[data-tag="notable"] { --t: var(--accent); }
+.tag[data-tag="minor"] { --t: var(--ink-2); }
+.tag.size { --t: var(--ink-2); background: transparent; }
+.tag.thinking { background: transparent; border-style: dashed; }
+
+.outcome {
+  --o: var(--checked);
+  display: inline-block;
+  font: 650 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  color: var(--o);
+  background: color-mix(in srgb, var(--o) 11%, transparent);
+}
+
+.outcome.reduced { --o: var(--tested); }
+
+/* Open problems in numbers: the number above its words. */
+.numbers {
+  margin: 0.4rem 0 1.8rem;
+  padding: 1.2rem 1.4rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.numbers h2,
+.home .numbers > h2 {
+  font: 650 0.74rem/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 0.8rem;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem 2.2rem;
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.stat dd {
+  margin: 0;
+  font: 600 2rem/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.stat dt {
+  font: 0.82rem/1.3 var(--sans);
+  color: var(--ink-3);
+  margin-top: 0.3rem;
+}
+
+.stat.lead dd {
+  font-size: 3.2rem;
+  color: var(--checked);
+}
+
+.stat.lead dt {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.numbers-note {
+  margin: 1rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.cite {
+  font: 600 0.82em var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 /* ---------------------------------------------------------------- an entry's page */
 
 .article-wrap {
@@ -574,6 +700,39 @@ a.chip:hover {
 .paper > section > h2 {
   font-size: 1.55rem;
   margin: 0 0 0.9rem;
+}
+
+.paper-head .tags {
+  margin: 0 0 1rem;
+}
+
+.meta a {
+  color: inherit;
+}
+
+.problem-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem 0 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.problem-list li {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.problem-text {
+  margin: 0.5rem 0 0.35rem;
+}
+
+.problem-note {
+  margin: 0;
+  font: 0.86rem/1.45 var(--sans);
+  color: var(--ink-3);
 }
 
 .paper {
@@ -1024,16 +1183,89 @@ html:not(.js) .copy {
 }
 
 .filters {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: grid;
   gap: 0.7rem;
   padding: 1rem 0 1.1rem;
   margin-bottom: 0.4rem;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 1rem;
+}
+
+.filter-top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.filter-top .search {
+  flex: 1;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 0.84rem var(--sans);
+  color: var(--ink-3);
+}
+
+.sort select {
+  font: 0.95rem var(--sans);
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.facets summary {
+  font: 550 0.86rem var(--sans);
+  color: var(--accent);
+  cursor: pointer;
+  width: max-content;
+}
+
+.facet {
+  margin-top: 0.8rem;
+}
+
+.facet-name {
+  font: 650 0.7rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 0.45rem;
+}
+
+.filter-status .clear {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ranked-note {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.entry.ranked {
+  position: relative;
+  padding-left: 3.1rem;
+}
+
+.rank {
+  position: absolute;
+  left: 0;
+  top: 1.12rem;
+  width: 2.2rem;
+  text-align: right;
+  font: 600 1.4rem/1.3 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-3);
 }
 
 .search input {
@@ -1147,6 +1379,87 @@ html:not(.js) .copy {
 
 .sample li {
   padding: 0.18rem 0;
+}
+
+/* ---------------------------------------------------------------- open problems */
+
+.counting ul {
+  padding-left: 1.2rem;
+  color: var(--ink-2);
+}
+
+.counting li {
+  margin-bottom: 0.5rem;
+}
+
+.counting h2,
+.problem-section h2 {
+  font-size: 1.35rem;
+  margin: 2.2rem 0 0.6rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.problem-cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.problem-card {
+  padding: 1.1rem 1.3rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.problem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin: 0;
+}
+
+.at-source {
+  font: 0.84rem var(--sans);
+  color: var(--ink-3);
+}
+
+.at-source.closed {
+  color: var(--checked);
+}
+
+.problem-card .problem-text {
+  font-size: 1.1rem;
+  margin: 0.65rem 0 0.8rem;
+}
+
+.problem-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45rem 1rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.problem-facts dt {
+  font: 650 0.7rem/1.9 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.problem-facts dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.problem-facts .seal {
+  margin-left: 0.3rem;
 }
 
 /* ---------------------------------------------------------------- home */
@@ -1364,6 +1677,37 @@ html:not(.js) .copy {
   .theorem,
   .insight {
     padding: 1rem 1.1rem;
+  }
+
+  .filter-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entry.ranked {
+    padding-left: 2.3rem;
+  }
+
+  .rank {
+    width: 1.6rem;
+    font-size: 1.15rem;
+  }
+
+  .stat-grid {
+    gap: 0.8rem 1.4rem;
+  }
+
+  .stat.lead {
+    flex-basis: 100%;
+  }
+
+  .problem-facts {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .problem-facts dd {
+    margin-bottom: 0.5rem;
   }
 }
 

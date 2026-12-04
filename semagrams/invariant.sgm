@@ -5,6 +5,7 @@ summary: If a move can never change some property, then no sequence of moves can
 insight: Find something that every move keeps. It holds at the start, so it holds everywhere you can get to.
 fields: logic, combinatorics
 tags: logical, combinatorial
+importance: classical
 status: proved
 level: method
 lean: Semagram.Methods.invariant
