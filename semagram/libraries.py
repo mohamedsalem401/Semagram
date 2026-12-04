@@ -115,7 +115,7 @@ def build(root: Path) -> dict:
                 "Lean 4",
                 "theorems",
                 agents["ai"]["theorems"],
-                len(agents["sources"]),
+                len(agents.get("by_subject") or []) or None,  # AMS subjects with enough proofs
                 agents["automation_share"]["ai"],
                 "agents.md",
             ]
@@ -138,7 +138,15 @@ def build(root: Path) -> dict:
         )
     if prose:
         rows.append(
-            ["ProofWiki", "prose", "theorems", prose["theorems"], len(prose["fields"]), None, "prose.md"]
+            [
+                "ProofWiki",
+                "prose",
+                "theorems",
+                prose["theorems"],
+                sum(f["field"] != "No field" for f in prose["fields"]),
+                None,
+                "prose.md",
+            ]
         )
     if fc:
         rows.append(
@@ -184,6 +192,13 @@ def build(root: Path) -> dict:
     if arxiv and arxiv.get("against_atlas", {}).get("spearman") is not None:
         b = arxiv["against_atlas"]
         borrowing.append(["arXiv cross-listing", "Mathlib's lemma citations", b["fields"], b["spearman"]])
+    for key, other in (
+        ("borrowing_mathlib", "Mathlib's lemma citations"),
+        ("borrowing_setmm", "set.mm's exact uses"),
+    ):
+        b = (prose or {}).get("against", {}).get(key)
+        if b and b["spearman"] is not None:
+            borrowing.append(["ProofWiki's links", other, len(b["rows"]), b["spearman"]])
     return {
         "digests": rows,
         "borrowing": borrowing,
@@ -233,9 +248,8 @@ def markdown(r: dict) -> str:
     if r["borrowing"] or pairs:
         out += [
             "",
-            "How much a field borrows from other fields agrees between libraries when the uses are exact "
-            "(set.mm, Mathlib) and not when one side is cross-listing on arXiv. How much a field leans on "
-            "automation is hypothesis H10 in [loop/hypotheses.json](../loop/hypotheses.json).",
+            "Borrowing is hypothesis H7 and automation H10 in "
+            "[loop/hypotheses.json](../loop/hypotheses.json), which say what these numbers settle.",
         ]
     if auto["rows"]:
         out += [

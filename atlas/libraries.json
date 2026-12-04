@@ -14,7 +14,7 @@
    "Lean 4",
    "theorems",
    1591498,
-   9,
+   28,
    32.8,
    "agents.md"
   ],
@@ -35,6 +35,15 @@
    21,
    null,
    "metamath.md"
+  ],
+  [
+   "ProofWiki",
+   "prose",
+   "theorems",
+   19734,
+   15,
+   null,
+   "prose.md"
   ],
   [
    "formal-conjectures",
@@ -76,6 +85,18 @@
    "Mathlib's lemma citations",
    25,
    0.1
+  ],
+  [
+   "ProofWiki's links",
+   "Mathlib's lemma citations",
+   15,
+   -0.01
+  ],
+  [
+   "ProofWiki's links",
+   "set.mm's exact uses",
+   8,
+   -0.41
   ]
  ],
  "automation": {

@@ -24,6 +24,8 @@ Commands:
                             the most used results, what rests on choice: writes atlas/metamath.*
   afp [--corpus DIR]        the proof methods of Isabelle's Archive of Formal Proofs, by topic,
                             against Mathlib: writes atlas/afp.* (theories read as text, never run)
+  prose                     ProofWiki's proofs in prose (NaturalProofs): fields, methods named in words,
+                            exact borrowing, beside Mathlib and set.mm: writes atlas/prose.*
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
   libraries                 every digest on one page, and what holds across libraries (from the
                             digests' JSON only): writes atlas/libraries.*
@@ -385,6 +387,22 @@ def cmd_metamath(args: list[str]) -> int:
     return 0
 
 
+def cmd_prose(args: list[str]) -> int:
+    from . import prose
+
+    folder = Path(args[0]) if args else prose.corpus()
+    if not (folder / "naturalproofs_proofwiki.json").is_file():
+        print(f"no NaturalProofs data in {folder}; see semagram/prose.py for the source")
+        return 1
+    r = prose.write(folder)
+    m = r["against"].get("methods_mathlib", {}).get("spearman")
+    print(
+        f"prose: {r['theorems']:,} theorems, {r['proofs']:,} proofs; methods against Mathlib {m} "
+        "-> atlas/prose.md"
+    )
+    return 0
+
+
 def cmd_news(args: list[str]) -> int:
     from . import paths
 
@@ -591,6 +609,7 @@ COMMANDS = {
     "afp": cmd_afp,
     "libraries": cmd_libraries,
     "news": cmd_news,
+    "prose": cmd_prose,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

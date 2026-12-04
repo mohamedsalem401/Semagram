@@ -1,0 +1,55 @@
+{
+ "walkthrough": "S2",
+ "steps": {
+  "1": {
+   "status": "done",
+   "at": "2026-12-04T12:55:03"
+  },
+  "2": {
+   "status": "done",
+   "at": "2026-12-04T12:55:17"
+  },
+  "3": {
+   "status": "answered",
+   "choice": "oeis",
+   "at": "2026-12-04T12:55:49"
+  },
+  "4": {
+   "status": "answered",
+   "choice": "yes",
+   "at": "2026-12-04T12:55:59"
+  },
+  "5": {
+   "status": "answered",
+   "fields": {
+    "open": "40",
+    "funnel": "25",
+    "methods": "20",
+    "papers": "10",
+    "vision": "5"
+   },
+   "at": "2026-12-04T12:56:18"
+  },
+  "6": {
+   "status": "answered",
+   "choice": "three",
+   "at": "2026-12-04T12:56:25"
+  },
+  "7": {
+   "status": "answered",
+   "note": "Continue using and running as long as the laptop is running",
+   "fields": {
+    "cycles": "-1",
+    "jobs": "-1"
+   },
+   "at": "2026-12-04T12:56:53"
+  },
+  "8": {
+   "status": "answered",
+   "text": "Let's have news ranked by notable, gold, etc. where platinum or a higher tag means an opened unsolved problem has been solved by us",
+   "at": "2026-12-04T12:57:51"
+  }
+ },
+ "updated": "2026-12-04T14:57:56",
+ "finished": "2026-12-04T14:57:56"
+}

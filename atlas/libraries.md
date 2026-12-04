@@ -7,9 +7,10 @@ Each digest reads one body of published mathematics as text and counts what its 
 | digest | system | counted | how many | fields | automation | page |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | Mathlib | Lean 4 | theorems | 191,895 | 26 | 24.8% | [README.md](README.md) |
-| AI-written proofs (lefttosolve.com) | Lean 4 | theorems | 1,591,498 | 9 | 32.8% | [agents.md](agents.md) |
+| AI-written proofs (lefttosolve.com) | Lean 4 | theorems | 1,591,498 | 28 | 32.8% | [agents.md](agents.md) |
 | Archive of Formal Proofs | Isabelle | theorems | 322,743 | 39 | 51.7% | [afp.md](afp.md) |
 | set.mm | Metamath | theorems | 48,514 | 21 |  | [metamath.md](metamath.md) |
+| ProofWiki | prose | theorems | 19,734 | 15 |  | [prose.md](prose.md) |
 | formal-conjectures | Lean 4 | statements | 9,077 | 43 |  | [conjectures.md](conjectures.md) |
 | arXiv mathematics | abstracts | papers | 158,558 | 30 |  | [papers.md](papers.md) |
 | OEIS | entries | conjectures | 25,370 |  |  | [../research/oeis-conjectures.md](../research/oeis-conjectures.md) |
@@ -20,11 +21,13 @@ Automation is the computational and analytic share of tactic or method uses, by 
 
 - **Borrowing**, set.mm's exact uses against Mathlib's lemma citations, over 9 fields: Spearman 0.75.
 - **Borrowing**, arXiv cross-listing against Mathlib's lemma citations, over 25 fields: Spearman 0.1.
+- **Borrowing**, ProofWiki's links against Mathlib's lemma citations, over 15 fields: Spearman -0.01.
+- **Borrowing**, ProofWiki's links against set.mm's exact uses, over 8 fields: Spearman -0.41.
 - **Automation by subject**, Mathlib against AFP, over 11 subjects: Spearman -0.07.
 - **Automation by subject**, Mathlib against AI proofs, over 15 subjects: Spearman 0.62.
 - **Automation by subject**, AFP against AI proofs, over 9 subjects: Spearman -0.22.
 
-How much a field borrows from other fields agrees between libraries when the uses are exact (set.mm, Mathlib) and not when one side is cross-listing on arXiv. How much a field leans on automation is hypothesis H10 in [loop/hypotheses.json](../loop/hypotheses.json).
+Borrowing is hypothesis H7 and automation H10 in [loop/hypotheses.json](../loop/hypotheses.json), which say what these numbers settle.
 
 ## Automation by subject
 

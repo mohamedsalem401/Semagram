@@ -60,6 +60,13 @@
     {
       "date": "2026-12-04",
       "tier": "notable",
+      "title": "ProofWiki's 19,234 proofs in prose, read beside the formal libraries",
+      "link": "atlas/prose.md",
+      "why": "Proofs in words name the same methods Mathlib's tactics use, in nearly the same order (Spearman 0.89), but borrowing between fields agrees only between the formal libraries."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "notable",
       "title": "Every library on one page",
       "link": "atlas/libraries.md",
       "why": "Seven digests side by side, and what holds across them: borrowing does, automation does not."

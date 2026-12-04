@@ -69,6 +69,7 @@ way only, and there are no cycles.
 | `libraries.py` | Every digest on one page, from their JSON alone; automation by AMS subject across libraries | `msc`, `papers`, `paths` |
 | `msc.py` | The AMS subjects (MSC2020) by two-digit code | — |
 | `metamath.py` | Metamath's set.mm read as text: each proof's exact uses; borrowing between fields, beside the atlas's; which axioms each theorem rests on | `papers`, `paths` |
+| `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |

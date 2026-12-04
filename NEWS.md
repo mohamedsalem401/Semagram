@@ -36,6 +36,7 @@ Nothing yet.
 
 ## Notable
 
+- **2026-12-04**: [ProofWiki's 19,234 proofs in prose, read beside the formal libraries](atlas/prose.md). Proofs in words name the same methods Mathlib's tactics use, in nearly the same order (Spearman 0.89), but borrowing between fields agrees only between the formal libraries.
 - **2026-12-04**: [Every library on one page](atlas/libraries.md). Seven digests side by side, and what holds across them: borrowing does, automation does not.
 - **2026-12-04**: [Isabelle's Archive of Formal Proofs, read: 322,743 theorems by topic](atlas/afp.md). The proof methods of 1,065 entries by topic, beside Mathlib's tactics by field.
 - **2026-12-04**: [formal-conjectures, read: 1,895 open research problems by subject](atlas/conjectures.md). 9,077 statements by AMS subject, against what lefttosolve.com has settled.

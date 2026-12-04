@@ -1,12 +1,12 @@
 {
   "about": "Where the loop spends its effort. Weights are percent and add to 100; the loop spends cycles in these proportions and reports against them.",
-  "decided": "4 Dec 2026, while away: walkthrough S2's recommendation, taken under the maintainer's authority to self-approve. S3 asks to confirm.",
+  "decided": "4 Dec 2026: the maintainer's answers to walkthrough S2 (answers/S2.md), which match its recommendation. No weekly cap on cycles: the loop runs while the laptop is on.",
   "directions": [
     {
       "id": "open",
       "title": "Open problems",
       "weight": 40,
-      "why": "Results are the point. OEIS conjectures first: elementary ones are attempted with proof trees grown from both ends.",
+      "why": "Results are the point. OEIS conjectures first, working down what lefttosolve.com has not settled, families first (S3): elementary ones are attempted with proof trees grown from both ends.",
       "milestones": ["M5", "M7"]
     },
     {

@@ -121,6 +121,9 @@ That afternoon it went on to read other libraries of published proofs:
 - Isabelle's Archive of Formal Proofs, 322,743 theorems in 1,065 entries
   ([atlas/afp.md](atlas/afp.md)). 18.6% of them replay a proof Sledgehammer found. Unlike
   borrowing, how much a field leans on automation does not rank alike there and in Mathlib.
+- ProofWiki's 19,234 proofs in prose ([atlas/prose.md](atlas/prose.md)), which link each result
+  they use. The methods they name in words rank as Mathlib's tactics use them (Spearman 0.89), but
+  their borrowing between fields ranks with neither formal library.
 - All of them on one page ([atlas/libraries.md](atlas/libraries.md)). Fields rank alike for
   automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 AMS
   subjects), and not in the AFP: automation follows the prover, not the field.

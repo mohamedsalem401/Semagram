@@ -14,7 +14,7 @@
       "direction": "methods",
       "status": "supported",
       "evidence": "The tool atlas over Mathlib (191,895 theorems, 26 fields; atlas/README.md): in the median field 12 tactics make up 80% of tactic uses, and exact, refine, rfl, rw and simp are in the top ten of every field. Field-specific tools stand out by lift: measurability ×10 in MeasureTheory, fun_prop ×11 in Probability, linear_combination ×24 in AlgebraicGeometry, norm_num ×9.6 in NumberTheory. Exact uses, from Metamath's set.mm (48,514 proofs; atlas/metamath.md): 403 of the 42,032 statements ever used take half of all uses, and syl alone is in 31.5% of proofs.",
-      "approved": "while away, 4 Dec 2026"
+      "approved": "by the maintainer, walkthrough S3 (4 Dec 2026)"
     },
     {
       "id": "H2",
@@ -59,7 +59,7 @@
       "direction": "methods",
       "status": "supported",
       "evidence": "lean/Semagram/Bridges.lean: three bridges, each a structure and each proving two facts usually proved inside their own field. Gnomons (geometry to arithmetic): the odd numbers and Nicomachus's cubes. Column (Pascal's triangle to arithmetic): Gauss's sum and the tetrahedral sum. Reaches (dynamics to number theory): 3 divides n^3 - n, and Fermat's little theorem for 5. Each bridge was reused, which is what 'worth keeping' asked.",
-      "approved": "while away, 4 Dec 2026"
+      "approved": "by the maintainer, walkthrough S3 (4 Dec 2026)"
     },
     {
       "id": "H7",
@@ -67,7 +67,7 @@
       "test": "Re-prove known results in NumberTheory, Dynamics and RepresentationTheory (30-38% of cited lemmas their own) and in CategoryTheory (88% its own) with tools of another field; compare the attempts it takes.",
       "direction": "methods",
       "status": "testing",
-      "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means. Exact uses, from Metamath's set.mm (atlas/metamath.md): leaving out logic and set theory, Real and complex functions (84.5%), Number theory (77.8%) and Analysis (71.2%) borrow most, and Category theory (6.5%) and Surreal numbers (0.2%) least. Across nine fields in both libraries, set.mm's borrowing and Mathlib's lemma citations rank alike (Spearman 0.75): how much a field borrows belongs to the field, not to the library. The re-proving half of the test is still to run.",
+      "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means. Exact uses, from Metamath's set.mm (atlas/metamath.md): leaving out logic and set theory, Real and complex functions (84.5%), Number theory (77.8%) and Analysis (71.2%) borrow most, and Category theory (6.5%) and Surreal numbers (0.2%) least. Across nine fields in both libraries, set.mm's borrowing and Mathlib's lemma citations rank alike (Spearman 0.75): how much a field borrows belongs to the field, not to the library. The re-proving half of the test is still to run. Prose, from ProofWiki (atlas/prose.md), whose proofs also link each result they use: its borrowing ranks with neither Mathlib's (Spearman -0.01 over 15 fields) nor set.mm's (-0.41 over 8). Its fields come from keyword-matched categories, and its largest field, Analysis, borrows least (14%). So the agreement holds between the two formal libraries only: how much a field borrows belongs to how a formal library builds it, not to the field alone.",
       "approved": "while away, 4 Dec 2026, from the atlas"
     },
     {
@@ -77,7 +77,7 @@
       "direction": "open",
       "status": "refuted",
       "evidence": "Tested the same night: of the OEIS conjectures, 15 are linear recurrences that hold on every known term of a sequence defined by a least or smallest search. Only A173644 has the shape the sliding argument needs (the least m making n^2 + pm a square). The rest are greedy averages (A245621, A248982, A249265), Hanoi variants (A338024, A338089), dice labelings and others: different arguments, not one.",
-      "approved": "while away, 4 Dec 2026, from C003"
+      "approved": "by the maintainer, walkthrough S3 (4 Dec 2026)"
     },
     {
       "id": "H9",
