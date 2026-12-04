@@ -13,7 +13,7 @@
       "test": "Count tactic and lemma use per field across Mathlib (the tool atlas).",
       "direction": "methods",
       "status": "supported",
-      "evidence": "The tool atlas over Mathlib (191,895 theorems, 26 fields; atlas/README.md): in the median field 12 tactics make up 80% of tactic uses, and exact, refine, rfl, rw and simp are in the top ten of every field. Field-specific tools stand out by lift: measurability ×10 in MeasureTheory, fun_prop ×11 in Probability, linear_combination ×24 in AlgebraicGeometry, norm_num ×9.6 in NumberTheory.",
+      "evidence": "The tool atlas over Mathlib (191,895 theorems, 26 fields; atlas/README.md): in the median field 12 tactics make up 80% of tactic uses, and exact, refine, rfl, rw and simp are in the top ten of every field. Field-specific tools stand out by lift: measurability ×10 in MeasureTheory, fun_prop ×11 in Probability, linear_combination ×24 in AlgebraicGeometry, norm_num ×9.6 in NumberTheory. Exact uses, from Metamath's set.mm (48,514 proofs; atlas/metamath.md): 403 of the 42,032 statements ever used take half of all uses, and syl alone is in 31.5% of proofs.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -22,7 +22,7 @@
       "test": "In the atlas, compare how many fields each tag's tools appear in.",
       "direction": "methods",
       "status": "testing",
-      "evidence": "Tactics, from the atlas: algebraic tactics reach 4.6 of 26 fields on average, against 2.8 for analytic and 0.5 for combinatorial; logical (8.8) and computational (6.8) reach further. Papers, from atlas/papers.md (158,558 arXiv abstracts, 30 fields): visual tools are named across 8.5 fields on average, algebraic 6.8, computational 6.5, analytic 5.6, combinatorial 1.4, logical 1.2. So algebraic beats combinatorial in both, but not visual in papers or logical in tactics: the claim holds only against combinatorial tools. The two sources rank logical tools at opposite ends, so the tags measure different things in each.",
+      "evidence": "Tactics, from the atlas: algebraic tactics reach 4.6 of 26 fields on average, against 2.8 for analytic and 0.5 for combinatorial; logical (8.8) and computational (6.8) reach further. Papers, from atlas/papers.md (158,558 arXiv abstracts, 30 fields): visual tools are named across 8.5 fields on average, algebraic 6.8, computational 6.5, analytic 5.6, combinatorial 1.4, logical 1.2. So algebraic beats combinatorial in both, but not visual in papers or logical in tactics: the claim holds only against combinatorial tools. The two sources rank logical tools at opposite ends, so the tags measure different things in each. Exact uses, from Metamath's set.mm (atlas/metamath.md): per theorem, the users' mathboxes, which come after every field, use Algebra's results 2.42 times, Geometry's 0.49 and Graph theory's 0.21. This counts results, not tactics, and is the first measure to put algebra above visual and combinatorial tools together; Real and complex numbers (9.19) and Order theory (5.49) travel further still. A few authors write most mathboxes, so their interests weigh on it.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -66,8 +66,8 @@
       "claim": "The fields that borrow most from other fields are where re-proving with another field's tools is cheapest: their proofs already cross.",
       "test": "Re-prove known results in NumberTheory, Dynamics and RepresentationTheory (30-38% of cited lemmas their own) and in CategoryTheory (88% its own) with tools of another field; compare the attempts it takes.",
       "direction": "methods",
-      "status": "open",
-      "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means.",
+      "status": "testing",
+      "evidence": "Before the re-proving test: two ways of measuring how much a field borrows barely agree. Across 25 fields, the share of arXiv papers cross-listed and the share of Mathlib lemmas cited from other fields have rank correlation 0.1 (atlas/papers.md). The test has to say which kind of borrowing it means. Exact uses, from Metamath's set.mm (atlas/metamath.md): leaving out logic and set theory, Real and complex functions (84.5%), Number theory (77.8%) and Analysis (71.2%) borrow most, and Category theory (6.5%) and Surreal numbers (0.2%) least. Across nine fields in both libraries, set.mm's borrowing and Mathlib's lemma citations rank alike (Spearman 0.75): how much a field borrows belongs to the field, not to the library. The re-proving half of the test is still to run.",
       "approved": "while away, 4 Dec 2026, from the atlas"
     },
     {

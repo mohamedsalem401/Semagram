@@ -110,6 +110,12 @@ triangle number) in core Lean. The proof went into the library unchanged. The fi
   lean on automation more than Mathlib does (32.8% of tactic uses against 24.8%). They prove
   10,015 of the OEIS entries in our ranking, which now lists those last, and refute part of 1,325.
 
+That afternoon it went on to read other libraries of published proofs:
+
+- Metamath's set.mm, whose 48,514 proofs name every result they use
+  ([atlas/metamath.md](atlas/metamath.md)). How much a field borrows from other fields ranks alike
+  there and in Mathlib (Spearman 0.75 over nine fields): number theory most, category theory least.
+
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
 library has 235 theorems. Also built:
 

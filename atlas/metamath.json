@@ -1,0 +1,1197 @@
+{
+ "theorems": 48514,
+ "axioms": 126,
+ "definitions": 1480,
+ "other_axiomatic": 1480,
+ "fields": [
+  {
+   "field": "Logic",
+   "foundation": true,
+   "theorems": 2686,
+   "median_steps": 16.0,
+   "uses_beyond_foundations": 0,
+   "borrowed": 0.0,
+   "lenders": [],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 0.0,
+    "regularity": 0.0,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": 0.0
+  },
+  {
+   "field": "ZF set theory",
+   "foundation": true,
+   "theorems": 7543,
+   "median_steps": 51,
+   "uses_beyond_foundations": 0,
+   "borrowed": 0.0,
+   "lenders": [],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 3.1,
+    "regularity": 1.8,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": 0.0
+  },
+  {
+   "field": "ZFC set theory",
+   "foundation": true,
+   "theorems": 248,
+   "median_steps": 145.0,
+   "uses_beyond_foundations": 0,
+   "borrowed": 0.0,
+   "lenders": [],
+   "reach": {
+    "choice": 49.6,
+    "infinity": 29.8,
+    "regularity": 16.5,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": 0.0
+  },
+  {
+   "field": "TG set theory",
+   "foundation": true,
+   "theorems": 147,
+   "median_steps": 82,
+   "uses_beyond_foundations": 0,
+   "borrowed": 0.0,
+   "lenders": [],
+   "reach": {
+    "choice": 15.0,
+    "infinity": 27.9,
+    "regularity": 4.8,
+    "completeness": 0.0,
+    "universes": 11.6,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": 0.0
+  },
+  {
+   "field": "Real and complex numbers",
+   "foundation": false,
+   "theorems": 5223,
+   "median_steps": 62,
+   "uses_beyond_foundations": 27744,
+   "borrowed": 0.0,
+   "lenders": [],
+   "reach": {
+    "choice": 0.1,
+    "infinity": 11.4,
+    "regularity": 0.0,
+    "completeness": 20.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "ax-1cn",
+     276
+    ],
+    [
+     "recnd",
+     275
+    ],
+    [
+     "1re",
+     208
+    ]
+   ],
+   "exported": 98491,
+   "exported_per_theorem": 18.86,
+   "pulled_by_mathboxes_per_theorem": 9.19
+  },
+  {
+   "field": "Number theory",
+   "foundation": false,
+   "theorems": 874,
+   "median_steps": 169.0,
+   "uses_beyond_foundations": 10639,
+   "borrowed": 77.8,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     77.8
+    ]
+   ],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 12.7,
+    "regularity": 0.0,
+    "completeness": 67.7,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "zcn",
+     117
+    ],
+    [
+     "nnzd",
+     111
+    ],
+    [
+     "nncnd",
+     101
+    ]
+   ],
+   "exported": 2220,
+   "exported_per_theorem": 2.54,
+   "pulled_by_mathboxes_per_theorem": 1.1
+  },
+  {
+   "field": "Structures",
+   "foundation": false,
+   "theorems": 448,
+   "median_steps": 56.0,
+   "uses_beyond_foundations": 1504,
+   "borrowed": 28.4,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     28.4
+    ]
+   ],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 0.9,
+    "regularity": 0.0,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "strfv",
+     40
+    ],
+    [
+     "gtneii",
+     30
+    ],
+    [
+     "1nn0",
+     29
+    ]
+   ],
+   "exported": 2700,
+   "exported_per_theorem": 6.03,
+   "pulled_by_mathboxes_per_theorem": 1.57
+  },
+  {
+   "field": "Category theory",
+   "foundation": false,
+   "theorems": 534,
+   "median_steps": 156.0,
+   "uses_beyond_foundations": 2252,
+   "borrowed": 6.5,
+   "lenders": [
+    [
+     "Structures",
+     5.9
+    ],
+    [
+     "Real and complex numbers",
+     0.6
+    ]
+   ],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 2.6,
+    "regularity": 0.0,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "relfunc",
+     64
+    ],
+    [
+     "funcf1",
+     56
+    ],
+    [
+     "funcrcl",
+     50
+    ]
+   ],
+   "exported": 1173,
+   "exported_per_theorem": 2.2,
+   "pulled_by_mathboxes_per_theorem": 2.02
+  },
+  {
+   "field": "Order theory",
+   "foundation": false,
+   "theorems": 311,
+   "median_steps": 101,
+   "uses_beyond_foundations": 1000,
+   "borrowed": 31.8,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     23.9
+    ],
+    [
+     "Structures",
+     7.9
+    ]
+   ],
+   "reach": {
+    "choice": 1.9,
+    "infinity": 1.3,
+    "regularity": 0.0,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "latjcl",
+     17
+    ],
+    [
+     "ischn",
+     14
+    ],
+    [
+     "odubas",
+     12
+    ]
+   ],
+   "exported": 1803,
+   "exported_per_theorem": 5.8,
+   "pulled_by_mathboxes_per_theorem": 5.49
+  },
+  {
+   "field": "Algebra",
+   "foundation": false,
+   "theorems": 3000,
+   "median_steps": 123.0,
+   "uses_beyond_foundations": 15554,
+   "borrowed": 26.4,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     17.6
+    ],
+    [
+     "Structures",
+     6.0
+    ],
+    [
+     "Number theory",
+     2.0
+    ]
+   ],
+   "reach": {
+    "choice": 0.2,
+    "infinity": 2.8,
+    "regularity": 0.0,
+    "completeness": 5.9,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "grpinvcl",
+     114
+    ],
+    [
+     "subgss",
+     109
+    ],
+    [
+     "mgpbas",
+     99
+    ]
+   ],
+   "exported": 11880,
+   "exported_per_theorem": 3.96,
+   "pulled_by_mathboxes_per_theorem": 2.42
+  },
+  {
+   "field": "Linear algebra",
+   "foundation": false,
+   "theorems": 1092,
+   "median_steps": 183.0,
+   "uses_beyond_foundations": 7115,
+   "borrowed": 47.9,
+   "lenders": [
+    [
+     "Algebra",
+     34.0
+    ],
+    [
+     "Real and complex numbers",
+     9.6
+    ],
+    [
+     "Structures",
+     4.2
+    ]
+   ],
+   "reach": {
+    "choice": 0.2,
+    "infinity": 0.5,
+    "regularity": 0.0,
+    "completeness": 0.2,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "crngring",
+     151
+    ],
+    [
+     "ringidcl",
+     95
+    ],
+    [
+     "ply1ring",
+     92
+    ]
+   ],
+   "exported": 1139,
+   "exported_per_theorem": 1.04,
+   "pulled_by_mathboxes_per_theorem": 0.75
+  },
+  {
+   "field": "Topology",
+   "foundation": false,
+   "theorems": 2368,
+   "median_steps": 129.0,
+   "uses_beyond_foundations": 13343,
+   "borrowed": 33.2,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     22.5
+    ],
+    [
+     "Algebra",
+     7.2
+    ],
+    [
+     "Structures",
+     3.0
+    ]
+   ],
+   "reach": {
+    "choice": 1.4,
+    "infinity": 2.8,
+    "regularity": 0.0,
+    "completeness": 26.6,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "toponuni",
+     137
+    ],
+    [
+     "topontop",
+     127
+    ],
+    [
+     "toptopon2",
+     83
+    ]
+   ],
+   "exported": 3929,
+   "exported_per_theorem": 1.66,
+   "pulled_by_mathboxes_per_theorem": 1.12
+  },
+  {
+   "field": "Analysis",
+   "foundation": false,
+   "theorems": 580,
+   "median_steps": 297.5,
+   "uses_beyond_foundations": 7575,
+   "borrowed": 71.2,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     62.7
+    ],
+    [
+     "Topology",
+     8.4
+    ],
+    [
+     "Structures",
+     0.1
+    ]
+   ],
+   "reach": {
+    "choice": 13.8,
+    "infinity": 51.9,
+    "regularity": 0.0,
+    "completeness": 84.1,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "recnd",
+     134
+    ],
+    [
+     "rexrd",
+     114
+    ],
+    [
+     "reex",
+     81
+    ]
+   ],
+   "exported": 1627,
+   "exported_per_theorem": 2.81,
+   "pulled_by_mathboxes_per_theorem": 2.35
+  },
+  {
+   "field": "Real and complex functions",
+   "foundation": false,
+   "theorems": 1598,
+   "median_steps": 241.0,
+   "uses_beyond_foundations": 32334,
+   "borrowed": 84.5,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     74.6
+    ],
+    [
+     "Algebra",
+     3.7
+    ],
+    [
+     "Number theory",
+     2.7
+    ]
+   ],
+   "reach": {
+    "choice": 0.3,
+    "infinity": 62.6,
+    "regularity": 0.0,
+    "completeness": 84.2,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "recnd",
+     359
+    ],
+    [
+     "ax-1cn",
+     240
+    ],
+    [
+     "nnrpd",
+     190
+    ]
+   ],
+   "exported": 1222,
+   "exported_per_theorem": 0.76,
+   "pulled_by_mathboxes_per_theorem": 0.76
+  },
+  {
+   "field": "Surreal numbers",
+   "foundation": false,
+   "theorems": 848,
+   "median_steps": 96.0,
+   "uses_beyond_foundations": 4187,
+   "borrowed": 0.2,
+   "lenders": [
+    [
+     "Algebra",
+     0.2
+    ],
+    [
+     "Order theory",
+     0.0
+    ]
+   ],
+   "reach": {
+    "choice": 5.8,
+    "infinity": 1.7,
+    "regularity": 0.0,
+    "completeness": 0.0,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "0no",
+     101
+    ],
+    [
+     "bdayon",
+     76
+    ],
+    [
+     "1no",
+     76
+    ]
+   ],
+   "exported": 6,
+   "exported_per_theorem": 0.01,
+   "pulled_by_mathboxes_per_theorem": 0.01
+  },
+  {
+   "field": "Geometry",
+   "foundation": false,
+   "theorems": 617,
+   "median_steps": 205,
+   "uses_beyond_foundations": 4326,
+   "borrowed": 29.3,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     27.0
+    ],
+    [
+     "Structures",
+     1.6
+    ],
+    [
+     "Algebra",
+     0.3
+    ]
+   ],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 3.7,
+    "regularity": 0.0,
+    "completeness": 4.5,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "tgbtwncom",
+     81
+    ],
+    [
+     "tgcgrcomlr",
+     62
+    ],
+    [
+     "tglnpt",
+     62
+    ]
+   ],
+   "exported": 305,
+   "exported_per_theorem": 0.49,
+   "pulled_by_mathboxes_per_theorem": 0.49
+  },
+  {
+   "field": "Graph theory",
+   "foundation": false,
+   "theorems": 1349,
+   "median_steps": 109,
+   "uses_beyond_foundations": 5979,
+   "borrowed": 47.9,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     46.8
+    ],
+    [
+     "Number theory",
+     0.6
+    ],
+    [
+     "Structures",
+     0.5
+    ]
+   ],
+   "reach": {
+    "choice": 0.9,
+    "infinity": 3.0,
+    "regularity": 0.0,
+    "completeness": 6.2,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "edgval",
+     61
+    ],
+    [
+     "lencl",
+     42
+    ],
+    [
+     "1cnd",
+     40
+    ]
+   ],
+   "exported": 282,
+   "exported_per_theorem": 0.21,
+   "pulled_by_mathboxes_per_theorem": 0.21
+  },
+  {
+   "field": "Guides and miscellanea",
+   "foundation": false,
+   "theorems": 87,
+   "median_steps": 53,
+   "uses_beyond_foundations": 381,
+   "borrowed": 95.0,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     86.4
+    ],
+    [
+     "Number theory",
+     6.0
+    ],
+    [
+     "Real and complex functions",
+     2.4
+    ]
+   ],
+   "reach": {
+    "choice": 0.0,
+    "infinity": 4.6,
+    "regularity": 0.0,
+    "completeness": 12.6,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "2re",
+     7
+    ],
+    [
+     "3cn",
+     7
+    ],
+    [
+     "2cn",
+     6
+    ]
+   ],
+   "exported": 3,
+   "exported_per_theorem": 0.03,
+   "pulled_by_mathboxes_per_theorem": 0.03
+  },
+  {
+   "field": "Complex vector spaces (deprecated)",
+   "foundation": false,
+   "theorems": 380,
+   "median_steps": 108.0,
+   "uses_beyond_foundations": 2193,
+   "borrowed": 41.8,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     36.3
+    ],
+    [
+     "Topology",
+     5.5
+    ]
+   ],
+   "reach": {
+    "choice": 3.2,
+    "infinity": 17.4,
+    "regularity": 0.5,
+    "completeness": 36.8,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "nvscl",
+     40
+    ],
+    [
+     "bafval",
+     35
+    ],
+    [
+     "nvcl",
+     34
+    ]
+   ],
+   "exported": 187,
+   "exported_per_theorem": 0.49,
+   "pulled_by_mathboxes_per_theorem": 0.17
+  },
+  {
+   "field": "Hilbert space explorer (deprecated)",
+   "foundation": false,
+   "theorems": 1410,
+   "median_steps": 84.0,
+   "uses_beyond_foundations": 6769,
+   "borrowed": 19.7,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     17.3
+    ],
+    [
+     "Complex vector spaces (deprecated)",
+     1.8
+    ],
+    [
+     "Topology",
+     0.7
+    ]
+   ],
+   "reach": {
+    "choice": 43.4,
+    "infinity": 48.0,
+    "regularity": 0.0,
+    "completeness": 61.8,
+    "universes": 0.0,
+    "mathbox axioms": 0.0
+   },
+   "top_tools": [
+    [
+     "choccli",
+     91
+    ],
+    [
+     "chincli",
+     73
+    ],
+    [
+     "hvmulcl",
+     65
+    ]
+   ],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": 0.0
+  },
+  {
+   "field": "Mathboxes",
+   "foundation": false,
+   "theorems": 17171,
+   "median_steps": 114,
+   "uses_beyond_foundations": 103075,
+   "borrowed": 64.4,
+   "lenders": [
+    [
+     "Real and complex numbers",
+     46.5
+    ],
+    [
+     "Algebra",
+     7.0
+    ],
+    [
+     "Topology",
+     2.6
+    ]
+   ],
+   "reach": {
+    "choice": 2.7,
+    "infinity": 12.6,
+    "regularity": 1.4,
+    "completeness": 17.1,
+    "universes": 0.0,
+    "mathbox axioms": 8.6
+   },
+   "top_tools": [
+    [
+     "recnd",
+     667
+    ],
+    [
+     "atbase",
+     441
+    ],
+    [
+     "1red",
+     415
+    ]
+   ],
+   "exported": 0,
+   "exported_per_theorem": 0.0,
+   "pulled_by_mathboxes_per_theorem": null
+  }
+ ],
+ "median_steps": 90.0,
+ "median_uses": 10.0,
+ "uses": 919766,
+ "distinct_used": 42032,
+ "for_half": 403,
+ "for_80_percent": 3076,
+ "most_used": [
+  [
+   "syl",
+   "Logic",
+   31.5
+  ],
+  [
+   "eqid",
+   "ZF set theory",
+   24.1
+  ],
+  [
+   "adantr",
+   "Logic",
+   21.6
+  ],
+  [
+   "a1i",
+   "Logic",
+   17.3
+  ],
+  [
+   "syl2anc",
+   "Logic",
+   17.0
+  ],
+  [
+   "adantl",
+   "Logic",
+   15.1
+  ],
+  [
+   "simpr",
+   "Logic",
+   15.0
+  ],
+  [
+   "eqtrd",
+   "ZF set theory",
+   12.3
+  ],
+  [
+   "syl3anc",
+   "Logic",
+   12.3
+  ],
+  [
+   "ax-mp",
+   "Logic",
+   11.2
+  ],
+  [
+   "ex",
+   "Logic",
+   10.9
+  ],
+  [
+   "fveq2d",
+   "ZF set theory",
+   9.4
+  ],
+  [
+   "oveq2d",
+   "ZF set theory",
+   9.3
+  ],
+  [
+   "mpbird",
+   "Logic",
+   8.9
+  ],
+  [
+   "mpbid",
+   "Logic",
+   8.2
+  ],
+  [
+   "oveq1d",
+   "ZF set theory",
+   8.2
+  ],
+  [
+   "fveq2",
+   "ZF set theory",
+   8.0
+  ],
+  [
+   "sylibr",
+   "Logic",
+   7.5
+  ],
+  [
+   "sylib",
+   "Logic",
+   7.4
+  ],
+  [
+   "jca",
+   "Logic",
+   6.9
+  ]
+ ],
+ "flows": [
+  [
+   "Mathboxes",
+   "Real and complex numbers",
+   47979,
+   46.5
+  ],
+  [
+   "Real and complex functions",
+   "Real and complex numbers",
+   24121,
+   74.6
+  ],
+  [
+   "Number theory",
+   "Real and complex numbers",
+   8273,
+   77.8
+  ],
+  [
+   "Mathboxes",
+   "Algebra",
+   7259,
+   7.0
+  ],
+  [
+   "Analysis",
+   "Real and complex numbers",
+   4751,
+   62.7
+  ],
+  [
+   "Topology",
+   "Real and complex numbers",
+   3006,
+   22.5
+  ],
+  [
+   "Graph theory",
+   "Real and complex numbers",
+   2799,
+   46.8
+  ],
+  [
+   "Algebra",
+   "Real and complex numbers",
+   2734,
+   17.6
+  ],
+  [
+   "Mathboxes",
+   "Topology",
+   2650,
+   2.6
+  ],
+  [
+   "Linear algebra",
+   "Algebra",
+   2416,
+   34.0
+  ],
+  [
+   "Mathboxes",
+   "Order theory",
+   1708,
+   1.7
+  ],
+  [
+   "Mathboxes",
+   "Analysis",
+   1363,
+   1.3
+  ],
+  [
+   "Mathboxes",
+   "Real and complex functions",
+   1213,
+   1.2
+  ],
+  [
+   "Real and complex functions",
+   "Algebra",
+   1212,
+   3.7
+  ],
+  [
+   "Geometry",
+   "Real and complex numbers",
+   1170,
+   27.0
+  ],
+  [
+   "Hilbert space explorer (deprecated)",
+   "Real and complex numbers",
+   1168,
+   17.3
+  ],
+  [
+   "Mathboxes",
+   "Category theory",
+   1077,
+   1.0
+  ],
+  [
+   "Topology",
+   "Algebra",
+   967,
+   7.2
+  ],
+  [
+   "Mathboxes",
+   "Number theory",
+   962,
+   0.9
+  ],
+  [
+   "Algebra",
+   "Structures",
+   933,
+   6.0
+  ]
+ ],
+ "reach": {
+  "choice": 2.9,
+  "infinity": 11.4,
+  "regularity": 0.9,
+  "completeness": 17.2,
+  "universes": 0.0,
+  "mathbox axioms": 3.0
+ },
+ "mathbox_axioms": [
+  "ax-10d",
+  "ax-11d",
+  "ax-7d",
+  "ax-8d",
+  "ax-9d1",
+  "ax-9d2",
+  "ax-bgbltosilva",
+  "ax-bj-adj",
+  "ax-bj-bun",
+  "ax-bj-sn",
+  "ax-c10",
+  "ax-c11",
+  "ax-c11n",
+  "ax-c14",
+  "ax-c15",
+  "ax-c16",
+  "ax-c4",
+  "ax-c5",
+  "ax-c7",
+  "ax-c9",
+  "ax-exfinfld",
+  "ax-frege1",
+  "ax-frege2",
+  "ax-frege28",
+  "ax-frege31",
+  "ax-frege41",
+  "ax-frege52a",
+  "ax-frege52c",
+  "ax-frege54a",
+  "ax-frege54c",
+  "ax-frege58a",
+  "ax-frege58b",
+  "ax-frege8",
+  "ax-hgprmladder",
+  "ax-hgt749",
+  "ax-luk1",
+  "ax-luk2",
+  "ax-luk3",
+  "ax-prv1",
+  "ax-prv2",
+  "ax-prv3",
+  "ax-regs",
+  "ax-riotaBAD",
+  "ax-ros335",
+  "ax-ros336",
+  "ax-tco",
+  "ax-tgoldbachgt",
+  "ax-wl-13v",
+  "ax-wl-clel",
+  "ax-wl-cleq",
+  "ax-xrssca",
+  "ax-xrsvsca"
+ ],
+ "against_mathlib": {
+  "rows": [
+   [
+    "Number theory",
+    "NumberTheory",
+    77.8,
+    69.7
+   ],
+   [
+    "Category theory",
+    "CategoryTheory",
+    6.5,
+    12.1
+   ],
+   [
+    "Order theory",
+    "Order",
+    31.8,
+    25.2
+   ],
+   [
+    "Algebra",
+    "Algebra",
+    26.4,
+    24.9
+   ],
+   [
+    "Linear algebra",
+    "LinearAlgebra",
+    47.9,
+    52.1
+   ],
+   [
+    "Topology",
+    "Topology",
+    33.2,
+    47.2
+   ],
+   [
+    "Analysis",
+    "Analysis",
+    71.2,
+    50.9
+   ],
+   [
+    "Geometry",
+    "Geometry",
+    29.3,
+    55.9
+   ],
+   [
+    "Graph theory",
+    "Combinatorics",
+    47.9,
+    58.2
+   ]
+  ],
+  "spearman": 0.75
+ }
+}

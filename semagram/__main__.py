@@ -20,6 +20,8 @@ Commands:
                             settled on lefttosolve.com go last when its proofs are in the corpus
   agents [--corpus DIR]     count the tactics in lefttosolve.com's AI-written Lean proofs, against
                             Mathlib: writes atlas/agents.* (proofs read as text, never run)
+  metamath [--corpus DIR]   what each proof in Metamath's set.mm uses, field by field: borrowing,
+                            the most used results, what rests on choice: writes atlas/metamath.*
   swarm plan <target> <jobs> [--note TEXT] [--model M]
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher@haiku;
                             M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
@@ -352,6 +354,24 @@ def cmd_agents(args: list[str]) -> int:
     return 0
 
 
+def cmd_metamath(args: list[str]) -> int:
+    from . import agents, metamath
+
+    corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else metamath.corpus()
+    mm = corpus / "set.mm"
+    if not mm.is_file():
+        print(f"no set.mm at {corpus}: fetch it (about 50 MB) with")
+        print(f"  git clone --depth 1 --filter=blob:none --no-checkout {metamath.REPO} {corpus}")
+        print(f"  git -C {corpus} sparse-checkout set --no-cone /set.mm && git -C {corpus} checkout")
+        return 1
+    r = metamath.write(mm, agents.describe(corpus, "metamath/set.mm"))
+    print(
+        f"metamath: {r['theorems']:,} theorems in {len(r['fields'])} fields, {r['uses']:,} uses; "
+        f"choice reaches {r['reach']['choice']}% -> atlas/metamath.md"
+    )
+    return 0
+
+
 def cmd_papers(args: list[str]) -> int:
     from . import papers
 
@@ -482,6 +502,7 @@ COMMANDS = {
     "oeis": cmd_oeis,
     "papers": cmd_papers,
     "agents": cmd_agents,
+    "metamath": cmd_metamath,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,
