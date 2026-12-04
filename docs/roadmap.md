@@ -17,16 +17,16 @@ walkthrough.
 | M9 | **Papers to tools.** Paper abstracts are tagged with their fields and the tools they use, and the field-and-tool statistics are recomputed with them. | The atlas includes papers next to Mathlib. |
 | M10 | **Proofs by AI agents.** lefttosolve.com's Lean proofs are read as text and their tactics counted as the atlas counts Mathlib's. The OEIS ranking lists entries proved there last and marks those refuted there. | `atlas/agents.md`; the ranking lists last what lefttosolve proved and marks what it refuted. |
 | M11 | **Metamath.** set.mm, where every proof names the results it uses, read as text: borrowing between fields, the most used results, what rests on choice. | `atlas/metamath.md`, its borrowing set beside Mathlib's. |
-| M12 | **Isabelle's Archive of Formal Proofs.** Proof methods and automation per AFP topic, beside Mathlib and the AI proofs. | `atlas/afp.md`. |
-| M13 | **Open conjectures, formalised.** google-deepmind/formal-conjectures read by subject and status, against what lefttosolve settled. | `atlas/conjectures.md`. |
+| M12 | **Open conjectures, formalised.** google-deepmind/formal-conjectures read by subject and status, against what lefttosolve settled. | `atlas/conjectures.md`. |
+| M13 | **Isabelle's Archive of Formal Proofs.** Proof methods and automation per AFP topic, beside Mathlib and the AI proofs. | `atlas/afp.md`. |
 | M14 | **Proofs in prose.** ProofWiki's proofs tagged with their fields and methods, beside the formal libraries. | `atlas/prose.md`. |
 | M15 | **Every library on one page.** Theorems, fields, automation, methods and borrowing across all the digests. | `atlas/libraries.md`. |
 
-M1 to M11 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
+M1 to M12 are built. M7 proved the conjecture in OEIS A173644, and the swarm extended it to every
 modulus ([C003](../cycles/C003.md)); later, the conjectures in A249265 and A248982
 (`lean/Semagram/Greedy.lean`). M8's bridges are in `lean/Semagram/Bridges.lean`. M9's digest is
-[atlas/papers.md](../atlas/papers.md), M10's is [atlas/agents.md](../atlas/agents.md), and M11's
-is [atlas/metamath.md](../atlas/metamath.md).
+[atlas/papers.md](../atlas/papers.md), M10's is [atlas/agents.md](../atlas/agents.md), M11's is
+[atlas/metamath.md](../atlas/metamath.md), and M12's is [atlas/conjectures.md](../atlas/conjectures.md).
 
 The ideas behind M2, M5, M8 and M9 come from the maintainer's first parked note,
 [notes/2026-12-04-progress-trees-and-cross-field-tools.md](../notes/2026-12-04-progress-trees-and-cross-field-tools.md).

@@ -22,6 +22,9 @@ Commands:
                             Mathlib: writes atlas/agents.* (proofs read as text, never run)
   metamath [--corpus DIR]   what each proof in Metamath's set.mm uses, field by field: borrowing,
                             the most used results, what rests on choice: writes atlas/metamath.*
+  conjectures [--corpus DIR]
+                            formal-conjectures' open and solved problems by subject and source,
+                            against lefttosolve.com's proofs: writes atlas/conjectures.*
   swarm plan <target> <jobs> [--note TEXT] [--model M]
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher@haiku;
                             M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
@@ -372,6 +375,26 @@ def cmd_metamath(args: list[str]) -> int:
     return 0
 
 
+def cmd_conjectures(args: list[str]) -> int:
+    from . import agents, conjectures
+
+    corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else conjectures.corpus()
+    if not (corpus / "FormalConjectures").is_dir():
+        print(f"no statements at {corpus}: fetch them (about 20 MB) with")
+        print(f"  git clone --depth 1 {conjectures.REPO} {corpus}")
+        return 1
+    proofs = agents.corpus()
+    source = agents.describe(corpus, "google-deepmind/formal-conjectures")
+    if (proofs / "proofs").is_dir():
+        source += f", against {agents.describe(proofs)}"
+    r = conjectures.write(corpus, source, proofs if (proofs / "proofs").is_dir() else None)
+    print(
+        f"conjectures: {r['statements']:,} statements, {r['categories']['research open']:,} open; "
+        f"{r['settled_there']['matched']:,} settled on lefttosolve -> atlas/conjectures.md"
+    )
+    return 0
+
+
 def cmd_papers(args: list[str]) -> int:
     from . import papers
 
@@ -503,6 +526,7 @@ COMMANDS = {
     "papers": cmd_papers,
     "agents": cmd_agents,
     "metamath": cmd_metamath,
+    "conjectures": cmd_conjectures,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

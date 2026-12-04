@@ -117,16 +117,27 @@ def describe(folder: Path, name: str = "lefttosolve2/open-math-agents") -> str:
     return f"{name} at {head[0]} ({head[1]})" if len(head) == 2 else name
 
 
+def settled_in(folder: Path, source: str) -> dict[str, str]:
+    """The problems of one source with a whole proof file, "proved" or "disproved", by name.
+
+    Only those files are read, so it is quick; steps of a reduction do not count.
+    """
+    out = {}
+    for p in sorted((folder / "proofs").glob("*.lean")):
+        src, name, step = parse_id(p.stem)
+        if src == source and not step:
+            disproof = DISPROOF in code_words(p.read_text(encoding="utf-8", errors="replace"))
+            out[name] = "disproved" if disproof else "proved"
+    return out
+
+
 def settled_oeis_in(folder: Path) -> dict[str, str]:
     """`settled_oeis` without reading every proof: only the whole OEIS proof files, for the flag."""
-    out = {}
-    for p in sorted((folder / "proofs").glob("oeis-a*.lean")):
-        _, name, step = parse_id(p.stem)
-        m = OEIS_RE.match(name)
-        if m and not step:
-            disproof = DISPROOF in code_words(p.read_text(encoding="utf-8", errors="replace"))
-            out[f"A{m.group(1)}"] = "disproved" if disproof else "proved"
-    return out
+    return {
+        f"A{m.group(1)}": how
+        for name, how in settled_in(folder, "oeis").items()
+        if (m := OEIS_RE.match(name))
+    }
 
 
 def settled_oeis(proofs: list[dict]) -> dict[str, str]:

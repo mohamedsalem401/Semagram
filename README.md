@@ -115,6 +115,9 @@ That afternoon it went on to read other libraries of published proofs:
 - Metamath's set.mm, whose 48,514 proofs name every result they use
   ([atlas/metamath.md](atlas/metamath.md)). How much a field borrows from other fields ranks alike
   there and in Mathlib (Spearman 0.75 over nine fields): number theory most, category theory least.
+- formal-conjectures' 9,077 Lean statements, 1,895 of them open research problems
+  ([atlas/conjectures.md](atlas/conjectures.md)). lefttosolve.com has a whole proof or disproof
+  of 194 statements still tagged open there; each needs a person to check the statement.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
 library has 235 theorems. Also built:

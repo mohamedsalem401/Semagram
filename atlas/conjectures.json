@@ -1,0 +1,1848 @@
+{
+ "statements": 9077,
+ "categories": {
+  "research open": 1895,
+  "research solved": 3253,
+  "textbook": 263,
+  "API": 708,
+  "test": 2958
+ },
+ "formal_proofs": {
+  "lean4": 1160,
+  "formal_conjectures": 153,
+  "other_system": 5
+ },
+ "solved_with_formal_proof": 1318,
+ "subjects": [
+  {
+   "key": "Number theory (11)",
+   "open": 1278,
+   "solved": 1701,
+   "solved_share": 57.1,
+   "open_settled_there": 119
+  },
+  {
+   "key": "Combinatorics (05)",
+   "open": 499,
+   "solved": 1332,
+   "solved_share": 72.7,
+   "open_settled_there": 69
+  },
+  {
+   "key": "Convex and discrete geometry (52)",
+   "open": 87,
+   "solved": 240,
+   "solved_share": 73.4,
+   "open_settled_there": 10
+  },
+  {
+   "key": "Algebraic geometry (14)",
+   "open": 38,
+   "solved": 107,
+   "solved_share": 73.8,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Linear algebra and matrices (15)",
+   "open": 42,
+   "solved": 70,
+   "solved_share": 62.5,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Complex functions (30)",
+   "open": 15,
+   "solved": 88,
+   "solved_share": 85.4,
+   "open_settled_there": 2
+  },
+  {
+   "key": "Quantum theory (81)",
+   "open": 29,
+   "solved": 71,
+   "solved_share": 71.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Geometry (51)",
+   "open": 35,
+   "solved": 63,
+   "solved_share": 64.3,
+   "open_settled_there": 6
+  },
+  {
+   "key": "Field theory and polynomials (12)",
+   "open": 31,
+   "solved": 67,
+   "solved_share": 68.4,
+   "open_settled_there": 5
+  },
+  {
+   "key": "Group theory (20)",
+   "open": 32,
+   "solved": 62,
+   "solved_share": 66.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Logic and foundations (03)",
+   "open": 29,
+   "solved": 54,
+   "solved_share": 65.1,
+   "open_settled_there": 4
+  },
+  {
+   "key": "Computer science (68)",
+   "open": 34,
+   "solved": 30,
+   "solved_share": 46.9,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Probability (60)",
+   "open": 13,
+   "solved": 49,
+   "solved_share": 79.0,
+   "open_settled_there": 2
+  },
+  {
+   "key": "Information theory (94)",
+   "open": 22,
+   "solved": 38,
+   "solved_share": 63.3,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Associative rings (16)",
+   "open": 15,
+   "solved": 39,
+   "solved_share": 72.2,
+   "open_settled_there": 5
+  },
+  {
+   "key": "Harmonic analysis (42)",
+   "open": 13,
+   "solved": 40,
+   "solved_share": 75.5,
+   "open_settled_there": 5
+  },
+  {
+   "key": "Measure and integration (28)",
+   "open": 8,
+   "solved": 44,
+   "solved_share": 84.6,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Special functions (33)",
+   "open": 33,
+   "solved": 14,
+   "solved_share": 29.8,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Commutative algebra (13)",
+   "open": 8,
+   "solved": 32,
+   "solved_share": 80.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Real functions (26)",
+   "open": 5,
+   "solved": 26,
+   "solved_share": 83.9,
+   "open_settled_there": 3
+  },
+  {
+   "key": "Operator theory (47)",
+   "open": 16,
+   "solved": 10,
+   "solved_share": 38.5,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Dynamical systems (37)",
+   "open": 13,
+   "solved": 12,
+   "solved_share": 48.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Sequences and series (40)",
+   "open": 6,
+   "solved": 19,
+   "solved_share": 76.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Approximation (41)",
+   "open": 4,
+   "solved": 20,
+   "solved_share": 83.3,
+   "open_settled_there": 1
+  },
+  {
+   "key": "General topology (54)",
+   "open": 16,
+   "solved": 6,
+   "solved_share": 27.3,
+   "open_settled_there": 2
+  },
+  {
+   "key": "Functional analysis (46)",
+   "open": 7,
+   "solved": 14,
+   "solved_share": 66.7,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Partial differential equations (35)",
+   "open": 8,
+   "solved": 9,
+   "solved_share": 52.9,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Game theory and economics (91)",
+   "open": 6,
+   "solved": 7,
+   "solved_share": 53.8,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Manifolds (57)",
+   "open": 5,
+   "solved": 5,
+   "solved_share": 50.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Topological and Lie groups (22)",
+   "open": 4,
+   "solved": 5,
+   "solved_share": 55.6,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Category theory (18)",
+   "open": 4,
+   "solved": 5,
+   "solved_share": 55.6,
+   "open_settled_there": 0
+  },
+  {
+   "key": "K-theory (19)",
+   "open": 6,
+   "solved": 3,
+   "solved_share": 33.3,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Potential theory (31)",
+   "open": 2,
+   "solved": 6,
+   "solved_share": 75.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Optics (78)",
+   "open": 2,
+   "solved": 6,
+   "solved_share": 75.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Nonassociative rings (17)",
+   "open": 1,
+   "solved": 6,
+   "solved_share": 85.7,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Order and lattices (06)",
+   "open": 3,
+   "solved": 4,
+   "solved_share": 57.1,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Calculus of variations (49)",
+   "open": 0,
+   "solved": 6,
+   "solved_share": 100.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Global analysis (58)",
+   "open": 2,
+   "solved": 2,
+   "solved_share": 50.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "General algebraic systems (08)",
+   "open": 1,
+   "solved": 3,
+   "solved_share": 75.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Several complex variables (32)",
+   "open": 0,
+   "solved": 3,
+   "solved_share": 100.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Mechanics (70)",
+   "open": 1,
+   "solved": 0,
+   "solved_share": 0.0,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Difference and functional equations (39)",
+   "open": 0,
+   "solved": 1,
+   "solved_share": 100.0,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Differential geometry (53)",
+   "open": 0,
+   "solved": 1,
+   "solved_share": 100.0,
+   "open_settled_there": 0
+  }
+ ],
+ "sources": [
+  {
+   "key": "ErdosProblems",
+   "open": 827,
+   "solved": 2062,
+   "solved_share": 71.4,
+   "open_settled_there": 121
+  },
+  {
+   "key": "Wikipedia",
+   "open": 338,
+   "solved": 324,
+   "solved_share": 48.9,
+   "open_settled_there": 13
+  },
+  {
+   "key": "OEIS",
+   "open": 380,
+   "solved": 216,
+   "solved_share": 36.2,
+   "open_settled_there": 37
+  },
+  {
+   "key": "GreensOpenProblems",
+   "open": 127,
+   "solved": 190,
+   "solved_share": 59.9,
+   "open_settled_there": 14
+  },
+  {
+   "key": "Paper",
+   "open": 75,
+   "solved": 168,
+   "solved_share": 69.1,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Arxiv",
+   "open": 47,
+   "solved": 94,
+   "solved_share": 66.7,
+   "open_settled_there": 1
+  },
+  {
+   "key": "WrittenOnTheWallII",
+   "open": 5,
+   "solved": 61,
+   "solved_share": 92.4,
+   "open_settled_there": 1
+  },
+  {
+   "key": "OpenQuantumProblems",
+   "open": 28,
+   "solved": 26,
+   "solved_share": 48.1,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Books",
+   "open": 11,
+   "solved": 29,
+   "solved_share": 72.5,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Other",
+   "open": 15,
+   "solved": 23,
+   "solved_share": 60.5,
+   "open_settled_there": 2
+  },
+  {
+   "key": "OptimizationConstants",
+   "open": 10,
+   "solved": 22,
+   "solved_share": 68.8,
+   "open_settled_there": 2
+  },
+  {
+   "key": "Mathoverflow",
+   "open": 12,
+   "solved": 19,
+   "solved_share": 61.3,
+   "open_settled_there": 1
+  },
+  {
+   "key": "Millennium",
+   "open": 10,
+   "solved": 6,
+   "solved_share": 37.5,
+   "open_settled_there": 0
+  },
+  {
+   "key": "Kourovka",
+   "open": 6,
+   "solved": 7,
+   "solved_share": 53.8,
+   "open_settled_there": 0
+  },
+  {
+   "key": "HilbertProblems",
+   "open": 2,
+   "solved": 5,
+   "solved_share": 71.4,
+   "open_settled_there": 0
+  },
+  {
+   "key": "LittProblems",
+   "open": 2,
+   "solved": 1,
+   "solved_share": 33.3,
+   "open_settled_there": 0
+  }
+ ],
+ "settled_there": {
+  "matched": 1910,
+  "by_category": {
+   "research open: disproved": 62,
+   "research solved: proved": 1543,
+   "research open: proved": 132,
+   "textbook: proved": 78,
+   "test: proved": 67,
+   "research solved: disproved": 20,
+   "API: proved": 8
+  }
+ },
+ "open_but_settled_there": [
+  {
+   "name": "AtiyahSutcliffe.conjecture_one",
+   "subjects": [
+    "Geometry (51)",
+    "Mechanics (70)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "BeckFiala.beck_fiala_conjecture",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "BrennanConjecture.brennan_universalSpectrumBounded",
+   "subjects": [
+    "Complex functions (30)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Bugeaud06.problem_10_6_variant_1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Constant1a.mem_Ioc_c1a",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)",
+    "Real functions (26)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Constant6a.c6a_lower_bound_improved",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1017.erdos_1017.lower_bound",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1017.erdos_1017.upper_bound",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1032.erdos_1032",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1032.erdos_1032.variants.five",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1042.erdos_1042.variants.universal",
+   "subjects": [
+    "Complex functions (30)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1063.erdos_1063.better_upper",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1066.erdos_1066.variants.higher_dim",
+   "subjects": [
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1068.erdos_1068",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1075.erdos_1075",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1088.erdos_1088",
+   "subjects": [
+    "Geometry (51)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1101.erdos_1101.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1111.erdos_1111",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1132.erdos_1132.parts.ii",
+   "subjects": [
+    "Approximation (41)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1145.erdos_1145",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos1183.erdos_1183.parts.iii",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1189.erdos_1189.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1189.erdos_1189.parts.iii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1199.erdos_1199",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1221.erdos_1221.parts.i",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1221.erdos_1221.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos1221.erdos_1221.parts.iii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos123.erdos_123.variants.powers_2_3_5_snug",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos133.erdos_133.variants.asymptotic",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos142.erdos_142",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos143.erdos_143.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos156.erdos_156",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos160.erdos_160.better_lower",
+   "subjects": [
+    "Combinatorics (05)",
+    "Geometry (51)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos160.erdos_160.better_upper",
+   "subjects": [
+    "Combinatorics (05)",
+    "Geometry (51)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos161.erdos_161.parts.ii",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos168.erdos_168.parts.i",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos174.erdos_174",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos174.erdos_174.variants.graham",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos174.erdos_174.variants.leader_russell_walters",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos18.erdos_18a",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos18.erdos_18b",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos18.erdos_18c",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos21.erdos_21.variants.three_n",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos211.erdos_211.variants.one_sixth",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos269.erdos_269.variants.rational",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos272.erdos_272.variants.szabo_strong",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos279.erdos_279",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos282.erdos_282.variants.graham",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos308.erdos_308.variants.all_N",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos32.erdos_32.variants.log_bound",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos321.erdos_321",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos321.erdos_321.variants.isBigO",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos321.erdos_321.variants.isLittleO",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos321.erdos_321.variants.isTheta",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos326.erdos_326",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos332.erdos_332",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos338.erdos_338",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos338.erdos_338.variants.basis_after_finite_removal",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos338.erdos_338.variants.bounded_by_order",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos338.erdos_338.variants.same_order_after_finite_removal",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos344.erdos_344.variants.sqrt_two",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos354.erdos_354.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.parts.ii.bigO_version",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.parts.ii.bigO_version_symm",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.parts.ii.littleO_version",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.parts.ii.littleO_version_symm",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.variants.monotone.parts.ii.bigO_version",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.variants.monotone.parts.ii.bigO_version_symm",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.variants.monotone.parts.ii.littleO_version",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos357.erdos_357.variants.monotone.parts.ii.littleO_version_symm",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos36.erdos_36.variants.lower",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos36.erdos_36.variants.upper",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos387.erdos_387.variants.schinzel",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos394.erdos_394.variants.hall_conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos40.erdos_40",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos409.erdos_409.parts.i.isBigO",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos409.erdos_409.parts.i.isLittleO",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos422.erdos_422.variants.growth_rate",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos450.erdos_450",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos477.erdos_477.variants.X_pow_three",
+   "subjects": [
+    "Field theory and polynomials (12)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos488.erdos_488",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos500.erdos_500",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos507.erdos_507.lower",
+   "subjects": [
+    "Geometry (51)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos510.erdos_510",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos552.erdos_552.parts.i",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos566.erdos_566",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos569.erdos_569",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos573.erdos_573",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos59.erdos_59.variants.c4",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos593.erdos_593",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos597.erdos_597",
+   "subjects": [
+    "Logic and foundations (03)",
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos602.erdos_602",
+   "subjects": [
+    "Logic and foundations (03)",
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos624.erdos_624",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos664.erdos_664.variants.block_design",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos675.erdos_675.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos676.erdos_676",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos691.erdos_691",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos692.erdos_692.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos70.erdos_70.variants.omega_one",
+   "subjects": [
+    "Logic and foundations (03)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos70.erdos_70.variants.omega_times_two_four",
+   "subjects": [
+    "Logic and foundations (03)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos700.erdos_700.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos710.erdos_710",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos727.erdos_727.variants.k_2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos732.erdos_732.parts.i",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos74.erdos_74.variants.sqrt",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos740.erdos_740",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos741.erdos_741.variants.lower",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos75.erdos_75",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos766.erdos_766.parts.ii",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos785.erdos_785.variants.chen_conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos786.erdos_786.parts.i",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos786.erdos_786.parts.ii",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos790.erdos_790.parts.iii",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos790.erdos_790.variants.near_linear",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos802.erdos_802",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos81.erdos_81",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos820.erdos_820.variants.two_pow_upper",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos852.erdos_852.parts.i",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos876.erdos_876.parts.i",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos889.erdos_889.variants.v1_eq_1_finite",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos895.erdos_895.variants.hindman",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos917.erdos_917.variants.three_dvd",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos944.erdos_944",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos96.erdos_96",
+   "subjects": [
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos963.erdos_963.parts.i",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Erdos995.erdos_995",
+   "subjects": [
+    "Number theory (11)",
+    "Harmonic analysis (42)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Erdos996.erdos_996",
+   "subjects": [
+    "Harmonic analysis (42)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Fuglede.FugledeConjecture.variants.dim_2",
+   "subjects": [
+    "Harmonic analysis (42)",
+    "Functional analysis (46)",
+    "Operator theory (47)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Green14.green_14_variant_2r2",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green15.green_15",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green22.green_22",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green25.green_25.upper",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green27.green_27.equivalent",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green31.green_31.upper",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green31.green_31.variants.upper_eventually",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green35.green_35.lower",
+   "subjects": [
+    "Real functions (26)",
+    "Measure and integration (28)",
+    "Harmonic analysis (42)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green39.green_39.variant_101",
+   "subjects": [
+    "Combinatorics (05)",
+    "Probability (60)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Green41.green_41.variants.double_exponential_bound",
+   "subjects": [
+    "Geometry (51)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green44.green_44",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Green77.green_77",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Green84.green_84.variants.ultraflat_mod",
+   "subjects": [
+    "Combinatorics (05)",
+    "Number theory (11)",
+    "Harmonic analysis (42)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Green93.green_93",
+   "subjects": [
+    "Number theory (11)",
+    "Field theory and polynomials (12)",
+    "Probability (60)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "Homogeneous.monolithicSpace_exists_nhds_generated_countable",
+   "subjects": [
+    "General topology (54)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Koethe.KotheConjecture",
+   "subjects": [
+    "Associative rings (16)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Koethe.KotherConjecture.variants.general_matrix",
+   "subjects": [
+    "Associative rings (16)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Koethe.KotherConjecture.variants.le_KotherRadical",
+   "subjects": [
+    "Associative rings (16)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Koethe.KotherConjecture.variants.matrixOver_KotherRadical",
+   "subjects": [
+    "Associative rings (16)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Koethe.KotherConjecture.variants.two_by_two_matrix",
+   "subjects": [
+    "Associative rings (16)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "Mathoverflow235893.mathoverflow_235893",
+   "subjects": [
+    "Real functions (26)",
+    "General topology (54)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "MeanValueProblem.mean_value_problem",
+   "subjects": [
+    "Field theory and polynomials (12)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA100800.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA110566.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA111291.colton_conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA113258.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA114137.conjecture2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA117531.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA157237.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA160324.conjecture5",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA179524.conjecture1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179524.conjecture2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179524.conjecture4",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179524.conjecture5",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179537.conjecture1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179537.conjecture2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179537.conjecture3",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA179537.conjecture4",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA180017.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA190969.conjecture_1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA190969.conjecture_2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA208425.conjecture_1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA208425.conjecture_2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA208425.conjecture_3",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA229232.conjecture_4",
+   "subjects": [
+    "Number theory (11)",
+    "Field theory and polynomials (12)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA229232.conjecture_5",
+   "subjects": [
+    "Number theory (11)",
+    "Field theory and polynomials (12)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA234360.conjecture_1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA234360.conjecture_4",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA248123.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA251758.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA261876.conjecture_3",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA331631.conjecture",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA46969.conjecture1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA69004.conjecture2.variants.without_upper_bound",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "OeisA79727.conjecture1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA79727.conjecture2",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA79727.conjecture3",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA79727.conjecture4",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "OeisA92243.conjecture1",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "PetersenColoringConjecture.petersen_coloring_conjecture",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "RefactorableNumber.infinitely_many_consecutive_refactorable_pairs",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "RudinsConjecture.rudins_conjecture_unique",
+   "subjects": [
+    "Number theory (11)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "SparseRuler.wichmann_conjecture",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "disproved"
+  },
+  {
+   "name": "VCDimConvex.exists_exponential_bound_hasAddVCNDimAtMost_n_of_convex_rn_add_one",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "VCDimConvex.hasAddVCNDimAtMost_n_two_of_convex_rn_add_one",
+   "subjects": [
+    "Combinatorics (05)",
+    "Convex and discrete geometry (52)"
+   ],
+   "there": "proved"
+  },
+  {
+   "name": "WrittenOnTheWallII.GraphConjecture84.conjecture84",
+   "subjects": [
+    "Combinatorics (05)"
+   ],
+   "there": "proved"
+  }
+ ]
+}
