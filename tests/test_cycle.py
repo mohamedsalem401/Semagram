@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from semagram import __main__ as cli
-from semagram import agents, cycle, gate, lean, swarm, walkthrough
+from semagram import agents, cycle, gate, lean, sketch, swarm, tree, walkthrough
 
 try:
     lean.find_tool("lake")
@@ -424,7 +424,7 @@ class TextTests(CycleTestCase):
         self.assertEqual(cycle.repair_job(job, {"model": "sonnet"}, 1, cycle.Options()).model, "")
 
     def test_budget_stops_the_cycle_and_it_resumes(self):
-        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0, sketch_rounds=0))
         runner = FakeRunner({}, cost=1.0)
         s = cycle.drive(d, runner)
         self.assertEqual(s["outcome"], "budget")
@@ -440,12 +440,36 @@ class TextTests(CycleTestCase):
         self.assertEqual((again["outcome"], again["stopped_before"]), ("budget", "state"))
 
     def test_each_job_may_spend_a_share_of_what_is_left(self):
-        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0, sketch_rounds=0))
         runner = FakeRunner({}, cost=0.25)
         cycle.drive(d, runner)
         self.assertEqual(runner.limits[0], (900, 0.2))  # the novelty scout: a tenth of the budget at most
         self.assertEqual(runner.limits[1:6], [(900, 0.35)] * 5)  # what is left, shared by the five explorers
         self.assertAlmostEqual(runner.limits[6][1], 0.5)  # the formalizer, alone, gets what is left
+
+    def test_the_sketch_may_spend_its_share_of_the_budget_at_most(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=4.0))
+        runner = FakeRunner({}, cost=0.25)
+        cycle.drive(d, runner)
+        self.assertEqual(
+            [job for job, _ in runner.calls[6:9]], [f"sketcher-{s}" for s in cycle.Options().strategies]
+        )
+        # 2.50 is left, but the sketch may spend a quarter of the budget: 1.00, shared by three sketchers
+        self.assertEqual([round(cap, 4) for _, cap in runner.limits[6:9]], [0.3333] * 3)
+        self.assertEqual(runner.calls[9][0], "formalizer")  # no sketch could be read: no critic, no steps
+        self.assertAlmostEqual(runner.limits[9][1], 1.75)
+
+    def test_once_the_sketch_s_share_is_spent_the_loop_merges_without_the_critic(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=4.0))
+        runner = FakeRunner({"sketcher": f"```tree\n{SKETCH_TREE}```"}, cost=0.5)
+        s = cycle.drive(d, runner)
+        self.assertEqual((s["outcome"], s["stopped_before"]), ("budget", "state"))
+        self.assertNotIn("sketch-critic", [job for job, _ in runner.calls])
+        merged = tree.parse((d / "sketch.r1.tree").read_text(encoding="utf-8"))
+        self.assertIn("sketcher-induction--odd", merged.nodes)  # every branch, under its sketcher
+        self.assertIn("the loop merged them", s["stages"][-1]["gate"])
+        events = [e["event"] for e in sketch.events(d)]
+        self.assertEqual(events[3:], ["share", "merge", "scores", "end"])  # after the three sketches
 
     def test_without_a_budget_no_job_is_capped(self):
         d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=0))
@@ -1228,6 +1252,129 @@ class LeanCycleTests(CycleTestCase):
         self.assertEqual(s["outcome"], "unproved")
         self.assertNotIn("formalizer", [job for job, _ in runner.calls])
         self.assertEqual((s["pinned_by"], s["name"]), ("the target", f"Semagram.{d.name}.gauss_sum"))
+
+
+SKETCH_TREE = """tree sketch
+title: Doubling
+claim: Adding 2, n times, gives 2n.
+
+node step-up back
+  says: double (n + 1) = double n + 2, so each step adds two
+  gives: goal
+  evidence: heart: from the definition
+
+node base fwd
+  says: double 0 = 0
+  gives: goal
+  evidence: cases: by hand
+
+node odd back
+  says: double n is odd once n is 1 or more
+  gives: step-up
+  evidence: heart: a guess
+"""
+SKETCH_STEPS = """```steps
+step odd
+  statement: ∀ n : Nat, 1 ≤ n → D n % 2 = 1
+  check odd-small : (List.range 6).all fun n => n == 0 || D n % 2 == 1
+step step-up
+  statement: ∀ n : Nat, D (n + 1) = D n + 2
+  check adds-two : (List.range 9).all fun n => D (n + 1) == D n + 2
+```""".replace("D ", "Semagram.CycleTest.double ")
+
+
+@unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
+class SketchCycleTests(CycleTestCase):
+    def answers(self, **more: str) -> dict[str, str]:
+        tree_block = f"```tree\n{SKETCH_TREE}```"
+        return {
+            "sketcher": f"Each step adds two.\n\n{tree_block}",
+            "sketch-critic": f"**settled** — the argument is complete.\n\n{tree_block}",
+            "formalizer": FORMALIZER,
+            "steps": SKETCH_STEPS,
+            "critic": "**keep** — faithful and true.",
+            "explainer": sgm_block("proved"),
+            "librarian": "A fact, beside gauss-sum.",
+            **more,
+        }
+
+    def test_the_sketch_is_checked_kept_and_given_to_the_provers(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"], repairs=0))
+        runner = FakeRunner(self.answers(**{"prover-induction": GOOD}))
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        called = [job for job, _ in runner.calls]
+        # The critic settled it, Lean refuted `odd` on small cases, so the sketchers had one more round.
+        self.assertEqual(
+            called[6:],
+            [
+                "sketcher-induction",
+                "sketcher-induction-2",
+                "sketcher-induction-3",
+                "sketch-critic",
+                "formalizer",
+                "steps",
+                "sketcher-induction-r1",
+                "sketcher-induction-2-r1",
+                "sketcher-induction-3-r1",
+                "sketch-critic-r1",
+                "prover-induction",
+                "critic",
+                "explainer",
+                "librarian",
+            ],
+        )
+        final = tree.parse((d / "sketch.tree").read_text(encoding="utf-8"))
+        self.assertIn("a small case fails in Lean", final.nodes["odd"].refuted)
+        self.assertEqual(final.nodes["step-up"].evidence_kind, "checked")
+        self.assertEqual(final.headers["goal"], STATEMENT)
+        self.assertEqual(len(list((d / "sketch").glob("*.tree"))), 6)  # every sketcher, both rounds
+        self.assertEqual(
+            len(sketch.steps_of(tree.parse((d / "sketch.all.tree").read_text(encoding="utf-8")))), 18
+        )
+        self.assertTrue((d / "sketch.r1.tree").exists() and (d / "sketch.r2.tree").exists())
+        events = sketch.events(d)
+        self.assertEqual([e["event"] for e in events].count("sketch"), 6)
+        steps = {e["node"]: e for e in events if e["event"] == "step"}
+        self.assertTrue(steps["odd"]["refuted"] and steps["step-up"]["ok"])
+        self.assertEqual((steps["odd"]["rank_by_score"], steps["odd"]["rank_written"]), (1, 3))
+        self.assertIn("no statement was given", steps["base"]["detail"])
+        self.assertEqual(events[-1]["event"], "end")
+        self.assertEqual(events[-1]["outcome"], "proved")
+        self.assertIn("# The sketch\n", (d / "formalizer.prompt.md").read_text(encoding="utf-8"))
+        prover = (d / "prover-induction.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("# The sketch: the argument to formalise", prover)
+        self.assertIn("Semagram.CycleTest.double (n + 1) = Semagram.CycleTest.double n + 2", prover)
+        self.assertIn(
+            "a small case fails in Lean", (d / "sketcher-induction-r1.prompt.md").read_text(encoding="utf-8")
+        )
+        report = (d / "report.md").read_text(encoding="utf-8")
+        self.assertIn("## The sketch", report)
+        self.assertIn("| `odd` | heart | refuted | sketcher-induction |", report)
+        with mock.patch.object(cycle.swarm, "run_job", refuse):  # a resume logs nothing twice
+            cycle.resume(d)
+        self.assertEqual(len(sketch.events(d)), len(events))
+
+    def test_an_unproved_cycle_keeps_its_sketch_for_review(self):
+        opts = cycle.Options(strategies=["induction"], repairs=0, sketchers=1, early_checks=0)
+        d = cycle.start("Adding 2, n times, gives 2n.", opts)
+        runner = FakeRunner(self.answers(**{"prover-induction": WRONG_STATEMENT}))
+        s = cycle.drive(d, runner)
+        self.assertEqual((s["outcome"], s["sketch"]["rounds"]), ("unproved", 1))
+        self.assertTrue((d / "sketch.tree").exists())
+        steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
+        self.assertEqual(steps[0].title, "Keep the sketch of Adding 2, n times, gives 2n.")
+        self.assertIn(f"problems/{d.name.lower()}-sketch.tree", steps[0].ask)
+
+    def test_a_sketch_that_cannot_be_read_does_not_stop_the_cycle(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"], repairs=0))
+        runner = FakeRunner(self.answers(**{"sketcher": "No tree, only words.", "prover-induction": GOOD}))
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        self.assertNotIn("sketch", s)
+        self.assertNotIn("sketch-critic", [job for job, _ in runner.calls])
+        sketched = next(st for st in s["stages"] if st["stage"] == "sketch")
+        self.assertIn("0 of 3 sketches read", sketched["gate"])
 
 
 if __name__ == "__main__":

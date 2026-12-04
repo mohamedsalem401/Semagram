@@ -14,8 +14,13 @@ flowchart LR
   imagine --> numbers
   match --> numbers
   interp --> numbers
-  numbers{{Numbers: hunt for counterexamples}} --> formalize
-  formalize[Formalize: Lean statement + small cases] --> prove
+  numbers{{Numbers: hunt for counterexamples}} --> sketch
+  sketch[Sketch: the argument in English, as a tree] --> attack
+  attack[Attack and merge: keep every branch] -->|revise| sketch
+  attack -->|settled| formalize
+  formalize[Formalize: Lean statement + small cases] --> steps
+  steps{{Riskiest steps on small cases}} -->|refuted| sketch
+  steps --> prove
   prove[Prove: several strategies at once] --> judge
   judge{{Lean judges: compiles, no sorry, standard axioms}} -->|rejected| prove
   judge -->|accepted| critic
@@ -62,7 +67,10 @@ novelty.
 | imaginer | finds pictures of the target | a **lens**: geometry, physics, probability, algorithms, games, ... |
 | matcher | finds library entries with the same shape in another field | — |
 | interpolator | finds the family the target belongs to; fits formulas with `guess` | — |
+| sketcher | writes the argument in English as a proof tree, each step with its evidence | a **strategy**, as the provers' |
+| sketch critic | attacks the sketches and merges them, keeping every branch; `settled` or `revise` | — |
 | formalizer | writes the Lean statement and small-case checks | — |
+| steps | states the sketch's riskiest steps in Lean, with small-case checks | — |
 | prover | writes the proof | a **strategy**: induction, telescope, bridge, helper |
 | critic | tries to break it: truth, faithfulness, triviality, novelty | — |
 | explainer | writes the final semagram, tied to the proof | — |
@@ -86,15 +94,17 @@ it answered, and what the checks found. `report.md` sums it up on one page.
 ## A whole cycle, unattended
 
 `python -m semagram cycle <target>` runs the whole cycle with no one starting each stage. It
-runs six swarms in a row. Each one is told what the earlier ones found, and a mechanical gate
+runs up to eight swarms in a row. Each one is told what the earlier ones found, and a mechanical gate
 decides whether the next one runs:
 
 | Stage | Jobs (S1's twelve, and S5's scout) | Gate before the next stage |
 |---|---|---|
 | novelty | the novelty scout, skipped for a second proof | `settled` ends the cycle |
 | explore | an imaginer per lens, the matcher, the interpolator | none |
+| sketch | a sketcher per strategy, then the sketch critic, for up to two rounds | none: a sketch informs what follows, and is kept |
 | state | the formalizer, skipped when the target pins its own `statement:` | its semagram parses and names a new theorem; its definitions compile with no `sorry`, the statement elaborates after them, and every check is true |
-| prove | a prover per strategy, then repair rounds while none passes; each may run the gate itself as it works | the named theorem, in a module of its own, proves exactly the pinned statement on the standard axioms, by the kernel's check |
+| steps | one job states the sketch's riskiest steps over the pinned definitions, with small-case checks | none: a refuted step sends the sketch back for one more round |
+| prove | a prover per strategy, with the sketch as their plan, then repair rounds while none passes; each may run the gate itself as it works | the named theorem, in a module of its own, proves exactly the pinned statement on the standard axioms, by the kernel's check |
 | judge | the critic, again while it gives no verdict | `drop` ends the cycle |
 | explain | the explainer and the librarian | the semagram pins the same statement and checks, and names the proved theorem |
 
@@ -114,6 +124,38 @@ invisible characters and names that could pass for others, which guard what a re
 verdict no longer rests on the scanner. The reviewers' attacks on the gate are regression tests
 in `tests/test_cycle.py`, also with the scanner switched off. Nothing is shelved without review, and
 `verify-all` checks every shelved proof again on its own.
+
+**Sketch first (S8).** Before S8 a cycle went from the explorers' pictures straight to "pin a
+statement, write the whole Lean proof", and kept nothing unless a file passed. In C004 to C015 the
+prove stage took 79% of the spend, two thirds of it on files the gate refused, and in C012 and C015
+the provers found the argument by hand and the cycle kept none of it
+([research/lean-timing.md](../research/lean-timing.md)). So the argument now comes first, in
+English, as a proof tree in the format of [problems/README.md](../problems/README.md):
+
+- **Sketchers**, one per strategy and on Opus, write the argument most important step first. Each
+  step says why it is believed (`evidence:` by heart, small cases by hand, numbers, or a library
+  fact), keeps alternative routes (`alt:`) and wrong turns (`refuted:`), and says who proposed it.
+- **The sketch critic** attacks the sketches, merges them into one tree, and says `settled` or
+  `revise`. Up to `--sketch-rounds` rounds (2); `--sketch-rounds 0` runs a cycle as before, which is
+  the other arm of H25.
+- The formalizer pins the claim **with the sketch in front of it**, so the statement has the
+  argument's shape (C004's missing cut, C010's three rules in one).
+- **Steps**: each step gets a score, how much of the argument rests on it (its load) times how weak
+  its evidence is, more when the critic doubts it. The `--early` (3) highest go to Lean first, only
+  as statements over the pinned definitions with small-case checks, seconds each. A check that
+  gives `false` refutes the step, and the sketchers get one more round with Lean's reason (H26).
+- **The provers** get the tree as their plan: the steps Lean checked as lemmas to prove, the rest in
+  the order of their scores.
+
+The sketch may spend `--sketch-share` (a quarter) of a budget at most. It never gates the cycle: a
+sketch that cannot be read is logged and the cycle goes on. Nothing in it is marked proved: an
+agent's tree may not carry `lean:` or the evidence only Lean gives. Whatever the outcome, the cycle
+folder keeps every sketcher's tree (`sketch/`), each round's merge (`sketch.r<k>.tree`), the last
+one with Lean's word on its steps (`sketch.tree`), every node of every sketch in one tree
+(`sketch.all.tree`), and one event a line in `sketch.jsonl`: each sketch, each merge with what it
+kept, dropped, doubted and refuted, each round's scores beside the order written, each step Lean
+checked, and the end. When no proof passes, `review.md` offers to keep the sketch as a problem's
+tree, so the next cycle starts from the argument.
 
 **The novelty scout** runs first, alone, on Sonnet. It searches the web for an earlier proof: the
 OEIS entry and its history, lefttosolve.com and its pull requests in

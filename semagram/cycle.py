@@ -1,18 +1,23 @@
 """The cycle driver: one command runs a whole cycle, stage by stage, with Lean between the stages.
 
-`swarm` runs one set of jobs at once. A cycle is six such sets in a row. Each stage is told what
+`swarm` runs one set of jobs at once. A cycle is up to eight such sets in a row. Each stage is told what
 the earlier ones found, and a mechanical gate decides whether the next one runs (docs/loop.md):
 
     novelty  the novelty scout searches the web for an earlier proof. Gate: `settled` ends the
              cycle; a second proof skips the stage
     explore  one imaginer per lens, the matcher, the interpolator
+    sketch   sketchers write the argument in English as a proof tree; a critic attacks and merges
+             the sketches, for up to `Options.sketch_rounds` rounds (`sketch.py`). No gate: a sketch
+             only informs what follows, and is kept whatever the outcome
     state    the formalizer, again with what was refused while it fails. Gate: its semagram parses
              and names a new theorem, its definitions compile, the statement elaborates after them,
              and every check is true. A target that pins its own statement skips the job.
-    prove    one prover per strategy; while none passes, repair rounds fed Lean's errors. Each
-             prover may run the gate itself while it works (`leantool.py`). Gate: the named theorem,
-             read after the formalizer's definitions, proves exactly the pinned statement on the
-             standard axioms.
+    steps    the sketch's steps most at stake, stated over the pinned definitions with small-case
+             checks; Lean refutes a step whose check is false, and the sketchers get one more round
+    prove    one prover per strategy, with the sketch as their plan; while none passes, repair
+             rounds fed Lean's errors. Each prover may run the gate itself while it works
+             (`leantool.py`). Gate: the named theorem, read after the formalizer's definitions,
+             proves exactly the pinned statement on the standard axioms.
     judge    the critic: keep, fix or drop; asked again while it gives no verdict
     explain  the explainer and the librarian; the explainer again while its semagram fails. Gate:
              the semagram pins the same statement and checks, and names the proved theorem.
@@ -40,8 +45,9 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import gate, paths, sgm, swarm
+from . import gate, paths, sgm, sketch, swarm, tree
 from .gate import Gate, Pin
+from .tree import Tree
 
 Runner = Callable[[Path, swarm.Job, str, float, float], dict]  # dir, job, model, seconds, dollars
 
@@ -71,6 +77,16 @@ class Options:
     timeout_s: float = 900  # how long one job may run
     note: str = ""
     second_proof: str = ""  # the earlier proof and how it works, when the target is already proved
+    # The sketch stage (S8). A cycle planned before it has none: `options` reads its rounds as 0.
+    sketch_rounds: int = 2  # rounds of sketching and merging before the statement is pinned; 0: none
+    sketchers: int = 3  # one per strategy, in turn
+    early_checks: int = 3  # sketch steps stated and checked on small cases before the proof starts
+    sketch_share: float = 0.25  # the most of a budget the sketch stage may spend
+
+
+def options(saved: dict) -> Options:
+    """A cycle's options as `cycle.json` keeps them; a cycle planned before S8 had no sketch stage."""
+    return Options(**{"sketch_rounds": 0, **saved})
 
 
 # ---------------------------------------------------------------- the critic
@@ -442,12 +458,71 @@ def start(target: str, opts: Options) -> Path:
     return d
 
 
+SKETCH_STAGES = ("sketch", "steps")  # what counts against `Options.sketch_share`
+
+
+def _sketch_spent(d: Path) -> float:
+    total = 0.0
+    for p in d.glob("*.result.json"):
+        r = json.loads(p.read_text(encoding="utf-8"))
+        if r.get("stage", "").startswith(SKETCH_STAGES):
+            total += float(r.get("spend", {}).get("cost_usd") or 0)
+    return round(total, 4)
+
+
+def _sketch_room(d: Path, opts: Options) -> float | None:
+    """What the sketch stage may still spend, or None when the cycle has no budget to share."""
+    if not opts.budget_usd:
+        return None
+    return round(opts.budget_usd * opts.sketch_share - _sketch_spent(d), 4)
+
+
+def _keep_lean_said(t: Tree, checked: list[dict]) -> None:
+    """Put back on a re-merged tree what Lean said of its steps, should the critic have dropped it."""
+    for c in checked:
+        n = t.nodes.get(c["node"])
+        if n is None:
+            continue
+        if c["ok"] and n.evidence_kind != "checked":
+            n.statement, n.evidence = (
+                c["statement"],
+                "checked: Lean decided its small cases, an earlier round",
+            )
+        elif c["refuted"] and not n.refuted:
+            n.statement, n.refuted = c["statement"], f"a small case fails in Lean: {c['detail']}"
+
+
+def sketch_for_formalizer(t: Tree) -> str:
+    return "\n".join(
+        [
+            "# The sketch",
+            "",
+            "Sketchers wrote the argument below and a critic merged it. Pin the claim itself, not the "
+            "argument. Where the argument needs a step the claim's words leave implicit, such as a cut "
+            "that joins two counts, pin that too, so a proof of your statement is a proof of the claim. "
+            "Choose definitions the argument's steps can be stated over.",
+            "",
+            sketch.tree_block(t),
+        ]
+    )
+
+
+def sketch_angles(opts: Options) -> list[str]:
+    """Each sketcher's strategy: the provers' strategies in turn, none when the cycle does not sketch."""
+    if not (opts.sketch_rounds and opts.strategies):
+        return []
+    return [opts.strategies[i % len(opts.strategies)] for i in range(opts.sketchers)]
+
+
 def describe(target: str, opts: Options) -> str:
     """The stages and each job's model, without running anything (`cycle --dry-run`)."""
+    angles = sketch_angles(opts)
     stages = [
         ("novelty", [] if opts.second_proof else ["novelty"], "skipped: a second proof"),
         ("explore", [f"imaginer:{lens}" for lens in opts.lenses] + ["matcher", "interpolator"], ""),
+        ("sketch", [*(f"sketcher:{a}" for a in angles), "sketch-critic"] if angles else [], "none"),
         ("state", [] if target_pin(target) else ["formalizer"], "pinned by the target"),
+        ("steps", ["steps"] if opts.sketch_rounds and opts.early_checks else [], "none"),
         ("prove", [f"prover:{s}" for s in opts.strategies], ""),
         ("judge", ["critic"], ""),
         ("explain", ["explainer", "librarian"], ""),
@@ -460,6 +535,12 @@ def describe(target: str, opts: Options) -> str:
     climb = ", each one model up" if opts.escalate else ""
     lines.append(f"  repairs  up to {opts.repairs} round(s) while no proof passes{climb}")
     lines.append(f"  tries    each prover may run the gate on a file {swarm.LEAN_TRIES} times while it works")
+    if opts.sketch_rounds:
+        share = f"; at most {opts.sketch_share:.0%} of the budget" if opts.budget_usd else ""
+        lines.append(
+            f"  sketch   up to {opts.sketch_rounds} round(s), then {opts.early_checks} step(s) checked on "
+            f"small cases before the proof{share}"
+        )
     lines.append(f"  timeout  {opts.timeout_s:g} s a job")
     if opts.second_proof:
         lines.append(
@@ -483,7 +564,7 @@ def describe_resume(
 ) -> str:
     """What `cycle --resume` would do, without running anything (`--resume <dir> --dry-run`)."""
     plan = json.loads((d / "cycle.json").read_text(encoding="utf-8"))
-    opts = Options(**_changed(plan["options"], budget_usd, timeout_s, second_proof))
+    opts = options(_changed(plan["options"], budget_usd, timeout_s, second_proof))
     done = sorted(
         p.name.removesuffix(".result.json")
         for p in d.glob("*.result.json")
@@ -507,7 +588,7 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
     runner = runner or swarm.run_job
     plan = json.loads((d / "cycle.json").read_text(encoding="utf-8"))
     target = plan["target"]
-    opts = Options(**plan["options"])
+    opts = options(plan["options"])
     base_note = f"# A note from whoever started this cycle\n\n{opts.note}\n\n" if opts.note else ""
     if opts.second_proof:
         base_note += second_proof_note(opts.second_proof) + "\n\n"
@@ -535,6 +616,17 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
 
     def finish(outcome: str) -> dict:
         s["outcome"] = outcome
+        if opts.sketch_rounds:
+            sketch.log(
+                d,
+                "end",
+                key=f"end-{outcome}-{len(stages)}",
+                outcome=outcome,
+                spent=spent(d),
+                sketch_spent=_sketch_spent(d),
+                proofs=[p["job"] for p in s["proofs"]],
+                sketch=s.get("sketch", {}),
+            )
         s["spent_usd"] = spent(d)
         s["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         paths.write_atomic(
@@ -577,6 +669,119 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
         f"## {r['job']}\n\n{_excerpt(_answer(d, r['job']))}" for r in found_results
     )
 
+    # sketch: the argument in English, attacked and merged, before anything is pinned (S8)
+    sk: dict = {"merged": None, "critic": "", "rounds": 0, "settled": False, "checked": []}
+
+    def sketch_round(extra: str) -> bool:
+        """One round of sketchers and the critic's merge; False when the cycle's budget ran out."""
+        r = sk["rounds"]
+        room = _sketch_room(d, opts)
+        if room is not None and room <= 0:
+            sketch.log(d, "share", key=f"share-{r + 1}", round=r + 1, spent=_sketch_spent(d))
+            sk["rounds"] = opts.sketch_rounds + 1  # no more rounds
+            return True
+        suffix = f"-r{r}" if r else ""
+        named = swarm.parse_job_spec(",".join(f"sketcher:{a}" for a in sketch_angles(opts)))
+        jobs = [swarm.Job(j.id + suffix, j.role, j.angle) for j in named]
+        note = base_note + found + (f"\n\n{extra}" if extra else "")
+        most = room / len(jobs) if room else 0.0
+        done = run("sketch" if r == 0 else f"sketch {r + 1}", jobs, {j.id: note for j in jobs}, most)
+        if done is None:
+            return False
+        sk["rounds"] = r + 1
+        title, read, failed = f"The sketch of cycle {d.name}", {}, {}
+        for j in jobs:
+            t, why = sketch.read_tree(_answer(d, j.id), j.id, title, target)
+            if t is None:
+                failed[j.id] = why
+            else:
+                read[j.id] = t
+                sketch.save(t, d / sketch.FOLDER / f"{j.id}.tree")
+            sketch.log(
+                d,
+                "sketch",
+                key=j.id,
+                round=r + 1,
+                job=j.id,
+                ok=t is not None,
+                why=why,
+                nodes=sketch.summary(t) if t else [],
+            )
+        stages[-1]["gate"] = f"{len(read)} of {len(jobs)} sketches read" + "".join(
+            f"; {jid}: {why}" for jid, why in failed.items()
+        )
+        if every := sketch.saved(d):
+            sketch.save(sketch.union(every, title, target), d / "sketch.all.tree")
+        if not read:
+            sk["rounds"] = opts.sketch_rounds + 1
+            return True
+        critic = swarm.Job("sketch-critic" + suffix, "sketch-critic", "")
+        room = _sketch_room(d, opts)
+        if room is not None and room <= 0:  # the share is spent: the loop merges, keeping every branch
+            sketch.log(d, "share", key=f"share-critic-{r + 1}", round=r + 1, spent=_sketch_spent(d))
+            sk["rounds"] = opts.sketch_rounds + 1
+            answer = ""
+        else:
+            said = run(
+                "sketch critic" if r == 0 else f"sketch critic {r + 1}",
+                [critic],
+                {critic.id: note + "\n\n" + sketch.critic_note(read, failed, sk["merged"])},
+                room or 0.0,
+            )
+            if said is None:
+                return False
+            answer = _answer(d, critic.id)
+        verdict, reasons = sketch.parse_verdict(answer)
+        merged, why = sketch.read_tree(answer, critic.id, title, target)
+        if merged is None:
+            merged = sketch.union(read, title, target)
+        sketch.credit(merged, critic.id, [sk["merged"], *read.values()])
+        _keep_lean_said(merged, sk["checked"])
+        before = {n.id for t in read.values() for n in sketch.steps_of(t)}
+        after = {n.id for n in sketch.steps_of(merged)}
+        sketch.log(
+            d,
+            "merge",
+            key=critic.id,
+            round=r + 1,
+            job=critic.id,
+            verdict=verdict,
+            reasons=reasons,
+            read=why or "ok",
+            kept=sorted(before & after),
+            dropped=sorted(before - after),
+            added=sorted(after - before),
+            doubted=[n.id for n in sketch.steps_of(merged) if n.doubt],
+            refuted=[n.id for n in sketch.steps_of(merged) if n.refuted],
+            nodes=sketch.summary(merged),
+        )
+        order = sketch.scores(merged)
+        sketch.log(
+            d,
+            "scores",
+            key=f"scores-{r + 1}",
+            round=r + 1,
+            by_score=[x["node"] for x in order],
+            written=[x["node"] for x in sorted(order, key=lambda x: x["written"])],
+            scores=order,
+        )
+        sketch.save(merged, d / f"sketch.r{r + 1}.tree")
+        if answer:
+            stages[-1]["gate"] = (verdict or "no verdict line") + (
+                "" if not why else f"; its tree: {why}; merged by the loop"
+            )
+        else:
+            stages[-1]["gate"] += "; the sketch's share of the budget is spent, so the loop merged them"
+        sk["merged"], sk["critic"], sk["settled"] = merged, answer, verdict == "settled"
+        return True
+
+    while opts.sketch_rounds and sk["rounds"] < opts.sketch_rounds and not sk["settled"]:
+        extra = sketch.resketch_note(sk["merged"], sk["critic"], []) if sk["merged"] else ""
+        if not sketch_round(extra):
+            return finish("budget")
+    merged: Tree | None = sk["merged"]
+    state_note = found + (f"\n\n{sketch_for_formalizer(merged)}" if merged is not None else "")
+
     # state
     pin = target_pin(target, d.name)
     if pin is not None:
@@ -586,7 +791,7 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
             return finish("unstated")
     else:
         job = swarm.Job("formalizer", "formalizer", "")
-        notes = {job.id: base_note + found}
+        notes = {job.id: base_note + state_note}
         for round_no in range(opts.repairs + 1):
             stated = run("state" if round_no == 0 else f"restate {round_no}", [job], notes)
             if stated is None:
@@ -597,14 +802,65 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
             if pin is not None:
                 break
             job = repair_job(job, stated[0], round_no + 1, opts)
-            notes = {job.id: base_note + found + "\n\n" + restate_note(g, answer)}
+            notes = {job.id: base_note + state_note + "\n\n" + restate_note(g, answer)}
         if pin is None:
             return finish("unstated")
     s["statement"], s["pinned_by"], s["name"] = pin.statement, pin.source, pin.name
     save_pin(d, pin)
     s["checks"] = [c for c, _ in pin.checks]
     s["defs"] = defs_file(pin) if pin.defs.strip() else ""
+
+    # steps: the sketch's steps most at stake, on small cases in Lean; one more round if one is refuted
+    if merged is not None and opts.early_checks:
+        wanted = [x["node"] for x in sketch.scores(merged)][: opts.early_checks]
+        room = _sketch_room(d, opts)
+        if wanted and (room is None or room > 0):
+            job = swarm.Job("steps", "steps", "")
+            note = base_note + sketch.steps_note(merged, wanted, pin.statement, defs_file(pin))
+            if run("steps", [job], {job.id: note}, room or 0.0) is None:
+                return finish("budget")
+            written = [n.id for n in sketch.steps_of(merged)]
+            checked = sketch.check_steps(
+                merged, sketch.read_steps(_answer(d, job.id)), wanted, defs_file(pin), d.name, gate_dir(d)
+            )
+            for rank, c in enumerate(checked, start=1):
+                sketch.log(
+                    d,
+                    "step",
+                    key=f"step-{c['node']}",
+                    node=c["node"],
+                    ok=c["ok"],
+                    refuted=c["refuted"],
+                    detail=c["detail"],
+                    statement=c.get("statement", ""),
+                    rank_by_score=rank,
+                    rank_written=written.index(c["node"]) + 1 if c["node"] in written else None,
+                )
+            stages[-1]["gate"] = "; ".join(
+                f"{c['node']}: {'true on small cases' if c['ok'] else c['detail']}" for c in checked
+            )
+            sk["checked"] = checked
+            if any(c["refuted"] for c in checked):  # back to the sketchers, with Lean's reason
+                sk["settled"] = False
+                if not sketch_round(sketch.resketch_note(merged, sk["critic"], checked)):
+                    return finish("budget")
+                merged = sk["merged"]
+    if merged is not None:
+        merged.headers["goal"] = pin.statement
+        merged.headers["source"] = f"cycle {d.name}"
+        sketch.save(merged, d / "sketch.tree")
+        steps = sketch.steps_of(merged)
+        s["sketch"] = {
+            "rounds": sk["rounds"],
+            "settled": sk["settled"],
+            "steps": len(steps),
+            "checked": sum(n.evidence_kind == "checked" for n in steps),
+            "refuted": sum(bool(n.refuted) for n in steps),
+            "alternatives": sum(bool(n.alt) for n in steps),
+        }
     prove_note = base_note + pin_note(pin) + "\n\n" + found
+    if merged is not None:
+        prove_note += "\n\n" + sketch.plan_note(merged)
 
     # prove, then repair while nothing has passed
     jobs = swarm.parse_job_spec(",".join(f"prover:{st}" for st in opts.strategies))
@@ -839,6 +1095,8 @@ def report(d: Path, s: dict) -> str:
                 for p in s["partials"]
             ],
         ]
+    if sk := s.get("sketch"):
+        lines += ["", *sketch_section(d, sk)]
     if s.get("defs"):
         lines += [
             "",
@@ -869,6 +1127,27 @@ def report(d: Path, s: dict) -> str:
         "copies it there and `verify-all` passes."
     )
     return "\n".join(lines) + "\n"
+
+
+def sketch_section(d: Path, sk: dict) -> list[str]:
+    """The sketch in the report: what it holds, each step's standing, and where its branches are."""
+    settled = "the critic called it settled" if sk["settled"] else "the critic did not call it settled"
+    lines = [
+        "## The sketch",
+        "",
+        f"{sk['rounds']} round(s) of sketching; {settled}. `sketch.tree` holds the merged argument: "
+        f"{sk['steps']} step(s), {sk['checked']} checked by Lean on small cases, {sk['refuted']} refuted, "
+        f"{sk['alternatives']} alternative route(s). Every sketcher's tree is in `sketch/`, all of them in "
+        "one tree in `sketch.all.tree`, and each round, merge and check in `sketch.jsonl`.",
+    ]
+    saved = d / "sketch.tree"
+    if saved.exists():
+        t = tree.parse(saved.read_text(encoding="utf-8"), "sketch.tree")
+        lines += ["", "| step | evidence | standing | from |", "|---|---|---|---|"]
+        for n in sketch.steps_of(t):
+            standing = n.status + (" (doubted)" if n.doubt else "")
+            lines.append(f"| `{n.id}` | {n.evidence_kind or '—'} | {standing} | {n.by or '—'} |")
+    return lines
 
 
 def _tries_row(job_id: str, tried: list[dict]) -> str:
@@ -1053,7 +1332,29 @@ def _lead_steps(where: str, s: dict) -> list[Step]:
         )
     if s.get("partials"):
         steps.append(_partial_step(where, s))
+    if s.get("sketch") and s["outcome"] != "proved":
+        steps.append(_sketch_step(where, s))
     return steps
+
+
+def _sketch_step(where: str, s: dict) -> Step:
+    name = s["target"] if sgm.ID_RE.match(s["target"]) else f"{s['cycle'].lower()}-sketch"
+    return (
+        f"Keep the sketch of {s['target']}",
+        "choose",
+        [
+            f"Open: {where}/sketch.tree",
+            f"Ask: No proof passed, but the sketch holds the argument as far as it got. Keep it as "
+            f"problems/{name}.tree?",
+            "Why: My recommendation is **keep it**: its steps stay at idea or tested, so nothing is "
+            "claimed proved, and the next cycle on this target starts from the argument instead of "
+            "finding it again (C015's provers found the same reduction nine times). Its refuted steps "
+            "and alternatives stay in it, so a branch can be taken up again.",
+            f"Choice: keep | Copy it into problems/{name}.tree | a tree the next cycle and the window read",
+            "Choice: skip | Leave it in the cycle folder | git-ignored; read only from there",
+            "Time: 3m",
+        ],
+    )
 
 
 def _partial_step(where: str, s: dict) -> Step:

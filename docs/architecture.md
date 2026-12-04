@@ -28,6 +28,8 @@ flowchart LR
   cli --> swarm[swarm.py]
   cli --> cycle[cycle.py]
   cycle --> swarm
+  cycle --> sketch[sketch.py]
+  sketch --> gate
   cycle --> gate[gate.py]
   swarm --> gate
   gate --> lean
@@ -94,14 +96,15 @@ way only, and there are no cycles.
 | `retro.py` | Nine of those projects' main theorems read backwards: each lemma tree from the theorem down, its shape, what its top, middle and bottom thirds use, and how much of it the atlas's tactic sets by field cover | `atlas`, `paths`, `projects` |
 | `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
-| `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
+| `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`), and the sketches cycles write in the same format: parse, validate, write, draw | `paths`, `sgm` |
 | `typeset.py` | Semagram prose as HTML for the site: variables in italics, exponents, signs, links | — |
 | `figure.py` | A semagram's graph laid out in layers and drawn as SVG, for the site | `sgm`, `typeset` |
 | `leanscan.py` | The Lean library read as text, with no Lean: where each declaration is, and how many lines a proof takes with everything it rests on | `paths` |
 | `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, the news, feed, sitemap, link check | `figure`, `leanscan`, `news`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them with each role's tools, check every answer | `gate`, `lean`, `sgm` |
 | `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, compile its text as modules of its own, and let a checker of ours replay them through the kernel | `lean`, `sgm` |
-| `cycle.py` | Drive a whole cycle: the novelty scout, then five swarms in a row, each gated by Lean; resume, budget, second proofs, report (with partial proofs and the provers' tries) and review | `gate`, `paths`, `sgm`, `swarm` |
+| `cycle.py` | Drive a whole cycle: the novelty scout, then up to seven swarms in a row, the sketch first and the rest gated by Lean; resume, budget, second proofs, report (with the sketch, partial proofs and the provers' tries) and review | `gate`, `paths`, `sgm`, `sketch`, `swarm`, `tree` |
+| `sketch.py` | The sketch stage (S8): read the agents' proof trees, merge their branches, score each step by load and weak evidence, check the riskiest on small cases in Lean, and log every round to `sketch.jsonl` | `gate`, `paths`, `tree` |
 | `leantool.py` | The Lean check a prover runs while it works: the proof gate as one MCP tool, `check_lean`, on stdio, for one job | `cycle`, `gate`, `lean`, `swarm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
@@ -138,7 +141,7 @@ The window is split the same way:
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
 | `research/settled-elsewhere.json` | people: OEIS entries proved outside lefttosolve.com, each source with where and when it was read | yes |
 | `.semagram/cache/lean/` | `lean.py` and `gate.py`: one JSON answer per (toolchain, library, text), the library being that package's files and pinned Mathlib; only Lean's own verdicts, from a build as new as the sources | no |
-| `.semagram/cycles/C<n>/` | `swarm.py`, `cycle.py` and `leantool.py`: prompts, answers, checks, results, report, review, the pin, each prover's tool config and tries; the gate's modules in `gate/` | no |
+| `.semagram/cycles/C<n>/` | `swarm.py`, `cycle.py` and `leantool.py`: prompts, answers, checks, results, report, review, the pin, each prover's tool config and tries; the gate's modules in `gate/`; the sketch (`sketch/`, `sketch.r<k>.tree`, `sketch.tree`, `sketch.all.tree`) and its log, `sketch.jsonl` | no |
 | `lean/.lake/` | `lake build` | no |
 
 Drafts, published answers and Lean cache entries go to a temporary file first, which is then

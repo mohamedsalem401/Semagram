@@ -1,0 +1,34 @@
+{
+ "walkthrough": "S8",
+ "steps": {
+  "3": {
+   "status": "answered",
+   "choice": "sketch",
+   "note": "and let's keep the lists and branching of ideas so if we every went back to it, it's easy to do so and also make it logged well cause we might do analysis on it later for improving the loop"
+  },
+  "4": {
+   "status": "answered",
+   "choice": "signs",
+   "note": "The rest as recommended: \"start the build and update of the loop on the other thing as you recommend\" (in a chat)."
+  },
+  "5": {
+   "status": "answered",
+   "fields": {
+    "sketchers": "3",
+    "rounds": "2",
+    "early": "3",
+    "share": "25"
+   }
+  },
+  "6": {
+   "status": "answered",
+   "choice": "accept"
+  },
+  "7": {
+   "status": "answered",
+   "choice": "pilot"
+  }
+ },
+ "updated": "2026-12-05T01:14:48",
+ "finished": "2026-12-05T01:14:48"
+}

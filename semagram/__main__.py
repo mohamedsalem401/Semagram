@@ -63,9 +63,12 @@ Commands:
                             run a planned cycle with Claude Code and check every answer with Lean
   cycle <target> [--lenses L,..] [--strategies S,..] [--model M] [--repairs N] [--escalate]
         [--budget USD] [--timeout S] [--parallel N] [--note TEXT] [--second-proof TEXT] [--dry-run]
+        [--sketch-rounds N] [--sketchers N] [--early N] [--sketch-share F]
                             run a whole cycle unattended: a web search for an earlier proof, then
-                            explore, state, prove (provers may run the gate as they work; repair
-                            rounds are fed Lean's errors), judge, explain, with Lean gating each stage;
+                            explore, sketch the argument as a proof tree (S8; --sketch-rounds 0: none),
+                            state, check its riskiest steps on small cases, prove (provers may run
+                            the gate as they work; repair rounds are fed Lean's errors), judge,
+                            explain, with Lean gating each stage;
                             writes .semagram/cycles/C<n>/ with report.md and review.md (walkthrough steps).
                             A target naming an OEIS entry proved elsewhere needs --second-proof TEXT:
                             what the earlier proof is; the cycle then aims at a clearer one
@@ -414,13 +417,20 @@ def cmd_swarm(args: list[str]) -> int:
 CYCLE_USAGE = (
     "usage: python -m semagram cycle <target> [--budget USD] [--timeout SECONDS] [--lenses a,b] "
     "[--strategies a,b] [--model M] [--repairs N] [--parallel N] [--note TEXT] [--second-proof TEXT] "
-    "[--escalate] [--dry-run]\n"
+    "[--sketch-rounds N] [--sketchers N] [--early N] [--sketch-share F] [--escalate] [--dry-run]\n"
     "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--timeout SECONDS] "
     "[--second-proof TEXT] [--dry-run]\n"
     "A target that names an OEIS entry proved elsewhere starts only with --second-proof TEXT, which says "
     "what the earlier proof is and how it works."
 )
 FREE_TEXT = ("--note", "--second-proof")  # values that may start with dashes
+# The sketch stage's settings (S8): `--sketch-rounds 0` runs a cycle without it, as before.
+SKETCH_FLAGS = {
+    "--sketch-rounds": ("sketch_rounds", int),
+    "--sketchers": ("sketchers", int),
+    "--early": ("early_checks", int),
+    "--sketch-share": ("sketch_share", float),
+}
 
 
 def _settled_refusal(target: str, again: str) -> str:
@@ -457,6 +467,7 @@ def cmd_cycle(args: list[str]) -> int:
         "--model",
         "--repairs",
         "--parallel",
+        *SKETCH_FLAGS,
         *FREE_TEXT,
     )
     values: dict[str, str] = {}
@@ -485,6 +496,9 @@ def cmd_cycle(args: list[str]) -> int:
         timeout = float(values["--timeout"]) if "--timeout" in values else None
         repairs = int(values.get("--repairs", "1"))
         parallel = int(values.get("--parallel", "4"))
+        sketching = {
+            attr: kind(values[flag]) for flag, (attr, kind) in SKETCH_FLAGS.items() if flag in values
+        }
     except ValueError as e:
         print(f"{e}\n{CYCLE_USAGE}")
         return 2
@@ -493,6 +507,12 @@ def cmd_cycle(args: list[str]) -> int:
         return 2
     if timeout is not None and not (math.isfinite(timeout) and timeout > 0):
         print(f"--timeout must be a number of seconds, more than 0\n{CYCLE_USAGE}")
+        return 2
+    if any(v < 0 for v in sketching.values()) or sketching.get("sketch_share", 0) > 1:
+        print(
+            "--sketch-rounds, --sketchers and --early must be 0 or more, --sketch-share 0 to 1\n"
+            + CYCLE_USAGE
+        )
         return 2
     if repairs < 0 or parallel < 1:
         print(f"--repairs must be 0 or more, and --parallel 1 or more\n{CYCLE_USAGE}")
@@ -535,7 +555,9 @@ def cmd_cycle(args: list[str]) -> int:
         if not second and (why := _settled_refusal(rest[0], f'python -m semagram cycle "{rest[0]}"')):
             print(why)
             return 2
-        opts = cycle.Options(repairs=repairs, parallel=parallel, escalate="--escalate" in switches)
+        opts = cycle.Options(
+            repairs=repairs, parallel=parallel, escalate="--escalate" in switches, **sketching
+        )
         for flag, attr in (("--lenses", "lenses"), ("--strategies", "strategies")):
             if flag in values:
                 setattr(opts, attr, [x.strip() for x in values[flag].split(",") if x.strip()])

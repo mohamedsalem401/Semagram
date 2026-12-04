@@ -222,6 +222,24 @@
       "status": "testing",
       "evidence": "Not run yet. Designed after G0, whose misses showed the cause: for 107 of its 159 misses the recurrence scorer already had the right rule, and the scrambled-copy measure paid each correct term about log2 of the number of terms shown (research/grid-g0.md). On scrambled copies of G0's terms with a 6-node bank, the new scoring raised no strong hit on 1,140 (development, false-alarm side only; G0's recall under it was not looked at before the plan).",
       "approved": "by the maintainer in conversation, 5 Dec 2026 (the plan and its bars)"
+    },
+    {
+      "id": "H25",
+      "claim": "Sketching the argument in English first, as a proof tree that a critic attacks and merges before the statement is pinned, proves as many targets as going straight to Lean, for less, and keeps the argument when Lean does not finish.",
+      "test": "Run the same targets with and without the sketch stage (`cycle --sketch-rounds 0` for the arm without), on the second proofs S5 chose: Rule 35 (A269815), Rule 337 (A271286) and the 17 rules of A270222. Supported if the arm with the sketch proves at least as many targets for at least 30% less prove-stage spend per proof, and every cycle in it that ends unproved leaves a sketch with at least one step Lean checked on small cases; refuted if it proves fewer, or spends more per proof. Three targets in each arm is a pilot: it can refute, and it can only point towards support.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run. Built from research/lean-timing.md: in C004 to C015 the prove stage took 79% of the spend, two thirds of the prover spend went on files the gate refused, and in C012 and C015 the provers found the argument by hand and the cycle kept none of it.",
+      "approved": "by the maintainer in walkthrough S8 (5 Dec 2026), with a three-target pilot in each arm"
+    },
+    {
+      "id": "H26",
+      "claim": "Checking a sketch's steps in Lean in order of score, how much of the argument rests on a step times how weak its evidence is, finds the first false step sooner than checking them in the order they were written.",
+      "test": "From sketch.jsonl across the sketch cycles: for each refuted step, its rank by score against its rank in the order written (each step event logs both). Supported if, over at least ten refuted steps, the score ranks them earlier more often than not and earlier on average; refuted if the order written does as well or better.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "Not run (S8). The score's weights (by heart 3, small cases by hand or numbers 2, a library fact or Lean's small cases 1, a critic's doubt +2) are a first guess.",
+      "approved": "by the maintainer in walkthrough S8 (5 Dec 2026)"
     }
   ]
 }

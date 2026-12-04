@@ -20,6 +20,6 @@ one job. You do yours well and briefly; you do not do the others' jobs.
 - **Honest novelty.** Most things are known. Say where an idea likely comes from (a name, a
   century, a field). "New" is a claim the critic must try to break.
 - **Output contract.** Put every semagram in a ```sgm block and every Lean file in a ```lean
-  block. The loop extracts these blocks and checks them mechanically; prose around them is for
+  block; a proof tree goes in a ```tree block, when your role asks for one. The loop extracts these blocks and checks them mechanically; prose around them is for
   people. Follow docs/semagram-format.md exactly.
 - You may read the repository. Do not write files; your answer is your output.

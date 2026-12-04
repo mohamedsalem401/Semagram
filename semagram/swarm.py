@@ -48,7 +48,10 @@ ROLES = (
     "imaginer",
     "matcher",
     "interpolator",
+    "sketcher",
+    "sketch-critic",
     "formalizer",
+    "steps",
     "prover",
     "critic",
     "explainer",
@@ -69,8 +72,12 @@ ROLE_MODELS = {
     "matcher": "sonnet",
     "formalizer": "sonnet",
     "explainer": "sonnet",
+    "steps": "sonnet",
     "prover": "opus",
     "critic": "opus",
+    # The sketch is the argument itself (S8), so it gets the model that proves and judges.
+    "sketcher": "opus",
+    "sketch-critic": "opus",
 }
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
 WEB_TOOLS = ("WebSearch", "WebFetch")
@@ -158,7 +165,7 @@ def compose(job: Job, target: str, note: str = "") -> str:
     role = (ROLES_DIR / f"{job.role}.md").read_text(encoding="utf-8")
     angle = ""
     if job.angle:
-        word = {"imaginer": "lens", "prover": "strategy"}.get(job.role, "angle")
+        word = {"imaginer": "lens", "prover": "strategy", "sketcher": "strategy"}.get(job.role, "angle")
         angle = f"\n\nYour {word}: **{job.angle}**."
     parts = [
         common.strip(),

@@ -772,7 +772,7 @@ async function viewTree(id) {
       .filter((n) => n.side !== "goal")
       .map(
         (n) => `<tr><td><code>${esc(n.id)}</code></td><td>${esc(side[n.side])}</td>
-        <td>${esc(n.says)}${n.lean ? `<div class="meta">Lean: <code>${esc(n.lean)}</code></div>` : ""}${n.tactic ? `<div class="meta">Tactic: <code>${esc(n.tactic)}</code></div>` : ""}${n.tried ? `<div class="meta">Tried: ${esc(n.tried)}</div>` : ""}</td>
+        <td>${esc(n.says)}${n.lean ? `<div class="meta">Lean: <code>${esc(n.lean)}</code></div>` : ""}${n.tactic ? `<div class="meta">Tactic: <code>${esc(n.tactic)}</code></div>` : ""}${n.tried ? `<div class="meta">Tried: ${esc(n.tried)}</div>` : ""}${n.evidence ? `<div class="meta">Evidence: ${esc(n.evidence)}</div>` : ""}${n.alt ? `<div class="meta">An alternative to <code>${esc(n.alt)}</code></div>` : ""}${n.doubt ? `<div class="meta">Doubt: ${esc(n.doubt)}</div>` : ""}${n.refuted ? `<div class="meta">Refuted: ${esc(n.refuted)}</div>` : ""}${n.from ? `<div class="meta">From: ${esc(n.from)}</div>` : ""}</td>
         <td>${esc(n.gives.join(", "))}</td><td><span class="pill s-${esc(n.status)}">${esc(n.status)}</span></td></tr>`,
       )
       .join("")}
