@@ -37,8 +37,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.13"]
+        # The oldest supported Python on Linux, the newest on Windows, where the maintainer works.
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: windows-latest
+            python: "3.13"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,21 +62,51 @@ jobs:
         run: python -m semagram site --check
       - name: Nothing private is published
         run: python -m semagram privacy-scan --all
-      - name: Tests (the Lean tests skip here; the lean job runs them)
+      - name: Tests (the Lean tests skip here; the lean and verify jobs run them)
         run: python -m unittest discover -s tests -t . -v
 
+  # The two Lean jobs run side by side: the tests need only the core library, while verify-all
+  # needs Mathlib too, and Mathlib's download is the slow part.
   lean:
-    name: lean (both packages, build, escapes, verify)
+    name: lean (core library, build and tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install elan (each package pins its toolchain in lean-toolchain)
+      - name: Install elan (the toolchain comes from lean-toolchain)
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the core library, warnings fail the build
+        working-directory: lean
+        run: lake build --wfail
+      - name: No trust escapes in either package
+        run: python -m semagram lean escapes
+      - name: Tests, with Lean (the Mathlib ones run in the verify job)
+        run: python -m unittest discover -s tests -t . -v
+
+  verify:
+    name: verify (both packages, every proved semagram)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install elan (the toolchain comes from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # Lean's answers from earlier runs. Each is keyed by the toolchain, the package's sources,
+      # its pinned Mathlib and the question, so an answer is reused only for the very same question.
+      - name: Lean's earlier answers
+        uses: actions/cache@v4
+        with:
+          path: .semagram/cache/lean
+          key: lean-answers-${{ github.sha }}
+          restore-keys: lean-answers-
       - name: Build the core library, warnings fail the build
         working-directory: lean
         run: lake build --wfail
@@ -82,12 +116,10 @@ jobs:
       - name: Build the Mathlib side package (lean-mathlib/), warnings fail the build
         working-directory: lean-mathlib
         run: lake build --wfail
-      - name: No trust escapes in either package
-        run: python -m semagram lean escapes
       - name: Every proved semagram verifies (standard axioms only), in its own package
         run: python -m semagram verify-all
-      - name: Tests, with Lean
-        run: python -m unittest discover -s tests -t . -v
+      - name: Tests that need Mathlib
+        run: python -m unittest tests.test_lean.MathlibTests tests.test_website.LeanFileTests -v
 
   web:
     name: page and window helpers (node --test)
