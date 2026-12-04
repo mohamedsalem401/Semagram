@@ -62,7 +62,7 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
 
   lean:
-    name: lean (both packages: build, escapes, verify)
+    name: lean (both packages, build, escapes, verify)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

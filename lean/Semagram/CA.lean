@@ -116,8 +116,8 @@ theorem step_origin (r : Nat) (h0 : r.testBit 0 = true) (h1 : r.testBit 1 = fals
   rcases ca_cases5 x with hx | hx | hx | hx | hx <;>
   rcases ca_cases5 y with hy | hy | hy | hy | hy <;>
   simp (disch := omega) only [ca_beq_true, ca_beq_false, bitOf_tt, bitOf_ff, Bool.and_true,
-    Bool.and_false, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false,
-    Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one, Nat.reduceAdd, Nat.reduceMul,
+    Bool.and_false, Bool.not_true, Bool.not_false,
+    Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one,
     h0, h1, h2]
 
 set_option maxHeartbeats 4000000 in
@@ -129,8 +129,8 @@ theorem step_hole_A (r : Nat) (h7 : r.testBit 7 = false) (h8 : r.testBit 8 = tru
   rcases ca_cases5 x with hx | hx | hx | hx | hx <;>
   rcases ca_cases5 y with hy | hy | hy | hy | hy <;>
   simp (disch := omega) only [ca_beq_true, ca_beq_false, bitOf_tt, bitOf_ff, Bool.and_true,
-    Bool.and_false, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false,
-    Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one, Nat.reduceAdd, Nat.reduceMul,
+    Bool.and_false, Bool.not_true, Bool.not_false,
+    Nat.add_zero, Nat.zero_add, Nat.reduceAdd, Nat.reduceMul,
     h7, h8, h9]
 
 set_option maxHeartbeats 4000000 in
@@ -142,8 +142,8 @@ theorem step_hole_C (r : Nat) (h7 : r.testBit 7 = true) (h8 : r.testBit 8 = fals
   rcases ca_cases5 x with hx | hx | hx | hx | hx <;>
   rcases ca_cases5 y with hy | hy | hy | hy | hy <;>
   simp (disch := omega) only [ca_beq_true, ca_beq_false, bitOf_tt, bitOf_ff, Bool.and_true,
-    Bool.and_false, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false,
-    Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one, Nat.reduceAdd, Nat.reduceMul,
+    Bool.and_false, Bool.not_true, Bool.not_false,
+    Nat.add_zero, Nat.zero_add, Nat.reduceAdd, Nat.reduceMul,
     h7, h8, h9]
 
 set_option maxHeartbeats 4000000 in
@@ -155,9 +155,9 @@ theorem step_hole_B (r : Nat) (h7 : r.testBit 7 = true) (h8 : r.testBit 8 = true
   rcases ca_cases5 x with hx | hx | hx | hx | hx <;>
   rcases ca_cases5 y with hy | hy | hy | hy | hy <;>
   simp (disch := omega) only [ca_beq_true, ca_beq_false, bitOf_tt, bitOf_ff, Bool.and_true,
-    Bool.and_false, Bool.true_and, Bool.false_and, Bool.or_true, Bool.or_false, Bool.true_or,
-    Bool.false_or, Bool.not_true, Bool.not_false,
-    Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one, Nat.reduceAdd, Nat.reduceMul,
+    Bool.and_false, Bool.or_true, Bool.or_false,
+    Bool.not_true, Bool.not_false,
+    Nat.add_zero, Nat.zero_add, Nat.reduceAdd, Nat.reduceMul,
     h7, h8, h9]
 
 set_option maxHeartbeats 8000000 in
@@ -170,8 +170,8 @@ theorem step_plus (r : Nat) (h0 : r.testBit 0 = true) (h2 : r.testBit 2 = true)
   rcases ca_cases7 x with hx | hx | hx | hx | hx | hx | hx <;>
   rcases ca_cases7 y with hy | hy | hy | hy | hy | hy | hy <;>
   simp (disch := omega) only [ca_beq_true, ca_beq_false, bitOf_tt, bitOf_ff, Bool.and_true,
-    Bool.and_false, Bool.true_and, Bool.false_and, Bool.or_true, Bool.or_false, Bool.true_or,
-    Bool.false_or, Bool.not_true, Bool.not_false,
+    Bool.and_false, Bool.or_true, Bool.or_false,
+    Bool.not_true, Bool.not_false,
     Nat.add_zero, Nat.zero_add, Nat.mul_zero, Nat.mul_one, Nat.reduceAdd, Nat.reduceMul,
     h0, h2, h3, h4, h9]
 
