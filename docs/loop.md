@@ -34,8 +34,8 @@ mechanical:
 |---|---|---|
 | `idea` | someone imagined it | any role |
 | `tested` | numbers agree on a range, no counterexample (`tools/sequences.hunt`) | the loop, by computing |
-| `stated` | the Lean statement compiles; the small-case `example`s pass | Lean |
-| `proved` | the proof compiles, with no `sorry` and only standard axioms (`semagram verify`) | Lean |
+| `stated` | the claim is pinned as a Lean `statement:` that compiles; the small-case `example`s pass | Lean |
+| `proved` | every `lean:` name proves exactly the `statement:`, with only standard axioms, and every `check` is true (`verify-all`) | Lean |
 | `explained` | proved, and the explanation has passed the critic and a walkthrough | the maintainer |
 
 Most candidates die cheap. A numeric counterexample costs nothing, and a failed `decide` on

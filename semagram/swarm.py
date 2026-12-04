@@ -75,12 +75,15 @@ def library_digest(target_id: str | None = None) -> str:
     """What every agent is told about the library: each semagram's header, shape and overlap."""
     sgs, _ = sgm.load_dir(SEMAGRAMS_DIR)
     target = next((s for s in sgs if s.id == target_id), None)
-    lines = ["| id | level | status | claim | lean | overlap with target |", "|---|---|---|---|---|---|"]
+    lines = [
+        "| id | level | status | claim | Lean statement | lean | overlap with target |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for s in sgs:
         overlap = f"{sgm.shape_overlap(target, s):.2f}" if target and s.id != target.id else ""
         lines.append(
             f"| {s.id} | {s.headers.get('level', '')} | {s.status} | {s.headers.get('claim', '')} "
-            f"| {', '.join(s.lean)} | {overlap} |"
+            f"| {f'`{s.statement}`' if s.statement else ''} | {', '.join(s.lean)} | {overlap} |"
         )
     lines.append("")
     lines.append("Shapes (edges with names erased: source kind, relation, target kind):")

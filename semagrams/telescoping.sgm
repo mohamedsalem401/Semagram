@@ -4,7 +4,9 @@ claim: If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0)
 fields: analysis, arithmetic, algebra
 status: proved
 level: method
-lean: Semagram.Telescope.sumRange_sub, Semagram.Telescope.sum_odd_eq_sq_by_telescope, Semagram.Cubes.sum_cubes_eq_sq_sumTo
+lean: Semagram.Telescope.sumRange_sub
+statement: ∀ (g : Nat → Nat), (∀ i, g i ≤ g (i + 1)) → ∀ n : Nat, Semagram.Telescope.sumRange (fun i => g (i + 1) - g i) n = g n - g 0
+uses: Semagram.Telescope.sum_odd_eq_sq_by_telescope, Semagram.Cubes.sum_cubes_eq_sq_sumTo
 
 node heights picture : g(0), g(1), ..., g(n) as heights of steps on a staircase
 node gaps object : the rises g(i + 1) - g(i) between neighbouring steps
@@ -25,3 +27,5 @@ step use : Odd numbers are rises between square numbers; the method proves odd s
 
 match odd-squares proves : the third Lean route to odd squares
 match cubes-from-triangles proves : the second fact it proves: g(k) = (1 + ... + k)^2 rises by (k + 1)^3
+
+check sum-range-adds-f-below-n : (List.range 30).all fun n => Semagram.Telescope.sumRange (fun i => 3 * i + 1) n == ((List.range n).map fun i => 3 * i + 1).sum

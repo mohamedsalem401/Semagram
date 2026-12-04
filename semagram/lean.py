@@ -330,6 +330,60 @@ def verify(name: str, **kw) -> AxiomsResult:
     return axioms(name, **kw)
 
 
+@dataclass
+class FidelityItem:
+    kind: str  # "statement": a name proves the statement; "check": an expression evaluates to true
+    name: str  # the Lean name, or the check's id
+    ok: bool
+    detail: str = ""  # what Lean said, when not ok
+
+
+def fidelity(
+    statement: str,
+    names: list[str],
+    checks: list[tuple[str, str]],
+    *,
+    imports: tuple[str, ...] = ("Semagram",),
+    use_cache: bool = True,
+) -> list[FidelityItem]:
+    """Is each proof about the claim? One Lean run answers two questions:
+
+    - does every name in `names` prove exactly `statement` (up to unfolding definitions)?
+    - does every `(id, expression)` in `checks` evaluate to `true`?
+
+    The texts are pasted into the file as single terms; `sgm.validate` refuses anything that could
+    escape that (a new command, unbalanced brackets, a trust escape).
+    """
+    lines = [f"import {i}" for i in imports]
+    planned: list[tuple[str, str, int]] = []
+    for name in names:
+        lines.append(f"example : {statement} := @{name}")
+        planned.append(("statement", name, len(lines)))
+    for check_id, expr in checks:
+        lines.append(f"#eval (({expr}) : Bool)")
+        planned.append(("check", check_id, len(lines)))
+    res = check("\n".join(lines) + "\n", use_cache=use_cache)
+
+    # An error outside the planned lines (a failed import, a timeout) fails every item.
+    planned_lines = {line for _, _, line in planned}
+    general = [m.text for m in res.errors if m.line not in planned_lines]
+    if res.status == "timeout":
+        general.append("Lean timed out")
+    items: list[FidelityItem] = []
+    for kind, name, line in planned:
+        errors = [m.text for m in res.errors if m.line == line] + general
+        if errors:
+            items.append(FidelityItem(kind, name, False, errors[0]))
+        elif kind == "check":
+            said = [m.text for m in res.messages if m.line == line and m.severity == "information"]
+            ok = said == ["true"]
+            detail = "" if ok else f"evaluates to {', '.join(said) or 'nothing'}"
+            items.append(FidelityItem(kind, name, ok, detail))
+        else:
+            items.append(FidelityItem(kind, name, True))
+    return items
+
+
 def build(timeout_s: float = 1800) -> CheckResult:
     """`lake build` the library. Needed before `check` can `import Semagram`."""
     lake = find_tool("lake")

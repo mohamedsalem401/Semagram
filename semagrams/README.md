@@ -10,6 +10,14 @@ hand. Each diagram is drawn from the same text an LLM reads. See
 
 > 1^3 + 2^3 + ... + n^3 = (1 + 2 + ... + n)^2.
 
+In Lean, as proved:
+
+```lean
+∀ n : Nat, Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1) * (i + 1)) n = Semagram.Sums.sumTo n * Semagram.Sums.sumTo n
+```
+
+Tied to the claim by: `sum-range-adds-the-first-n-cubes`, `sum-to-adds-0-to-n`
+
 ```mermaid
 flowchart LR
   n_cubes["cubes: the sum of the first n cubes"]
@@ -31,7 +39,7 @@ flowchart LR
 3. Gauss says 2 * T(k) = k(k + 1), so the strip's area is exactly (k + 1)^3.
 4. The cubes are the strips, and the strips stack into the square of side 1 + 2 + ... + n.
 
-Lean: `Semagram.Cubes.sum_cubes_eq_sq_sumTo`, `Semagram.Cubes.sq_sumTo_gap`
+Lean: `Semagram.Cubes.sum_cubes_eq_sq_sumTo`
 
 Matches: [telescoping](#telescoping) (proved-by), [gauss-sum](#gauss-sum) (uses), [odd-squares](#odd-squares) (same-shape), [cubes-times-table](#cubes-times-table) (same-shape)
 
@@ -42,6 +50,14 @@ Source: [cubes-from-triangles.sgm](cubes-from-triangles.sgm)
 `gauss-sum` · **proved** · fact · arithmetic, geometry, combinatorics
 
 > 1 + 2 + ... + n = n(n + 1) / 2, because two copies of the sum fill an n by (n + 1) rectangle.
+
+In Lean, as proved:
+
+```lean
+∀ n : Nat, 2 * Semagram.Sums.sumTo n = n * (n + 1)
+```
+
+Tied to the claim by: `sum-to-adds-0-to-n`, `claim-as-written-with-halving`
 
 ```mermaid
 flowchart LR
@@ -75,6 +91,14 @@ Source: [gauss-sum.sgm](gauss-sum.sgm)
 
 > 1 + 3 + 5 + ... + (2n - 1) = n squared.
 
+In Lean, as proved:
+
+```lean
+∀ n : Nat, Semagram.Sums.sumOdd n = n * n
+```
+
+Tied to the claim by: `sum-odd-adds-the-first-n-odd-numbers`
+
 ```mermaid
 flowchart LR
   n_odds["odds: the first n odd numbers 1, 3, 5, ..., 2n - 1"]
@@ -105,6 +129,14 @@ Source: [odd-squares.sgm](odd-squares.sgm)
 
 > (1 + 3 + ... + (2n - 1)) + n = 2 * (1 + 2 + ... + n), so the odd-squares fact follows from Gauss.
 
+In Lean, as proved:
+
+```lean
+∀ n : Nat, Semagram.Sums.sumOdd n + n = 2 * Semagram.Sums.sumTo n
+```
+
+Tied to the claim by: `sum-odd-adds-the-first-n-odd-numbers`, `sum-to-adds-0-to-n`
+
 ```mermaid
 flowchart LR
   n_square[/"square: an n by n square of dots"/]
@@ -123,7 +155,7 @@ flowchart LR
 3. Each half is the staircase 1 + 2 + ... + n.
 4. So two staircases are the square plus n extra dots. With Gauss, the square is n squared.
 
-Lean: `Semagram.Sums.sumOdd_add_self`, `Semagram.Sums.sum_odd_eq_sq'`
+Lean: `Semagram.Sums.sumOdd_add_self`
 
 Matches: [gauss-sum](#gauss-sum) (uses), [odd-squares](#odd-squares) (proves)
 
@@ -134,6 +166,14 @@ Source: [odds-from-triangles.sgm](odds-from-triangles.sgm)
 `telescoping` · **proved** · method · analysis, arithmetic, algebra
 
 > If g never goes down, the sum of g(i + 1) - g(i) for i < n is g(n) - g(0).
+
+In Lean, as proved:
+
+```lean
+∀ (g : Nat → Nat), (∀ i, g i ≤ g (i + 1)) → ∀ n : Nat, Semagram.Telescope.sumRange (fun i => g (i + 1) - g i) n = g n - g 0
+```
+
+Tied to the claim by: `sum-range-adds-f-below-n`
 
 ```mermaid
 flowchart LR
@@ -154,7 +194,7 @@ flowchart LR
 3. In Lean's natural numbers 3 - 5 is 0, so the rule needs g never to go down.
 4. Odd numbers are rises between square numbers; the method proves odd squares in one line.
 
-Lean: `Semagram.Telescope.sumRange_sub`, `Semagram.Telescope.sum_odd_eq_sq_by_telescope`, `Semagram.Cubes.sum_cubes_eq_sq_sumTo`
+Lean: `Semagram.Telescope.sumRange_sub`
 
 Matches: [odd-squares](#odd-squares) (proves), [cubes-from-triangles](#cubes-from-triangles) (proves)
 

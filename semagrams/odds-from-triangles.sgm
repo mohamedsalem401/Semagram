@@ -4,7 +4,9 @@ claim: (1 + 3 + ... + (2n - 1)) + n = 2 * (1 + 2 + ... + n), so the odd-squares 
 fields: arithmetic, geometry
 status: proved
 level: fact
-lean: Semagram.Sums.sumOdd_add_self, Semagram.Sums.sum_odd_eq_sq'
+lean: Semagram.Sums.sumOdd_add_self
+statement: ∀ n : Nat, Semagram.Sums.sumOdd n + n = 2 * Semagram.Sums.sumTo n
+uses: Semagram.Sums.sum_odd_eq_sq'
 
 node square picture : an n by n square of dots
 node diagonal picture : the n dots on its main diagonal
@@ -24,3 +26,6 @@ step claim : So two staircases are the square plus n extra dots. With Gauss, the
 
 match gauss-sum uses : the staircase count is Gauss's sum
 match odd-squares proves : this is the second Lean route to odd squares
+
+check sum-odd-adds-the-first-n-odd-numbers : (List.range 40).all fun n => Semagram.Sums.sumOdd n == ((List.range n).map fun k => 2 * k + 1).sum
+check sum-to-adds-0-to-n : (List.range 40).all fun n => Semagram.Sums.sumTo n == (List.range (n + 1)).sum

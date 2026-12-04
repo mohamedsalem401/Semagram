@@ -56,6 +56,22 @@ timeout is reported as `timeout`, never as a failed proof.
 `--json` flag makes Lean print one JSON message per line. The `set_option maxHeartbeats` line
 goes after the imports, and message line numbers are mapped back to the caller's text.
 
+### Is the proof about the claim?
+
+Lean checks a proof of the statement it is given. It cannot tell whether that statement is the
+claim. Two mechanical checks close most of that gap, and `verify-all` runs both:
+
+1. **The statement is pinned.** A semagram writes its claim as a Lean proposition
+   (`statement:`). Every name in `lean:` must prove exactly that proposition: Lean elaborates
+   `example : <statement> := @<name>`, so a proof of a weaker, narrower or different fact fails.
+2. **The definitions are tied to the words.** Each `check` line is a `Bool` expression, evaluated
+   by Lean, that compares a library definition with a brute-force reading of the claim on small
+   inputs. A `sumOdd` that does not add odd numbers fails here, even if every proof about it is
+   correct.
+
+What is left is reading: the claim and the statement are shown side by side in the gallery, and
+the critic role compares them. That reading is short, because the statement is one line.
+
 ## The library (`lean/Semagram/`)
 
 The library uses core Lean 4 only, with no Mathlib, so it builds in seconds with no download.

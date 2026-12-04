@@ -60,6 +60,43 @@ class ParseTests(unittest.TestCase):
         self.assertIn("status `done`", str(cm.exception))
 
 
+PROVED_HEAD = """\
+semagram tiny
+title: A tiny one
+claim: one plus one is two
+status: proved
+lean: Tiny.one_add_one
+statement: 1 + 1 = 2
+"""
+PROVED_BODY = """
+node a object : one
+check adds : (List.range 3).sum == 3
+"""
+
+
+class StatementTests(unittest.TestCase):
+    def test_reads_statement_uses_and_checks(self):
+        s = sgm.parse(PROVED_HEAD + "uses: Tiny.helper, Tiny.other\n" + PROVED_BODY)
+        self.assertEqual(s.statement, "1 + 1 = 2")
+        self.assertEqual(s.uses, ["Tiny.helper", "Tiny.other"])
+        self.assertEqual([(c.name, c.expr) for c in s.checks], [("adds", "(List.range 3).sum == 3")])
+        self.assertEqual(sgm.dump(sgm.parse(sgm.dump(s))), sgm.dump(s))
+
+    def test_proved_needs_a_statement_and_a_check(self):
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(PROVED_HEAD.replace("statement: 1 + 1 = 2\n", "") + "node a object : one\n")
+        self.assertIn("needs a `statement:`", str(cm.exception))
+        self.assertIn("needs a `check`", str(cm.exception))
+
+    def test_statement_and_checks_must_stay_one_lean_term(self):
+        for bad in ("True := trivial", "(1 = 1", "1 = 1) #eval 3", "(IO.println 1).toBaseIO", "run_cmd foo"):
+            self.assertIsNotNone(sgm.unsafe_lean(bad), bad)
+        self.assertIsNone(sgm.unsafe_lean("∀ n : Nat, (fun k => [k]) n = ⟨n, []⟩.1 :: []"))
+        with self.assertRaises(sgm.ParseError) as cm:
+            sgm.parse(PROVED_HEAD + PROVED_BODY + "check sneaky : true) #eval (1\n")
+        self.assertIn("is not allowed", str(cm.exception))
+
+
 class LibraryTests(unittest.TestCase):
     def test_repository_semagrams_are_valid_and_linked(self):
         sgs, problems = sgm.load_dir(REPO / "semagrams")

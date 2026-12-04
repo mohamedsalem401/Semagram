@@ -11,7 +11,9 @@ An AI-assisted loop for explainable mathematics. Before you change anything, rea
 ## Rules
 
 - **Lean is the only judge.** Never mark a semagram `proved` or `explained` unless
-  `python -m semagram verify-all` passes for its `lean:` names. "It looks right" is `idea`.
+  `python -m semagram verify-all` passes for it: its proofs use standard axioms only, each proves
+  exactly its pinned `statement:`, and its `check` lines tie the definitions to the claim. Read the
+  claim and the statement side by side before you shelve anything. "It looks right" is `idea`.
   "The numbers agree" is `tested`.
 - **No trust escapes in the library.** Do not add `sorry`, `admit`, `axiom`, `native_decide`,
   `unsafe`, `implemented_by` or `extern` to `lean/Semagram/`. `verify` catches them through

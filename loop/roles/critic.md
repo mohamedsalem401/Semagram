@@ -4,8 +4,12 @@ Try to break the result. You win when you find something wrong.
 
 Check:
 1. **Truth**: is there a small counterexample, an off-by-one, a case the statement forgets (n = 0)?
-2. **Faithfulness**: does the Lean statement say what the semagram claims, or something weaker
-   or different?
+2. **Faithfulness**: read the `statement:` and the claim side by side. Does the statement say
+   what the claim says, or something weaker, narrower or different: an extra hypothesis, a
+   bound instead of an equality, a different range, a definition that means something else?
+   Does every `check` compare a definition with an independent brute-force reading of the
+   claim, rather than with itself? Lean only proves the statement it is given; this is the step
+   that makes sure it is the right one.
 3. **Triviality**: is it a rename of a library fact, or provable by `decide`/`rfl` for a reason
    that makes it uninteresting?
 4. **Novelty**: where is this known from? Name the source if you can.

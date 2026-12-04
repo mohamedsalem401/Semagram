@@ -10,6 +10,8 @@ docs/semagram-format.md; the short version:
     fields: number-theory, geometry
     status: proved
     lean: Semagram.Sums.sum_odd_eq_sq
+    statement: ∀ n : Nat, Semagram.Sums.sumOdd n = n * n
+    check odd-sum : (List.range 9).all fun n => Semagram.Sums.sumOdd n == ((List.range n).map (2 * · + 1)).sum
 
     node odds picture : the odd numbers 1, 3, 5, ... as L-shaped layers of dots
     node square picture : an n by n square of dots
@@ -17,7 +19,13 @@ docs/semagram-format.md; the short version:
     step odds : start from one dot, the first odd number
     match gauss-sum same-shape : both stack layers into a shape whose area is easy to count
 
-Lines starting with `#` are comments. Everything after ` : ` on a line is free prose.
+Lines starting with `#` are comments. Everything after ` : ` on a line is free prose, except in
+`check` lines, where it is a Lean expression.
+
+`statement:` and `check` are how a proof is tied to its claim. Lean must accept every name in
+`lean:` as a proof of exactly `statement:`, and every `check` must evaluate to `true`. A check
+compares the library's definitions with a brute-force reading of the claim on small numbers, so
+a definition cannot quietly mean something other than the words.
 """
 
 from __future__ import annotations
@@ -49,7 +57,7 @@ STATUSES = (
     "explained",  # proved, and the explanation has been reviewed
 )
 
-HEADERS = ("title", "claim", "fields", "status", "lean", "source", "level", "author")
+HEADERS = ("title", "claim", "fields", "status", "lean", "statement", "uses", "source", "level", "author")
 REQUIRED_HEADERS = ("title", "claim", "status")
 
 LEVELS = ("fact", "tool", "method", "theory")
@@ -88,6 +96,15 @@ class Match:
 
 
 @dataclass
+class Check:
+    """A Lean expression of type Bool that must evaluate to `true`."""
+
+    name: str
+    expr: str
+    line: int
+
+
+@dataclass
 class Semagram:
     id: str
     headers: dict[str, str] = field(default_factory=dict)
@@ -95,6 +112,7 @@ class Semagram:
     edges: list[Edge] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)
     matches: list[Match] = field(default_factory=list)
+    checks: list[Check] = field(default_factory=list)
     path: str | None = None
 
     @property
@@ -107,8 +125,17 @@ class Semagram:
 
     @property
     def lean(self) -> list[str]:
-        raw = self.headers.get("lean", "")
-        return [n.strip() for n in raw.split(",") if n.strip()]
+        """The proofs of the claim. Each must prove exactly `statement:`."""
+        return _names(self.headers.get("lean", ""))
+
+    @property
+    def uses(self) -> list[str]:
+        """Supporting Lean names: lemmas and applications. Checked for axioms, not against the statement."""
+        return _names(self.headers.get("uses", ""))
+
+    @property
+    def statement(self) -> str:
+        return self.headers.get("statement", "")
 
     @property
     def fields(self) -> list[str]:
@@ -117,6 +144,10 @@ class Semagram:
 
     def node(self, node_id: str) -> Node | None:
         return next((n for n in self.nodes if n.id == node_id), None)
+
+
+def _names(raw: str) -> list[str]:
+    return [n.strip() for n in raw.split(",") if n.strip()]
 
 
 @dataclass
@@ -210,6 +241,14 @@ def parse(text: str, path: str = "<text>") -> Semagram:
             sg.steps.append(Step(ids, prose, i))
             continue
 
+        if word == "check":
+            head, prose = _split_prose(rest)
+            if not ID_RE.match(head) or not prose:
+                bad(i, "a check is `check <id> : <Lean expression of type Bool>`")
+                continue
+            sg.checks.append(Check(head, prose, i))
+            continue
+
         if word == "match":
             head, prose = _split_prose(rest)
             parts = head.split()
@@ -222,7 +261,7 @@ def parse(text: str, path: str = "<text>") -> Semagram:
         bad(
             i,
             "cannot read this line; it should start with a header (`title:` ...), "
-            "`node`, `edge`, `step` or `match`",
+            "`node`, `edge`, `step`, `match` or `check`",
         )
 
     if sg is None:
@@ -247,11 +286,25 @@ def validate(sg: Semagram) -> list[Problem]:
     level = sg.headers.get("level")
     if level and level not in LEVELS:
         out.append(Problem(path, 0, f"level `{level}` is not one of: {', '.join(LEVELS)}"))
-    for name in sg.lean:
+    for name in sg.lean + sg.uses:
         if not LEAN_NAME_RE.match(name):
             out.append(Problem(path, 0, f"`{name}` is not a Lean declaration name"))
-    if status in ("stated", "proved", "explained") and not sg.lean:
-        out.append(Problem(path, 0, f"status `{status}` needs a `lean:` declaration to check"))
+    if status in ("stated", "proved", "explained"):
+        if not sg.lean:
+            out.append(Problem(path, 0, f"status `{status}` needs a `lean:` declaration to check"))
+        if not sg.statement:
+            out.append(Problem(path, 0, f"status `{status}` needs a `statement:`: the claim, in Lean"))
+        if status != "stated" and not sg.checks:
+            out.append(
+                Problem(path, 0, f"status `{status}` needs a `check` that ties the definitions to the claim")
+            )
+    for text, line in [(sg.statement, 0)] + [(c.expr, c.line) for c in sg.checks]:
+        if text and (why := unsafe_lean(text)):
+            out.append(Problem(path, line, why))
+    names = [c.name for c in sg.checks]
+    for c in sg.checks:
+        if names.count(c.name) > 1:
+            out.append(Problem(path, c.line, f"check `{c.name}` is defined twice"))
     if not sg.nodes:
         out.append(Problem(path, 0, "a semagram needs at least one node"))
 
@@ -269,6 +322,30 @@ def validate(sg: Semagram) -> list[Problem]:
             if ref not in seen:
                 out.append(Problem(path, s.line, f"step uses `{ref}`, which is not a node"))
     return out
+
+
+# A statement or a check is pasted into a Lean file. It must stay one term: no new command, no
+# way out of the parentheses around it, and nothing that makes Lean trust or run something.
+_LEAN_DENY = re.compile(
+    r"#|:=|\b(?:import|open|def|theorem|lemma|example|instance|axiom|set_option|attribute|macro|"
+    r"macro_rules|syntax|elab|run_cmd|run_elab|run_meta|initialize|builtin_initialize|unsafe|"
+    r"implemented_by|extern|sorry|admit|native_decide|IO)\b"
+)
+
+
+def unsafe_lean(text: str) -> str | None:
+    """Why `text` cannot be pasted into a Lean file as one term, or None if it can."""
+    m = _LEAN_DENY.search(text)
+    if m:
+        return f"`{m.group(0)}` is not allowed in a statement or a check"
+    pairs = {")": "(", "]": "[", "}": "{", "⟩": "⟨"}
+    stack: list[str] = []
+    for ch in text:
+        if ch in "([{⟨":
+            stack.append(ch)
+        elif ch in pairs and (not stack or stack.pop() != pairs[ch]):
+            return "the brackets do not balance"
+    return "the brackets do not balance" if stack else None
 
 
 def load(path: str | Path) -> Semagram:
@@ -322,6 +399,9 @@ def dump(sg: Semagram) -> str:
     if sg.matches:
         lines.append("")
         lines += [f"match {m.target} {m.relation} : {m.why}" for m in sg.matches]
+    if sg.checks:
+        lines.append("")
+        lines += [f"check {c.name} : {c.expr}" for c in sg.checks]
     return "\n".join(lines) + "\n"
 
 

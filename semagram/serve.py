@@ -69,6 +69,8 @@ def index() -> dict:
                 "level": s.headers.get("level", ""),
                 "fields": s.fields,
                 "lean": s.lean,
+                "statement": s.statement,
+                "checks": [c.name for c in s.checks],
                 "steps": [st.text for st in s.steps],
                 "matches": [{"target": m.target, "relation": m.relation, "why": m.why} for m in s.matches],
                 "mermaid": sgm.to_mermaid(s),

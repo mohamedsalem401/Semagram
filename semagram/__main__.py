@@ -93,6 +93,10 @@ def gallery_text() -> str:
             meta += f" · {', '.join(s.fields)}"
         out.append(meta + "\n")
         out.append(f"> {s.headers.get('claim', '')}\n")
+        if s.statement:
+            out.append("In Lean, as proved:\n\n```lean\n" + s.statement + "\n```\n")
+        if s.checks:
+            out.append("Tied to the claim by: " + ", ".join(f"`{c.name}`" for c in s.checks) + "\n")
         out.append("```mermaid\n" + sgm.to_mermaid(s) + "\n```\n")
         if s.steps:
             out.append("\n".join(f"{i}. {st.text}" for i, st in enumerate(s.steps, 1)) + "\n")
@@ -191,17 +195,20 @@ def cmd_verify_all(args: list[str]) -> int:
     for s in sgs:
         if s.status not in ("proved", "explained"):
             continue
-        for name in s.lean:
+        # 1. Each proof and each supporting name rests on the standard axioms only.
+        for name in s.lean + s.uses:
             r = lean.verify(name)
-            mark = "ok " if r.verified else "BAD"
             why = (
-                ""
-                if r.verified
-                else (" not found" if not r.found else f" axioms: {', '.join(r.nonstandard)}")
+                "" if r.verified else " not found" if not r.found else f" axioms: {', '.join(r.nonstandard)}"
             )
-            print(f"{mark} {s.id:24} {name}{why}")
+            print(f"{'ok ' if r.verified else 'BAD'} {s.id:24} axioms     {name}{why}")
             bad += 0 if r.verified else 1
-    print("all proved semagrams verified" if not bad else f"{bad} declaration(s) failed")
+        # 2. Each proof proves exactly the pinned statement, and the checks tie it to the claim.
+        for item in lean.fidelity(s.statement, s.lean, [(c.name, c.expr) for c in s.checks]):
+            why = "" if item.ok else f"  -- {item.detail.splitlines()[0] if item.detail else 'failed'}"
+            print(f"{'ok ' if item.ok else 'BAD'} {s.id:24} {item.kind:10} {item.name}{why}")
+            bad += 0 if item.ok else 1
+    print("all proved semagrams verified" if not bad else f"{bad} check(s) failed")
     return 1 if bad else 0
 
 

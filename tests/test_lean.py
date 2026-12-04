@@ -67,6 +67,26 @@ class LeanTests(unittest.TestCase):
         self.assertFalse(r.found)
         self.assertFalse(r.verified)
 
+    def test_fidelity_holds_a_proof_to_its_statement(self):
+        items = lean.fidelity(
+            "∀ n : Nat, Semagram.Sums.sumOdd n = n * n",
+            ["Semagram.Sums.sum_odd_eq_sq", "Semagram.Sums.sumOdd_add_self"],
+            [
+                ("odd-sum", "(List.range 20).all fun n => Semagram.Sums.sumOdd n == n * n"),
+                ("wrong", "(List.range 20).all fun n => Semagram.Sums.sumOdd n == n + n"),
+                ("not-bool", "3 + 4"),
+            ],
+            use_cache=False,
+        )
+        got = {(i.kind, i.name): i for i in items}
+        self.assertTrue(got["statement", "Semagram.Sums.sum_odd_eq_sq"].ok)
+        mismatch = got["statement", "Semagram.Sums.sumOdd_add_self"]
+        self.assertFalse(mismatch.ok)
+        self.assertIn("mismatch", mismatch.detail)
+        self.assertTrue(got["check", "odd-sum"].ok)
+        self.assertEqual(got["check", "wrong"].detail, "evaluates to false")
+        self.assertFalse(got["check", "not-bool"].ok)
+
     def test_answers_are_cached(self):
         code = "example : 3 * 3 = 9 := by decide\n"
         lean.check(code)

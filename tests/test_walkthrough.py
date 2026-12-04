@@ -137,6 +137,12 @@ class AnswerTests(ScratchRoot):
         self.assertNotIn("drawer", (self.root / "answers" / "S9.json").read_text(encoding="utf-8"))
         self.assertIn("drawer", (self.root / "private" / "answers" / "S9.md").read_text(encoding="utf-8"))
 
+    def test_free_text_is_quoted_so_it_cannot_break_the_outline(self):
+        walkthrough.finish("S9", {"steps": {"4": {"status": "answered", "text": "# Big idea\n- one\n\nend"}}})
+        public = (self.root / "answers" / "S9.md").read_text(encoding="utf-8")
+        self.assertIn("> # Big idea\n> - one\n>\n> end", public)
+        self.assertNotIn("\n# Big idea", public)
+
     def test_finish_refuses_a_private_detail_in_public(self):
         at = "@"
         with self.assertRaises(walkthrough.PrivacyRefusedError):

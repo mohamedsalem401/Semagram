@@ -4,7 +4,9 @@ claim: 1^3 + 2^3 + ... + n^3 = (1 + 2 + ... + n)^2.
 fields: arithmetic, geometry
 status: proved
 level: fact
-lean: Semagram.Cubes.sum_cubes_eq_sq_sumTo, Semagram.Cubes.sq_sumTo_gap
+lean: Semagram.Cubes.sum_cubes_eq_sq_sumTo
+statement: ∀ n : Nat, Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1) * (i + 1)) n = Semagram.Sums.sumTo n * Semagram.Sums.sumTo n
+uses: Semagram.Cubes.sq_sumTo_gap
 source: Nicomachus of Gerasa (about 100 CE). Proved here by the swarm in cycle C001 (prover, telescope strategy).
 author: prover-telescope, imaginer-geometry
 
@@ -31,3 +33,6 @@ match telescoping proved-by : g(k) = T(k)^2 rises by exactly (k + 1)^3; telescop
 match gauss-sum uses : the strip's area becomes a cube only through Gauss's sum
 match odd-squares same-shape : the same L-shaped layering, with strips of width k + 1 instead of 1
 match cubes-times-table same-shape : the multiplication table cut into L's is the same picture holding numbers
+
+check sum-range-adds-the-first-n-cubes : (List.range 30).all fun n => Semagram.Telescope.sumRange (fun i => (i + 1) * (i + 1) * (i + 1)) n == ((List.range n).map fun i => (i + 1) ^ 3).sum
+check sum-to-adds-0-to-n : (List.range 40).all fun n => Semagram.Sums.sumTo n == (List.range (n + 1)).sum

@@ -1,0 +1,52 @@
+{
+ "walkthrough": "S1",
+ "steps": {
+  "1": {
+   "status": "done",
+   "at": "2026-12-04T04:36:26"
+  },
+  "2": {
+   "status": "done",
+   "at": "2026-12-04T04:36:41"
+  },
+  "3": {
+   "status": "done",
+   "at": "2026-12-04T04:36:46"
+  },
+  "4": {
+   "status": "done",
+   "note": "Ok, also it's really really important to verify that the lean proof is actually about what we're trying to proof",
+   "at": "2026-12-04T04:37:40"
+  },
+  "5": {
+   "status": "answered",
+   "choice": "powers",
+   "at": "2026-12-04T04:37:53"
+  },
+  "6": {
+   "status": "answered",
+   "choice": "later",
+   "at": "2026-12-04T04:38:07"
+  },
+  "7": {
+   "status": "answered",
+   "choice": "twelve",
+   "at": "2026-12-04T04:38:12"
+  },
+  "8": {
+   "status": "skipped",
+   "at": "2026-12-04T04:38:21"
+  },
+  "9": {
+   "status": "done",
+   "at": "2026-12-04T04:38:25"
+  },
+  "10": {
+   "status": "answered",
+   "text": "# Semagram\nTo be able to really get the project up and running, we need to redo already published high level mathematical papers, digest, swarm AI on them to digest, extract high level ways of approaching a problem.\nwe'll also need to tags those tools\nsome of the tools that I thought about are to be considered tools\n  - choosing the next tool to use should be chosen in a smart way, like based on information theory in which the next tool or idea to try is what would give us the most split between what methods or tools to exclude and what might work\n  - increasing levels of abstraction\n  - methods of mathematical proofs, proof by contradiction, contraposition, induction, couterexamples\n  - combing mathematical tools from far mathematical fields\n      - like markov chains with information theory concepts, Discrete mathematics, Discrete mathematics\n  - it's about create a library of text based high level of methods, directions, along side with the higher level lean libraries - we should also test out what level gives us the greatest insight into tools, hypothesis\n  - we should also have a section of making vision tools, how to give an LLM the tools needed to view diagrams the same way an eye would along side just sending it as an image cause LLMs are already multi modal\n  - we're limited by compute and LLM, but we really want to make a lot of progress so let's have it in a funnel based way so that smaller LLMs that're very cheap to run do the tasks that're easy or filtering then increasingly bigger LLMs should verify, make higher level decisions\nwe shouldn't have this project restricted so we'll only limit it in the begining in terms of LLM usage but you should remind, suggest to increase compute and tokens allocation\nyou also need to start after this to try and solve a few open but not so difficult math problems, to get us going\nlet's also build it about hypothesis, effort allocation, walkthroughs, weights on those things",
+   "at": "2026-12-04T04:38:35"
+  }
+ },
+ "updated": "2026-12-04T06:40:51",
+ "finished": "2026-12-04T06:40:51"
+}

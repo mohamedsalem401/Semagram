@@ -286,7 +286,7 @@ def _answer_line(step: Step, ans: dict | None) -> str:
     if step.type == "check":
         return "Looks right." if status == "done" else "**Something is off.**"
     if ans.get("choice") == "other":
-        return f"**Other:** {ans.get('other', '')}"
+        return "**Other:**\n\n" + _quote(ans.get("other", ""))
     if ans.get("choice"):
         c = next(c for c in step.choices if c.key == ans["choice"])
         rec = " *(the recommendation)*" if c.recommended else ""
@@ -294,7 +294,12 @@ def _answer_line(step: Step, ans: dict | None) -> str:
     if step.type == "form":
         vals = ans.get("fields", {})
         return "\n".join(f"- {f.label}: **{vals.get(f.key, f.default)}**" for f in step.fields)
-    return ans.get("text", "") or "*No text.*"
+    return _quote(ans["text"]) if ans.get("text") else "*No text.*"
+
+
+def _quote(text: str) -> str:
+    """Free text as a block quote, so a heading or a list in it cannot break the answers' outline."""
+    return "\n".join(("> " + line).rstrip() for line in text.splitlines())
 
 
 def render_public(w: Walkthrough, state: dict, date: str) -> str:
@@ -308,7 +313,7 @@ def render_public(w: Walkthrough, state: dict, date: str) -> str:
         ans = state["steps"].get(str(s.n))
         out += [f"### {s.n}. {s.title} · {s.type}", _answer_line(s, ans)]
         if ans and ans.get("note"):
-            out += ["", "\n".join("> " + line for line in ans["note"].splitlines())]
+            out += ["", _quote(ans["note"])]
         out.append("")
     return "\n".join(out)
 

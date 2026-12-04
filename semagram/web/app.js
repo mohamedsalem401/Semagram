@@ -334,6 +334,8 @@ function viewGallery() {
         <h2>${esc(s.title)}</h2>
         <div class="meta"><span class="pill s-${esc(s.status)}">${esc(s.status)}</span>${esc(s.level)} · ${esc(s.fields.join(", "))}</div>
         <p>${esc(s.claim)}</p>
+        ${s.statement ? `<div class="statement"><div class="label">In Lean, as proved</div><code>${esc(s.statement)}</code></div>` : ""}
+        ${s.checks.length ? `<div class="meta">Tied to the claim by: ${s.checks.map((n) => `<code>${esc(n)}</code>`).join(", ")}</div>` : ""}
         <pre class="mermaid">${esc(s.mermaid)}</pre>
         ${s.steps.length ? `<ol>${s.steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
         ${s.lean.length ? `<div class="meta">Lean: ${s.lean.map((n) => `<code>${esc(n)}</code>`).join(", ")}</div>` : ""}

@@ -5,6 +5,7 @@ fields: arithmetic, geometry, combinatorics
 status: proved
 level: fact
 lean: Semagram.Sums.two_mul_sumTo
+statement: ∀ n : Nat, 2 * Semagram.Sums.sumTo n = n * (n + 1)
 
 node staircase picture : the sum 1 + 2 + ... + n drawn as a staircase of n columns of dots
 node flipped picture : a second staircase, turned upside down
@@ -26,3 +27,6 @@ step total,claim : There are n columns, so twice the sum is n(n + 1).
 
 match odd-squares same-shape : both build a shape out of layers and count its area
 match odds-from-triangles feeds : this fact, with the bridge, gives the odd-squares fact a second proof
+
+check sum-to-adds-0-to-n : (List.range 40).all fun n => Semagram.Sums.sumTo n == (List.range (n + 1)).sum
+check claim-as-written-with-halving : (List.range 40).all fun n => (List.range (n + 1)).sum == n * (n + 1) / 2

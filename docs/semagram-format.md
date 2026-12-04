@@ -51,6 +51,7 @@ may contain colons, formulas and any punctuation.
 | edge | `edge <from> -> <to> <relation> : <why>` | both ends must be nodes; `<relation>` is one hyphenated word |
 | step | `step <node>[,<node>...] : <text>` | the explanation, in order; each names the nodes it uses |
 | match | `match <semagram-id> <relation> : <why>` | a link to another semagram; the target must exist in the library |
+| check | `check <id> : <Lean expression of type Bool>` | must evaluate to `true`; ties a definition to the claim's words |
 
 ### Headers
 
@@ -61,7 +62,9 @@ may contain colons, formulas and any punctuation.
 | `status` | yes | `idea`, `tested`, `stated`, `proved` or `explained` (see [loop.md](loop.md)) |
 | `fields` | no | comma-separated: `arithmetic, geometry, probability, ...` |
 | `level` | no | `fact`, `tool`, `method` or `theory` (see [library.md](library.md)) |
-| `lean` | for `stated` and above | comma-separated Lean declaration names that check the claim |
+| `lean` | for `stated` and above | comma-separated Lean names; each must prove exactly `statement` |
+| `statement` | for `stated` and above | the claim as one Lean proposition, with fully qualified names |
+| `uses` | no | supporting Lean names (lemmas, applications); checked for axioms only |
 | `source` | no | where the idea is from: a person, a book, a century |
 | `author` | no | who or what wrote it (a role name, or a handle) |
 
@@ -85,12 +88,22 @@ may contain colons, formulas and any punctuation.
 - any line cannot be read; every problem is reported at once, with its line number;
 - a required header is missing, or a status, level or node kind is unknown;
 - an edge or a step names a node that does not exist, or a node id is repeated;
-- the status is `stated` or higher with no `lean:` names;
+- the status is `stated` or higher with no `lean:` names or no `statement:`;
+- the status is `proved` or higher with no `check` line;
+- a statement or a check could escape the single Lean term it is pasted into: it contains `#`,
+  `:=`, a command word such as `def` or `run_cmd`, a trust escape, `IO`, or brackets that do not
+  balance;
 - a `match` points to a semagram that does not exist, two files share an id, or a file name
   differs from its id.
 
 `python -m semagram verify-all` goes further. For every `proved` or `explained` semagram, it
-asks Lean whether each `lean:` name exists and rests only on the standard axioms.
+asks Lean three things:
+
+- whether each `lean:` and `uses:` name exists and rests only on the standard axioms;
+- whether each `lean:` name proves exactly the `statement:`;
+- whether each `check` evaluates to `true`.
+
+[lean.md](lean.md) explains why the last two matter.
 
 ## Shape
 
