@@ -20,3 +20,6 @@ import Semagram.Greedy
 import Semagram.Table
 import Semagram.CA
 import Semagram.Rule73
+import Semagram.Rule245
+import Semagram.Rule145
+import Semagram.Rule43

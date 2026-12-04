@@ -1,0 +1,73 @@
+semagram a270287
+title: Rules 145 and 153 grow by copying themselves
+claim: Start with one ON cell and run Rule 145 or Rule 153 on the square grid. At stage 2^n - 1, once n is at least 3, the square |x|, |y| <= 2^n - 1 holds 47*4^(n-2) - 4*2^n + 1 ON cells.
+summary: Rules 145 and 153 are two-dimensional cellular automata. Each cell looks at itself and its four orthogonal neighbours. The background flips between OFF and ON at every step, so the proof tracks the cells that differ from it. At stage 2^k that picture is four small dots, one on each axis. From then on it makes four copies of itself at every doubling. This proves Lars Blomberg's 2016 conjecture in OEIS A270287 for Rule 145, and the entry's guess that Rule 153 gives the same sequence. A. R. Cohen's preprint of November 2026 proved both first, by a certified digit automaton that reads the counts off machine-made tables. This proof is independent and argues differently: by self-similar copies, which show why the count quadruples.
+insight: Look at the cells that differ from the flipping background. At stage 2^k, from stage 4 on, they are four lone dots, one on each axis at distance 2^k from the centre. Each dot then grows into a copy of the early pattern, and the four copies stay in separate diamonds until stage 2^(k+1). That gives four times as many differing cells at each doubling.
+fields: dynamics, combinatorics
+tags: visual, combinatorial, computational
+status: proved
+level: fact
+importance: notable
+lean: Semagram.CA.rule145_conjecture
+statement: ∀ r, (r = 145 ∨ r = 153) → ∀ n s, 3 ≤ n → s + 1 = 2 ^ n → 16 * Semagram.CA.windowCount (Semagram.CA.stage r s) s + 64 * 2 ^ n = 47 * 4 ^ n + 16
+uses: Semagram.CA.A270287P.cone, Semagram.CA.A270287P.copies, Semagram.CA.A270287P.doubling, Semagram.CA.A270287P.count4, Semagram.CA.A270287P.window_split, Semagram.CA.A270287P.chain
+source: Robert Price (OEIS A270287, 2016); conjecture by Lars Blomberg (2016), and the entry's remark that Rule 153 gives the same sequence. A. R. Cohen's preprint (Zenodo, 20 Nov 2026) proved both rules first in Lean 4, by a certified digit automaton (a270287_formula, a270287_r153_count_eq_145); lefttosolve.com has nothing on Rules 145 or 153. The replication method goes back to Fredkin's replicators for parity rules, and Ekhad, Sloane and Zeilberger count OEIS cellular automata the same way (2015); here the rule is not linear, so the copies only add up because they stay in separate diamonds until they merge
+author: explainer
+
+node rule object : Rule 145 or 153. A cell's new value is bit v of the rule, where v = own value + 2 * (sum of its four orthogonal neighbours). The two rules differ only at v = 3, an ON cell with exactly one ON neighbour.
+node background picture : Far from the origin the whole plane is one colour, and it flips at every step because bit 0 of the rule is set. Stage t is therefore compared with this flipping colour.
+node diff picture : The cells that differ from the background at stage t. Counting these is easier than counting ON cells.
+node cone picture : The diamond |x| + |y| <= t. Outside it the difference is empty, because no news travels faster than one cell per step.
+node dots picture : At stage N = 2^k, from N = 4 on, the difference is four lone dots at (±N, 0) and (0, ±N).
+node copies picture : At stage N + j with j < N, the difference is four shifted copies of the stage-j difference, one around each dot. The four diamonds do not touch.
+node merge picture : At stage N + M + 1 = 2N, with M = N - 1, the four copies meet. The tables show that the meeting cells vanish or fit together, so the difference is four lone dots at distance 2N.
+node seven-to-eight example : Stage 7 to stage 8, with N = 4. At stage 7 four copies of stage 3, 17 cells each, sit around (±4, 0) and (0, ±4). At stage 8 they meet along the diagonals: there each cell sees its neighbours in matching pairs and stays with the background (T_pair), and so do the corners (±4, ±4) (T_corner). Only the four outer tips are left, dots at (±8, 0) and (0, ±8).
+node count quantity : dc = the number of differing cells at stage 2^k - 1. For k >= 2 it satisfies 16 * dc = 17 * 4^k.
+node window picture : The square |x|, |y| <= s. Each cell in it is either ON or differing, so ON cells + differing cells = (2s + 1)^2.
+node base example : Stage 4 and the 17 differing cells at stage 3, both checked by Lean's kernel over all cells of the box.
+node tables tool : Small lookup facts about the rule, each checked for both rules by case split. They cover an all-quiet neighbourhood, a symmetric pair, a lone tip, and a corner.
+node claim claim : 16 * count + 64 * 2^n = 47 * 4^n + 16, which is count = 47 * 4^(n-2) - 4 * 2^n + 1.
+node induction tool : Induction on the exponent k, from stage 2^k - 1 to stage 2^(k+1) - 1.
+
+edge rule -> background builds : bit 0 set means an empty neighbourhood turns ON, and an all-ON neighbourhood turns OFF, so the background flips
+edge background -> diff measures : the differing cells are the cells whose value is not the background colour
+edge diff -> cone bounded-by : a quiet neighbourhood stays quiet, so nothing differs beyond distance t
+edge tables -> cone proves : the all-quiet table entry holds for both rules, so the cone lemma follows
+edge dots -> copies grows-to : for N steps each dot behaves as the origin did, and the copies cannot overlap before stage 2N
+edge copies -> merge grows-to : one more step at the meeting cells; the tip, pair and corner tables settle each case
+edge tables -> merge proves : these entries hold for both rules, so the difference between 145 and 153 never matters here
+edge merge -> dots equals : the same picture as at stage N, now at distance 2N
+edge seven-to-eight -> merge instance-of : the first merge the induction uses after its base, from four dots at distance 4 to four at distance 8
+edge copies -> count counts : the four disjoint copies hold four times as many cells as one
+edge count -> window cut-into : the window splits into ON cells and differing cells
+edge base -> induction starts : the induction begins at k = 0
+edge induction -> count proves : each doubling multiplies the differing count by 4
+edge window -> claim proves : (2s + 1)^2 - 17 * 4^n / 16 gives 47 * 4^(n-2) - 4 * 2^n + 1
+edge claim -> rule explains : the same proof covers Rule 153, since its extra table entry is never used
+
+step rule,background : Subtract the flipping background. Write E for the cells that differ from it. E starts as the single origin cell.
+step diff,cone,tables : Show that E at stage t lies inside the diamond |x| + |y| <= t. Also show that E is symmetric under x -> -x and y -> -y.
+step base,dots : Check by computer that at stage 4 the picture is four dots at distance 4, and that stage 3 has 17 differing cells.
+step dots,copies : If stage N = 2^k is four dots at distance N, then stages N + j for j < N are four shifted copies of stage j.
+step copies,merge,tables : At stage 2N the copies meet along the diagonals. Case by case, the tip, pair and corner tables show that stage 2N is four dots at distance 2N.
+step seven-to-eight : Draw stage 7 and stage 8 side by side. The copies touch along the diagonals, the touching cells cancel in pairs and at the corners, and the four outer tips are all that is left.
+step count,induction : Four disjoint copies give 16 * dc = 17 * 4^k at every doubling. This is the Lean theorem `chain`.
+step window,claim : At stage s = 2^n - 1 the window has (2s + 1)^2 cells, so the ON count is that minus 17 * 4^n / 16. This is the formula.
+
+match a271061 same-shape : both prove a uniform background outside a growing diamond, a finite early check, then a pattern that repeats
+match a270088 same-shape : both give a closed formula for the ON count at stage 2^n - 1
+match induction uses : the proof is an induction on the exponent k
+match invariant echoes : the four-dot shape at stage 2^k is kept by each doubling
+
+check ref-agrees-145 : (List.range 4).all fun s => Semagram.CA.windowCount (Semagram.CA.stage 145 s) s == Semagram.CA.refWindow 145 (2 * s + 2) s
+check ref-agrees-153 : (List.range 4).all fun s => Semagram.CA.windowCount (Semagram.CA.stage 153 s) s == Semagram.CA.refWindow 153 (2 * s + 2) s
+check stage-counts-both : [1, 4, 5, 32].zip [0, 1, 2, 3] |>.all fun (c, s) => c == Semagram.CA.windowCount (Semagram.CA.stage 145 s) s && c == Semagram.CA.windowCount (Semagram.CA.stage 153 s) s
+check formula-at-stage-3 : 16 * 32 + 64 * 4 == 47 * 16 + 16
+check formula-at-stage-7 : 16 * 157 + 64 * 8 == 47 * 64 + 16
+
+ref oeis : OEIS A270287, "Number of ON cells at stage 2^n - 1 of the 2D cellular automaton Rule 145", Robert Price 2016, conjecture by Lars Blomberg 2016. https://oeis.org/A270287
+ref esz : Ekhad, Sloane and Zeilberger, "Odd-rule cellular automata on the square grid", 2015. https://arxiv.org/abs/1503.04249
+ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
+
+problem proved oeis open 2026-12-04 after cohen : Lars Blomberg's conjecture a(n) = 47*4^(n-2) - 4*2^n + 1 for n > 2 (2016), for Rule 145
+problem proved oeis open 2026-12-04 after cohen : the entry's conjecture that Rule 153 gives the same sequence as Rule 145

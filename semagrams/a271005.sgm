@@ -1,0 +1,79 @@
+semagram a271005
+title: Rules 245 and 501 leave a growing cross of holes
+claim: Start with one ON cell and run Rule 245 or Rule 501. At stage 2^n - 1, once n is at least 3, every cell of the square |x|, |y| <= 2^n - 1 is ON except a plus sign of 2^(n+1) - 3 cells and the four cells (±1, ±1), so the count is 4*4^n - 6*2^n.
+summary: OEIS A271005 counts the ON cells of a two-dimensional cellular automaton at stages 2^n - 1, inside the square |x|, |y| <= s, background included. Lars Blomberg conjectured the count is 4*4^n - 6*2^n for n > 2, and the entry says Rule 501 gives the same sequence. Lean proves both rules at once. The background blinks, so every odd stage is a full plane with a plus-shaped scar, and every even stage is a thick plus alone. The scar grows by one cell per arm every two steps, so the count is not constant (as it is for Rule 261 in A271061). A. R. Cohen's preprint of November 2026 proved both rules first, by a certified digit automaton; this is an independent proof that shows the picture.
+insight: Two steps turn "all ON except a plus of arm k" into itself with arm k + 1, passing through "only a thick plus of arm k is ON". Once the pictures are named, the proof is one induction and counting the holes, 4k + 5 of them at stage 2k + 1 once k is at least 3.
+status: proved
+fields: dynamics, combinatorics
+tags: computational, combinatorial
+level: fact
+author: explainer
+importance: notable
+lean: Semagram.Automata.a271005_conjecture
+statement: ∀ r : Nat, (r = 245 ∨ r = 501) → ∀ n s : Nat, 3 ≤ n → s + 1 = 2 ^ n → Semagram.Automata.count (Semagram.Automata.stage r s) s + 6 * 2 ^ n = 4 * 4 ^ n
+uses: Semagram.Automata.stage3, Semagram.Automata.odd_step, Semagram.Automata.even_step, Semagram.Automata.stage_odd, Semagram.Automata.glue, Semagram.Automata.window, Semagram.Automata.offCount_eq
+source: Robert Price (OEIS A271005, 2016); conjecture by Lars Blomberg (2016), and the entry's remark that Rule 501 gives the same sequence. A. R. Cohen's preprint (Zenodo, 20 Nov 2026) proved both rules first in Lean 4, by a certified digit automaton (a271005_formula, a271005_rule501). lefttosolve.com refuted only the conjectures in A271004, Rule 245's count at every stage, because they contradict each other; it proves nothing about Rule 501. The blinking background of odd rule numbers is classical (Wolfram, A New Kind of Science, 2002)
+
+node code object : each cell's code v = its own value + 2 * (number of ON neighbours among the four orthogonal ones), between 0 and 9; the rule number's bit v is the cell's next value
+node bits object : Rules 245 and 501 agree on v = 0 to 7 and v = 9 (bits 0, 2, 4, 5, 6, 7 set, bits 1, 3, 9 clear), and differ only at v = 8, a cell OFF with all four neighbours ON
+node start picture : one ON cell on an empty plane
+node early picture : stages 1 and 2. Stage 1 is the plane ON except the origin, which is then OFF with all four neighbours ON, v = 8. Rule 501 lights it at stage 2 and Rule 245 does not, so stage 2 is a plus of five cells for Rule 501 and a ring of four for Rule 245
+node stage3 example : stage 3, the same for both rules: every cell ON except the plus of arm 1, 5 holes, so 44 of the 7 by 7 window
+node stage5 example : stage 5: the plus of arm 2, 9 holes, and the cells (±1, ±1) still ON, so 112 of the 11 by 11 window
+node stage7 example : stage 7: the plus of arm 3 and now the four cells (±1, ±1), 17 holes, so 208 of the 15 by 15 window. At stage 6 the cell (1, 1) was ON with all four neighbours ON, v = 9, so it went OFF, and it stays OFF
+node scar picture : the odd-stage picture: every cell ON except a plus of OFF cells with arms of length k, and from k = 3 the four diagonal cells (±1, ±1)
+node thick picture : the even-stage picture: every cell OFF except a thick plus, the cells within 1 of an axis and at most k along it, with one extra tip on each arm
+node twosteps operation : two steps of the automaton, from the scar of arm k to the thick plus and then to the scar of arm k + 1
+node induction tool : if two steps carry arm k to arm k + 1, every later odd stage has the scar picture
+node odd claim : at stage 2k + 1, for every k >= 1, the plane is the scar picture of arm k
+node window picture : the square |x|, |y| <= s around the centre, with (2s + 1) * (2s + 1) cells
+node holes quantity : the OFF cells in the window: 2k + 1 on each axis, minus the shared centre, gives 4k + 1, and the four diagonal cells give 4k + 5, which is 2s + 3
+node count quantity : (2s + 1)^2 - (2s + 3) ON cells, which is 4*4^n - 6*2^n when s = 2^n - 1
+node conjecture claim : a(n) = 4*4^n - 6*2^n for n > 2, for Rule 245 and for Rule 501
+node gap question : n = 1 and n = 2 are excluded: at stage 3 the diagonal holes are not there yet, so the count is 44, not the 40 the formula gives
+
+edge code -> bits uses : bits 0 and 9 make the empty and the full neighbourhood flip, so the background blinks
+edge start -> early builds : the origin has v = 1 and goes OFF, its neighbours have v = 2 and go ON
+edge bits -> early builds : the rules part only where v = 8, at the centre, and meet again at stage 3
+edge early -> stage3 builds : Rule 245's ring and Rule 501's plus both give the scar of arm 1
+edge stage3 -> scar instance-of : stage 3 is the scar of arm 1
+edge stage5 -> scar instance-of : stage 5 is the scar of arm 2
+edge stage7 -> scar instance-of : stage 7 is the scar of arm 3, the first with the four diagonal holes
+edge scar -> thick builds : each cell of the plane has v in 0 to 9, and the new value depends only on the cells within the arm's reach
+edge thick -> scar builds : the thick plus loses its inner cells and gains the cells at the tips, so the OFF plus grows by one
+edge twosteps -> odd proves : one round carries arm k to arm k + 1
+edge induction -> odd proves : arm k at stage 2k + 1 gives arm k + 1 at stage 2k + 3
+edge odd -> window counts : the window holds every cell but the holes
+edge window -> holes counts : the plus and the four diagonal cells, 4k + 5 in all
+edge holes -> count proves : with s = 2k + 1, (2s + 1)^2 - (2s + 3), and s + 1 = 2^n turns this into 4*4^n - 6*2^n
+edge count -> conjecture proves : the same count for both rules, for every n >= 3
+edge gap -> conjecture guards : the proof needs n >= 3, as the conjecture does
+
+step code,bits : Read each cell's code v. Rules 245 and 501 differ only in bit 8, and bits 0 and 9 make an empty or a full neighbourhood flip, so the background blinks.
+step start,early,bits : The two rules differ only in bit 8, a cell OFF with all four neighbours ON; before stage 3 that happens only at the centre, Rule 501 lights it at stage 2 and Rule 245 does not, the two pictures meet at stage 3, and no later step reads bit 8.
+step stage3,stage5,stage7 : Put stages 3, 5 and 7 side by side. The plus grows by one cell per arm each time, and at stage 7 the four cells (±1, ±1) go OFF. They are born once and then stay.
+step scar,thick,twosteps : From the scar of arm k, one step gives the thick plus, and one more step gives the scar of arm k + 1. Lean checks each step cell by cell on one quadrant, region by region, with k left as a variable; the symmetry of both pictures gives the other three.
+step odd,induction : Induction on the round shows that stage 2k + 1 is the scar of arm k, for every k >= 1.
+step window,holes,count,conjecture : Count the window at s = 2^n - 1. It has (2s + 1)^2 cells and 2s + 3 holes, which is 4*4^n - 6*2^n ON cells.
+
+match a271061 same-shape : both show the pattern at every odd stage and count a window of one hole shape, but here the hole shape grows by one cell per arm every two steps
+match a270088 same-shape : both count a window whose pattern is known at each 2^n - 1, and both are formulas of the form 4*4^n - c*2^n + d
+match invariant uses : two steps carry the scar of arm k to arm k + 1, as a move that carries a family of pictures into itself
+match induction uses : stage 2k + 1 to stage 2k + 3 is an induction on k
+
+check bits-245 : (List.range 10).all fun v => Semagram.Automata.ruleBit 245 v == [0, 2, 4, 5, 6, 7].contains v
+check bits-501 : (List.range 10).all fun v => Semagram.Automata.ruleBit 501 v == [0, 2, 4, 5, 6, 7, 8].contains v
+check start-one-cell : (List.range 5).all fun i => (List.range 5).all fun j => Semagram.Automata.origin (Int.ofNat i - 2) (Int.ofNat j - 2) == (i == 2 && j == 2)
+check stage-1-is-all-but-the-origin : (List.range 5).all fun i => (List.range 5).all fun j => Semagram.Automata.stage 245 1 (Int.ofNat i - 2) (Int.ofNat j - 2) == !(i == 2 && j == 2)
+check count-stage-3-by-hand-245 : (((List.range 7).map fun i => ((List.range 7).map fun j => Semagram.Automata.stage 245 3 (Int.ofNat i - 3) (Int.ofNat j - 3)).filter id |>.length)).sum == 44
+check count-stage-3-245 : Semagram.Automata.count (Semagram.Automata.stage 245 3) 3 == 44
+check count-stage-1-both : Semagram.Automata.count (Semagram.Automata.stage 245 1) 1 == 8 && Semagram.Automata.count (Semagram.Automata.stage 501 1) 1 == 8
+check count-stage-2-245 : Semagram.Automata.count (Semagram.Automata.stage 245 2) 2 == 4
+check count-stage-5-both : Semagram.Automata.count (Semagram.Automata.stage 245 5) 5 == 112 && Semagram.Automata.count (Semagram.Automata.stage 501 5) 5 == 112
+check diagonal-holes-born-at-stage-7 : Semagram.Automata.stage 245 5 1 1 == true && Semagram.Automata.stage 245 7 1 1 == false && Semagram.Automata.stage 501 7 1 1 == false
+
+ref oeis : OEIS A271005, "Number of ON cells at stage 2^n - 1 of the two-dimensional cellular automaton Rule 245", Robert Price, 2016, with Lars Blomberg's conjecture. https://oeis.org/A271005
+ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
+ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
+problem proved oeis open 2026-12-04 after cohen : Lars Blomberg's conjecture a(n) = 4*4^n - 6*2^n for n > 2 (2016), for Rule 245
+problem proved oeis open 2026-12-04 after cohen : the entry's conjecture that Rule 501 gives the same sequence as Rule 245

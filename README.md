@@ -167,11 +167,11 @@ means an open problem solved here first. The first platinum is the conjecture in
 [OEIS A084068](semagrams/a084068.sgm), open in its entry since 2025: the gcd of each
 square-triangular pair is the entry's sequence. It was proved with Mathlib, in `lean-mathlib/`, and
 is a few lines from Euler's description of those pairs, so it may well be known in substance. The
-OEIS conjectures proved before it had been proved on lefttosolve.com a week earlier, so those are
-gold.
+other OEIS conjectures proved here had been proved first, on lefttosolve.com or, for the cellular
+automata, in A. R. Cohen's preprint of November 2026, so those are gold.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
-library has 293 theorems. Also built:
+library has 410 theorems. Also built:
 
 - the format, with its parser and validator, and proof trees grown from both ends;
 - the Lean wrapper;

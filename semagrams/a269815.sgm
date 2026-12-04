@@ -1,0 +1,70 @@
+semagram a269815
+title: Rules 43 and 59 grow a checkerboard square
+claim: Start with one ON cell and run Rule 43 or Rule 59. At stage 2^n - 1, for n at least 1, every cell of the square |x|, |y| <= 2^n - 1 is ON except the cells with x + y odd in the square |x|, |y| <= 2^(n-1), so the count is 14*4^(n-1) - 5*2^n + 1. This is Lars Blomberg's formula for Rule 35, which the entry says Rules 43 and 59 share; Rule 35 itself is not proved here.
+summary: OEIS A269815 counts the ON cells of the two-dimensional cellular automaton Rule 35 at stages 2^n - 1, inside the square |x|, |y| <= s, background included. Lars Blomberg conjectured 14*4^(n-1) - 5*2^n + 1 for n > 0, and the entry says Rules 43 and 59 give the same sequence. Lean proves the formula for Rules 43 and 59. Their picture is a checkerboard square that grows by one cell on each side every two steps. Rule 35, the entry's own rule, is not proved here: it lacks the bit that keeps the square's edge, so its picture is different. A. R. Cohen's preprint of November 2026 proved all three rules first, by a certified digit automaton; this is an independent proof for Rules 43 and 59.
+insight: At even stages the ON cells are one colour of a checkerboard square, and at odd stages the OFF cells are the other colour of a square one size larger. Each step is a finite check on a few kinds of cell, so one induction carries the picture to every stage, and counting one colour of a square is arithmetic.
+status: proved
+fields: dynamics, combinatorics
+tags: computational, combinatorial, visual
+level: fact
+author: claude, from the C010 provers' picture (no explainer ran)
+importance: minor
+lean: Semagram.CA.rule43_59_conjecture
+statement: ∀ r, r ∈ ([43, 59] : List Nat) → ∀ n s, 1 ≤ n → s + 1 = 2 ^ n → 2 * Semagram.CA.windowCount (Semagram.CA.stage r s) s + 10 * 2 ^ n = 7 * 4 ^ n + 2
+uses: Semagram.CA.r43_step_even, Semagram.CA.r43_step_odd, Semagram.CA.r43_stage, Semagram.CA.r43_window, Semagram.CA.r43_bits
+source: Robert Price (OEIS A269815, 2016); conjecture by Lars Blomberg (2016), and the entry's remark that Rules 43 and 59 give the same sequence. A. R. Cohen's preprint (Zenodo, 20 Nov 2026) proved all three rules first in Lean 4, by a certified digit automaton (a269815_formula for Rule 35, a269815_r43_count_eq_35, a269815_r59_count_eq_35). lefttosolve.com proved A269876, Rule 43's count at every stage, from which the Rule 43 case follows; it proved nothing for Rules 35 or 59. The picture is the C010 provers'. The blinking background of odd rule numbers is classical (Wolfram, A New Kind of Science, 2002)
+
+node code object : each cell's code v = its own value + 2 * (number of ON neighbours), between 0 and 9; the rule number's bit v is the cell's next value
+node rules example : Rules 43 and 59 have bits {0, 1, 3, 5} and {0, 1, 3, 4, 5} set. They differ only at v = 4, an OFF cell with two ON neighbours. Rule 35 has {0, 1, 5}: it lacks bit 3, an ON cell with one ON neighbour
+node start picture : one ON cell on an empty plane, which is the checkerboard square of half-side 0
+node even picture : stage 2k: ON exactly on the cells with x + y even in the square |x|, |y| <= k, a checkerboard square, and OFF everywhere else
+node odd picture : stage 2k + 1: ON everywhere except the cells with x + y odd in the square |x|, |y| <= k + 1
+node light operation : from an even stage to the next: a cell with no ON neighbour has v = 0 or 1 and is ON next (bits 0 and 1); an OFF cell next to the checkerboard has 1, 3 or 4 ON neighbours, v = 2, 6 or 8, and stays OFF (bits 2, 6 and 8 clear)
+node keep operation : from an odd stage to the next: the even cells of the square have v = 1 inside, 3 on an edge and 5 at a corner, and stay ON (bits 1, 3 and 5); every other cell has v = 7, 8 or 9 and goes OFF (bits 7, 8 and 9 clear)
+node edge example : at stage 3 the cell (2, 0) is ON with one ON neighbour, v = 3. Rules 43 and 59 keep it ON at stage 4; Rule 35 turns it OFF, and its picture parts from theirs
+node window picture : the square |x|, |y| <= s around the centre, with (2s + 1) * (2s + 1) cells
+node holes quantity : at s = 2^n - 1 the OFF cells are the odd cells of the square of half-side m = 2^(n-1): 2m^2 + 2m of them, half of (2m + 1)^2 - 1
+node count quantity : (4m - 1)^2 - (2m^2 + 2m) = 14m^2 - 10m + 1 ON cells, which is 14*4^(n-1) - 5*2^n + 1
+node conjecture claim : a(n) = 14*4^(n-1) - 5*2^n + 1 for n > 0, for Rules 43 and 59
+node rule35 question : Rule 35, the entry's own rule: at an odd-to-even step the square's edge goes OFF but its corners stay ON, and the corners act as new seeds. C010's provers saw four copies of the earlier picture around the corners but could not prove it; it is not proved here
+
+edge code -> rules instance-of : the rules read the same code v and differ only in which bits are set
+edge start -> even instance-of : the origin alone is the even picture with k = 0
+edge even -> light uses : every OFF cell of the right colour sits next to the checkerboard
+edge light -> odd builds : the checkerboard's neighbours stay OFF and the rest of the plane lights, which is the odd picture of half-side k + 1
+edge odd -> keep uses : the even cells of the square see only OFF cells inside and ON cells outside
+edge keep -> even builds : the even cells of the square stay ON and the rest goes OFF, which is the even picture of half-side k + 1
+edge rules -> keep uses : bits 1, 3 and 5 are set in both rules, and bit 4, where they differ, is never read
+edge edge -> rule35 measures : bit 3 is clear in Rule 35, so its square loses its edge at stage 4
+edge odd -> window counts : at s = 2^n - 1 = 2k + 1 the square of half-side k + 1 = 2^(n-1) lies inside the window
+edge window -> holes counts : one colour of a square of side 2m + 1
+edge holes -> count proves : with s + 1 = 2m, the window minus the holes
+edge count -> conjecture proves : 2 * count + 10 * 2^n = 7 * 4^n + 2, the formula without subtraction or division
+
+step code,rules : Read each cell's code v. Rules 43 and 59 differ only at v = 4, which these pictures never meet.
+step start,even,light,odd : From the checkerboard square of half-side k, one step lights every cell with no ON neighbour and keeps the checkerboard's neighbours OFF: the plane ON except the odd cells of the square of half-side k + 1.
+step odd,keep,even : One more step keeps the even cells of that square ON, on its edges and corners too, and turns everything else OFF: the checkerboard square of half-side k + 1.
+step even,odd : Induction on k: stage 2k is the even picture and stage 2k + 1 is the odd picture, for every k.
+step window,holes,count,conjecture : At s = 2^n - 1 count the window: (4m - 1)^2 cells less 2m^2 + 2m holes, with m = 2^(n-1), which is the formula.
+step edge,rule35 : Rule 35 lacks bit 3, so the edge of its square goes OFF at stage 4 and its picture is different. Its count at stages 2^n - 1 is the same, but proving it needs another argument.
+
+match a271005 same-shape : both carry a picture with a parameter through two steps and count a window of holes, but here the holes are one colour of a growing checkerboard
+match a271061 same-shape : both prove the pattern at every odd stage, then count a window of one hole shape
+match invariant uses : two steps carry the checkerboard of half-side k to half-side k + 1
+match induction uses : stage 2k to stage 2k + 2 is an induction on k
+
+check rule-bits-read-from-numbers : [43, 59].map (fun r => (List.range 10).filter fun v => (r / 2 ^ v) % 2 == 1) == [[0, 1, 3, 5], [0, 1, 3, 4, 5]]
+check rules-match-list-simulation : [43, 59].all fun r => (List.range 4).all fun t => Semagram.CA.windowCount (Semagram.CA.stage r t) t == Semagram.CA.refWindow r 6 t
+check counts-at-two-to-n-minus-one-are-1-5-37 : [43, 59].all fun r => (List.range 3).all fun k => Semagram.CA.windowCount (Semagram.CA.stage r (2 ^ k - 1)) (2 ^ k - 1) == [1, 5, 37].getD k 0
+check closed-form-gives-the-known-terms : (List.range 6).map (fun k => (7 * 4 ^ (k + 1) + 2 - 10 * 2 ^ (k + 1)) / 2) == [5, 37, 185, 817, 3425, 14017]
+check closed-form-is-the-entrys-formula : (List.range 10).all fun k => (7 * 4 ^ (k + 1) + 2 - 10 * 2 ^ (k + 1)) / 2 + 5 * 2 ^ (k + 1) == 14 * 4 ^ k + 1
+check stage-0-is-one-cell : Semagram.CA.windowCount (Semagram.CA.stage 43 0) 0 == 1
+check odd-cells-off-at-stage-3 : [43, 59].all fun r => (List.range 9).all fun i => (List.range 9).all fun j => Semagram.CA.stage r 3 (Int.ofNat i - 4) (Int.ofNat j - 4) == !((i + j) % 2 == 1 && 2 ≤ i && i ≤ 6 && 2 ≤ j && j ≤ 6)
+check checkerboard-at-stage-4 : [43, 59].all fun r => (List.range 7).all fun i => (List.range 7).all fun j => Semagram.CA.stage r 4 (Int.ofNat i - 3) (Int.ofNat j - 3) == ((i + j) % 2 == 0 && 1 ≤ i && i ≤ 5 && 1 ≤ j && j ≤ 5)
+check rule-35-loses-the-edge-at-stage-4 : Semagram.CA.stage 43 4 2 0 == true && Semagram.CA.stage 59 4 2 0 == true && Semagram.CA.stage 35 4 2 0 == false
+
+ref oeis : OEIS A269815, "Number of ON cells at stage 2^n - 1 of the two-dimensional cellular automaton Rule 35", Robert Price, 2016, with Lars Blomberg's conjecture. https://oeis.org/A269815
+ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
+ref oma : lefttosolve.com, open-math-agents, the Lean proof of OEIS A269876 (Rule 43 at every stage), read on 4 Dec 2026. https://github.com/lefttosolve2/open-math-agents
+ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
+problem proved oeis open 2026-12-04 after cohen : Lars Blomberg's formula a(n) = 14*4^(n-1) - 5*2^n + 1 for n > 0 (2016), for Rules 43 and 59, which the entry says give the same sequence as Rule 35; Rule 35 itself is not proved here

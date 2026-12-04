@@ -272,6 +272,62 @@ Matches: [a248982](#a248982) (same-shape), [a245621](#a245621) (same-shape), [a2
 
 Source: [a249265.sgm](a249265.sgm)
 
+## Rules 43 and 59 grow a checkerboard square
+
+`a269815` · **proved** · fact · dynamics, combinatorics · #computational #combinatorial #visual
+
+> Start with one ON cell and run Rule 43 or Rule 59. At stage 2^n - 1, for n at least 1, every cell of the square |x|, |y| <= 2^n - 1 is ON except the cells with x + y odd in the square |x|, |y| <= 2^(n-1), so the count is 14*4^(n-1) - 5*2^n + 1. This is Lars Blomberg's formula for Rule 35, which the entry says Rules 43 and 59 share; Rule 35 itself is not proved here.
+
+In Lean, as proved:
+
+```lean
+∀ r, r ∈ ([43, 59] : List Nat) → ∀ n s, 1 ≤ n → s + 1 = 2 ^ n → 2 * Semagram.CA.windowCount (Semagram.CA.stage r s) s + 10 * 2 ^ n = 7 * 4 ^ n + 2
+```
+
+Tied to the claim by: `rule-bits-read-from-numbers`, `rules-match-list-simulation`, `counts-at-two-to-n-minus-one-are-1-5-37`, `closed-form-gives-the-known-terms`, `closed-form-is-the-entrys-formula`, `stage-0-is-one-cell`, `odd-cells-off-at-stage-3`, `checkerboard-at-stage-4`, `rule-35-loses-the-edge-at-stage-4`
+
+```mermaid
+flowchart LR
+  n_code["code: each cell's code v = its own value + 2 * (number of ON neig…"]
+  n_rules>"rules: Rules 43 and 59 have bits {0, 1, 3, 5} and {0, 1, 3, 4, 5} …"]
+  n_start[/"start: one ON cell on an empty plane, which is the checkerboard sq…"/]
+  n_even[/"even: stage 2k: ON exactly on the cells with x + y even in the sq…"/]
+  n_odd[/"odd: stage 2k + 1: ON everywhere except the cells with x + y odd…"/]
+  n_light(["light: from an even stage to the next: a cell with no ON neighbour…"])
+  n_keep(["keep: from an odd stage to the next: the even cells of the square…"])
+  n_edge>"edge: at stage 3 the cell (2, 0) is ON with one ON neighbour, v =…"]
+  n_window[/"window: the square |x|, |y| <= s around the centre, with (2s + 1) *…"/]
+  n_holes(("holes: at s = 2^n - 1 the OFF cells are the odd cells of the squar…"))
+  n_count(("count: (4m - 1)^2 - (2m^2 + 2m) = 14m^2 - 10m + 1 ON cells, which …"))
+  n_conjecture{{"conjecture: a(n) = 14*4^(n-1) - 5*2^n + 1 for n > 0, for Rules 43 and 59"}}
+  n_rule35{"rule35: Rule 35, the entry's own rule: at an odd-to-even step the s…"}
+  n_code -->|instance-of| n_rules
+  n_start -->|instance-of| n_even
+  n_even -->|uses| n_light
+  n_light -->|builds| n_odd
+  n_odd -->|uses| n_keep
+  n_keep -->|builds| n_even
+  n_rules -->|uses| n_keep
+  n_edge -->|measures| n_rule35
+  n_odd -->|counts| n_window
+  n_window -->|counts| n_holes
+  n_holes -->|proves| n_count
+  n_count -->|proves| n_conjecture
+```
+
+1. Read each cell's code v. Rules 43 and 59 differ only at v = 4, which these pictures never meet.
+2. From the checkerboard square of half-side k, one step lights every cell with no ON neighbour and keeps the checkerboard's neighbours OFF: the plane ON except the odd cells of the square of half-side k + 1.
+3. One more step keeps the even cells of that square ON, on its edges and corners too, and turns everything else OFF: the checkerboard square of half-side k + 1.
+4. Induction on k: stage 2k is the even picture and stage 2k + 1 is the odd picture, for every k.
+5. At s = 2^n - 1 count the window: (4m - 1)^2 cells less 2m^2 + 2m holes, with m = 2^(n-1), which is the formula.
+6. Rule 35 lacks bit 3, so the edge of its square goes OFF at stage 4 and its picture is different. Its count at stages 2^n - 1 is the same, but proving it needs another argument.
+
+Lean: `Semagram.CA.rule43_59_conjecture`
+
+Matches: [a271005](#a271005) (same-shape), [a271061](#a271061) (same-shape), [invariant](#invariant) (uses), [induction](#induction) (uses)
+
+Source: [a269815.sgm](a269815.sgm)
+
 ## Rule 73 fills the square, then blinks
 
 `a270088` · **proved** · fact · dynamics, combinatorics · #computational #combinatorial
@@ -323,6 +379,132 @@ Lean: `Semagram.Rule73.count_eq`
 Matches: [invariant](#invariant) (uses), [induction](#induction) (uses)
 
 Source: [a270088.sgm](a270088.sgm)
+
+## Rules 145 and 153 grow by copying themselves
+
+`a270287` · **proved** · fact · dynamics, combinatorics · #visual #combinatorial #computational
+
+> Start with one ON cell and run Rule 145 or Rule 153 on the square grid. At stage 2^n - 1, once n is at least 3, the square |x|, |y| <= 2^n - 1 holds 47*4^(n-2) - 4*2^n + 1 ON cells.
+
+In Lean, as proved:
+
+```lean
+∀ r, (r = 145 ∨ r = 153) → ∀ n s, 3 ≤ n → s + 1 = 2 ^ n → 16 * Semagram.CA.windowCount (Semagram.CA.stage r s) s + 64 * 2 ^ n = 47 * 4 ^ n + 16
+```
+
+Tied to the claim by: `ref-agrees-145`, `ref-agrees-153`, `stage-counts-both`, `formula-at-stage-3`, `formula-at-stage-7`
+
+```mermaid
+flowchart LR
+  n_rule["rule: Rule 145 or 153. A cell's new value is bit v of the rule, w…"]
+  n_background[/"background: Far from the origin the whole plane is one colour, and it f…"/]
+  n_diff[/"diff: The cells that differ from the background at stage t. Count…"/]
+  n_cone[/"cone: The diamond |x| + |y| <= t. Outside it the difference is em…"/]
+  n_dots[/"dots: At stage N = 2^k, from N = 4 on, the difference is four lon…"/]
+  n_copies[/"copies: At stage N + j with j < N, the difference is four shifted c…"/]
+  n_merge[/"merge: At stage N + M + 1 = 2N, with M = N - 1, the four copies me…"/]
+  n_seven_to_eight>"seven-to-eight: Stage 7 to stage 8, with N = 4. At stage 7 four copies of s…"]
+  n_count(("count: dc = the number of differing cells at stage 2^k - 1. For k …"))
+  n_window[/"window: The square |x|, |y| <= s. Each cell in it is either ON or d…"/]
+  n_base>"base: Stage 4 and the 17 differing cells at stage 3, both checked…"]
+  n_tables[["tables: Small lookup facts about the rule, each checked for both ru…"]]
+  n_claim{{"claim: 16 * count + 64 * 2^n = 47 * 4^n + 16, which is count = 47 …"}}
+  n_induction[["induction: Induction on the exponent k, from stage 2^k - 1 to stage 2^…"]]
+  n_rule -->|builds| n_background
+  n_background -->|measures| n_diff
+  n_diff -->|bounded-by| n_cone
+  n_tables -->|proves| n_cone
+  n_dots -->|grows-to| n_copies
+  n_copies -->|grows-to| n_merge
+  n_tables -->|proves| n_merge
+  n_merge -->|equals| n_dots
+  n_seven_to_eight -->|instance-of| n_merge
+  n_copies -->|counts| n_count
+  n_count -->|cut-into| n_window
+  n_base -->|starts| n_induction
+  n_induction -->|proves| n_count
+  n_window -->|proves| n_claim
+  n_claim -->|explains| n_rule
+```
+
+1. Subtract the flipping background. Write E for the cells that differ from it. E starts as the single origin cell.
+2. Show that E at stage t lies inside the diamond |x| + |y| <= t. Also show that E is symmetric under x -> -x and y -> -y.
+3. Check by computer that at stage 4 the picture is four dots at distance 4, and that stage 3 has 17 differing cells.
+4. If stage N = 2^k is four dots at distance N, then stages N + j for j < N are four shifted copies of stage j.
+5. At stage 2N the copies meet along the diagonals. Case by case, the tip, pair and corner tables show that stage 2N is four dots at distance 2N.
+6. Draw stage 7 and stage 8 side by side. The copies touch along the diagonals, the touching cells cancel in pairs and at the corners, and the four outer tips are all that is left.
+7. Four disjoint copies give 16 * dc = 17 * 4^k at every doubling. This is the Lean theorem `chain`.
+8. At stage s = 2^n - 1 the window has (2s + 1)^2 cells, so the ON count is that minus 17 * 4^n / 16. This is the formula.
+
+Lean: `Semagram.CA.rule145_conjecture`
+
+Matches: [a271061](#a271061) (same-shape), [a270088](#a270088) (same-shape), [induction](#induction) (uses), [invariant](#invariant) (echoes)
+
+Source: [a270287.sgm](a270287.sgm)
+
+## Rules 245 and 501 leave a growing cross of holes
+
+`a271005` · **proved** · fact · dynamics, combinatorics · #computational #combinatorial
+
+> Start with one ON cell and run Rule 245 or Rule 501. At stage 2^n - 1, once n is at least 3, every cell of the square |x|, |y| <= 2^n - 1 is ON except a plus sign of 2^(n+1) - 3 cells and the four cells (±1, ±1), so the count is 4*4^n - 6*2^n.
+
+In Lean, as proved:
+
+```lean
+∀ r : Nat, (r = 245 ∨ r = 501) → ∀ n s : Nat, 3 ≤ n → s + 1 = 2 ^ n → Semagram.Automata.count (Semagram.Automata.stage r s) s + 6 * 2 ^ n = 4 * 4 ^ n
+```
+
+Tied to the claim by: `bits-245`, `bits-501`, `start-one-cell`, `stage-1-is-all-but-the-origin`, `count-stage-3-by-hand-245`, `count-stage-3-245`, `count-stage-1-both`, `count-stage-2-245`, `count-stage-5-both`, `diagonal-holes-born-at-stage-7`
+
+```mermaid
+flowchart LR
+  n_code["code: each cell's code v = its own value + 2 * (number of ON neig…"]
+  n_bits["bits: Rules 245 and 501 agree on v = 0 to 7 and v = 9 (bits 0, 2,…"]
+  n_start[/"start: one ON cell on an empty plane"/]
+  n_early[/"early: stages 1 and 2. Stage 1 is the plane ON except the origin, …"/]
+  n_stage3>"stage3: stage 3, the same for both rules: every cell ON except the …"]
+  n_stage5>"stage5: stage 5: the plus of arm 2, 9 holes, and the cells (±1, ±1)…"]
+  n_stage7>"stage7: stage 7: the plus of arm 3 and now the four cells (±1, ±1),…"]
+  n_scar[/"scar: the odd-stage picture: every cell ON except a plus of OFF c…"/]
+  n_thick[/"thick: the even-stage picture: every cell OFF except a thick plus,…"/]
+  n_twosteps(["twosteps: two steps of the automaton, from the scar of arm k to the t…"])
+  n_induction[["induction: if two steps carry arm k to arm k + 1, every later odd stag…"]]
+  n_odd{{"odd: at stage 2k + 1, for every k >= 1, the plane is the scar pi…"}}
+  n_window[/"window: the square |x|, |y| <= s around the centre, with (2s + 1) *…"/]
+  n_holes(("holes: the OFF cells in the window: 2k + 1 on each axis, minus the…"))
+  n_count(("count: (2s + 1)^2 - (2s + 3) ON cells, which is 4*4^n - 6*2^n when…"))
+  n_conjecture{{"conjecture: a(n) = 4*4^n - 6*2^n for n > 2, for Rule 245 and for Rule 5…"}}
+  n_gap{"gap: n = 1 and n = 2 are excluded: at stage 3 the diagonal holes…"}
+  n_code -->|uses| n_bits
+  n_start -->|builds| n_early
+  n_bits -->|builds| n_early
+  n_early -->|builds| n_stage3
+  n_stage3 -->|instance-of| n_scar
+  n_stage5 -->|instance-of| n_scar
+  n_stage7 -->|instance-of| n_scar
+  n_scar -->|builds| n_thick
+  n_thick -->|builds| n_scar
+  n_twosteps -->|proves| n_odd
+  n_induction -->|proves| n_odd
+  n_odd -->|counts| n_window
+  n_window -->|counts| n_holes
+  n_holes -->|proves| n_count
+  n_count -->|proves| n_conjecture
+  n_gap -->|guards| n_conjecture
+```
+
+1. Read each cell's code v. Rules 245 and 501 differ only in bit 8, and bits 0 and 9 make an empty or a full neighbourhood flip, so the background blinks.
+2. The two rules differ only in bit 8, a cell OFF with all four neighbours ON; before stage 3 that happens only at the centre, Rule 501 lights it at stage 2 and Rule 245 does not, the two pictures meet at stage 3, and no later step reads bit 8.
+3. Put stages 3, 5 and 7 side by side. The plus grows by one cell per arm each time, and at stage 7 the four cells (±1, ±1) go OFF. They are born once and then stay.
+4. From the scar of arm k, one step gives the thick plus, and one more step gives the scar of arm k + 1. Lean checks each step cell by cell on one quadrant, region by region, with k left as a variable; the symmetry of both pictures gives the other three.
+5. Induction on the round shows that stage 2k + 1 is the scar of arm k, for every k >= 1.
+6. Count the window at s = 2^n - 1. It has (2s + 1)^2 cells and 2s + 3 holes, which is 4*4^n - 6*2^n ON cells.
+
+Lean: `Semagram.Automata.a271005_conjecture`
+
+Matches: [a271061](#a271061) (same-shape), [a270088](#a270088) (same-shape), [invariant](#invariant) (uses), [induction](#induction) (uses)
+
+Source: [a271005.sgm](a271005.sgm)
 
 ## Rule 261 leaves a square with one hole
 
