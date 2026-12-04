@@ -120,13 +120,23 @@ first and the big one only sees what it got wrong.
 python -m semagram cycle cubes-from-triangles --dry-run       # the jobs and their models; runs nothing
 python -m semagram cycle "the sum of the first n cubes" --budget 5
 python -m semagram cycle --resume .semagram/cycles/C004 --budget 10
+python -m semagram cycle --resume .semagram/cycles/C004 --timeout 1800   # give each job 30 minutes
 python -m semagram cycle --resume .semagram/cycles/C004 --dry-run   # what a resume would run
 ```
 
 `--budget` is in dollars at API prices, which on a subscription measures usage rather than a
-bill. The driver checks it before each stage, so a cycle may finish its current stage a little
-over budget. The files are the state. A rerun on the same folder skips every job that has
-answered, so a cycle stopped by a crash, Ctrl+C or its budget carries on where it stopped.
+bill. The driver checks it before each stage. Within a stage, each job may spend an equal share
+of what is left, through the `claude` CLI's `--max-budget-usd`. The CLI checks that cap after each
+turn, so a job may pass it by one turn; it then stops and reports what it spent. A cycle may end
+a little over budget for the same reason.
+
+`--timeout` is how long one job may run, in seconds (900 unless set). A job that runs out of
+time is killed with everything it started, and the spend it never reported is missing from the
+total; the report says how many jobs that was. A repair round tells the next attempt that the
+last one stopped early, rather than that it gave no Lean block.
+
+The files are the state. A rerun on the same folder skips every job that has answered, so a
+cycle stopped by a crash, Ctrl+C or its budget carries on where it stopped.
 
 The folder ends with three files for people. `report.md` gives the outcome, the pinned
 statement, each gate's verdict and the spend. `review.md` drafts the walkthrough steps: shelve

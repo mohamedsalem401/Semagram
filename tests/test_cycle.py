@@ -1,6 +1,9 @@
 import io
 import json
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -86,10 +89,11 @@ class FakeRunner:
     """Stands in for `swarm.run_job`: answers from a table, costs a fixed amount, records each call."""
 
     def __init__(self, answers: dict[str, str], cost: float = 0.01):
-        self.answers, self.cost, self.calls = answers, cost, []
+        self.answers, self.cost, self.calls, self.limits = answers, cost, [], []
 
-    def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float) -> dict:
+    def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float, max_usd: float = 0.0) -> dict:
         self.calls.append((job.id, model))
+        self.limits.append((timeout_s, max_usd))
         answer = self.answers.get(job.id, self.answers.get(job.role, "A picture, in words."))
         (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8")
         spend = {"cost_usd": self.cost, "turns": 1, "input_tokens": 10, "output_tokens": 5}
@@ -310,6 +314,107 @@ class TextTests(CycleTestCase):
             again = cycle.resume(d)  # the same budget: nothing more may run
         self.assertEqual((again["outcome"], again["stopped_before"]), ("budget", "state"))
 
+    def test_each_job_may_spend_a_share_of_what_is_left(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=2.0))
+        runner = FakeRunner({}, cost=0.25)
+        cycle.drive(d, runner)
+        self.assertEqual(runner.limits[:5], [(900, 0.4)] * 5)  # $2 shared by the five explorers
+        self.assertAlmostEqual(runner.limits[5][1], 0.75)  # the formalizer, alone, gets what is left
+
+    def test_without_a_budget_no_job_is_capped(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(repairs=0))
+        runner = FakeRunner({})
+        cycle.drive(d, runner)
+        self.assertEqual({cap for _, cap in runner.limits}, {0.0})
+
+    def test_a_resume_may_give_each_job_longer(self):
+        d = cycle.start("the sum of the first n cubes", cycle.Options(budget_usd=1.0))
+        cycle.drive(d, FakeRunner({}, cost=1.0))
+        runner = FakeRunner({})
+        cycle.resume(d, budget_usd=10.0, timeout_s=1800, runner=runner)
+        self.assertEqual(runner.limits[0][0], 1800)
+        options = json.loads((d / "cycle.json").read_text(encoding="utf-8"))["options"]
+        self.assertEqual((options["budget_usd"], options["timeout_s"]), (10.0, 1800))
+
+    def test_a_job_that_stopped_early_is_told_why(self):
+        refused = gate.Gate(False, "the answer has no Lean block")
+        note = cycle.repair_note(refused, {"status": "timeout"})
+        self.assertIn("ran out of time", note)
+        self.assertNotIn("no Lean block", note)
+        self.assertIn("share of the budget", cycle.repair_note(refused, {"status": "over budget"}))
+        self.assertIn("no Lean block", cycle.repair_note(refused, {"status": "ok"}))
+
+    def test_the_spend_line_says_what_it_cannot_count(self):
+        spend = {"cost_usd": 1.5, "turns": 3, "input_tokens": 10, "output_tokens": 5}
+        line = swarm.spend_line([{"status": "ok", "spend": spend}, {"status": "timeout"}])
+        self.assertIn("1.50 USD", line)
+        self.assertIn("1 job(s) timed out", line)
+        self.assertNotIn("timed out", swarm.spend_line([{"status": "ok", "spend": spend}]))
+
+
+class FakeClaude:
+    """Stands in for `subprocess.Popen` running `claude -p`: records its arguments, answers with `out`."""
+
+    def __init__(self, out: dict, returncode: int = 0):
+        self.out, self.returncode, self.args = out, returncode, []
+
+    def __call__(self, args, **_):
+        self.args = args
+        self.pid = 0
+        return self
+
+    def communicate(self, prompt="", timeout=None):
+        return json.dumps(self.out), ""
+
+
+class JobTests(CycleTestCase):
+    def setUp(self):
+        super().setUp()
+        self.d = swarm.CYCLES_DIR / "C001"
+        self.d.mkdir()
+        (self.d / "prover-helper.prompt.md").write_text("Prove it.", encoding="utf-8")
+        self.job = swarm.Job("prover-helper", "prover", "helper")
+
+    def run_job(self, claude: FakeClaude, max_usd: float) -> dict:
+        with (
+            mock.patch.object(swarm, "find_claude", lambda: "claude"),
+            mock.patch.object(swarm.subprocess, "Popen", claude),
+        ):
+            return swarm.run_job(self.d, self.job, "opus", 60, max_usd)
+
+    def test_a_job_that_reaches_its_cap_stops_and_reports_its_spend(self):
+        claude = FakeClaude(
+            {"is_error": True, "subtype": swarm.OVER_BUDGET, "total_cost_usd": 0.52, "num_turns": 4}, 1
+        )
+        r = self.run_job(claude, 0.5)
+        self.assertEqual(r["status"], "over budget")
+        self.assertEqual(r["spend"]["cost_usd"], 0.52)
+        self.assertEqual(claude.args[claude.args.index("--max-budget-usd") + 1], "0.5000")
+
+    def test_without_a_cap_no_cap_is_passed(self):
+        claude = FakeClaude({"result": "Done.", "total_cost_usd": 0.1, "num_turns": 1})
+        self.assertEqual(self.run_job(claude, 0.0)["status"], "ok")
+        self.assertNotIn("--max-budget-usd", claude.args)
+
+    def test_a_timeout_kills_the_whole_tree(self):
+        # The child starts a grandchild that holds the pipes, as the work behind `claude.cmd` did in C007.
+        grandchild = "import time; time.sleep(60)"
+        child = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {grandchild!r}])"
+        proc = subprocess.Popen(
+            [sys.executable, "-c", child],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            **swarm.NEW_GROUP,
+        )
+        with self.assertRaises(subprocess.TimeoutExpired):
+            proc.communicate("", timeout=2)
+        started = time.monotonic()
+        swarm.kill_tree(proc)
+        self.assertLess(time.monotonic() - started, 20)  # killing the child alone waits out 30 s
+        self.assertIsNotNone(proc.returncode)
+
 
 class CommandTests(CycleTestCase):
     def run_cli(self, *args: str) -> tuple[int, str]:
@@ -333,7 +438,13 @@ class CommandTests(CycleTestCase):
         self.assertIn("unknown option --budgte", out)
 
     def test_values_out_of_range_start_nothing(self):
-        for args in (["t", "--budget", "-5"], ["t", "--budget", "nan"], ["t", "--repairs", "-1"]):
+        for args in (
+            ["t", "--budget", "-5"],
+            ["t", "--budget", "nan"],
+            ["t", "--repairs", "-1"],
+            ["t", "--timeout", "0"],
+            ["t", "--timeout", "inf"],
+        ):
             code, _ = self.run_cli(*args)
             self.assertEqual(code, 2, args)
         code, out = self.run_cli("t", "--note", "--be careful", "--dry-run")
@@ -345,6 +456,12 @@ class CommandTests(CycleTestCase):
         self.assertEqual(code, 0)
         self.assertIn("answered 0 job(s)", out)
         self.assertIn("$9.00", out)
+        code, out = self.run_cli("--resume", str(d), "--dry-run", "--timeout", "1800")
+        self.assertEqual(code, 0, out)
+        self.assertIn("1800 s a job", out)
+        code, out = self.run_cli("--resume", str(d), "--repairs", "2")
+        self.assertEqual(code, 2)
+        self.assertIn("--resume takes only", out)
 
 
 @unittest.skipUnless(HAVE_LEAN, "Lean is not installed")

@@ -311,9 +311,9 @@ def cmd_swarm(args: list[str]) -> int:
 
 
 CYCLE_USAGE = (
-    "usage: python -m semagram cycle <target> [--budget USD] [--lenses a,b] [--strategies a,b] "
-    "[--model M] [--repairs N] [--parallel N] [--note TEXT] [--escalate] [--dry-run]\n"
-    "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--dry-run]"
+    "usage: python -m semagram cycle <target> [--budget USD] [--timeout SECONDS] [--lenses a,b] "
+    "[--strategies a,b] [--model M] [--repairs N] [--parallel N] [--note TEXT] [--escalate] [--dry-run]\n"
+    "       python -m semagram cycle --resume <cycle-dir> [--budget USD] [--timeout SECONDS] [--dry-run]"
 )
 
 
@@ -322,6 +322,7 @@ def cmd_cycle(args: list[str]) -> int:
 
     takes_value = (
         "--budget",
+        "--timeout",
         "--resume",
         "--lenses",
         "--strategies",
@@ -353,6 +354,7 @@ def cmd_cycle(args: list[str]) -> int:
         i += 1
     try:
         budget = float(values["--budget"]) if "--budget" in values else None
+        timeout = float(values["--timeout"]) if "--timeout" in values else None
         repairs = int(values.get("--repairs", "1"))
         parallel = int(values.get("--parallel", "4"))
     except ValueError as e:
@@ -361,14 +363,18 @@ def cmd_cycle(args: list[str]) -> int:
     if budget is not None and not (math.isfinite(budget) and budget >= 0):
         print(f"--budget must be a number of dollars, 0 or more (0: no limit)\n{CYCLE_USAGE}")
         return 2
+    if timeout is not None and not (math.isfinite(timeout) and timeout > 0):
+        print(f"--timeout must be a number of seconds, more than 0\n{CYCLE_USAGE}")
+        return 2
     if repairs < 0 or parallel < 1:
         print(f"--repairs must be 0 or more, and --parallel 1 or more\n{CYCLE_USAGE}")
         return 2
     dry = "--dry-run" in switches
     if "--resume" in values:
-        extra = sorted(set(values) - {"--resume", "--budget"}) + sorted(switches - {"--dry-run"}) + rest
+        allowed = {"--resume", "--budget", "--timeout"}
+        extra = sorted(set(values) - allowed) + sorted(switches - {"--dry-run"}) + rest
         if extra:
-            print(f"--resume takes only --budget and --dry-run, not {extra[0]}\n{CYCLE_USAGE}")
+            print(f"--resume takes only --budget, --timeout and --dry-run, not {extra[0]}\n{CYCLE_USAGE}")
             return 2
         d = Path(values["--resume"])
         if not d.is_absolute():  # from where it was typed, or else from the repository
@@ -377,9 +383,9 @@ def cmd_cycle(args: list[str]) -> int:
             print(f"{d}: not a cycle folder (no cycle.json)")
             return 2
         if dry:
-            print(cycle.describe_resume(d, budget))
+            print(cycle.describe_resume(d, budget, timeout))
             return 0
-        summary = cycle.resume(d, budget_usd=budget)
+        summary = cycle.resume(d, budget_usd=budget, timeout_s=timeout)
     else:
         if len(rest) != 1:
             print(CYCLE_USAGE)
@@ -390,6 +396,7 @@ def cmd_cycle(args: list[str]) -> int:
                 setattr(opts, attr, [x.strip() for x in values[flag].split(",") if x.strip()])
         opts.model = values.get("--model", opts.model)
         opts.budget_usd = budget or 0.0
+        opts.timeout_s = timeout or opts.timeout_s
         opts.note = values.get("--note", "")
         if dry:
             print(cycle.describe(rest[0], opts))

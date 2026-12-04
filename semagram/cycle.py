@@ -35,7 +35,7 @@ from pathlib import Path
 from . import gate, paths, sgm, swarm
 from .gate import Gate, Pin
 
-Runner = Callable[[Path, swarm.Job, str, float], dict]
+Runner = Callable[[Path, swarm.Job, str, float, float], dict]  # dir, job, model, seconds, dollars
 
 # A repair round may climb one rung, so a cheap prover's errors reach a bigger model.
 LADDER = {"haiku": "sonnet", "sonnet": "opus"}
@@ -53,7 +53,7 @@ class Options:
     escalate: bool = False  # each repair round runs one model up the ladder
     budget_usd: float = 0.0  # stop before a stage once the cycle has spent this much; 0: no limit
     parallel: int = 4
-    timeout_s: float = 900
+    timeout_s: float = 900  # how long one job may run
     note: str = ""
 
 
@@ -128,14 +128,21 @@ def run_jobs(
         paths.write_atomic(d / f"{j.id}.prompt.md", swarm.compose(j, target, notes.get(j.id, "")))
         todo.append(j)
 
+    # With a budget, each job may spend an equal share of what is left of it, so no job can run away.
+    cap = max(opts.budget_usd - spent(d), 0.01) / len(todo) if opts.budget_usd and todo else 0.0
+
     def one(j: swarm.Job) -> dict:
-        r = {**runner(d, j, swarm.model_for(j, opts.model), opts.timeout_s), "stage": stage}
+        r = {**runner(d, j, swarm.model_for(j, opts.model), opts.timeout_s, cap), "stage": stage}
         paths.write_atomic(d / f"{j.id}.result.json", json.dumps(r, indent=1, ensure_ascii=False) + "\n")
         return r
 
     with cf.ThreadPoolExecutor(max_workers=max(1, opts.parallel)) as pool:
-        for r in pool.map(one, todo):
-            results[r["job"]] = r
+        try:
+            for r in pool.map(one, todo):
+                results[r["job"]] = r
+        except KeyboardInterrupt:
+            swarm.stop_all()
+            raise
     return [results[j.id] for j in jobs]
 
 
@@ -253,7 +260,22 @@ def repair_job(job: swarm.Job, result: dict, round_no: int, opts: Options) -> sw
     return swarm.Job(f"{base}-r{round_no}", job.role, job.angle, model)
 
 
-def repair_note(gate: Gate) -> str:
+# Why a job can stop before it answers.
+STOPPED = {"timeout": "it ran out of time", "over budget": "it reached its share of the budget"}
+
+
+def repair_note(gate: Gate, result: dict | None = None) -> str:
+    if why := STOPPED.get((result or {}).get("status", "")):
+        return "\n".join(
+            [
+                "# Your previous attempt",
+                "",
+                f"It stopped before it answered: {why}, so nothing it found was kept.",
+                "",
+                "Answer sooner this time. Write down the whole file as soon as you have a proof, and "
+                "prefer a short argument to a long search.",
+            ]
+        )
     code = gate.code.rstrip() or "(no Lean block)"
     return "\n".join(
         [
@@ -311,17 +333,22 @@ def describe(target: str, opts: Options) -> str:
         lines.append(f"  {name:8} {listed}")
     climb = ", each one model up" if opts.escalate else ""
     lines.append(f"  repairs  up to {opts.repairs} round(s) while no proof passes{climb}")
+    lines.append(f"  timeout  {opts.timeout_s:g} s a job")
     if opts.budget_usd:
-        lines.append(f"  budget   ${opts.budget_usd:.2f} at API prices")
+        share = "each job may spend an equal share of what is left"
+        lines.append(f"  budget   ${opts.budget_usd:.2f} at API prices; {share}")
     return "\n".join(lines)
 
 
-def describe_resume(d: Path, budget_usd: float | None = None) -> str:
+def _changed(options: dict, budget_usd: float | None, timeout_s: float | None) -> dict:
+    new = {"budget_usd": budget_usd, "timeout_s": timeout_s}
+    return {**options, **{k: v for k, v in new.items() if v is not None}}
+
+
+def describe_resume(d: Path, budget_usd: float | None = None, timeout_s: float | None = None) -> str:
     """What `cycle --resume` would do, without running anything (`--resume <dir> --dry-run`)."""
     plan = json.loads((d / "cycle.json").read_text(encoding="utf-8"))
-    opts = Options(**plan["options"])
-    if budget_usd is not None:
-        opts.budget_usd = budget_usd
+    opts = Options(**_changed(plan["options"], budget_usd, timeout_s))
     done = sorted(
         p.name.removesuffix(".result.json")
         for p in d.glob("*.result.json")
@@ -434,7 +461,7 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
             break
         jobs = [repair_job(j, r, round_no + 1, opts) for j, r, _ in gates]
         notes = {
-            rj.id: prove_note + "\n\n" + repair_note(g) for rj, (_, _, g) in zip(jobs, gates, strict=True)
+            rj.id: prove_note + "\n\n" + repair_note(g, r) for rj, (_, r, g) in zip(jobs, gates, strict=True)
         }
     if not accepted:
         return finish("unproved")
@@ -733,10 +760,12 @@ def _steps(steps: list[tuple[str, str, list[str]]]) -> str:
     return "\n".join(out)
 
 
-def resume(d: Path, budget_usd: float | None = None, runner: Runner | None = None) -> dict:
-    """Carry on a stopped cycle, optionally with a new budget."""
+def resume(
+    d: Path, budget_usd: float | None = None, timeout_s: float | None = None, runner: Runner | None = None
+) -> dict:
+    """Carry on a stopped cycle, optionally with a new budget or a new time limit for each job."""
     plan = json.loads((d / "cycle.json").read_text(encoding="utf-8"))
-    if budget_usd is not None:
-        plan["options"]["budget_usd"] = budget_usd
+    if (options := _changed(plan["options"], budget_usd, timeout_s)) != plan["options"]:
+        plan["options"] = options
         paths.write_atomic(d / "cycle.json", json.dumps(plan, indent=1, ensure_ascii=False) + "\n")
     return drive(d, runner)

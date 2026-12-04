@@ -17,10 +17,14 @@ itself, so an agent cannot mark its own homework.
 from __future__ import annotations
 
 import concurrent.futures as cf
+import contextlib
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -231,7 +235,23 @@ def find_claude() -> str:
     return found
 
 
-def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
+# What `claude -p` reports when a run reaches its `--max-budget-usd`.
+OVER_BUDGET = "error_max_budget_usd"
+# On POSIX a job gets a session of its own, so a timeout can kill its whole process group.
+# Windows needs no flag: `taskkill /T` follows the process tree, and Ctrl+C still reaches the job.
+NEW_GROUP: dict = {} if os.name == "nt" else {"start_new_session": True}
+
+_live: set[subprocess.Popen] = set()
+_live_lock = threading.Lock()
+
+
+def run_job(d: Path, job: Job, model: str, timeout_s: float, max_usd: float = 0.0) -> dict:
+    """One read-only `claude -p` run, stopped after `timeout_s` seconds or, if set, `max_usd` of spend.
+
+    Claude Code checks the cap after each turn, so a run may pass it by one turn; it then stops
+    cleanly and reports what it spent. A timeout kills the run's whole process tree, and what that
+    run spent is not known.
+    """
     prompt = (d / f"{job.id}.prompt.md").read_text(encoding="utf-8")
     tools = ",".join(READ_ONLY_TOOLS)
     args = [
@@ -249,31 +269,75 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
         "project",
         "--strict-mcp-config",
     ]
+    if max_usd > 0:
+        args += ["--max-budget-usd", f"{max_usd:.4f}"]
     started = time.monotonic()
+    proc = subprocess.Popen(
+        args,
+        cwd=REPO,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        **NEW_GROUP,
+    )
+    with _live_lock:
+        _live.add(proc)
     try:
-        proc = subprocess.run(
-            args, input=prompt, cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=timeout_s
-        )
+        out, err = proc.communicate(prompt, timeout=timeout_s)
     except subprocess.TimeoutExpired:
-        return {"job": job.id, "status": "timeout", "seconds": round(time.monotonic() - started, 1)}
+        kill_tree(proc)
+        seconds = round(time.monotonic() - started, 1)
+        return {"job": job.id, "model": model, "status": "timeout", "seconds": seconds}
+    finally:
+        with _live_lock:
+            _live.discard(proc)
     try:
-        data = json.loads(proc.stdout)
+        data = json.loads(out)
         answer = str(data.get("result", ""))
         failed = bool(data.get("is_error"))
     except json.JSONDecodeError:
-        data, answer, failed = {}, proc.stdout, True
+        data, answer, failed = {}, out, True
     (d / f"{job.id}.out.md").write_text(answer, encoding="utf-8", newline="\n")
     checks = check_answer(answer)
     (d / f"{job.id}.check.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
+    status = "failed" if failed or proc.returncode else "ok"
+    if data.get("subtype") == OVER_BUDGET:
+        status = "over budget"
     return {
         "job": job.id,
         "model": model,
-        "status": "failed" if failed or proc.returncode else "ok",
+        "status": status,
         "seconds": round(time.monotonic() - started, 1),
         "checks": checks,
         "spend": spend(data),
-        "stderr": proc.stderr.strip()[-500:] if proc.returncode else "",
+        "stderr": err.strip()[-500:] if proc.returncode else "",
     }
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    """Kill a job and everything it started, then collect what is left of its output.
+
+    Killing only the launcher is not enough: on Windows `claude` is a `.cmd` wrapper, and the
+    process doing the work kept the pipes open and ran on long after its time (C007).
+    """
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+    proc.kill()
+    with contextlib.suppress(subprocess.TimeoutExpired):  # a grandchild still holds a pipe: give up on it
+        proc.communicate(timeout=30)
+
+
+def stop_all() -> None:
+    """Kill every job still running, so Ctrl+C on a cycle stops its jobs too."""
+    with _live_lock:
+        running = list(_live)
+    for proc in running:
+        kill_tree(proc)
 
 
 def spend(data: dict) -> dict:
@@ -334,8 +398,11 @@ def job_table(results: list[dict]) -> list[str]:
 
 def spend_line(results: list[dict]) -> str:
     spent = [r["spend"] for r in results if r.get("spend")]
-    return (
+    line = (
         f"Spend: {sum(s['cost_usd'] for s in spent):.2f} USD at API prices; "
         f"{sum(s['input_tokens'] for s in spent):,} input and "
         f"{sum(s['output_tokens'] for s in spent):,} output tokens."
     )
+    if timed_out := sum(1 for r in results if r.get("status") == "timeout"):
+        line += f" {timed_out} job(s) timed out, and what they spent is not counted."
+    return line
