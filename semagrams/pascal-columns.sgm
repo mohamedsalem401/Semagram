@@ -1,0 +1,39 @@
+semagram pascal-columns
+title: Pascal's columns: counting picks becomes arithmetic
+claim: Adding down a column of Pascal's triangle gives the next column. The columns are the ones, the counting numbers, the triangular numbers and the tetrahedral numbers, so Gauss's sum and the sum of the triangular numbers are read off the triangle.
+fields: combinatorics, arithmetic
+tags: combinatorial, algebraic, visual
+status: proved
+level: theory
+lean: Semagram.Bridges.Column.next
+statement: ∀ (k : Nat) (f : Nat → Nat), Semagram.Bridges.Column k f → Semagram.Bridges.Column (k + 1) (fun n => Semagram.Telescope.sumRange f (n + 1))
+uses: Semagram.Bridges.gauss_by_pascal, Semagram.Bridges.tetrahedral_by_pascal, Semagram.Bridges.six_mul_choose_three, Semagram.Powers.hockey_stick
+source: Pascal, Traité du triangle arithmétique (1654)
+
+node triangle picture : Pascal's triangle, each entry the number of ways to pick k things from n
+node column picture : column k read from its top: choose (n + k) k
+node bridge tool : the structure Column: f is column k when f(n) = choose (n + k) k
+node next claim : adding down column k gives column k + 1 (the hockey stick)
+node columns example : ones, then 1, 2, 3, ..., then 1, 3, 6, 10, ..., then 1, 4, 10, 20, ...
+node gauss claim : 2 (1 + ... + (n + 1)) = (n + 1)(n + 2)
+node tetra claim : 6 (1 + 3 + 6 + ... + T(n + 1)) = (n + 1)(n + 2)(n + 3)
+node box question : is 6 choose (n + 3) 3 = (n + 1)(n + 2)(n + 3) itself a picture: six copies of a pyramid in a box?
+
+edge bridge -> next proves : Pascal's rule, applied down the column
+edge next -> columns proves : start from the ones and add down, three times
+edge columns -> gauss proves : the triangular numbers are column 2, and 2 choose (n + 2) 2 is a rectangle
+edge columns -> tetra proves : the tetrahedral numbers are column 3, and 6 choose (n + 3) 3 is a box
+
+step triangle,column : Read Pascal's triangle by columns.
+step bridge,next : Adding down a column gives the next column: the hockey stick.
+step columns : From the ones: the counting numbers, the triangular numbers, the tetrahedral numbers.
+step gauss : Column 2 is 1 + ... + (n + 1), and two copies of choose (n + 2) 2 make an (n + 1) by (n + 2) rectangle.
+step tetra : Column 3 is the sum of the triangular numbers, and six copies of choose (n + 3) 3 make an (n + 1)(n + 2)(n + 3) box.
+
+match hockey-stick proves : the bridge is the hockey stick, read as a sequence
+match gauss-sum proves : Gauss's sum, re-proved by counting
+match pascal proves : Pascal's rule drives every step
+
+check triangular-is-column-two : (List.range 20).all fun n => ((List.range (n + 2)).sum) == Semagram.Powers.choose (n + 2) 2
+check tetrahedral-is-column-three : (List.range 20).all fun n => ((List.range (n + 1)).map fun i => (List.range (i + 2)).sum).sum == Semagram.Powers.choose (n + 3) 3
+check six-copies-make-a-box : (List.range 20).all fun n => 6 * ((List.range (n + 1)).map fun i => (i + 1) * (i + 2) / 2).sum == (n + 1) * (n + 2) * (n + 3)

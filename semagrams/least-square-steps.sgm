@@ -1,0 +1,39 @@
+semagram least-square-steps
+title: The least square a multiple of p away: one line per residue class
+claim: For every p >= 1, if a(n) is the smallest positive m with n^2 + pm a square, then a(n + 2p) + a(n) = 2 a(n + p) for every n >= 1: sliding n by p keeps the least step and adds twice the step.
+fields: number theory
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Oeis.least_square_recurrence
+statement: ∀ p : Nat, 0 < p → ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsLeastSq p n (a n)) → ∀ n, 1 ≤ n → a (n + 2 * p) + a n = 2 * a (n + p)
+uses: Semagram.Oeis.least_shift, Semagram.Oeis.gap_lt, Semagram.Oeis.a173644_by_sliding
+source: generalizes the conjecture in OEIS A173644 (p = 7); found by the swarm in cycle C003
+author: swarm C003, prover with the helper strategy
+
+node line picture : n and the root n + d above it; the gap is d (2n + d), and it must be p m
+node slide operation : move n to n + p
+node gap quantity : the gap grows from d (2n + d) to d (2n + 2p + d), by p (2d): still a multiple of p
+node least claim : a bigger d always gives a bigger gap, so the least d for n is the least d for n + p
+node claim claim : a(n + p) = a(n) + 2d, and again a(n + 2p) = a(n + p) + 2d: three points on a line
+node seven example : p = 7 is OEIS A173644: a(4) = 12, a(11) = 24, a(18) = 36
+node no-primes question : primality is not needed; where else does a least-square sequence hide a line?
+
+edge line -> gap measures : the gap between n^2 and the square above
+edge slide -> gap acts-on : sliding n by p adds p (2d) to the gap
+edge gap -> least proves : the same d still works, and nothing smaller can
+edge least -> claim proves : the least m grows by 2d at each slide
+edge seven -> claim instance-of : the case p = 7
+
+step line : Above n, take the least d with d (2n + d) a multiple of p.
+step slide,gap : Slide n by p: the gap grows by p (2d), so d still works.
+step least : A smaller d for n + p would have given a smaller m for n too: so d stays the least.
+step claim : Each slide adds 2d to a(n): a(n + 2p) + a(n) = 2 a(n + p).
+step seven : With p = 7 this settles the conjecture in OEIS A173644.
+
+match a173644 proves : the case p = 7
+match odd-squares same-shape : the gap between squares, (n + d)^2 - n^2 = d (2n + d)
+match invariant same-shape : the least step is what sliding by p keeps
+
+check recurrence-by-search : (List.range 8).all fun q => (fun (a : Nat → Nat) => (List.range 12).all fun i => a (i + 1 + 2 * (q + 1)) + a (i + 1) == 2 * a (i + 1 + (q + 1))) (fun n => ((List.range 200).find? (fun m => 0 < m && (List.range (n + (q + 1) * m + 1)).any fun k => k * k == n * n + (q + 1) * m)).getD 0)
+check seven-is-a173644 : (List.range 30).all fun n => ((List.range 200).find? (fun m => 0 < m && (List.range (n + 7 * m + 1)).any fun k => k * k == n * n + 7 * m)) == some (Semagram.Oeis.closed n)

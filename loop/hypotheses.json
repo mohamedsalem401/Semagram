@@ -39,8 +39,8 @@
       "claim": "Cheap models filter and draft as well as Opus at a fraction of the cost, because Lean checks every stage anyway.",
       "test": "Run the same cycle with Haiku and Sonnet on the cheap jobs; compare survivors and spend.",
       "direction": "funnel",
-      "status": "open",
-      "evidence": "",
+      "status": "testing",
+      "evidence": "C003, one cycle: on the proof, Sonnet's block did not compile where Opus's did; as critic, Sonnet reached the same verdict as Opus at a fifth of the cost with fewer findings; the Haiku scout cost a cent and wrote valid files but made one false mathematical claim. So far: Opus for proofs, cheap models where Lean or a critic checks the output.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -48,8 +48,8 @@
       "claim": "Growing a proof tree from both ends, subgoals backward from the goal and facts forward from the library, closes more problems than backward search alone.",
       "test": "Attempt the ranked OEIS conjectures with trees; record where the two ends met.",
       "direction": "open",
-      "status": "open",
-      "evidence": "",
+      "status": "testing",
+      "evidence": "OEIS A173644 (problems/a173644.tree): the backward subgoals (a closed form, nothing smaller works, the form is attained) met three forward facts (the gap between squares, 7 is prime, residues mod 7); the swarm then added a second route from a forward fact (a bigger step gives a bigger gap) that proved every modulus. One problem: not yet a comparison with backward search alone.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -57,8 +57,8 @@
       "claim": "Re-proving a known result with tools from an unrelated field turns up a bridge between the fields that is worth keeping.",
       "test": "Re-prove three facts across fields, simple to harder, each bridge written as a Lean structure.",
       "direction": "methods",
-      "status": "open",
-      "evidence": "",
+      "status": "supported",
+      "evidence": "lean/Semagram/Bridges.lean: three bridges, each a structure and each proving two facts usually proved inside their own field. Gnomons (geometry to arithmetic): the odd numbers and Nicomachus's cubes. Column (Pascal's triangle to arithmetic): Gauss's sum and the tetrahedral sum. Reaches (dynamics to number theory): 3 divides n^3 - n, and Fermat's little theorem for 5. Each bridge was reused, which is what 'worth keeping' asked.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -69,6 +69,15 @@
       "status": "open",
       "evidence": "",
       "approved": "while away, 4 Dec 2026, from the atlas"
+    },
+    {
+      "id": "H8",
+      "claim": "OEIS sequences defined as the least solution of a search, whose conjectured recurrence is linear, yield to one sliding argument: moving n by the period keeps the least step.",
+      "test": "Find the OEIS entries defined by 'smallest' or 'least' whose linear recurrence holds on every known term, and prove them with the pattern of Semagram.Oeis.least_shift.",
+      "direction": "open",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026, from C003"
     }
   ]
 }

@@ -1,0 +1,39 @@
+semagram orbits
+title: Orbits: an invariant of counting up proves divisibility
+claim: If a system's orbit reaches every state, a property kept by every move and true at the start is true everywhere. Counting up from 0 reaches every number, so n^3 - n is a multiple of 3 and n^5 - n is a multiple of 5 (Fermat's little theorem for 5), because each step adds a multiple.
+fields: dynamics, number theory
+tags: logical, algebraic
+status: proved
+level: theory
+lean: Semagram.Bridges.Reaches.everywhere
+statement: ∀ {α : Type} {f : α → α} {start : α}, Semagram.Bridges.Reaches f start → ∀ (I : α → Prop), I start → (∀ s, I s → I (f s)) → ∀ x, I x
+uses: Semagram.Bridges.succ_reaches, Semagram.Bridges.cube_by_orbit, Semagram.Bridges.fermat_five_by_orbit, Semagram.Methods.invariant
+source: invariants of dynamical systems; Fermat (1640) for the little theorem
+
+node system picture : a state, and a move that changes it, again and again
+node orbit picture : the states reached from the start: here 0, 1, 2, 3, ...
+node bridge tool : the structure Reaches: the orbit from start reaches every state
+node invariant tool : a property every move keeps
+node everywhere claim : kept by every move and true at the start: true everywhere the orbit reaches, so everywhere
+node cubes example : counting up adds 3n(n + 1) to n^3 - n: its remainder by 3 never changes from 0
+node fermat example : counting up adds 5(n^4 + 2n^3 + 2n^2 + n) to n^5 - n: its remainder by 5 never changes from 0
+node primes question : the step from n to n + 1 adds a multiple of p to n^p - n for every prime p, by the binomial theorem: the same orbit proves Fermat's little theorem
+
+edge system -> orbit generates : apply the move again and again
+edge bridge -> everywhere proves : an orbit that reaches everything carries the invariant everywhere
+edge invariant -> everywhere proves : the invariant survives each move
+edge cubes -> everywhere instance-of : I(n): n^3 = n + 3q for some q
+edge fermat -> everywhere instance-of : I(n): n^5 = n + 5q for some q
+
+step system,orbit : Counting up from 0 is a system whose orbit reaches every number.
+step invariant : A property each move keeps, true at 0, is true for every number the orbit reaches.
+step bridge,everywhere : The orbit reaches every number, so the property is true for all of them.
+step cubes : Each step adds 3n(n + 1) to n^3 - n, so n^3 - n stays a multiple of 3.
+step fermat : Each step adds a multiple of 5 to n^5 - n, so it stays a multiple of 5: Fermat's little theorem for 5.
+
+match invariant proves : the bridge is the invariant method, plus an orbit that reaches everything
+match induction same-shape : counting up from 0 is induction, seen as a dynamical system
+
+check cubes-minus-n : (List.range 60).all fun n => (n ^ 3 - n) % 3 == 0
+check fermat-five : (List.range 60).all fun n => (n ^ 5 - n) % 5 == 0
+check counting-up-reaches : (List.range 40).all fun n => Semagram.Methods.iterate Nat.succ n 0 == n

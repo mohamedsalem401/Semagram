@@ -44,6 +44,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 | [app/](app) | The window for answering walkthroughs (Electron) |
 | [mosaic/](mosaic) | A workspace layout: the viewer beside Lean, Loogle and the OEIS |
 | [atlas/](atlas) | The tool atlas: which tools each field of Mathlib uses, generated from its source |
+| [research/](research) | Digests of published work: the OEIS's conjectures, read, tested on their terms and ranked |
 | [problems/](problems) | Problems in progress, each a proof tree grown from the goal and from what is known |
 | [notes/](notes) | Notes parked from the window's Notes page, and short records of decisions |
 
@@ -87,20 +88,29 @@ itself, and `report.md` shows which blocks Lean accepted.
 Version 0.1 was built on 4 December 2026. Its first swarm test,
 [cycle C001](cycles/C001.md), proved Nicomachus's theorem (the cubes add up to the square of a
 triangle number) in core Lean. The proof went into the library unchanged. The first full cycle,
-[C002](cycles/C002.md), proved the sum of squares three ways. Every proof is held to its claim
-by a pinned Lean statement. The following work:
+[C002](cycles/C002.md), proved the sum of squares three ways. The same night the loop:
 
-- the format, with its parser and validator;
+- ranked the 25,133 conjectures stated in OEIS entries by testing each formula on its terms
+  ([research/oeis-conjectures.md](research/oeis-conjectures.md));
+- proved the conjecture in [OEIS A173644](semagrams/a173644.sgm). In [C003](cycles/C003.md) the
+  swarm extended it from 7 to [every modulus](semagrams/least-square-steps.sgm);
+- re-proved six facts across fields through three bridges, each one a Lean structure:
+  [gnomons](semagrams/gnomons.sgm), [Pascal's columns](semagrams/pascal-columns.sgm) and
+  [orbits](semagrams/orbits.sgm);
+- read Mathlib's 191,895 theorems for the [tool atlas](atlas/README.md).
+
+Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
+library has 80 theorems. Also built:
+
+- the format, with its parser and validator, and proof trees grown from both ends;
 - the Lean wrapper;
-- a library of 20 theorems, 11 of them written by the swarm;
 - the shape matcher and the sequence tools;
-- the swarm planner and runner;
-- the viewer, and a window for answering walkthroughs step by step;
+- the swarm planner and runner, with each role on its own model;
+- the viewer and the window: walkthroughs, the progress page, and the notes page;
 - the privacy guard;
 - CI.
 
-Not built yet: an unattended cycle driver, a scheduler, and Mathlib.
-[Walkthrough S1](walkthroughs/S1.md) decides what comes first.
+Not built yet: an unattended cycle driver, a scheduler, and Mathlib as a dependency.
 
 ## Built in public
 

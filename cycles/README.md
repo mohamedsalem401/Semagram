@@ -12,3 +12,5 @@ A cycle's working folder (`.semagram/cycles/C<nnn>/`, git-ignored) holds the ful
 answers. This record is the part worth keeping.
 
 - [C001](C001.md): the test cycle. Cubes (Nicomachus): proved and shelved.
+- [C002](C002.md): sums of squares, proved three ways; the first linearity tools.
+- [C003](C003.md): OEIS A173644's conjecture, and the same pattern for every modulus; the first funnel cycle.

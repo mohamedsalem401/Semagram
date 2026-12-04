@@ -11,6 +11,8 @@ Commands:
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
   verify-all                verify every `lean:` name of every proved semagram (the CI gate)
   atlas [--corpus DIR]      count the tools each field of Mathlib uses: writes atlas/ (Mathlib read as text)
+  oeis [--corpus DIR]       find the OEIS's conjectures, test them on the terms, rank them:
+                            writes research/oeis-conjectures.* (the OEIS mirror read as text)
   swarm plan <target> <jobs> [--note TEXT] [--model M]
                             write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher@haiku;
                             M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
@@ -32,6 +34,7 @@ from __future__ import annotations
 import contextlib
 import json
 import re
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -284,6 +287,25 @@ def cmd_atlas(args: list[str]) -> int:
     return 0
 
 
+def cmd_oeis(args: list[str]) -> int:
+    from . import oeis
+
+    corpus = Path(args[args.index("--corpus") + 1]) if "--corpus" in args else oeis.corpus()
+    if not (corpus / ".git").exists() and not (corpus / "seq").is_dir():
+        print(f"no OEIS data at {corpus}: clone it (about 0.5 GB, no checkout needed) with")
+        print(f"  git clone --depth 1 --no-checkout {oeis.MIRROR} {corpus}")
+        return 1
+    head = subprocess.run(
+        ["git", "-C", str(corpus), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    s = oeis.write(oeis.load(corpus), f"oeis/oeisdata at {head}" if head else "the OEIS data")
+    print(
+        f"oeis: {s['conjectures']:,} conjectures in {s['entries']:,} entries; {s['tested']:,} tested, "
+        f"{s['refuted']:,} disagree with a term -> research/oeis-conjectures.md"
+    )
+    return 0
+
+
 def cmd_serve(args: list[str]) -> int:
     from . import serve
 
@@ -392,6 +414,7 @@ COMMANDS = {
     "lean": cmd_lean,
     "verify-all": cmd_verify_all,
     "atlas": cmd_atlas,
+    "oeis": cmd_oeis,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

@@ -124,9 +124,14 @@ def toolchain() -> str:
 
 
 def _library_digest() -> str:
-    """A hash of every .lean file in the library, so a cached answer goes stale when the library changes."""
+    """A hash of every .lean file in the library, so a cached answer goes stale when the library changes.
+
+    The root `Semagram.lean` counts too: it holds the imports, so adding a file changes what
+    `import Semagram` brings in even when no file under `Semagram/` changed.
+    """
     h = hashlib.sha256()
-    for p in sorted((LEAN_PROJECT / "Semagram").rglob("*.lean")):
+    root = [LEAN_PROJECT / "Semagram.lean"] if (LEAN_PROJECT / "Semagram.lean").exists() else []
+    for p in root + sorted((LEAN_PROJECT / "Semagram").rglob("*.lean")):
         h.update(p.relative_to(LEAN_PROJECT).as_posix().encode())
         h.update(b"\0")
         h.update(p.read_bytes().replace(b"\r\n", b"\n"))
@@ -200,8 +205,15 @@ def _with_heartbeats(code: str, heartbeats: int) -> tuple[str, tuple[int, int]]:
     """
     lines = code.replace("\r\n", "\n").split("\n")
     header_end = 0
+    in_comment = False
     for i, line in enumerate(lines):
         stripped = line.strip()
+        if in_comment:  # a `/- ... -/` comment may come before the imports
+            in_comment = "-/" not in stripped
+            continue
+        if stripped.startswith("/-") and not stripped.startswith("/--"):
+            in_comment = "-/" not in stripped[2:]
+            continue
         if stripped.startswith("import ") or stripped == "" or stripped.startswith("--"):
             if stripped.startswith("import "):
                 header_end = i + 1

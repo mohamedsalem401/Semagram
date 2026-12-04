@@ -1,0 +1,506 @@
+"""Conjectures from the OEIS: read them, test them against the terms, rank them.
+
+The On-Line Encyclopedia of Integer Sequences (oeis.org) is licensed CC BY-SA 4.0. Every
+conjecture kept here is cited by its A-number and links back to its entry. The whole database
+is read from the OEIS's own mirror, github.com/oeis/oeisdata, cloned shallow and without a
+checkout into `.semagram/corpus/oeisdata/` (git-ignored); the entries are read out of git as
+text, in the OEIS internal format, and nothing in them is run.
+
+A conjecture is *tested* when its formula parses and agrees with every known term of the
+sequence, and *refuted by the terms* when it parses and some term disagrees. The parser reads
+plain arithmetic in `n` and earlier terms `a(n - k)`: `a(n) = 3*a(n-1) - 3*a(n-2) + a(n-3)` or
+`a(n) = (n^3 + 5n)/6`. Anything else stays untested.
+
+The ranking puts first what the loop can most likely prove in core Lean: a tested formula, about
+a sequence defined by a formula or a recurrence, with nothing about primes, divisors or limits.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from collections.abc import Callable, Iterator
+from fractions import Fraction
+from pathlib import Path
+
+from . import paths
+
+MIRROR = "https://github.com/oeis/oeisdata.git"
+LICENSE = "OEIS, CC BY-SA 4.0 (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement)"
+
+CONJ_RE = re.compile(r"\bconjectur", re.I)
+SETTLED_RE = re.compile(
+    r"\b(?:proved|proven|proof|confirmed|verified|established|disproved|counterexample|false"
+    r"|now a theorem)\b",
+    re.I,
+)
+FORMULA_RE = re.compile(
+    r"\ba\(n\)\s*=\s*(?P<rhs>[^;,]+?)(?=\s+for\b|\s+if\b|\s+with\b|\s+-\s+_|[;,]|\.\s|\.?$)"
+)
+# Where a formula starts to hold: "for n > 2", ", n>2", "(n >= 3)".
+FROM_RE = re.compile(r"(?<!\w)n\s*(?P<op>>=|>|≥)\s*(?P<k>-?\d+)")
+# Claims that mention a formula but are not "a(n) = formula": limits, sums, existence, extremes.
+NOT_FORMULA_RE = re.compile(
+    r"\blim|\bsum_|\bsufficiently\b|\binfinit|\bexist|\blargest\b|\bsmallest\b|\bmonoton|\biff\b|"
+    r"\bof the form\b|\bno n\b|\bfor hexagons|\bfor squares|\bfor (?:equilateral )?triangles",
+    re.I,
+)
+# A claim about some n only, or one side of an "if": "if n is ...", "for odd n", "for only n = 1".
+CONDITION_RE = re.compile(
+    r"\s*(?:,\s*)?(?:for\s+)?(?:if|only|when(?:ever)?|unless|(?:all\s+)?(?:odd|even|prime)|is in)\b"
+    r"|.{0,30}?(?:\bmod\b|\(mod)",
+    re.I,
+)
+HARD_WORDS = re.compile(
+    r"\b(?:prime|primes|divisor|divisors|sigma|phi|totient|pi\(|log|limit|lim|sqrt|zeta|"
+    r"infinitely|asymptotic|density|digits?|base\s+\d+|decimal|binary|partition|partitions)\b",
+    re.I,
+)
+LINE_RE = re.compile(r"^%(?P<tag>[A-Za-z])\s+A(?P<num>\d{6})\s?(?P<text>.*)$")
+
+
+# --- reading the database ----------------------------------------------------------------------
+
+
+def corpus() -> Path:
+    return paths.state() / "corpus" / "oeisdata"
+
+
+def parse_entry(text: str) -> dict:
+    """One entry in the OEIS internal format, as the fields the rest of this module reads.
+
+    `%S %T %U` hold the terms (unsigned) and `%V %W %X` the signed terms when there are any;
+    `%N` is the name, `%C` comments, `%F` formulas, `%O` the offset, `%K` the keywords.
+    """
+    e: dict = {"number": 0, "name": "", "comment": [], "formula": [], "offset": "0", "keyword": ""}
+    unsigned, signed = [], []
+    for line in text.splitlines():
+        m = LINE_RE.match(line)
+        if not m:
+            continue
+        tag, body = m.group("tag"), m.group("text").strip()
+        e["number"] = int(m.group("num"))
+        if tag in "STU":
+            unsigned.append(body)
+        elif tag in "VWX":
+            signed.append(body)
+        elif tag == "N":
+            e["name"] = body
+        elif tag == "C":
+            e["comment"].append(body)
+        elif tag == "F":
+            e["formula"].append(body)
+        elif tag == "O":
+            e["offset"] = body
+        elif tag == "K":
+            e["keyword"] = body
+    e["data"] = "".join(signed or unsigned)
+    return e
+
+
+def _blobs(folder: Path) -> Iterator[str]:
+    """The text of every `seq/**/A*.seq` file: from the checkout if there is one, else out of git."""
+    if (folder / "seq").is_dir():
+        for p in sorted((folder / "seq").rglob("A*.seq")):
+            yield p.read_text(encoding="utf-8", errors="replace")
+        return
+    listing = subprocess.run(
+        ["git", "-C", str(folder), "ls-tree", "-r", "HEAD", "seq"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+    shas = [ln.split()[2] for ln in listing.splitlines() if ln.endswith(".seq")]
+    with subprocess.Popen(
+        ["git", "-C", str(folder), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        assert proc.stdin and proc.stdout
+        # Feed the names from a thread-free loop: one request, one answer, so neither pipe fills up.
+        for sha in shas:
+            proc.stdin.write(sha.encode() + b"\n")
+            proc.stdin.flush()
+            size = int(proc.stdout.readline().split()[2])
+            body = proc.stdout.read(size)
+            proc.stdout.read(1)  # the newline after each object
+            yield body.decode("utf-8", errors="replace")
+        proc.stdin.close()
+
+
+def load(folder: Path | None = None, only_conjectures: bool = True) -> list[dict]:
+    """Every entry of the database (by default only those that mention a conjecture), in A-number order."""
+    out = []
+    for text in _blobs(folder or corpus()):
+        if only_conjectures and not CONJ_RE.search(text):
+            continue
+        out.append(parse_entry(text))
+    return sorted(out, key=lambda e: e["number"])
+
+
+# --- reading formulas --------------------------------------------------------------------------
+
+TOKEN_RE = re.compile(r"\s*(?:(?P<num>\d+)|(?P<name>[a-z]+)|(?P<op>\*\*|[-+*/^()]))")
+
+
+class UnparsedError(ValueError):
+    pass
+
+
+def _tokens(text: str) -> list[str]:
+    out, i = [], 0
+    text = text.replace("−", "-").replace("·", "*").strip()
+    while i < len(text):
+        m = TOKEN_RE.match(text, i)
+        if not m or m.end() == i:
+            raise UnparsedError(f"cannot read {text[i:]!r}")
+        tok = m.group("num") or m.group("name") or m.group("op")
+        out.append("^" if tok == "**" else tok)
+        i = m.end()
+    return out
+
+
+class _Parser:
+    """Plain arithmetic in `n` and `a(...)`, as a tree of tuples: ("+", x, y), ("n",), ("a", x)."""
+
+    def __init__(self, text: str):
+        self.toks = _tokens(text)
+        self.i = 0
+
+    def peek(self) -> str | None:
+        return self.toks[self.i] if self.i < len(self.toks) else None
+
+    def take(self, want: str | None = None) -> str:
+        tok = self.peek()
+        if tok is None or (want is not None and tok != want):
+            raise UnparsedError(f"expected {want or 'more'}, found {tok}")
+        self.i += 1
+        return tok
+
+    def parse(self) -> tuple:
+        tree = self.expr()
+        if self.peek() is not None:
+            raise UnparsedError(f"left over: {' '.join(self.toks[self.i :])}")
+        return tree
+
+    def expr(self) -> tuple:
+        tree = self.term()
+        while self.peek() in ("+", "-"):
+            op = self.take()
+            tree = (op, tree, self.term())
+        return tree
+
+    def term(self) -> tuple:
+        tree = self.unary()
+        while True:
+            tok = self.peek()
+            if tok in ("*", "/"):
+                self.take()
+                tree = (tok, tree, self.unary())
+            elif tok in ("(", "n", "a"):
+                tree = ("*", tree, self.power())  # 2n, 3(n + 1), n(n + 1)
+            else:
+                return tree
+
+    def unary(self) -> tuple:
+        if self.peek() == "-":
+            self.take()
+            return ("neg", self.unary())
+        if self.peek() == "+":
+            self.take()
+        return self.power()
+
+    def power(self) -> tuple:
+        base = self.primary()
+        if self.peek() == "^":
+            self.take()
+            return ("^", base, self.unary())
+        return base
+
+    def primary(self) -> tuple:
+        tok = self.take()
+        if tok.isdigit():
+            return ("num", int(tok))
+        if tok == "n":
+            return ("n",)
+        if tok == "a":
+            self.take("(")
+            arg = self.expr()
+            self.take(")")
+            return ("a", arg)
+        if tok == "(":
+            inner = self.expr()
+            self.take(")")
+            return inner
+        raise UnparsedError(f"unknown word {tok!r}")
+
+
+def parse(text: str) -> tuple:
+    return _Parser(text).parse()
+
+
+def evaluate(tree: tuple, n: int, a: Callable[[int], int]) -> Fraction:
+    kind = tree[0]
+    if kind == "num":
+        return Fraction(tree[1])
+    if kind == "n":
+        return Fraction(n)
+    if kind == "a":
+        k = evaluate(tree[1], n, a)
+        if k.denominator != 1:
+            raise UnparsedError("a(...) of a fraction")
+        return Fraction(a(int(k)))
+    if kind == "neg":
+        return -evaluate(tree[1], n, a)
+    x, y = evaluate(tree[1], n, a), evaluate(tree[2], n, a)
+    if kind == "+":
+        return x + y
+    if kind == "-":
+        return x - y
+    if kind == "*":
+        return x * y
+    if kind == "/":
+        if y == 0:
+            raise ZeroDivisionError
+        return x / y
+    if y.denominator != 1 or y < 0 or y > 64:
+        raise UnparsedError("only small whole powers")
+    return x ** int(y)
+
+
+def terms(entry: dict) -> dict[int, int]:
+    """The known terms, by index: `offset` says the index of the first one."""
+    first = int(str(entry.get("offset", "0")).split(",")[0])
+    values = [int(v) for v in str(entry.get("data", "")).split(",") if v.strip()]
+    return {first + i: v for i, v in enumerate(values)}
+
+
+def test_formula(rhs: str, known: dict[int, int], start: int | None = None) -> dict:
+    """Check `a(n) = rhs` on every known term from `start` on whose earlier terms are known."""
+    try:
+        tree = parse(rhs)
+    except UnparsedError as e:
+        return {"result": "unparsed", "why": str(e)}
+    checked = 0
+    for n in sorted(known):
+        if start is not None and n < start:
+            continue
+        try:
+            value = evaluate(tree, n, lambda k: known[k])
+        except KeyError:
+            continue  # an earlier term this formula needs is not known
+        except (UnparsedError, ZeroDivisionError, OverflowError) as e:
+            return {"result": "unparsed", "why": str(e) or type(e).__name__}
+        if value != known[n]:
+            return {"result": "refuted", "n": n, "expected": known[n], "got": str(value), "checked": checked}
+        checked += 1
+    return {"result": "tested" if checked >= 5 else "too few terms", "checked": checked}
+
+
+# --- conjectures -------------------------------------------------------------------------------
+
+
+def kind_of(text: str) -> str:
+    if re.search(r"a\(n\s*[-+]\s*\d+\)", text):
+        return "recurrence"
+    if re.search(r"\bg\.f\.|\be\.g\.f\.", text, re.I):
+        return "generating function"
+    if re.search(r"\ba\(n\)\s*=", text):
+        return "closed form"
+    if re.search(r"[<>≤≥]|\bat most\b|\bat least\b|\bbounded\b", text):
+        return "inequality"
+    if re.search(r"~|\blimit\b|\basymptot", text, re.I):
+        return "asymptotic"
+    return "statement"
+
+
+def definition_kind(name: str) -> str:
+    """How the entry defines its sequence, which says how hard it is to define in Lean.
+
+    `formula` and `recurrence` only when the name's own `a(n) = ...` parses as plain arithmetic, so
+    the sequence can be written in Lean as it stands; `a(n) = ` anything else is `other formula`.
+    """
+    m = FORMULA_RE.search(name)
+    if m:
+        try:
+            return "recurrence" if _mentions_a(parse(m.group("rhs"))) else "formula"
+        except UnparsedError:
+            pass
+    if re.match(r"\s*(?:expansion of|g\.f\.)", name, re.I):
+        return "generating function"
+    if re.match(r"\s*number of\b", name, re.I):
+        return "counting"
+    return "other formula" if m else "other"
+
+
+def _mentions_a(tree: tuple) -> bool:
+    return tree[0] == "a" or any(isinstance(t, tuple) and _mentions_a(t) for t in tree[1:])
+
+
+def conjectures(entry: dict) -> list[dict]:
+    """Each formula or comment line of an entry that states a conjecture, tested where it parses."""
+    lines = [(f, ln) for f in ("formula", "comment") for ln in entry.get(f) or []]
+    settled = [ln for _, ln in lines if CONJ_RE.search(ln) and SETTLED_RE.search(ln)]
+    known = terms(entry)
+    out = []
+    for fld, line in lines:
+        if not CONJ_RE.search(line) or SETTLED_RE.search(line):
+            continue
+        text = re.sub(r"\s+-\s+_[^_]+_.*$", "", line).strip()  # drop the contributor and date
+        said = CONJ_RE.search(text)
+        if not said:
+            continue  # the word was only in the contributor's signature
+        claim = text[said.start() :]
+        m = FORMULA_RE.search(claim)
+        frm = FROM_RE.search(claim)
+        start = None
+        if frm:
+            start = int(frm.group("k")) + (1 if frm.group("op") == ">" else 0)
+        if not m or NOT_FORMULA_RE.search(claim):
+            test = {"result": "no formula"}
+        elif CONDITION_RE.search(claim[: m.start()]) or CONDITION_RE.match(claim[m.end() :]):
+            test = {"result": "conditional"}  # true only for some n, or one side of an "if"
+        elif claim[: m.start()].rstrip().endswith(("*", ")")):
+            test = {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
+        else:
+            test = test_formula(m.group("rhs"), known, start)
+        out.append(
+            {
+                "a": f"A{int(entry['number']):06d}",
+                "name": entry.get("name", ""),
+                "field": fld,
+                "text": text,
+                "kind": kind_of(text),
+                "definition": definition_kind(entry.get("name", "")),
+                "formula": m.group("rhs").strip() if m else "",
+                "test": test,
+                "settled_in_entry": settled[:2],
+                "keywords": entry.get("keyword", ""),
+                "terms": len(known),
+            }
+        )
+    return out
+
+
+def score(c: dict) -> float:
+    """Higher is more likely provable in core Lean by the loop, now."""
+    s = {"tested": 4.0, "too few terms": 1.0, "refuted": -1.0}.get(c["test"]["result"], 0.0)
+    s += {"recurrence": 2.0, "closed form": 2.0, "generating function": 1.0, "inequality": 0.5}.get(
+        c["kind"], 0
+    )
+    s += {
+        "formula": 3.0,
+        "recurrence": 2.5,
+        "generating function": 1.5,
+        "other formula": 1.0,
+        "counting": 0.5,
+    }.get(c["definition"], 0)
+    if HARD_WORDS.search(c["name"] + " " + c["text"]):
+        s -= 3.0
+    if c["settled_in_entry"]:
+        s -= 4.0  # the entry itself says it was settled: not an open problem
+    s -= min(len(c["text"]), 400) / 200  # short claims first
+    return round(s, 2)
+
+
+def rank(entries: list[dict]) -> list[dict]:
+    found = [c for e in entries for c in conjectures(e)]
+    for c in found:
+        c["score"] = score(c)
+    return sorted(found, key=lambda c: (-c["score"], c["a"]))
+
+
+# --- the digest --------------------------------------------------------------------------------
+
+
+def _cell(text: str, width: int = 140) -> str:
+    text = " ".join(text.split()).replace("|", "\\|")
+    return text if len(text) <= width else text[: width - 3] + "..."
+
+
+def summarize(ranked: list[dict], entries: int, source: str) -> dict:
+    results = [c["test"]["result"] for c in ranked]
+    return {
+        "source": source,
+        "entries": entries,
+        "conjectures": len(ranked),
+        "tested": results.count("tested"),
+        "refuted": results.count("refuted"),
+        "untested": len(ranked) - results.count("tested") - results.count("refuted"),
+        "settled_in_entry": sum(1 for c in ranked if c["settled_in_entry"]),
+        "kinds": {k: sum(1 for c in ranked if c["kind"] == k) for k in sorted({c["kind"] for c in ranked})},
+        "license": LICENSE,
+    }
+
+
+def markdown(ranked: list[dict], summary: dict, top: int = 60) -> str:
+    s = summary
+    link = "https://oeis.org/"
+    out = [
+        "# OEIS conjectures, ranked",
+        "",
+        f"*Generated by `python -m semagram oeis` from the {s['entries']:,} OEIS entries that mention a "
+        f"conjecture, read from {s['source']}. Data: {s['license']}; each row cites its entry.*",
+        "",
+        f"**Result:** {s['conjectures']:,} conjectures found; {s['tested']:,} parse as formulas and agree "
+        f"with every known term, {s['refuted']:,} parse but disagree with a known term, and "
+        f"{s['untested']:,} could not be tested by machine. {s['settled_in_entry']:,} entries already "
+        "say their conjecture was proved or refuted.",
+        "",
+        "Ranked by how likely the loop can prove each in core Lean now: tested first, then sequences "
+        "defined by a formula or a recurrence, then short claims; anything about primes, divisors, "
+        "digits or limits goes down.",
+        "",
+        "| # | entry | sequence | conjecture | kind | test | score |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for i, c in enumerate(ranked[:top], 1):
+        t = c["test"]
+        test = {"tested": f"holds on {t.get('checked')} terms", "refuted": f"fails at n = {t.get('n')}"}.get(
+            t["result"], t["result"]
+        )
+        out.append(
+            f"| {i} | [{c['a']}]({link}{c['a']}) | {_cell(c['name'], 70)} | {_cell(c['text'])} "
+            f"| {c['kind']} | {test} | {c['score']} |"
+        )
+    refuted = [c for c in ranked if c["test"]["result"] == "refuted" and not c["settled_in_entry"]]
+    if refuted:
+        out += [
+            "",
+            "## Disagreeing with the terms",
+            "",
+            "Each of these parses as a formula but gives a different value from the entry's own terms "
+            "at the `n` shown. Most are a missing starting index or a misread of the text; each needs a "
+            "look before anyone calls it a counterexample.",
+            "",
+            "| entry | conjecture | n | term | formula gives |",
+            "|---|---|---|---|---|",
+        ]
+        for c in refuted[:40]:
+            t = c["test"]
+            out.append(
+                f"| [{c['a']}]({link}{c['a']}) | {_cell(c['text'], 110)} | {t['n']} | {t['expected']} "
+                f"| {t['got']} |"
+            )
+    out += [
+        "",
+        "## Kinds",
+        "",
+        "| kind | conjectures |",
+        "|---|---|",
+        *[f"| {k} | {v:,} |" for k, v in sorted(s["kinds"].items(), key=lambda kv: -kv[1])],
+        "",
+    ]
+    return "\n".join(out)
+
+
+def write(entries: list[dict], source: str = "the OEIS mirror", top: int = 60) -> dict:
+    ranked = rank(entries)
+    summary = summarize(ranked, len(entries), source)
+    out = paths.root() / "research"
+    paths.write_atomic(out / "oeis-conjectures.md", markdown(ranked, summary, top))
+    paths.write_atomic(
+        out / "oeis-conjectures.json",
+        json.dumps({"summary": summary, "conjectures": ranked[:500]}, ensure_ascii=False, indent=1) + "\n",
+    )
+    return summary

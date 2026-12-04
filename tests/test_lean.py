@@ -33,6 +33,31 @@ class PureTests(unittest.TestCase):
         self.assertEqual(lines[:3], ["import Semagram", "import Foo", "set_option maxHeartbeats 7"])
         self.assertEqual((after, by), (3, 1))
 
+    def test_the_cache_goes_stale_when_the_root_imports_change(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Semagram").mkdir()
+            (root / "Semagram" / "A.lean").write_text("def a := 1", encoding="utf-8")
+            (root / "Semagram.lean").write_text("import Semagram.A", encoding="utf-8")
+            with mock.patch.object(lean, "LEAN_PROJECT", root):
+                before = lean._library_digest()
+                (root / "Semagram.lean").write_text("import Semagram.A\nimport Semagram.B", encoding="utf-8")
+                self.assertNotEqual(before, lean._library_digest())
+
+    def test_a_header_comment_may_come_before_the_imports(self):
+        body, _ = lean._with_heartbeats(
+            "/-\nA file.\n-/\nimport Semagram\n\n/-- doc -/\ntheorem x : True := trivial", 7
+        )
+        lines = body.split("\n")
+        self.assertEqual(lines[3:5], ["import Semagram", "set_option maxHeartbeats 7"])
+        # A doc comment belongs to what follows it, so the header ends before it.
+        body, _ = lean._with_heartbeats("/-- doc -/\ntheorem x : True := trivial", 7)
+        self.assertEqual(body.split("\n")[0], "set_option maxHeartbeats 7")
+
     def test_escapes_ignore_comments(self):
         self.assertEqual(lean.find_escapes("-- sorry\n/- native_decide -/\ntheorem t : 1 = 1 := rfl"), [])
         self.assertEqual(lean.find_escapes("theorem t : 1 = 1 := by sorry"), ["sorry"])

@@ -1,0 +1,43 @@
+semagram a173644
+title: Squares seven apart: the conjecture in OEIS A173644
+claim: If a(n) is the smallest positive m with n^2 + 7m a square, then a(n) = 2 a(n - 7) - a(n - 14) for every n >= 15: each residue class of n mod 7 runs along a straight line.
+fields: number theory
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Oeis.a173644_conjecture
+statement: ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsA173644 n (a n)) → ∀ n, 1 ≤ n → a (n + 14) + a n = 2 * a (n + 7)
+uses: Semagram.Oeis.closed_spec, Semagram.Oeis.eq_closed, Semagram.Oeis.seven_prime, Semagram.Oeis.a173644_by_sliding
+source: OEIS A173644 (entry of Dec 2010; the recurrence is still marked a conjecture in the Dec 2026 data; CC BY-SA 4.0)
+
+node line picture : n and the nearest root above it, n + d, whose square differs from n^2 by a multiple of 7
+node gap quantity : (n + d)^2 - n^2 = d (2n + d), which must be 7m
+node prime tool : 7 is prime: if 7 divides d (2n + d), it divides d or 2n + d; this names the step, the recurrence does not need it
+node step object : the least d that works: 5n mod 7, or 7 when 7 divides n (d = 0 would give m = 0, which is not positive); it depends only on n mod 7
+node closed object : a(n) = step (2n + step) / 7, linear in n on each residue class
+node claim claim : a(n + 14) + a(n) = 2 a(n + 7): equal steps on a line
+node four example : n = 4: step 6, (4 + 6)^2 = 100 = 16 + 7 * 12, so a(4) = 12
+node any-modulus claim : the same holds for n^2 + pm and every p >= 1, prime or not: proved in least-square-steps
+
+edge line -> gap measures : the square above n is n + d; the gap is d (2n + d)
+edge prime -> step proves : d must be 0 or -2n mod 7, so the step is the least
+edge step -> closed proves : put the least d into the gap
+edge closed -> claim proves : seven further on, the step is the same and a(n) grows by twice the step
+edge four -> closed instance-of : n = 4 is in the class 4 mod 7
+edge any-modulus -> claim proves : the case p = 7, by sliding n by 7
+
+step line : Above n, look for the nearest square (n + d)^2 that differs from n^2 by a multiple of 7.
+step gap : Its gap over n^2 is d (2n + d), and it must be a multiple of seven.
+step prime,step : Seven is prime, so d is a multiple of 7 or d = -2n mod 7: the least is the step, fixed by n mod 7. A bigger d always gives a bigger gap, so the least d gives the least m.
+step closed : So a(n) = step (2n + step) / 7.
+step claim : Moving n by 7 keeps the step and adds 2 step to a(n): three points on a line, a(n + 14) + a(n) = 2 a(n + 7).
+step any-modulus : Nothing here needed 7 to be prime except naming the step: any p works the same way.
+
+match odd-squares same-shape : the gap between squares again: (n + 1)^2 - n^2 = 2n + 1, here (n + d)^2 - n^2 = d (2n + d)
+match case-analysis proves : the step is found by checking the seven residues of n
+match counterexample same-shape : the definition says least: every smaller m is ruled out, not just one
+match least-square-steps instance-of : the case p = 7
+
+check the-entrys-terms : (List.range 40).map (fun i => Semagram.Oeis.closed (i + 1)) == [5, 3, 1, 12, 8, 4, 21, 15, 9, 3, 24, 16, 8, 35, 25, 15, 5, 36, 24, 12, 49, 35, 21, 7, 48, 32, 16, 63, 45, 27, 9, 60, 40, 20, 77, 55, 33, 11, 72, 48]
+check least-by-search : (List.range 40).all fun n => (List.range 100).find? (fun m => 0 < m && (List.range (n + 7 * m + 1)).any fun k => k * k == n * n + 7 * m) == some (Semagram.Oeis.closed n)
+check the-recurrence : (List.range 80).all fun i => Semagram.Oeis.closed (i + 15) + Semagram.Oeis.closed (i + 1) == 2 * Semagram.Oeis.closed (i + 8)

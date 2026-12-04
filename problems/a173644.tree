@@ -1,0 +1,61 @@
+tree a173644
+title: OEIS A173644: squares seven apart
+claim: if a(n) is the smallest positive m with n^2 + 7m a square, then a(n) = 2 a(n - 7) - a(n - 14)
+goal: ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsA173644 n (a n)) → ∀ n, 1 ≤ n → a (n + 14) + a n = 2 * a (n + 7)
+lean: Semagram.Oeis.a173644_conjecture
+fields: number theory
+source: OEIS A173644, conjecture in the entry since 2010 (CC BY-SA 4.0)
+
+# Backward, from the goal: what would give it?
+node closed-form back
+  says: find a formula for a(n); if it is linear in n on each class mod 7, the recurrence follows
+  gives: goal
+  statement: ∀ n m : Nat, Semagram.Oeis.IsA173644 n m → m = Semagram.Oeis.closed n
+  lean: Semagram.Oeis.eq_closed
+
+node shift back
+  says: seven further on, the formula grows by a fixed amount: twice the step
+  gives: goal
+  statement: ∀ n : Nat, Semagram.Oeis.closed (n + 7) = Semagram.Oeis.closed n + 2 * Semagram.Oeis.step n
+  lean: Semagram.Oeis.closed_add_seven
+
+node least back
+  says: no smaller m works: any square (n + d)^2 = n^2 + 7m has d at least the step
+  gives: closed-form
+  statement: ∀ n m : Nat, 0 < m → Semagram.Oeis.IsSquare (n * n + 7 * m) → Semagram.Oeis.closed n ≤ m
+  lean: Semagram.Oeis.closed_least
+
+node attained back
+  says: the formula's m works: n^2 + 7 closed(n) = (n + step)^2
+  gives: closed-form
+  statement: ∀ n : Nat, Semagram.Oeis.IsSquare (n * n + 7 * Semagram.Oeis.closed n)
+  lean: Semagram.Oeis.closed_square
+
+node any-modulus back
+  says: for every p >= 1, sliding n by p keeps the least step and adds twice it to a(n); p = 7 is the goal (found by the swarm in C003)
+  gives: goal
+  statement: ∀ p : Nat, 0 < p → ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsLeastSq p n (a n)) → ∀ n, 1 ≤ n → a (n + 2 * p) + a n = 2 * a (n + p)
+  lean: Semagram.Oeis.least_square_recurrence
+
+# Forward, from what we know.
+node gap fwd
+  says: the gap between squares: (n + d)^2 = n^2 + d (2n + d)
+  gives: least, attained, any-modulus
+  tactic: grind
+
+node seven-prime fwd
+  says: 7 is prime: if it divides x y, it divides x or y (checked on the 49 pairs of residues)
+  gives: least
+  statement: ∀ x y : Nat, x * y % 7 = 0 → x % 7 = 0 ∨ y % 7 = 0
+  lean: Semagram.Oeis.seven_prime
+
+node gap-grows fwd
+  says: a bigger step always gives a bigger gap: x (c + x) < y (c + y) when x < y
+  gives: any-modulus
+  statement: ∀ x y c : Nat, x < y → x * (c + x) < y * (c + y)
+  lean: Semagram.Oeis.gap_lt
+
+node residues fwd
+  says: facts about n mod 7, decided by omega: the step is 1 to 7 and repeats every 7
+  gives: shift, least
+  tactic: omega

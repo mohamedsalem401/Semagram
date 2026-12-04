@@ -14,3 +14,5 @@ import Semagram.Cubes
 import Semagram.Squares
 import Semagram.Methods
 import Semagram.Powers
+import Semagram.Oeis
+import Semagram.Bridges
