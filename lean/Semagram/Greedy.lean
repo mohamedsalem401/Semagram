@@ -6,8 +6,15 @@ not used before that keeps the average of the terms so far in the set. OEIS data
 - `not_fib`: `fib (n + 2) + c * fib (n + 1)` is never a Fibonacci number when `2 ≤ c < fib (n + 2)`.
   Its case `c = 2n` is Fried's Conjecture 2 (arXiv:2410.07237), which the closed forms need.
 - A245621 (averages are cubes): its conjecture holds exactly when `7n^3 - 9n^2 + 5n - 1` is never a
-  cube for `n ≥ 1`, an open Diophantine question this file does not settle.
-Semagrams: a249265 (fact), a248982 (fact), a245621 (fact).
+  cube for `n ≥ 1`, a Diophantine question this file does not settle.
+- A249264 (averages are triangular numbers): its conjecture is false. The formulas hold up to place
+  985, and `a(986) = 608855`.
+- `exists_greedy`: a greedy sequence exists whenever the set is unbounded. The statements for A245621
+  and A249264 include it; for A249265 and A248982, `form_isGreedy` gives one.
+All four were also worked on lefttosolve.com in November 2026, in Lean with Mathlib: A249265, A248982
+and A249264 settled; A245621 reduced, with the rest claimed by a computer-assisted proof not yet in
+Lean. The semagrams say what each adds here.
+Semagrams: a249265, a248982, a245621, a249264 (facts).
 -/
 
 namespace Semagram.Greedy
@@ -199,6 +206,93 @@ theorem fits_iff {P : Nat → Prop} {a : Nat → Nat} {n x : Nat} (hn : 1 ≤ n)
   · rintro ⟨v, _, he, hv⟩; exact ⟨v, hv, he⟩
 
 theorem total_succ (a : Nat → Nat) (n : Nat) : total a (n + 1) = total a n + a (n + 1) := rfl
+
+/-! ### Greedy sequences exist -/
+
+/-- A least witness, by strong induction. -/
+theorem exists_least {p : Nat → Prop} (h : ∃ x, p x) : ∃ x, p x ∧ ∀ y, y < x → ¬ p y := by
+  obtain ⟨x, hx⟩ := h
+  induction x using Nat.strongRecOn with
+  | ind x ih =>
+    by_cases hy : ∃ y, y < x ∧ p y
+    · obtain ⟨y, hlt, hpy⟩ := hy
+      exact ih y hlt hpy
+    · exact ⟨x, hx, fun y hlt hpy => hy ⟨y, hlt, hpy⟩⟩
+
+theorem term_le_total (a : Nat → Nat) {k n : Nat} (h1 : 1 ≤ k) (h2 : k ≤ n) : a k ≤ total a n := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    rw [total_succ]
+    by_cases hk : k = n + 1
+    · subst hk; omega
+    · have := ih (by omega); omega
+
+/-- What the greedy rule allows as term `n`, after the terms of `a`. -/
+def Allowed (P : Nat → Prop) (lo : Nat) (a : Nat → Nat) (n x : Nat) : Prop :=
+  lo ≤ x ∧ ¬ Used a n x ∧ Fits P a n x
+
+/-- Some term is always allowed when `P` has arbitrarily large members: take one so large that
+the term it needs is bigger than every term so far. -/
+theorem allowed_exists {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) (a : Nat → Nat)
+    (n : Nat) : ∃ x, Allowed P lo a (n + 1) x := by
+  obtain ⟨v, hv, hpv⟩ := hP (2 * total a n + lo + 1)
+  have hle : v ≤ (n + 1) * v := Nat.le_mul_of_pos_left v (by omega)
+  refine ⟨(n + 1) * v - total a n, by omega, ?_, v, hpv, by rw [Nat.add_sub_cancel]; omega⟩
+  rintro ⟨k, hk, h1, he⟩
+  have := term_le_total a h1 (show k ≤ n by omega)
+  omega
+
+/-- The term the greedy rule picks at place `n + 1`, after the terms of `a`. -/
+noncomputable def pick {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) (a : Nat → Nat)
+    (n : Nat) : Nat :=
+  Classical.choose (exists_least (allowed_exists hP lo a n))
+
+theorem pick_spec {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) (a : Nat → Nat) (n : Nat) :
+    Allowed P lo a (n + 1) (pick hP lo a n) ∧
+      ∀ y, y < pick hP lo a n → ¬ Allowed P lo a (n + 1) y :=
+  Classical.choose_spec (exists_least (allowed_exists hP lo a n))
+
+/-- The first `n` greedy terms, and zero after them. -/
+noncomputable def greedyUpTo {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) :
+    Nat → Nat → Nat
+  | 0 => fun _ => 0
+  | n + 1 => fun k => if k = n + 1 then pick hP lo (greedyUpTo hP lo n) n else greedyUpTo hP lo n k
+
+theorem greedyUpTo_stable {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) :
+    ∀ n k, k ≤ n → greedyUpTo hP lo n k = greedyUpTo hP lo k k := by
+  intro n
+  induction n with
+  | zero => intro k hk; rw [show k = 0 by omega]
+  | succ n ih =>
+    intro k hk
+    by_cases h : k = n + 1
+    · subst h; rfl
+    · simp only [greedyUpTo, h, ite_false]
+      exact ih k (by omega)
+
+/-- When `P` has arbitrarily large members, a greedy sequence exists. So a statement about every
+greedy sequence is about at least one. -/
+theorem exists_greedy {P : Nat → Prop} (hP : ∀ N, ∃ v, N ≤ v ∧ P v) (lo : Nat) :
+    ∃ a, IsGreedy P lo a := by
+  refine ⟨fun k => greedyUpTo hP lo k k, ?_⟩
+  intro n hn
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hb : ∀ k, 1 ≤ k → k < m + 1 →
+      greedyUpTo hP lo m k = (fun k => greedyUpTo hP lo k k) k :=
+    fun k _ h2 => greedyUpTo_stable hP lo m k (by omega)
+  have he : (fun k => greedyUpTo hP lo k k) (m + 1) = pick hP lo (greedyUpTo hP lo m) m := by
+    simp [greedyUpTo]
+  obtain ⟨⟨hlo, hfree, hfit⟩, hmin⟩ := pick_spec hP lo (greedyUpTo hP lo m) m
+  rw [he]
+  refine ⟨hlo, ?_, ?_, ?_⟩
+  · rw [← used_congr hb]; exact hfree
+  · rw [← fits_congr hb]; exact hfit
+  · intro x hx hlt
+    rw [← used_congr hb, ← fits_congr hb]
+    by_cases hu : Used (greedyUpTo hP lo m) (m + 1) x
+    · exact Or.inl hu
+    · exact Or.inr fun hf => hmin x hlt ⟨hx, hu, hf⟩
 
 theorem fib_succ_le_two_mul {i : Nat} (hi : 1 ≤ i) : fib (i + 1) ≤ 2 * fib i := by
   obtain ⟨l, rfl⟩ : ∃ l, i = l + 1 := ⟨i - 1, by omega⟩
@@ -1059,6 +1153,411 @@ theorem conjecture_iff (a : Nat → Nat) (g : IsGreedy IsCube 0 a) :
     have t := terms_of hE a g
     exact ⟨by rw [t _ (by omega), form_odd], by rw [t _ (by omega), form_even]⟩
 
+theorem isCube_unbounded (N : Nat) : ∃ v, N ≤ v ∧ IsCube v := by
+  refine ⟨N ^ 3, ?_, N, rfl⟩
+  rcases Nat.eq_zero_or_pos N with rfl | h
+  · exact Nat.zero_le _
+  · have := Nat.pow_le_pow_right h (show 1 ≤ 3 by decide)
+    rwa [Nat.pow_one] at this
+
+/-- The reduction, with a greedy sequence to apply it to. -/
+theorem reduction :
+    (∃ a, IsGreedy IsCube 0 a) ∧ ∀ a : Nat → Nat, IsGreedy IsCube 0 a →
+      ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = evenTerm j) ↔ ∀ j, ¬ IsCube (evenTerm j)) :=
+  ⟨exists_greedy isCube_unbounded 0, conjecture_iff⟩
+
 end A245621
+
+/-! ### Averages that are triangular numbers -/
+
+/-- The triangular numbers: 0, 1, 3, 6, 10, ... -/
+def tri (m : Nat) : Nat := m * (m + 1) / 2
+
+theorem two_tri (m : Nat) : 2 * tri m = m * (m + 1) := by
+  unfold tri
+  obtain ⟨q, rfl | rfl⟩ : ∃ q, m = 2 * q ∨ m = 2 * q + 1 := ⟨m / 2, by omega⟩
+  · rw [show 2 * q * (2 * q + 1) = 2 * (q * (2 * q + 1)) by grind, Nat.mul_div_cancel_left _ (by decide)]
+  · rw [show (2 * q + 1) * (2 * q + 1 + 1) = 2 * ((2 * q + 1) * (q + 1)) by grind,
+      Nat.mul_div_cancel_left _ (by decide)]
+
+theorem tri_succ (m : Nat) : tri (m + 1) = tri m + (m + 1) := by
+  have h1 := two_tri m
+  have h2 := two_tri (m + 1)
+  have : (m + 1) * (m + 1 + 1) = m * (m + 1) + 2 * (m + 1) := by grind
+  omega
+
+theorem le_tri : ∀ m, m ≤ tri m
+  | 0 => Nat.le_refl _
+  | m + 1 => by have := le_tri m; rw [tri_succ]; omega
+
+theorem tri_mono {m n : Nat} (h : m ≤ n) : tri m ≤ tri n := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step _ ih => rename_i k _; rw [tri_succ k]; omega
+
+theorem tri_strict {m n : Nat} (h : m < n) : tri m < tri n := by
+  have := tri_mono (show m + 1 ≤ n by omega)
+  rw [tri_succ] at this
+  omega
+
+theorem lt_of_tri_lt {m n : Nat} (h : tri m < tri n) : m < n := by
+  by_cases hmn : m < n
+  · exact hmn
+  · have := tri_mono (show n ≤ m by omega); omega
+
+/-- `v` is a triangular number. -/
+def IsTri (v : Nat) : Prop := ∃ m, tri m = v
+
+instance : DecidablePred IsTri := fun v =>
+  decidable_of_iff (∃ m, m < v + 1 ∧ tri m = v)
+    ⟨fun ⟨m, _, h⟩ => ⟨m, h⟩, fun ⟨m, h⟩ => ⟨m, by have := le_tri m; omega, h⟩⟩
+
+theorem isTri_unbounded (N : Nat) : ∃ v, N ≤ v ∧ IsTri v := ⟨tri N, le_tri N, N, rfl⟩
+
+namespace A249264
+
+/-- The odd terms past the start: `a(2j + 1) = lift j`, which lifts the average from `tri j` to
+`tri (j + 1)`. It is the entry's heptagonal number `n(5n - 3)/2` at `n = j + 1`. -/
+def lift (j : Nat) : Nat := tri (j + 1) + 2 * j * (j + 1)
+
+theorem lift_eq (n : Nat) (h : 1 ≤ n) : lift (n - 1) = n * (5 * n - 3) / 2 := by
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
+  rw [show j + 1 - 1 = j by omega, show 5 * (j + 1) - 3 = 5 * j + 2 by omega]
+  have h2 := two_tri (j + 1)
+  have : (j + 1) * (5 * j + 2) = 2 * lift j := by unfold lift; grind
+  rw [this, Nat.mul_div_cancel_left _ (by decide)]
+
+theorem lift_succ (j : Nat) : lift (j + 1) = lift j + (5 * j + 6) := by
+  unfold lift
+  rw [tri_succ (j + 1)]
+  grind
+
+theorem lift_strict {l j : Nat} (h : l < j) : lift l < lift j := by
+  induction h with
+  | refl => rw [lift_succ]; omega
+  | step _ ih => rename_i m _; rw [lift_succ m]; omega
+
+theorem lift_mono {l j : Nat} (h : l ≤ j) : lift l ≤ lift j := by
+  rcases Nat.lt_or_eq_of_le h with h | rfl
+  · exact Nat.le_of_lt (lift_strict h)
+  · exact Nat.le_refl _
+
+/-- The two steps' arithmetic: lifting the average from `tri j` to `tri (j + 1)` takes `lift j`. -/
+theorem lift_step (j : Nat) : 2 * j * tri j + lift j = (2 * j + 1) * tri (j + 1) := by
+  unfold lift
+  rw [tri_succ]
+  grind
+
+/-- The terms as `terms` proves them to be up to place 985: twelve to start, then `lift` at the
+odd places and the triangular numbers at the even ones. Past 985 it is only the conjectured
+pattern: `form 986 = tri 493`, but `term_986` shows the sequence takes 608855 there. -/
+def form (k : Nat) : Nat :=
+  if k ≤ 12 then [0, 0, 2, 1, 9, 3, 21, 6, 38, 10, 60, 15, 87].getD k 0
+  else if k % 2 = 1 then lift (k / 2) else tri (k / 2)
+
+theorem form_odd {j : Nat} (h : 6 ≤ j) : form (2 * j + 1) = lift j := by
+  unfold form
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  congr 1; omega
+
+theorem form_even {j : Nat} (h : 6 ≤ j) : form (2 * j + 2) = tri (j + 1) := by
+  unfold form
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  congr 1; omega
+
+/-! The first twelve terms, checked one by one: each average is `tri (k / 2)`. -/
+
+theorem base_free : ∀ k, k < 13 → 1 ≤ k → ¬ Used form k (form k) := by decide
+
+theorem base_fit : ∀ k, k < 13 → 1 ≤ k → total form (k - 1) + form k = k * tri (k / 2) := by decide
+
+theorem base_below : ∀ k, k < 13 → 1 ≤ k → ∀ x, x < form k → ¬ Used form k x →
+    ∀ m, m < 7 → total form (k - 1) + x ≠ k * tri m := by decide
+
+theorem base_small : ∀ k, k < 13 → form k ≤ 87 := by decide
+
+theorem base_not_tri : ∀ k, k < 13 → ∀ i, i < 14 → 7 ≤ i → form k ≠ tri i := by decide
+
+/-! The totals: after `2j + 2` terms the average is `tri (j + 1)`, and after `2j + 1` too. -/
+
+theorem total_pair (j : Nat) (hj : 5 ≤ j) :
+    total form (2 * j + 2) = (2 * j + 2) * tri (j + 1) := by
+  obtain ⟨d, rfl⟩ : ∃ d, j = d + 5 := ⟨j - 5, by omega⟩
+  clear hj
+  induction d with
+  | zero => decide
+  | succ d ih =>
+    have h1 := total_succ form (2 * (d + 5) + 2)
+    have h2 := total_succ form (2 * (d + 5) + 2 + 1)
+    rw [show 2 * (d + 5) + 2 + 1 = 2 * (d + 6) + 1 by omega, form_odd (by omega), ih] at h1
+    rw [show 2 * (d + 5) + 2 + 1 = 2 * (d + 6) + 1 by omega,
+      show 2 * (d + 6) + 1 + 1 = 2 * (d + 6) + 2 by omega, form_even (by omega), h1] at h2
+    rw [show d + 1 + 5 = d + 6 by omega, h2]
+    have := lift_step (d + 6)
+    rw [show 2 * (d + 6) = 2 * (d + 5) + 2 by omega, show d + 6 = d + 5 + 1 by omega] at this
+    rw [show d + 6 = d + 5 + 1 by omega, this]
+    grind
+
+theorem total_even {j : Nat} (h : 6 ≤ j) : total form (2 * j) = 2 * j * tri j := by
+  have := total_pair (j - 1) (by omega)
+  rw [show 2 * (j - 1) + 2 = 2 * j by omega, show j - 1 + 1 = j by omega] at this
+  exact this
+
+theorem total_odd {j : Nat} (h : 6 ≤ j) : total form (2 * j + 1) = (2 * j + 1) * tri (j + 1) := by
+  rw [total_succ, total_even h, form_odd h, lift_step]
+
+/-! The steps. Odd: `lift j` is the least that fits, once `tri j`, used at the step before, is
+ruled out. Even: `tri (j + 1)` keeps the average, and nothing smaller fits at all. -/
+
+theorem odd_fit {j : Nat} (h : 6 ≤ j) : Fits IsTri form (2 * j + 1) (form (2 * j + 1)) := by
+  refine ⟨tri (j + 1), ⟨j + 1, rfl⟩, ?_⟩
+  rw [form_odd h, Nat.add_sub_cancel, total_even h, lift_step]
+
+theorem tri_used {j : Nat} (h : 6 ≤ j) : Used form (2 * j + 1) (tri j) := by
+  by_cases h6 : j = 6
+  · subst h6; exact ⟨6, by omega, by omega, by decide⟩
+  · exact ⟨2 * (j - 1) + 2, by omega, by omega, by rw [form_even (by omega)]; congr 1; omega⟩
+
+theorem odd_below {j x : Nat} (h : 6 ≤ j) (hx : x < form (2 * j + 1)) (hu : ¬ Used form (2 * j + 1) x) :
+    ¬ Fits IsTri form (2 * j + 1) x := by
+  rw [form_odd h] at hx
+  rintro ⟨v, ⟨m, rfl⟩, he⟩
+  rw [Nat.add_sub_cancel, total_even h] at he
+  have hs := lift_step j
+  have hm : m < j + 1 := by
+    apply lt_of_tri_lt
+    apply Nat.lt_of_mul_lt_mul_left (a := 2 * j + 1)
+    omega
+  have hmj : m = j := by
+    by_cases hlt : m < j
+    · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+      have hc : (2 * (i + 1) + 1) * tri m ≤ (2 * (i + 1) + 1) * tri i :=
+        Nat.mul_le_mul_left _ (tri_mono (by omega))
+      have k1 : 2 * (i + 1) * tri (i + 1) = 2 * (i + 1) * tri i + 2 * ((i + 1) * (i + 1)) := by
+        rw [tri_succ]; grind
+      have k2 : (2 * (i + 1) + 1) * tri i = 2 * (i + 1) * tri i + tri i := by grind
+      have k3 : i * (i + 1) ≤ (i + 1) * (i + 1) := Nat.mul_le_mul_right _ (by omega)
+      have k4 : 1 ≤ (i + 1) * (i + 1) := Nat.mul_pos (by omega) (by omega)
+      have := two_tri i
+      omega
+    · omega
+  subst hmj
+  have k : (2 * m + 1) * tri m = 2 * m * tri m + tri m := by grind
+  have hx' : x = tri m := by omega
+  exact hu (hx' ▸ tri_used h)
+
+theorem odd_free {j : Nat} (h : 6 ≤ j) : ¬ Used form (2 * j + 1) (form (2 * j + 1)) := by
+  rw [form_odd h]
+  rintro ⟨k, hk, h1, he⟩
+  by_cases hk12 : k < 13
+  · have := base_small k hk12
+    have := lift_mono h
+    have : lift 6 = 112 := by decide
+    omega
+  obtain ⟨l, rfl | rfl⟩ : ∃ l, k = 2 * l + 1 ∨ k = 2 * l + 2 := ⟨(k - 1) / 2, by omega⟩
+  · rw [form_odd (by omega)] at he
+    have := lift_strict (show l < j by omega)
+    omega
+  · rw [form_even (by omega)] at he
+    have := tri_mono (show l + 1 ≤ j by omega)
+    have := tri_strict (show j < j + 1 by omega)
+    unfold lift at he
+    omega
+
+theorem even_fit {j : Nat} (h : 6 ≤ j) : Fits IsTri form (2 * j + 2) (form (2 * j + 2)) := by
+  refine ⟨tri (j + 1), ⟨j + 1, rfl⟩, ?_⟩
+  rw [form_even h, show 2 * j + 2 - 1 = 2 * j + 1 by omega, total_odd h]
+  grind
+
+theorem even_below {j x : Nat} (h : 6 ≤ j) (hx : x < form (2 * j + 2)) :
+    ¬ Fits IsTri form (2 * j + 2) x := by
+  rw [form_even h] at hx
+  rintro ⟨v, ⟨m, rfl⟩, he⟩
+  rw [show 2 * j + 2 - 1 = 2 * j + 1 by omega, total_odd h] at he
+  have k0 : (2 * j + 2) * tri (j + 1) = (2 * j + 1) * tri (j + 1) + tri (j + 1) := by grind
+  have hm : m < j + 1 := by
+    apply lt_of_tri_lt
+    apply Nat.lt_of_mul_lt_mul_left (a := 2 * j + 2)
+    omega
+  have hc : (2 * j + 2) * tri m ≤ (2 * j + 2) * tri j := Nat.mul_le_mul_left _ (tri_mono (by omega))
+  have k1 : (2 * j + 1) * tri (j + 1) = (2 * j + 1) * tri j + (2 * j + 1) * (j + 1) := by
+    rw [tri_succ]; grind
+  have k2 : (2 * j + 2) * tri j = (2 * j + 1) * tri j + tri j := by grind
+  have k3 : j * (j + 1) ≤ (2 * j + 1) * (j + 1) := Nat.mul_le_mul_right _ (by omega)
+  have k4 : 1 ≤ (2 * j + 1) * (j + 1) := Nat.mul_pos (by omega) (by omega)
+  have := two_tri j
+  omega
+
+/-! Where the pattern breaks. `lift j` is triangular exactly when `(10j + 7)^2 - 5(2m + 1)^2 = 4`, a Pell
+equation with infinitely many solutions. The first with `j ≥ 6` is `lift 220 = tri 493 = 121771`.
+Below it, each `lift j` lies strictly between two neighbouring triangular numbers; the index of the
+lower one is found by an integer square root, and the kernel checks the two inequalities. -/
+
+/-- Binary search for an integer square root, with fuel. Only its answers are used, and each is
+checked. -/
+def sqrtSearch : Nat → Nat → Nat → Nat → Nat
+  | 0, _, lo, _ => lo
+  | fuel + 1, n, lo, hi =>
+    if hi ≤ lo + 1 then lo
+    else if ((lo + hi) / 2) * ((lo + hi) / 2) ≤ n then sqrtSearch fuel n ((lo + hi) / 2) hi
+    else sqrtSearch fuel n lo ((lo + hi) / 2)
+
+/-- The index of the largest triangular number at most `v`, when the search succeeds. -/
+def triIndex (v : Nat) : Nat := (sqrtSearch 64 (8 * v + 1) 0 (8 * v + 2) - 1) / 2
+
+theorem lift_between : ∀ j, j < 220 → 6 ≤ j →
+    tri (triIndex (lift j)) < lift j ∧ lift j < tri (triIndex (lift j) + 1) := by
+  decide +kernel
+
+theorem lift_not_tri {j : Nat} (h6 : 6 ≤ j) (h : j < 220) (m : Nat) : lift j ≠ tri m := by
+  intro he
+  obtain ⟨h1, h2⟩ := lift_between j h h6
+  rw [he] at h1 h2
+  have := lt_of_tri_lt h1
+  have := lt_of_tri_lt h2
+  omega
+
+theorem lift_220 : lift 220 = tri 493 := by decide
+
+theorem even_free {j : Nat} (h : 6 ≤ j) (hb : j ≤ 491) : ¬ Used form (2 * j + 2) (form (2 * j + 2)) := by
+  rw [form_even h]
+  rintro ⟨k, hk, h1, he⟩
+  by_cases hk12 : k < 13
+  · by_cases hj : j + 1 < 14
+    · exact base_not_tri k hk12 (j + 1) hj (by omega) he
+    · have := base_small k hk12
+      have := tri_mono (show 14 ≤ j + 1 by omega)
+      have : tri 14 = 105 := by decide
+      omega
+  obtain ⟨l, rfl | rfl⟩ : ∃ l, k = 2 * l + 1 ∨ k = 2 * l + 2 := ⟨(k - 1) / 2, by omega⟩
+  · rw [form_odd (by omega)] at he
+    by_cases hl : l < 220
+    · exact lift_not_tri (by omega) hl _ he
+    · have := lift_mono (show 220 ≤ l by omega)
+      have := tri_strict (show j + 1 < 493 by omega)
+      rw [lift_220] at *
+      omega
+  · rw [form_even (by omega)] at he
+    have := tri_strict (show l + 1 < j + 1 by omega)
+    omega
+
+/-! Every step up to place 985, then the sequence. -/
+
+theorem step_free {k : Nat} (hk : 1 ≤ k) (hK : k ≤ 985) : ¬ Used form k (form k) := by
+  by_cases h13 : k < 13
+  · exact base_free k h13 hk
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2 * j + 1 ∨ k = 2 * j + 2 := ⟨(k - 1) / 2, by omega⟩
+  · exact odd_free (by omega)
+  · exact even_free (by omega) (by omega)
+
+theorem step_fit {k : Nat} (hk : 1 ≤ k) : Fits IsTri form k (form k) := by
+  by_cases h13 : k < 13
+  · exact ⟨tri (k / 2), ⟨k / 2, rfl⟩, base_fit k h13 hk⟩
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2 * j + 1 ∨ k = 2 * j + 2 := ⟨(k - 1) / 2, by omega⟩
+  · exact odd_fit (by omega)
+  · exact even_fit (by omega)
+
+theorem step_below {k x : Nat} (hk : 1 ≤ k) (hx : x < form k) (hu : ¬ Used form k x) :
+    ¬ Fits IsTri form k x := by
+  by_cases h13 : k < 13
+  · rintro ⟨v, ⟨m, rfl⟩, he⟩
+    have hf := base_fit k h13 hk
+    have : m < k / 2 := by
+      apply lt_of_tri_lt
+      apply Nat.lt_of_mul_lt_mul_left (a := k)
+      omega
+    exact base_below k h13 hk x hx hu m (by omega) he
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2 * j + 1 ∨ k = 2 * j + 2 := ⟨(k - 1) / 2, by omega⟩
+  · exact odd_below (by omega) hx hu
+  · exact even_below (by omega) hx
+
+/-- Every sequence that meets the definition of A249264 is `form` up to place 985. -/
+theorem terms (a : Nat → Nat) (g : IsGreedy IsTri 0 a) : ∀ k, 1 ≤ k → k ≤ 985 → a k = form k := by
+  intro k
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro hk hK
+    have hb : ∀ j, 1 ≤ j → j < k → a j = form j := fun j h1 h2 => ih j h2 h1 (by omega)
+    apply pin g hk (Nat.zero_le _)
+    · rw [used_congr hb]; exact step_free hk hK
+    · rw [fits_congr hb]; exact step_fit hk
+    · intro x hx _ hu
+      rw [used_congr hb] at hu
+      rw [fits_congr hb]
+      exact step_below hk hx hu
+
+theorem form_le {k : Nat} (hk : 1 ≤ k) (hK : k ≤ 985) : form k ≤ lift 492 := by
+  by_cases h13 : k < 13
+  · have := base_small k h13
+    have := lift_mono (show 6 ≤ 492 by omega)
+    have : lift 6 = 112 := by decide
+    omega
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2 * j + 1 ∨ k = 2 * j + 2 := ⟨(k - 1) / 2, by omega⟩
+  · rw [form_odd (by omega)]; exact lift_mono (by omega)
+  · rw [form_even (by omega)]
+    have := lift_mono (show j ≤ 492 by omega)
+    unfold lift at this ⊢
+    omega
+
+/-- Place 986 breaks the pattern: `tri 493`, which would keep the average, is `a(441)` already. -/
+theorem term_986 (a : Nat → Nat) (g : IsGreedy IsTri 0 a) : a 986 = 608855 := by
+  have hb : ∀ j, 1 ≤ j → j < 986 → a j = form j := fun j h1 h2 => terms a g j h1 (by omega)
+  have ht : total form 985 = 985 * tri 493 := total_odd (j := 492) (by omega)
+  have t493 : tri 493 = 121771 := by decide
+  have t494 : tri 494 = 122265 := by decide
+  have t492 : tri 492 = 121278 := by decide
+  have l492 : lift 492 = 606883 := by decide
+  apply pin g (by omega) (Nat.zero_le _)
+  · rw [used_congr hb]
+    rintro ⟨k, hk, h1, he⟩
+    have := form_le h1 (show k ≤ 985 by omega)
+    omega
+  · rw [fits_congr hb]
+    exact ⟨tri 494, ⟨494, rfl⟩, by rw [show 986 - 1 = 985 from rfl, ht, t493, t494]⟩
+  · intro x hx _ hu
+    rw [used_congr hb] at hu
+    rw [fits_congr hb]
+    rintro ⟨v, ⟨m, rfl⟩, he⟩
+    rw [show 986 - 1 = 985 from rfl, ht, t493] at he
+    have hm : m < 494 := by
+      apply lt_of_tri_lt
+      apply Nat.lt_of_mul_lt_mul_left (a := 986)
+      omega
+    by_cases h493 : m = 493
+    · subst h493
+      rw [t493] at he
+      exact hu ⟨441, by omega, by omega, by
+        rw [show 441 = 2 * 220 + 1 from rfl, form_odd (by omega), lift_220, t493]; omega⟩
+    · have := Nat.mul_le_mul_left 986 (tri_mono (show m ≤ 492 by omega))
+      omega
+
+/-- The conjecture in OEIS A249264 (Derek Orr, 2014), that `a(2n - 1) = n(5n - 3)/2` and
+`a(2n) = n(n + 1)/2` for every `n > 6`, is false. A greedy sequence exists; in every one the
+formulas hold for `6 < n < 493` and at place 985, and then `a(986) = 608855` instead of
+`493 · 494 / 2 = 121771`, which is `a(441)`. -/
+theorem refuted :
+    (∃ a, IsGreedy IsTri 0 a) ∧
+    ∀ a : Nat → Nat, IsGreedy IsTri 0 a →
+      ¬ (∀ n, 6 < n → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧
+      (∀ n, 6 < n → n < 493 → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧
+      a 985 = 493 * (5 * 493 - 3) / 2 ∧ a 986 = 608855 := by
+  refine ⟨exists_greedy isTri_unbounded 0, fun a g => ?_⟩
+  have h986 := term_986 a g
+  have hform : ∀ n, 6 < n → n < 494 →
+      a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ (n < 493 → a (2 * n) = n * (n + 1) / 2) := by
+    intro n h1 h2
+    refine ⟨?_, fun h3 => ?_⟩
+    · rw [terms a g _ (by omega) (by omega), show 2 * n - 1 = 2 * (n - 1) + 1 by omega,
+        form_odd (by omega), lift_eq n (by omega)]
+    · rw [terms a g _ (by omega) (by omega), show 2 * n = 2 * (n - 1) + 2 by omega,
+        form_even (by omega), show n - 1 + 1 = n by omega]
+      rfl
+  refine ⟨fun hc => ?_, fun n h1 h2 => ⟨(hform n h1 (by omega)).1, (hform n h1 (by omega)).2 h2⟩,
+    (hform 493 (by omega) (by omega)).1, h986⟩
+  have := (hc 493 (by omega)).2
+  rw [h986] at this
+  exact absurd this (by decide)
+
+end A249264
 
 end Semagram.Greedy

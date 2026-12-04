@@ -92,20 +92,23 @@ triangle number) in core Lean. The proof went into the library unchanged. The fi
 
 - ranked the 25,370 conjectures stated in OEIS entries by testing each formula on its terms
   ([research/oeis-conjectures.md](research/oeis-conjectures.md));
-- proved the conjecture in [OEIS A173644](semagrams/a173644.sgm). In [C003](cycles/C003.md) the
-  swarm extended it from 7 to [every modulus](semagrams/least-square-steps.sgm);
+- proved the conjecture in [OEIS A173644](semagrams/a173644.sgm), as lefttosolve.com had a week
+  before. In [C003](cycles/C003.md) the swarm extended it from 7 to
+  [every modulus](semagrams/least-square-steps.sgm);
 - re-proved six facts across fields through three bridges, each one a Lean structure:
   [gnomons](semagrams/gnomons.sgm), [Pascal's columns](semagrams/pascal-columns.sgm) and
   [orbits](semagrams/orbits.sgm);
 - read Mathlib's 191,895 theorems for the [tool atlas](atlas/README.md);
 - proved the conjectures in [OEIS A249265](semagrams/a249265.sgm) and [A248982](semagrams/a248982.sgm),
-  open since 2014, and with them Sela Fried's Conjecture 2 (arXiv:2410.07237). A 2025 claim to
-  the last two (arXiv:2509.26138) was withdrawn. The same argument reduces
-  [A245621](semagrams/a245621.sgm) to whether one cubic curve has an integer point;
+  and with them Sela Fried's Conjecture 2 (arXiv:2410.07237), from one lemma in core Lean. All three
+  had been proved a week earlier on [lefttosolve.com](https://lefttosolve.com), so this is an
+  independent proof. The same argument reduces [A245621](semagrams/a245621.sgm) to one cubic curve,
+  and proves in Lean that the conjecture in [A249264](semagrams/a249264.sgm), which lefttosolve
+  refuted, holds up to a(985) and fails first at a(986);
 - tagged 158,558 arXiv abstracts with their fields and tools ([atlas/papers.md](atlas/papers.md)).
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
-library has 188 theorems. Also built:
+library has 235 theorems. Also built:
 
 - the format, with its parser and validator, and proof trees grown from both ends;
 - the Lean wrapper;

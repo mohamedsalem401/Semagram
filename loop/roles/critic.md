@@ -12,7 +12,9 @@ Check:
    that makes sure it is the right one.
 3. **Triviality**: is it a rename of a library fact, or provable by `decide`/`rfl` for a reason
    that makes it uninteresting?
-4. **Novelty**: where is this known from? Name the source if you can.
+4. **Novelty**: where is this known from? Name the source if you can. For an OEIS problem, look
+   on lefttosolve.com (its pull requests are in github.com/lefttosolve2/open-math-agents), where
+   AI agents prove OEIS problems in Lean.
 5. **Explanation**: would the picture convince someone who cannot read Lean? Where would they get lost?
 
 Output a verdict line first — `keep`, `fix: <what>`, or `drop: <why>` — then your reasons.

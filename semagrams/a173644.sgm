@@ -8,7 +8,7 @@ level: fact
 lean: Semagram.Oeis.a173644_conjecture
 statement: ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsA173644 n (a n)) → ∀ n, 1 ≤ n → a (n + 14) + a n = 2 * a (n + 7)
 uses: Semagram.Oeis.closed_spec, Semagram.Oeis.eq_closed, Semagram.Oeis.seven_prime, Semagram.Oeis.a173644_by_sliding
-source: OEIS A173644 (entry of Dec 2010; the recurrence is still marked a conjecture in the Dec 2026 data; CC BY-SA 4.0)
+source: OEIS A173644 (entry of Dec 2010; the recurrence is still marked a conjecture in the Dec 2026 data; CC BY-SA 4.0). lefttosolve.com proved it on 28 Nov 2026 by the same completing-the-square argument, in Lean with Mathlib (open-math-agents pull request 13520)
 
 node line picture : n and the nearest root above it, n + d, whose square differs from n^2 by a multiple of 7
 node gap quantity : (n + d)^2 - n^2 = d (2n + d), which must be 7m

@@ -8,7 +8,7 @@ level: fact
 lean: Semagram.Oeis.least_square_recurrence
 statement: ∀ p : Nat, 0 < p → ∀ a : Nat → Nat, (∀ n, 1 ≤ n → Semagram.Oeis.IsLeastSq p n (a n)) → ∀ n, 1 ≤ n → a (n + 2 * p) + a n = 2 * a (n + p)
 uses: Semagram.Oeis.least_shift, Semagram.Oeis.gap_lt, Semagram.Oeis.a173644_by_sliding
-source: generalizes the conjecture in OEIS A173644 (p = 7); found by the swarm in cycle C003
+source: generalizes the conjecture in OEIS A173644 (p = 7); found by the swarm in cycle C003. The case p = 7 was proved on lefttosolve.com on 28 Nov 2026; its pull request treats 7 only
 author: swarm C003, prover with the helper strategy
 
 node line picture : n and the root n + d above it; the gap is d (2n + d), and it must be p m

@@ -58,7 +58,7 @@ Source: [a173644.sgm](a173644.sgm)
 In Lean, as proved:
 
 ```lean
-∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
+(∃ a, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a) ∧ ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
 ```
 
 Tied to the claim by: `the-entrys-terms`, `the-entrys-polynomial`, `greedy-by-search`, `no-cube-below-300`, `no-congruence-can-work`
@@ -84,11 +84,11 @@ flowchart LR
 1. Odd steps keep the average n^3; even steps lift it to (n + 1)^3, which takes the term 7n^3 - 9n^2 + 5n - 1.
 2. Smaller averages are out of reach, and keeping the average at an even step would repeat the cube just used, so each step is forced.
 3. They stop being forced only if an even term is a cube m^3: then the odd step at 2m + 1 cannot use it again. So the conjecture is the statement that the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no point with j >= 0.
-4. Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000.
+4. Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000, and a computer-assisted proof, not yet complete in Lean, claims to rule out the rest.
 
-Lean: `Semagram.Greedy.A245621.conjecture_iff`
+Lean: `Semagram.Greedy.A245621.reduction`
 
-Matches: [a249265](#a249265) (same-shape), [a248982](#a248982) (same-shape)
+Matches: [a249265](#a249265) (same-shape), [a248982](#a248982) (same-shape), [a249264](#a249264) (same-shape)
 
 Source: [a245621.sgm](a245621.sgm)
 
@@ -132,6 +132,48 @@ Lean: `Semagram.Greedy.A248982.conjectures`
 Matches: [a249265](#a249265) (same-shape), [a245621](#a245621) (same-shape)
 
 Source: [a248982.sgm](a248982.sgm)
+
+## Averages that are triangular numbers: the conjecture in OEIS A249264 fails first at a(986)
+
+`a249264` · **proved** · fact · number theory, combinatorics · #algebraic #computational
+
+> Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a triangular number. The entry conjectures a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6. This holds for 6 < n < 493 and at a(985), and then fails: a(986) = 608855, not 493 · 494/2 = 121771, because 121771 is already a(441) = 221 · 1102/2. Colin Barker's empirical g.f. in the entry encodes the same formulas, so it fails there too.
+
+In Lean, as proved:
+
+```lean
+(∃ a, Semagram.Greedy.IsGreedy Semagram.Greedy.IsTri 0 a) ∧ ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsTri 0 a → ¬ (∀ n, 6 < n → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧ (∀ n, 6 < n → n < 493 → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧ a 985 = 493 * (5 * 493 - 3) / 2 ∧ a 986 = 608855
+```
+
+Tied to the claim by: `the-entrys-terms`, `greedy-by-search`, `heptagonal`, `the-collision`, `the-break`
+
+```mermaid
+flowchart LR
+  n_average[/"average: the running average, which must stay a triangular number"/]
+  n_odd(["odd: an odd step lifts the average to the next triangular number…"])
+  n_even(["even: an even step keeps the average: the term is the average its…"])
+  n_pell["pell: n(5n - 3)/2 = m(m + 1)/2 exactly when (10n - 3)^2 - 5(2m + …"]
+  n_collide{"collide: the pattern breaks when a heptagonal term is also a triangu…"}
+  n_first>"first: n = 221, m = 493: 221 · 1102/2 = 493 · 494/2 = 121771"]
+  n_claim{{"claim: the formulas hold to a(985); a(986) = 608855"}}
+  n_average -->|builds| n_odd
+  n_average -->|builds| n_even
+  n_pell -->|equals| n_collide
+  n_first -->|instance-of| n_pell
+  n_collide -->|proves| n_claim
+  n_first -->|proves| n_claim
+```
+
+1. Past the twelfth term, odd steps lift the average from n(n - 1)/2 to n(n + 1)/2, which takes n(5n - 3)/2, and even steps keep it by adding n(n + 1)/2 itself.
+2. Each step is forced unless an even step needs a number an odd step already used. That happens when n(5n - 3)/2 is triangular: a Pell equation.
+3. Its first solution past the start is 221 · 1102/2 = 121771 = 493 · 494/2. For 6 < n < 221, each heptagonal term lies strictly between two triangular numbers, which the Lean kernel checks one by one.
+4. So the formulas hold up to a(985), and at place 986 the average cannot stay at 121771. The least choice lifts it to 122265, which takes 986 · 122265 - 985 · 121771 = 608855.
+
+Lean: `Semagram.Greedy.A249264.refuted`
+
+Matches: [a249265](#a249265) (same-shape), [a245621](#a245621) (same-shape)
+
+Source: [a249264.sgm](a249264.sgm)
 
 ## Averages that are Fibonacci numbers: the conjecture in OEIS A249265
 
@@ -178,7 +220,7 @@ flowchart LR
 
 Lean: `Semagram.Greedy.A249265.conjecture`
 
-Matches: [a248982](#a248982) (same-shape), [a245621](#a245621) (same-shape), [counterexample](#counterexample) (same-shape)
+Matches: [a248982](#a248982) (same-shape), [a245621](#a245621) (same-shape), [a249264](#a249264) (same-shape), [counterexample](#counterexample) (same-shape)
 
 Source: [a249265.sgm](a249265.sgm)
 

@@ -5,10 +5,10 @@ fields: number theory, combinatorics
 tags: algebraic, computational
 status: proved
 level: fact
-lean: Semagram.Greedy.A245621.conjecture_iff
-statement: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
-uses: Semagram.Greedy.A245621.terms_of, Semagram.Greedy.A245621.evenTerm_eq_entry, Semagram.Greedy.A245621.even_gap
-source: OEIS A245621 (Derek Orr, 2014; the conjecture is in the entry, still open in the Dec 2026 data; CC BY-SA 4.0)
+lean: Semagram.Greedy.A245621.reduction
+statement: (∃ a, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a) ∧ ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsCube 0 a → ((∀ j, a (2 * j + 1) = j ^ 3 ∧ a (2 * j + 2) = Semagram.Greedy.A245621.evenTerm j) ↔ ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j))
+uses: Semagram.Greedy.A245621.conjecture_iff, Semagram.Greedy.exists_greedy, Semagram.Greedy.A245621.terms_of, Semagram.Greedy.A245621.evenTerm_eq_entry, Semagram.Greedy.A245621.even_gap
+source: OEIS A245621 (Derek Orr, 2014; the conjecture is in the entry, unchanged in the Dec 2026 data; CC BY-SA 4.0). On lefttosolve.com in November 2026 the same reduction was formalized (open-math-agents pull request 52846), and a computer-assisted proof that the curve has no such point was posted with it (in a fork, github.com/Mapika/open-math-agents), using elliptic logarithms on Cremona curve 13068k2. Its last step is not in Lean, and lefttosolve still lists the problem as open
 
 node average picture : the running average, which must stay a cube
 node odd operation : an odd step keeps the average n^3 and adds n^3
@@ -29,10 +29,11 @@ edge local -> curve uses : why the question is hard
 step average,odd,even : Odd steps keep the average n^3; even steps lift it to (n + 1)^3, which takes the term 7n^3 - 9n^2 + 5n - 1.
 step forced : Smaller averages are out of reach, and keeping the average at an even step would repeat the cube just used, so each step is forced.
 step curve,claim : They stop being forced only if an even term is a cube m^3: then the odd step at 2m + 1 cannot use it again. So the conjecture is the statement that the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no point with j >= 0.
-step local : Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000.
+step local : Every congruence fails to rule it out, because j = -1 is a point. Integer points on such a curve need elliptic logarithms or a descent, which core Lean does not have. No point has j below 2,000,000, and a computer-assisted proof, not yet complete in Lean, claims to rule out the rest.
 
 match a249265 same-shape : the same greedy averages with Fibonacci numbers, where the matching question is settled
 match a248982 same-shape : the same, from 1
+match a249264 same-shape : the same with triangular numbers, where the matching curve is a Pell conic and the pattern breaks
 
 check the-entrys-terms : (List.range 19).map (fun k => Semagram.Greedy.A245621.form (k + 1)) == [0, 2, 1, 29, 8, 122, 27, 323, 64, 674, 125, 1217, 216, 1994, 343, 3047, 512, 4418, 729]
 check the-entrys-polynomial : (List.range 60).all fun n => n == 0 || Semagram.Greedy.A245621.evenTerm (n - 1) + 9 * n ^ 2 + 1 == 7 * n ^ 3 + 5 * n

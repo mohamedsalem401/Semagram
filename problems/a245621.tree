@@ -16,7 +16,7 @@ node no-cube back
   says: 7j^3 + 12j^2 + 8j + 2 is never a cube: the curve m^3 = 7j^3 + 12j^2 + 8j + 2 has no integer point with j >= 0
   gives: reduction
   statement: ∀ j, ¬ Semagram.Greedy.IsCube (Semagram.Greedy.A245621.evenTerm j)
-  tried: open. No point with j below 2,000,000 (a search on 4 Dec 2026). No congruence can rule it out, because j = -1 is a point, so modulo every number some j gives a cube. The curve has genus one; its integer points need elliptic logarithms or a descent, which core Lean does not have
+  tried: open. No point with j below 2,000,000 (a search on 4 Dec 2026). No congruence can rule it out, because j = -1 is a point, so modulo every number some j gives a cube. The curve has genus one; its integer points need elliptic logarithms or a descent, which core Lean does not have. A computer-assisted proof with elliptic logarithms on Cremona curve 13068k2 was posted with lefttosolve.com's reduction in November 2026; its last step is not in Lean, and the problem is still listed as open there
 
 # Forward, from what we know.
 node even-gap fwd

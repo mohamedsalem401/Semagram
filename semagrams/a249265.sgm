@@ -8,7 +8,7 @@ level: fact
 lean: Semagram.Greedy.A249265.conjecture
 statement: ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsFib 0 a → ∀ n, 15 < n → a n + 2 * a (n - 6) + a (n - 8) = 2 * a (n - 2) + a (n - 4)
 uses: Semagram.Greedy.A249265.terms, Semagram.Greedy.A249265.odd_formula, Semagram.Greedy.A249265.even_formula, Semagram.Greedy.A249265.form_isGreedy, Semagram.Greedy.not_fib
-source: OEIS A249265 (Derek Orr, 2014; the recurrence is Colin Barker's conjecture, still open in the Dec 2026 data; CC BY-SA 4.0). Sela Fried (arXiv:2410.07237, 2024) stated the matching closed form for A248982 and left open the step that not_fib settles
+source: OEIS A249265 (Derek Orr, 2014; the recurrence is Colin Barker's conjecture, still marked a conjecture in the Dec 2026 data; CC BY-SA 4.0). Sela Fried (arXiv:2410.07237, 2024) stated the matching closed form for A248982 and left open the step that not_fib settles. lefttosolve.com proved this conjecture on 28 Nov 2026 by the same addition-formula argument, in Lean with Mathlib (open-math-agents pull request 25325); this proof is independent, in core Lean, and shares one lemma with A248982
 
 node average picture : the running average, which must stay a Fibonacci number
 node odd operation : an odd step keeps the average: it adds the average itself, the next Fibonacci number
@@ -38,7 +38,8 @@ step claim : Both F(n) and n F(n) satisfy a(n) = 2a(n - 2) + a(n - 4) - 2a(n - 6
 step ten : For example a(10) = 58.
 
 match a248982 same-shape : the same sequence started from 1; the same lemma settles it
-match a245621 same-shape : the same greedy averages with cubes, where the matching question is open
+match a245621 same-shape : the same greedy averages with cubes, where the matching question is a curve of genus one
+match a249264 same-shape : the same with triangular numbers, where a Pell equation breaks the pattern
 match counterexample same-shape : least means every smaller candidate is ruled out
 
 check the-entrys-terms : (List.range 22).map (fun k => Semagram.Greedy.A249265.form (k + 1)) == [0, 2, 1, 5, 7, 3, 17, 29, 8, 58, 13, 109, 21, 203, 34, 370, 55, 667, 89, 1189, 144, 2102]

@@ -1,0 +1,40 @@
+semagram a249264
+title: Averages that are triangular numbers: the conjecture in OEIS A249264 fails first at a(986)
+claim: Take distinct numbers from 0, each the least not used before that keeps the average of the terms so far a triangular number. The entry conjectures a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6. This holds for 6 < n < 493 and at a(985), and then fails: a(986) = 608855, not 493 · 494/2 = 121771, because 121771 is already a(441) = 221 · 1102/2. Colin Barker's empirical g.f. in the entry encodes the same formulas, so it fails there too.
+fields: number theory, combinatorics
+tags: algebraic, computational
+status: proved
+level: fact
+lean: Semagram.Greedy.A249264.refuted
+statement: (∃ a, Semagram.Greedy.IsGreedy Semagram.Greedy.IsTri 0 a) ∧ ∀ a : Nat → Nat, Semagram.Greedy.IsGreedy Semagram.Greedy.IsTri 0 a → ¬ (∀ n, 6 < n → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧ (∀ n, 6 < n → n < 493 → a (2 * n - 1) = n * (5 * n - 3) / 2 ∧ a (2 * n) = n * (n + 1) / 2) ∧ a 985 = 493 * (5 * 493 - 3) / 2 ∧ a 986 = 608855
+uses: Semagram.Greedy.A249264.terms, Semagram.Greedy.A249264.term_986, Semagram.Greedy.A249264.lift_not_tri, Semagram.Greedy.A249264.lift_220, Semagram.Greedy.exists_greedy
+source: OEIS A249264 (Derek Orr, 2014; the conjecture and Colin Barker's empirical g.f. are unchanged in the Dec 2026 data; CC BY-SA 4.0). lefttosolve.com disproved it in Lean on 28 Nov 2026 from the same coincidence (open-math-agents pull request 28544, credited to avivorly), and its reviewers reported from a simulation that the pattern holds to a(985) and a(986) = 608855. What this adds is a Lean proof of where it breaks
+
+node average picture : the running average, which must stay a triangular number
+node odd operation : an odd step lifts the average to the next triangular number: the term is n(5n - 3)/2, a heptagonal number
+node even operation : an even step keeps the average: the term is the average itself, n(n + 1)/2
+node pell object : n(5n - 3)/2 = m(m + 1)/2 exactly when (10n - 3)^2 - 5(2m + 1)^2 = 4, a Pell equation with infinitely many solutions
+node collide question : the pattern breaks when a heptagonal term is also a triangular number that a later even step needs
+node first example : n = 221, m = 493: 221 · 1102/2 = 493 · 494/2 = 121771
+node claim claim : the formulas hold to a(985); a(986) = 608855
+
+edge average -> odd builds : lift the average
+edge average -> even builds : keep the average
+edge pell -> collide equals : the collisions are the Pell solutions
+edge first -> pell instance-of : the first solution with n > 6
+edge collide -> claim proves : for 6 < n < 221 nothing collides; at 493 the even step finds 121771 used
+edge first -> claim proves : so a(986) lifts the average instead, to 494 · 495/2
+
+step average,odd,even : Past the twelfth term, odd steps lift the average from n(n - 1)/2 to n(n + 1)/2, which takes n(5n - 3)/2, and even steps keep it by adding n(n + 1)/2 itself.
+step collide,pell : Each step is forced unless an even step needs a number an odd step already used. That happens when n(5n - 3)/2 is triangular: a Pell equation.
+step first : Its first solution past the start is 221 · 1102/2 = 121771 = 493 · 494/2. For 6 < n < 221, each heptagonal term lies strictly between two triangular numbers, which the Lean kernel checks one by one.
+step claim : So the formulas hold up to a(985), and at place 986 the average cannot stay at 121771. The least choice lifts it to 122265, which takes 986 · 122265 - 985 · 121771 = 608855.
+
+match a249265 same-shape : the same greedy averages with Fibonacci numbers, where the pattern never breaks
+match a245621 same-shape : the same with cubes, where the matching question is a curve of genus one
+
+check the-entrys-terms : (List.range 60).map (fun k => Semagram.Greedy.A249264.form (k + 1)) == [0, 2, 1, 9, 3, 21, 6, 38, 10, 60, 15, 87, 112, 28, 148, 36, 189, 45, 235, 55, 286, 66, 342, 78, 403, 91, 469, 105, 540, 120, 616, 136, 697, 153, 783, 171, 874, 190, 970, 210, 1071, 231, 1177, 253, 1288, 276, 1404, 300, 1525, 325, 1651, 351, 1782, 378, 1918, 406, 2059, 435, 2205, 465]
+check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 300).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 30).any fun m => Semagram.Greedy.tri m == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A249264.form (k + 1)
+check heptagonal : (List.range 60).all fun n => Semagram.Greedy.A249264.lift n == (n + 1) * (5 * (n + 1) - 3) / 2
+check the-collision : Semagram.Greedy.A249264.lift 220 == 121771 && Semagram.Greedy.tri 493 == 121771
+check the-break : 986 * Semagram.Greedy.tri 494 - 985 * Semagram.Greedy.tri 493 == 608855

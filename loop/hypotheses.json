@@ -49,7 +49,7 @@
       "test": "Attempt the ranked OEIS conjectures with trees; record where the two ends met.",
       "direction": "open",
       "status": "testing",
-      "evidence": "OEIS A173644 (problems/a173644.tree): the backward subgoals (a closed form, nothing smaller works, the form is attained) met three forward facts (the gap between squares, 7 is prime, residues mod 7); the swarm then added a second route from a forward fact (a bigger step gives a bigger gap) that proved every modulus. One problem: not yet a comparison with backward search alone. OEIS A245621 (problems/a245621.tree): the backward reduction met two forward facts (the even gap, no cube between neighbours); what is left is one backward node, a genus-one curve, open. The same reduction closed A249265 and A248982, where the forward lemma (not_fib) settles the matching node.",
+      "evidence": "OEIS A173644 (problems/a173644.tree): the backward subgoals (a closed form, nothing smaller works, the form is attained) met three forward facts (the gap between squares, 7 is prime, residues mod 7); the swarm then added a second route from a forward fact (a bigger step gives a bigger gap) that proved every modulus. One problem: not yet a comparison with backward search alone. OEIS A245621 (problems/a245621.tree): the backward reduction met two forward facts (the even gap, no cube between neighbours); what is left is one backward node, a genus-one curve, beyond core Lean. The same reduction closed A249265 and A248982, where the forward lemma (not_fib) settles the matching node.",
       "approved": "while away, 4 Dec 2026"
     },
     {
