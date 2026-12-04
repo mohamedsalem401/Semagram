@@ -1,0 +1,329 @@
+{
+ "digests": [
+  [
+   "Mathlib",
+   "Lean 4",
+   "theorems",
+   191895,
+   26,
+   24.8,
+   "README.md"
+  ],
+  [
+   "AI-written proofs (lefttosolve.com)",
+   "Lean 4",
+   "theorems",
+   1591498,
+   28,
+   32.8,
+   "agents.md"
+  ],
+  [
+   "Archive of Formal Proofs",
+   "Isabelle",
+   "theorems",
+   322743,
+   39,
+   51.7,
+   "afp.md"
+  ],
+  [
+   "Mathematical Components and its users",
+   "Rocq",
+   "theorems",
+   26127,
+   15,
+   8.6,
+   "provers.md"
+  ],
+  [
+   "HOL Light's library",
+   "HOL Light",
+   "theorems",
+   56199,
+   15,
+   12.4,
+   "provers.md"
+  ],
+  [
+   "set.mm",
+   "Metamath",
+   "theorems",
+   48514,
+   21,
+   null,
+   "metamath.md"
+  ],
+  [
+   "ProofWiki",
+   "prose",
+   "theorems",
+   19734,
+   15,
+   null,
+   "prose.md"
+  ],
+  [
+   "formal-conjectures",
+   "Lean 4",
+   "statements",
+   9077,
+   43,
+   null,
+   "conjectures.md"
+  ],
+  [
+   "arXiv mathematics",
+   "abstracts",
+   "papers",
+   158558,
+   30,
+   null,
+   "papers.md"
+  ],
+  [
+   "OEIS",
+   "entries",
+   "conjectures",
+   25370,
+   null,
+   null,
+   "../research/oeis-conjectures.md"
+  ]
+ ],
+ "borrowing": [
+  [
+   "set.mm's exact uses",
+   "Mathlib's lemma citations",
+   9,
+   0.75
+  ],
+  [
+   "arXiv cross-listing",
+   "Mathlib's lemma citations",
+   25,
+   0.1
+  ],
+  [
+   "ProofWiki's links",
+   "Mathlib's lemma citations",
+   15,
+   -0.01
+  ],
+  [
+   "ProofWiki's links",
+   "set.mm's exact uses",
+   8,
+   -0.41
+  ]
+ ],
+ "automation": {
+  "libraries": [
+   "Mathlib",
+   "AFP",
+   "AI proofs",
+   "Rocq",
+   "HOL Light"
+  ],
+  "rows": [
+   [
+    "Logic and foundations (03)",
+    20.9,
+    58.0,
+    24.8,
+    8.4,
+    4.0
+   ],
+   [
+    "Combinatorics (05)",
+    26.8,
+    56.0,
+    30.2,
+    11.0,
+    8.4
+   ],
+   [
+    "Order and lattices (06)",
+    24.5,
+    48.7,
+    null,
+    10.1,
+    null
+   ],
+   [
+    "Number theory (11)",
+    28.0,
+    49.3,
+    34.7,
+    7.8,
+    16.1
+   ],
+   [
+    "Field theory and polynomials (12)",
+    16.7,
+    null,
+    29.7,
+    8.4,
+    13.4
+   ],
+   [
+    "Commutative algebra (13)",
+    20.2,
+    null,
+    17.8,
+    8.6,
+    16.5
+   ],
+   [
+    "Algebraic geometry (14)",
+    21.2,
+    null,
+    25.3,
+    null,
+    null
+   ],
+   [
+    "Linear algebra and matrices (15)",
+    23.6,
+    null,
+    26.1,
+    9.4,
+    19.2
+   ],
+   [
+    "Category theory (18)",
+    26.3,
+    56.7,
+    null,
+    null,
+    null
+   ],
+   [
+    "Group theory (20)",
+    19.2,
+    null,
+    22.9,
+    6.6,
+    17.7
+   ],
+   [
+    "Real functions (26)",
+    28.7,
+    53.5,
+    37.1,
+    10.3,
+    14.8
+   ],
+   [
+    "Measure and integration (28)",
+    23.3,
+    56.6,
+    36.9,
+    9.2,
+    12.8
+   ],
+   [
+    "Dynamical systems (37)",
+    25.2,
+    null,
+    39.2,
+    null,
+    null
+   ],
+   [
+    "Geometry (51)",
+    24.1,
+    50.2,
+    32.5,
+    null,
+    16.8
+   ],
+   [
+    "General topology (54)",
+    20.6,
+    52.7,
+    15.6,
+    9.0,
+    12.9
+   ],
+   [
+    "Probability (60)",
+    25.4,
+    54.3,
+    36.8,
+    12.2,
+    10.3
+   ],
+   [
+    "Computer science (68)",
+    25.8,
+    59.8,
+    23.9,
+    null,
+    null
+   ]
+  ],
+  "pairs": [
+   {
+    "a": "Mathlib",
+    "b": "AFP",
+    "subjects": 11,
+    "spearman": -0.07
+   },
+   {
+    "a": "Mathlib",
+    "b": "AI proofs",
+    "subjects": 15,
+    "spearman": 0.62
+   },
+   {
+    "a": "Mathlib",
+    "b": "Rocq",
+    "subjects": 12,
+    "spearman": 0.6
+   },
+   {
+    "a": "Mathlib",
+    "b": "HOL Light",
+    "subjects": 12,
+    "spearman": -0.14
+   },
+   {
+    "a": "AFP",
+    "b": "AI proofs",
+    "subjects": 9,
+    "spearman": -0.22
+   },
+   {
+    "a": "AFP",
+    "b": "Rocq",
+    "subjects": 8,
+    "spearman": 0.1
+   },
+   {
+    "a": "AFP",
+    "b": "HOL Light",
+    "subjects": 8,
+    "spearman": -0.88
+   },
+   {
+    "a": "AI proofs",
+    "b": "Rocq",
+    "subjects": 11,
+    "spearman": 0.47
+   },
+   {
+    "a": "AI proofs",
+    "b": "HOL Light",
+    "subjects": 12,
+    "spearman": -0.19
+   },
+   {
+    "a": "Rocq",
+    "b": "HOL Light",
+    "subjects": 11,
+    "spearman": -0.35
+   }
+  ]
+ }
+}

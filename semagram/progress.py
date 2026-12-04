@@ -5,6 +5,7 @@ Nothing on the page is typed by hand. Each section comes from files the loop alr
 - what it is: the first paragraph of README.md;
 - counts: semagrams, the Lean library, cycles, walkthroughs, notes, hypotheses;
 - directions and their weights: `loop/directions.json`;
+- news, ranked by tier: `loop/news.json` (semagram/news.py);
 - hypotheses, each with the test that would settle it: `loop/hypotheses.json`;
 - tools and methods: the Lean library's theorems and definitions, and the method semagrams;
 - research digested: the cycle records in `cycles/`, and generated digests such as `atlas/`;
@@ -21,7 +22,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from . import notes, paths, sgm, tree, walkthrough
+from . import news, notes, paths, sgm, tree, walkthrough
 
 HYPOTHESIS_STATUSES = ("open", "testing", "supported", "refuted")
 DECL_RE = re.compile(
@@ -192,6 +193,7 @@ def build() -> dict:
         "status": dict(status),
         "fields": dict(fields.most_common()),
         "tags": dict(tags.most_common()),
+        "news": {"tiers": news.TIERS, "items": news.ranked(news.load())},
         "directions": directions(),
         "hypotheses": hyp,
         "methods": [

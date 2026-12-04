@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from semagram import agents, atlas, oeis
 from tests.test_atlas import ALGEBRA, NUMBER
@@ -115,6 +116,25 @@ class ProfileTests(unittest.TestCase):
         text = agents.markdown(r, "a test")
         self.assertIn("Apache-2.0", text)
         self.assertIn("| `omega` | computational | 50.0% | 0.0% |", text)
+
+    def test_formal_conjectures_proofs_by_subject(self):
+        proofs = [
+            agents.read_proof(pid, PROOF)
+            for pid in ("Erdos1.erdos_1", "Erdos1.erdos_1.R1.H1", "oeis-a000001")
+        ]
+        with mock.patch.object(agents, "MIN_SUBJECT", 1):
+            rows = agents.by_subject(proofs, {"Erdos1.erdos_1": [5, 11]})
+        self.assertEqual(
+            [(s["code"], s["problems"], s["files"], s["theorems"]) for s in rows],
+            [(5, 1, 2, 4), (11, 1, 2, 4)],
+        )
+        self.assertEqual(rows[0]["subject"], "Combinatorics (05)")
+        self.assertEqual(
+            rows[0]["automation"], 60.0
+        )  # simp, decide, omega of simp, decide, omega, induction, intro
+        r = agents.build(proofs, agents.profile([], []))
+        self.assertEqual(r["by_subject"], [])  # without subjects, no table
+        self.assertNotIn("By subject", agents.markdown(r, "a test"))
 
     def test_sources_with_one_name_share_a_row(self):
         proofs = [agents.read_proof(pid, PROOF) for pid in ("wp-x", "wpc-y", "oeis-a000001")]

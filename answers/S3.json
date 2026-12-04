@@ -1,0 +1,57 @@
+{
+ "walkthrough": "S3",
+ "steps": {
+  "1": {
+   "status": "answered",
+   "choice": "keep",
+   "at": "2026-12-04T12:58:05"
+  },
+  "2": {
+   "status": "answered",
+   "choice": "keep",
+   "at": "2026-12-04T12:58:14"
+  },
+  "3": {
+   "status": "done",
+   "at": "2026-12-04T12:58:29"
+  },
+  "4": {
+   "status": "done",
+   "at": "2026-12-04T13:03:10"
+  },
+  "5": {
+   "status": "done",
+   "at": "2026-12-04T13:03:17"
+  },
+  "6": {
+   "status": "answered",
+   "choice": "draft",
+   "at": "2026-12-04T13:03:45"
+  },
+  "7": {
+   "status": "done",
+   "at": "2026-12-04T13:03:50"
+  },
+  "8": {
+   "status": "answered",
+   "choice": "accept",
+   "at": "2026-12-04T13:03:55"
+  },
+  "9": {
+   "status": "answered",
+   "choice": "funnel",
+   "at": "2026-12-04T13:04:02"
+  },
+  "10": {
+   "status": "answered",
+   "choice": "left",
+   "at": "2026-12-04T13:04:17"
+  },
+  "11": {
+   "status": "skipped",
+   "at": "2026-12-04T13:04:20"
+  }
+ },
+ "updated": "2026-12-04T15:04:21",
+ "finished": "2026-12-04T15:04:21"
+}

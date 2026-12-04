@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import atlas, paths
+from .msc import subject
 
 REPO = "https://github.com/lefttosolve2/open-math-agents.git"
 LICENSE = "Apache-2.0"
@@ -36,6 +37,8 @@ ID_RE = re.compile(r"^(?:(?P<source>[a-z]+)-)?(?P<name>.+?)(?P<step>(?:\.R\d+\.H
 OEIS_RE = re.compile(r"^a(\d{6})$")
 DISPROOF = "OMA.disproof"
 BIG_FILE = 300  # theorems in one file
+MIN_SUBJECT = 500  # theorems, for a subject to get a row
+AUTOMATION = ("computational", "analytic")
 # What a checked proof may not contain; counted, to show the checker's rule holds in the files.
 ESCAPES = ("sorry", "admit", "native_decide")
 SOURCES = {
@@ -193,7 +196,33 @@ def mathlib_profile(mathlib: Path) -> dict:
     return profile(tactics, methods)
 
 
-def build(proofs: list[dict], mathlib: dict) -> dict:
+def by_subject(proofs: list[dict], subjects: dict[str, list[int]]) -> list[dict]:
+    """The formal-conjectures proofs grouped by their statements' AMS subjects (a file under each)."""
+    groups: dict[int, list[dict]] = defaultdict(list)
+    for p in proofs:
+        if p["source"] == "formal-conjectures":
+            for code in subjects.get(p["name"], []):
+                groups[code].append(p)
+    out = []
+    for code, ps in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        prof = profile([t for p in ps for t in p["tactics"]], [m for p in ps for m in p["methods"]])
+        if prof["theorems"] < MIN_SUBJECT:
+            continue
+        out.append(
+            {
+                "code": code,
+                "subject": subject(code),
+                "problems": len({p["name"] for p in ps}),
+                "files": len(ps),
+                "theorems": prof["theorems"],
+                "automation": round(sum(prof["tags"].get(t, 0.0) for t in AUTOMATION), 1),
+                "top_tactics": list(prof["tactics"].items())[:4],
+            }
+        )
+    return out
+
+
+def build(proofs: list[dict], mathlib: dict, subjects: dict[str, list[int]] | None = None) -> dict:
     ai = profile([t for p in proofs for t in p["tactics"]], [m for p in proofs for m in p["methods"]])
     by_source: dict[str, list[dict]] = defaultdict(list)
     for p in proofs:  # by the name shown, so `wp-` and `wpc-` (both Wikipedia) share a row
@@ -213,7 +242,7 @@ def build(proofs: list[dict], mathlib: dict) -> dict:
                 "tags": prof["tags"],
             }
         )
-    auto = ("computational", "analytic")
+    auto = AUTOMATION
 
     def auto_share(theorem_tactics: list[list[str]]) -> float | None:
         tags = [atlas.TACTIC_TAGS[t] for ts in theorem_tactics for t in ts]
@@ -245,6 +274,7 @@ def build(proofs: list[dict], mathlib: dict) -> dict:
         "big_files_theorems": atlas._share(sum(len(p["tactics"]) for p in big), ai["theorems"]),
         "leaned_on": sorted(leaned, key=lambda x: -x[1]),
         "sources": sources,
+        "by_subject": by_subject(proofs, subjects) if subjects else [],
         "oeis_settled": len(settled_oeis(proofs)),
         "license": LICENSE,
     }
@@ -336,12 +366,37 @@ def markdown(r: dict, source: str) -> str:
         ],
         "",
     ]
+    if r.get("by_subject"):
+        out += [
+            "## By subject",
+            "",
+            "The proofs of formal-conjectures statements, by the statements' AMS subjects (MSC2020); a file "
+            f"counts under each subject of its statement. Subjects with {MIN_SUBJECT:,} theorems or more. "
+            "Automation: the computational and analytic share of tactic uses.",
+            "",
+            _row(["subject", "problems", "files", "theorems", "automation", "top tactics"]),
+            _row(["---", "---:", "---:", "---:", "---:", "---"]),
+            *(
+                _row(
+                    [
+                        s["subject"],
+                        f"{s['problems']:,}",
+                        f"{s['files']:,}",
+                        f"{s['theorems']:,}",
+                        f"{s['automation']}%",
+                        ", ".join(f"`{t}` {v}%" for t, v in s["top_tactics"]),
+                    ]
+                )
+                for s in r["by_subject"]
+            ),
+            "",
+        ]
     return "\n".join(out)
 
 
-def write(folder: Path, mathlib: Path, source: str) -> dict:
+def write(folder: Path, mathlib: Path, source: str, subjects: dict[str, list[int]] | None = None) -> dict:
     proofs = read_all(folder)
-    r = build(proofs, mathlib_profile(mathlib))
+    r = build(proofs, mathlib_profile(mathlib), subjects)
     out = paths.root() / "atlas"
     paths.write_atomic(out / "agents.md", markdown(r, source))
     paths.write_atomic(out / "agents.json", json.dumps(r, ensure_ascii=False, indent=1) + "\n")

@@ -135,6 +135,20 @@ That afternoon it went on to read other libraries of published proofs:
 - Isabelle's Archive of Formal Proofs, 322,743 theorems in 1,065 entries
   ([atlas/afp.md](atlas/afp.md)). 18.6% of them replay a proof Sledgehammer found. Unlike
   borrowing, how much a field leans on automation does not rank alike there and in Mathlib.
+- ProofWiki's 19,234 proofs in prose ([atlas/prose.md](atlas/prose.md)), which link each result
+  they use. The methods they name in words rank as Mathlib's tactics use them (Spearman 0.89), but
+  their borrowing between fields ranks with neither formal library.
+- Rocq's Mathematical Components, with the Odd Order and Four Colour proofs, and HOL Light: 82,326
+  theorems ([atlas/provers.md](atlas/provers.md)). In HOL Light the files written by Claude and GPT
+  models use less automation than people's (9.8% against 14.3%) and run three times as long, the
+  reverse of what AI provers do in Lean.
+- All of them on one page ([atlas/libraries.md](atlas/libraries.md)). Fields rank alike for
+  automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 AMS
+  subjects), and not in the AFP: automation follows the prover, not the field.
+
+What the loop has done is ranked in [NEWS.md](NEWS.md), from notable to diamond; platinum or above
+means an open problem solved here first. Nothing has reached platinum yet: each OEIS conjecture
+proved here had been proved on lefttosolve.com a week before, so those are gold.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
 library has 235 theorems. Also built:

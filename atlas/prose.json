@@ -1,0 +1,883 @@
+{
+ "source": "NaturalProofs (Welleck et al., 2021), Zenodo record 4902289",
+ "licenses": {
+  "ProofWiki": "CC BY-SA 4.0",
+  "Stacks": "GFDL 1.2"
+ },
+ "theorems": 19734,
+ "with_proof": 17911,
+ "proofs": 19234,
+ "definitions": 12420,
+ "with_field": 90.3,
+ "median_words": 92.0,
+ "median_uses": 4.0,
+ "methods": {
+  "induction": 4.0,
+  "strong-induction": 0.4,
+  "contradiction": 5.7,
+  "contraposition": 0.9,
+  "counterexample": 0.6,
+  "case-analysis": 2.7,
+  "infinite-descent": 0.4,
+  "invariant": 0.1,
+  "double-counting": 0.2,
+  "telescoping": 0.2,
+  "pigeonhole": 0.1
+ },
+ "fields": [
+  {
+   "field": "Analysis",
+   "theorems": 4861,
+   "proofs": 4791,
+   "median_words": 130,
+   "uses": 10973,
+   "borrowed": 11.8,
+   "lenders": [
+    [
+     "Number theory",
+     2.4
+    ],
+    [
+     "Geometry",
+     2.2
+    ],
+    [
+     "Set theory",
+     1.4
+    ]
+   ],
+   "methods": {
+    "induction": 2.4,
+    "strong-induction": 0.0,
+    "contradiction": 3.0,
+    "contraposition": 0.3,
+    "counterexample": 0.2,
+    "case-analysis": 2.3,
+    "infinite-descent": 0.1,
+    "invariant": 0.0,
+    "double-counting": 0.8,
+    "telescoping": 0.4,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Topology",
+   "theorems": 2033,
+   "proofs": 2052,
+   "median_words": 60.0,
+   "uses": 3484,
+   "borrowed": 33.9,
+   "lenders": [
+    [
+     "Set theory",
+     22.0
+    ],
+    [
+     "Analysis",
+     4.8
+    ],
+    [
+     "Number theory",
+     1.8
+    ]
+   ],
+   "methods": {
+    "induction": 1.0,
+    "strong-induction": 0.0,
+    "contradiction": 6.1,
+    "contraposition": 1.4,
+    "counterexample": 1.4,
+    "case-analysis": 1.6,
+    "infinite-descent": 0.3,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Set theory",
+   "theorems": 1904,
+   "proofs": 1962,
+   "median_words": 73.0,
+   "uses": 3147,
+   "borrowed": 20.4,
+   "lenders": [
+    [
+     "Logic",
+     4.5
+    ],
+    [
+     "Order theory",
+     3.5
+    ],
+    [
+     "Analysis",
+     2.8
+    ]
+   ],
+   "methods": {
+    "induction": 5.6,
+    "strong-induction": 0.2,
+    "contradiction": 7.9,
+    "contraposition": 2.2,
+    "counterexample": 1.3,
+    "case-analysis": 3.5,
+    "infinite-descent": 0.6,
+    "invariant": 0.1,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.2
+   }
+  },
+  {
+   "field": "Number theory",
+   "theorems": 1905,
+   "proofs": 1882,
+   "median_words": 110.0,
+   "uses": 2447,
+   "borrowed": 35.8,
+   "lenders": [
+    [
+     "Analysis",
+     13.0
+    ],
+    [
+     "Ring and field theory",
+     5.1
+    ],
+    [
+     "Combinatorics",
+     4.1
+    ]
+   ],
+   "methods": {
+    "induction": 7.5,
+    "strong-induction": 1.4,
+    "contradiction": 7.7,
+    "contraposition": 0.5,
+    "counterexample": 0.7,
+    "case-analysis": 2.7,
+    "infinite-descent": 0.9,
+    "invariant": 0.0,
+    "double-counting": 0.1,
+    "telescoping": 0.5,
+    "pigeonhole": 0.2
+   }
+  },
+  {
+   "field": "No field",
+   "theorems": 1914,
+   "proofs": 1687,
+   "median_words": 95,
+   "uses": 0,
+   "borrowed": null,
+   "lenders": [],
+   "methods": {
+    "induction": 5.7,
+    "strong-induction": 0.5,
+    "contradiction": 7.8,
+    "contraposition": 0.6,
+    "counterexample": 0.1,
+    "case-analysis": 3.1,
+    "infinite-descent": 0.5,
+    "invariant": 0.2,
+    "double-counting": 0.2,
+    "telescoping": 0.4,
+    "pigeonhole": 0.1
+   }
+  },
+  {
+   "field": "Group theory",
+   "theorems": 1330,
+   "proofs": 1369,
+   "median_words": 78,
+   "uses": 2363,
+   "borrowed": 28.0,
+   "lenders": [
+    [
+     "Set theory",
+     7.9
+    ],
+    [
+     "Algebra",
+     5.2
+    ],
+    [
+     "Number theory",
+     5.0
+    ]
+   ],
+   "methods": {
+    "induction": 2.8,
+    "strong-induction": 0.4,
+    "contradiction": 3.4,
+    "contraposition": 0.6,
+    "counterexample": 1.0,
+    "case-analysis": 1.4,
+    "infinite-descent": 0.2,
+    "invariant": 0.2,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.1
+   }
+  },
+  {
+   "field": "Ring and field theory",
+   "theorems": 1023,
+   "proofs": 1010,
+   "median_words": 74.0,
+   "uses": 1537,
+   "borrowed": 41.5,
+   "lenders": [
+    [
+     "Group theory",
+     12.1
+    ],
+    [
+     "Number theory",
+     6.1
+    ],
+    [
+     "Set theory",
+     6.1
+    ]
+   ],
+   "methods": {
+    "induction": 2.3,
+    "strong-induction": 0.4,
+    "contradiction": 7.0,
+    "contraposition": 0.4,
+    "counterexample": 0.9,
+    "case-analysis": 1.9,
+    "infinite-descent": 0.9,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.2
+   }
+  },
+  {
+   "field": "Geometry",
+   "theorems": 970,
+   "proofs": 941,
+   "median_words": 123,
+   "uses": 1589,
+   "borrowed": 42.1,
+   "lenders": [
+    [
+     "Analysis",
+     27.7
+    ],
+    [
+     "Number theory",
+     5.7
+    ],
+    [
+     "Combinatorics",
+     2.6
+    ]
+   ],
+   "methods": {
+    "induction": 1.7,
+    "strong-induction": 0.1,
+    "contradiction": 5.7,
+    "contraposition": 0.3,
+    "counterexample": 0.0,
+    "case-analysis": 1.7,
+    "infinite-descent": 0.0,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.2,
+    "pigeonhole": 0.1
+   }
+  },
+  {
+   "field": "Order theory",
+   "theorems": 721,
+   "proofs": 728,
+   "median_words": 78.0,
+   "uses": 1396,
+   "borrowed": 40.8,
+   "lenders": [
+    [
+     "Set theory",
+     25.3
+    ],
+    [
+     "Topology",
+     6.3
+    ],
+    [
+     "Analysis",
+     4.4
+    ]
+   ],
+   "methods": {
+    "induction": 3.8,
+    "strong-induction": 0.4,
+    "contradiction": 9.8,
+    "contraposition": 0.7,
+    "counterexample": 0.7,
+    "case-analysis": 4.1,
+    "infinite-descent": 0.7,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Linear algebra",
+   "theorems": 745,
+   "proofs": 701,
+   "median_words": 87,
+   "uses": 1018,
+   "borrowed": 42.4,
+   "lenders": [
+    [
+     "Analysis",
+     12.5
+    ],
+    [
+     "Ring and field theory",
+     6.3
+    ],
+    [
+     "Set theory",
+     5.6
+    ]
+   ],
+   "methods": {
+    "induction": 3.3,
+    "strong-induction": 0.0,
+    "contradiction": 4.1,
+    "contraposition": 0.6,
+    "counterexample": 0.4,
+    "case-analysis": 3.1,
+    "infinite-descent": 0.4,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Logic",
+   "theorems": 769,
+   "proofs": 625,
+   "median_words": 39,
+   "uses": 553,
+   "borrowed": 7.2,
+   "lenders": [
+    [
+     "Set theory",
+     2.7
+    ],
+    [
+     "Combinatorics",
+     2.5
+    ],
+    [
+     "Number theory",
+     1.3
+    ]
+   ],
+   "methods": {
+    "induction": 3.4,
+    "strong-induction": 1.1,
+    "contradiction": 9.6,
+    "contraposition": 2.2,
+    "counterexample": 0.0,
+    "case-analysis": 7.8,
+    "infinite-descent": 0.3,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Combinatorics",
+   "theorems": 632,
+   "proofs": 620,
+   "median_words": 114.0,
+   "uses": 1129,
+   "borrowed": 45.0,
+   "lenders": [
+    [
+     "Set theory",
+     15.6
+    ],
+    [
+     "Analysis",
+     15.3
+    ],
+    [
+     "Number theory",
+     9.7
+    ]
+   ],
+   "methods": {
+    "induction": 13.7,
+    "strong-induction": 1.3,
+    "contradiction": 6.3,
+    "contraposition": 2.6,
+    "counterexample": 0.2,
+    "case-analysis": 5.0,
+    "infinite-descent": 0.3,
+    "invariant": 0.0,
+    "double-counting": 1.0,
+    "telescoping": 1.0,
+    "pigeonhole": 0.5
+   }
+  },
+  {
+   "field": "Algebra",
+   "theorems": 335,
+   "proofs": 339,
+   "median_words": 102,
+   "uses": 379,
+   "borrowed": 63.9,
+   "lenders": [
+    [
+     "Number theory",
+     19.5
+    ],
+    [
+     "Analysis",
+     10.0
+    ],
+    [
+     "Set theory",
+     8.2
+    ]
+   ],
+   "methods": {
+    "induction": 9.7,
+    "strong-induction": 0.3,
+    "contradiction": 2.9,
+    "contraposition": 0.9,
+    "counterexample": 1.5,
+    "case-analysis": 3.2,
+    "infinite-descent": 0.0,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.3
+   }
+  },
+  {
+   "field": "Probability",
+   "theorems": 265,
+   "proofs": 270,
+   "median_words": 106.5,
+   "uses": 617,
+   "borrowed": 54.9,
+   "lenders": [
+    [
+     "Analysis",
+     33.2
+    ],
+    [
+     "Combinatorics",
+     11.7
+    ],
+    [
+     "Set theory",
+     6.3
+    ]
+   ],
+   "methods": {
+    "induction": 2.6,
+    "strong-induction": 0.0,
+    "contradiction": 0.7,
+    "contraposition": 0.0,
+    "counterexample": 0.0,
+    "case-analysis": 1.1,
+    "infinite-descent": 0.0,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.4,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Measure theory",
+   "theorems": 240,
+   "proofs": 183,
+   "median_words": 92,
+   "uses": 456,
+   "borrowed": 55.3,
+   "lenders": [
+    [
+     "Set theory",
+     39.7
+    ],
+    [
+     "Analysis",
+     6.4
+    ],
+    [
+     "Number theory",
+     2.4
+    ]
+   ],
+   "methods": {
+    "induction": 4.4,
+    "strong-induction": 0.0,
+    "contradiction": 2.7,
+    "contraposition": 0.0,
+    "counterexample": 0.5,
+    "case-analysis": 6.0,
+    "infinite-descent": 1.1,
+    "invariant": 0.0,
+    "double-counting": 0.5,
+    "telescoping": 1.6,
+    "pigeonhole": 0.0
+   }
+  },
+  {
+   "field": "Category theory",
+   "theorems": 87,
+   "proofs": 74,
+   "median_words": 58.0,
+   "uses": 34,
+   "borrowed": 44.1,
+   "lenders": [
+    [
+     "Set theory",
+     35.3
+    ],
+    [
+     "Order theory",
+     5.9
+    ],
+    [
+     "Analysis",
+     2.9
+    ]
+   ],
+   "methods": {
+    "induction": 0.0,
+    "strong-induction": 0.0,
+    "contradiction": 0.0,
+    "contraposition": 0.0,
+    "counterexample": 0.0,
+    "case-analysis": 0.0,
+    "infinite-descent": 0.0,
+    "invariant": 0.0,
+    "double-counting": 0.0,
+    "telescoping": 0.0,
+    "pigeonhole": 0.0
+   }
+  }
+ ],
+ "theorem_uses": 34517,
+ "for_half": 765,
+ "most_used": [
+  [
+   "Principle of Mathematical Induction",
+   "Number theory",
+   2.9
+  ],
+  [
+   "Integration by Substitution",
+   "Analysis",
+   1.7
+  ],
+  [
+   "Linear Combination of Integrals",
+   "Analysis",
+   1.6
+  ],
+  [
+   "Power Rule for Derivatives",
+   "Analysis",
+   1.5
+  ],
+  [
+   "Primitive of Power",
+   "Analysis",
+   1.4
+  ],
+  [
+   "Derivative of Composite Function",
+   "Analysis",
+   1.1
+  ],
+  [
+   "Integration by Parts",
+   "Analysis",
+   1.1
+  ],
+  [
+   "Primitive of Constant Multiple of Function",
+   "Analysis",
+   1.1
+  ],
+  [
+   "Sum of Squares of Sine and Cosine",
+   "Analysis",
+   0.9
+  ],
+  [
+   "Difference of Two Squares",
+   "Ring and field theory",
+   0.8
+  ],
+  [
+   "Binomial Theorem",
+   "Combinatorics",
+   0.6
+  ],
+  [
+   "Rule of Transposition",
+   "Logic",
+   0.6
+  ],
+  [
+   "Primitive of Constant",
+   "Analysis",
+   0.5
+  ],
+  [
+   "Primitive of Reciprocal",
+   "Analysis",
+   0.5
+  ],
+  [
+   "Subset Relation is Transitive",
+   "Set theory",
+   0.5
+  ]
+ ],
+ "stacks": {
+  "theorems": 12479,
+  "proofs": 12479,
+  "median_words": 77,
+  "methods": {
+   "induction": 4.9,
+   "strong-induction": 0.0,
+   "contradiction": 2.0,
+   "contraposition": 0.0,
+   "counterexample": 0.0,
+   "case-analysis": 8.5,
+   "infinite-descent": 0.0,
+   "invariant": 0.1,
+   "double-counting": 0.0,
+   "telescoping": 0.0,
+   "pigeonhole": 0.0
+  }
+ },
+ "against": {
+  "borrowing_mathlib": {
+   "rows": [
+    [
+     "Number theory",
+     "NumberTheory",
+     35.8,
+     69.7
+    ],
+    [
+     "Combinatorics",
+     "Combinatorics",
+     45.0,
+     58.2
+    ],
+    [
+     "Group theory",
+     "GroupTheory",
+     28.0,
+     58.0
+    ],
+    [
+     "Ring and field theory",
+     "RingTheory",
+     41.5,
+     56.0
+    ],
+    [
+     "Algebra",
+     "Algebra",
+     63.9,
+     24.9
+    ],
+    [
+     "Linear algebra",
+     "LinearAlgebra",
+     42.4,
+     52.1
+    ],
+    [
+     "Topology",
+     "Topology",
+     33.9,
+     47.2
+    ],
+    [
+     "Analysis",
+     "Analysis",
+     11.8,
+     50.9
+    ],
+    [
+     "Geometry",
+     "Geometry",
+     42.1,
+     55.9
+    ],
+    [
+     "Order theory",
+     "Order",
+     40.8,
+     25.2
+    ],
+    [
+     "Set theory",
+     "SetTheory",
+     20.4,
+     29.7
+    ],
+    [
+     "Logic",
+     "Logic",
+     7.2,
+     31.7
+    ],
+    [
+     "Category theory",
+     "CategoryTheory",
+     44.1,
+     12.1
+    ],
+    [
+     "Measure theory",
+     "MeasureTheory",
+     55.3,
+     46.4
+    ],
+    [
+     "Probability",
+     "Probability",
+     54.9,
+     61.8
+    ]
+   ],
+   "spearman": -0.01
+  },
+  "methods_mathlib": {
+   "rows": [
+    [
+     "induction",
+     4.0,
+     2.2
+    ],
+    [
+     "strong-induction",
+     0.4,
+     0.1
+    ],
+    [
+     "contradiction",
+     5.7,
+     0.8
+    ],
+    [
+     "contraposition",
+     0.9,
+     1.0
+    ],
+    [
+     "counterexample",
+     0.6,
+     0.1
+    ],
+    [
+     "case-analysis",
+     2.7,
+     6.6
+    ],
+    [
+     "infinite-descent",
+     0.4,
+     0.1
+    ],
+    [
+     "invariant",
+     0.1,
+     0.0
+    ],
+    [
+     "double-counting",
+     0.2,
+     0.1
+    ],
+    [
+     "telescoping",
+     0.2,
+     0.0
+    ],
+    [
+     "pigeonhole",
+     0.1,
+     0.0
+    ]
+   ],
+   "spearman": 0.89
+  },
+  "borrowing_setmm": {
+   "rows": [
+    [
+     "Number theory",
+     "Number theory",
+     35.8,
+     77.8
+    ],
+    [
+     "Topology",
+     "Topology",
+     33.9,
+     33.2
+    ],
+    [
+     "Analysis",
+     "Analysis",
+     11.8,
+     71.2
+    ],
+    [
+     "Geometry",
+     "Geometry",
+     42.1,
+     29.3
+    ],
+    [
+     "Order theory",
+     "Order theory",
+     40.8,
+     31.8
+    ],
+    [
+     "Category theory",
+     "Category theory",
+     44.1,
+     6.5
+    ],
+    [
+     "Linear algebra",
+     "Linear algebra",
+     42.4,
+     47.9
+    ],
+    [
+     "Combinatorics",
+     "Graph theory",
+     45.0,
+     47.9
+    ]
+   ],
+   "spearman": -0.41
+  }
+ }
+}

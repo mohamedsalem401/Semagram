@@ -59,13 +59,18 @@ way only, and there are no cycles.
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
-| `progress.py` | The Progress page: counts, directions, hypotheses, tools, research and problems, read from files | `notes`, `paths`, `sgm`, `walkthrough` |
+| `progress.py` | The Progress page: counts, news, directions, hypotheses, tools, research and problems, read from files | `news`, `notes`, `paths`, `sgm`, `walkthrough` |
+| `news.py` | News ranked by tier (`loop/news.json` to `NEWS.md`); each tier held to its rule | `paths`, `sgm` |
 | `atlas.py` | The tool atlas: tactics, methods and cited lemmas per field of Mathlib, read as text | `paths` |
 | `oeis.py` | OEIS conjectures: read the database from its git mirror, test each formula on the terms, rank | `paths` |
 | `afp.py` | Isabelle's Archive of Formal Proofs read as text: proof methods per theorem by topic, tagged as the atlas tags tactics; beside Mathlib | `papers`, `paths` |
 | `agents.py` | lefttosolve.com's AI-written Lean proofs, read as text: tactics by source against Mathlib's; which OEIS entries they settle | `atlas`, `paths` |
-| `conjectures.py` | google-deepmind/formal-conjectures read as text: statements by category, AMS subject and source; which lefttosolve settled | `agents`, `paths` |
+| `conjectures.py` | google-deepmind/formal-conjectures read as text: statements by category, AMS subject and source; which lefttosolve settled | `agents`, `msc`, `paths` |
+| `libraries.py` | Every digest on one page, from their JSON alone; automation by AMS subject across libraries | `msc`, `papers`, `paths`, `provers` |
+| `msc.py` | The AMS subjects (MSC2020) by two-digit code | — |
 | `metamath.py` | Metamath's set.mm read as text: each proof's exact uses; borrowing between fields, beside the atlas's; which axioms each theorem rests on | `papers`, `paths` |
+| `provers.py` | Rocq's Mathematical Components (with Odd Order and Four Colour) and HOL Light read as text: tactics per theorem by field, tagged as the atlas tags Lean's; HOL Light's AI-written files apart | `paths` |
+| `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |
 | `typeset.py` | Semagram prose as HTML for the site: variables in italics, exponents, signs, links | — |
@@ -97,6 +102,8 @@ The window is split the same way:
 |---|---|---|
 | `semagrams/*.sgm` | people, the explainer role, a reviewed shelving step | yes |
 | `semagrams/README.md` | `python -m semagram gallery` (generated) | yes |
+| `loop/news.json` | the session that finishes a piece of work | yes |
+| `NEWS.md` | `python -m semagram news` (generated) | yes |
 | `site/` | `python -m semagram site` (generated: the public site) | no |
 | `lean/Semagram/**` | people, a reviewed shelving step | yes |
 | `walkthroughs/S<n>.md` | the session that prepares a review | yes |

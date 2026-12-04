@@ -50,6 +50,8 @@ jobs:
         run: python -m semagram walkthroughs check
       - name: The gallery is up to date
         run: python -m semagram gallery --check
+      - name: The news page is up to date
+        run: python -m semagram news --check
       - name: Every relative link resolves
         run: python -m semagram docs-check
       - name: The public site builds, and every link in it resolves

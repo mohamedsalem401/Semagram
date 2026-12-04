@@ -45,6 +45,7 @@ An AI-assisted loop for explainable mathematics. Before you change anything, rea
 python -m unittest discover -s tests -t .
 python -m semagram check
 python -m semagram gallery --check     # semagrams/README.md is generated: run `gallery` after editing .sgm files
+python -m semagram news --check        # NEWS.md is generated from loop/news.json: run `news` after editing it
 python -m semagram lean build
 python -m semagram verify-all
 python -m semagram privacy-scan --all
