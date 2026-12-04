@@ -1,0 +1,35 @@
+{
+ "walkthrough": "S5",
+ "steps": {
+  "1": {
+   "status": "done",
+   "at": "2026-12-04T22:38:11"
+  },
+  "2": {
+   "status": "done",
+   "at": "2026-12-04T22:38:11"
+  },
+  "3": {
+   "status": "answered",
+   "choice": "gate",
+   "at": "2026-12-04T22:38:11"
+  },
+  "4": {
+   "status": "answered",
+   "choice": "explain",
+   "at": "2026-12-04T22:38:11"
+  },
+  "5": {
+   "status": "answered",
+   "choice": "scout",
+   "at": "2026-12-04T22:38:11"
+  },
+  "6": {
+   "status": "answered",
+   "text": "nothing to add now, we'll send you the upcoming new ideas to test out",
+   "at": "2026-12-04T22:38:11"
+  }
+ },
+ "updated": "2026-12-04T22:38:11",
+ "finished": "2026-12-04T22:38:11"
+}
