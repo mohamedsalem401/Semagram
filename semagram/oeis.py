@@ -388,6 +388,60 @@ def settles(line: str) -> bool:
     return False
 
 
+def _claimed_formula(text: str, at: int, known: dict[int, int]) -> tuple[re.Match | None, dict]:
+    """The `a(n) = ...` a line claims from position `at` on, and its test against the known terms."""
+    claim = text[at:]
+    m = FORMULA_RE.search(claim)
+    if not m or NOT_FORMULA_RE.search(claim):
+        return m, {"result": "no formula"}
+    # The sentence the formula sits in: a condition before the claim or a starting index after the
+    # formula belongs to it; one in a later sentence does not.
+    begun = [s.end() for s in re.finditer(r"[.;]\s", text[:at])]
+    before = text[begun[-1] if begun else 0 : at + m.start()]
+    ends = re.search(r"[.;](?:\s|$)", claim[m.end() :])
+    sentence = claim[: m.end() + (ends.start() if ends else len(claim))]
+    frm = FROM_RE.search(sentence)
+    start = int(frm.group("k")) + (1 if frm.group("op") == ">" else 0) if frm else None
+    if CONDITION_RE.search(before) or CONDITION_RE.match(claim[m.end() :]):
+        return m, {"result": "conditional"}  # true only for some n, or one side of an "if"
+    if before.rstrip()[-1:] in tuple("*)+-/=^0123456789"):
+        return m, {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
+    test = test_formula(m.group("rhs"), known, start)
+    if start is not None:
+        test["from"] = start  # the grid's answer key judges a pattern from here on
+    return m, test
+
+
+def formulas(entry: dict) -> list[dict]:
+    """Each formula line of an entry that is not a conjecture, read and tested as conjectures are.
+
+    The grid's second key draws on these (`grid/key.py`): formulas the entry states as known, which
+    the grid was not tuned on.
+    """
+    known = terms(entry)
+    out = []
+    for line in entry.get("formula") or []:
+        if CONJ_RE.search(line):
+            continue
+        text = re.sub(r"\s+-\s+_[^_]+_.*$", "", line).strip()  # drop the contributor and date
+        m, test = _claimed_formula(text, 0, known)
+        if not m:
+            continue
+        out.append(
+            {
+                "a": f"A{int(entry['number']):06d}",
+                "name": entry.get("name", ""),
+                "text": text,
+                "kind": kind_of(text),
+                "definition": definition_kind(entry.get("name", "")),
+                "formula": m.group("rhs").strip(),
+                "test": test,
+                "keywords": entry.get("keyword", ""),
+            }
+        )
+    return out
+
+
 def conjectures(entry: dict) -> list[dict]:
     """Each formula or comment line of an entry that states a conjecture, tested where it parses."""
     lines = [(f, ln) for f in ("formula", "comment") for ln in entry.get(f) or []]
@@ -401,27 +455,7 @@ def conjectures(entry: dict) -> list[dict]:
         said = CONJ_RE.search(text)
         if not said:
             continue  # the word was only in the contributor's signature
-        claim = text[said.start() :]
-        m = FORMULA_RE.search(claim)
-        if not m or NOT_FORMULA_RE.search(claim):
-            test = {"result": "no formula"}
-        else:
-            # The sentence the formula sits in: a condition before "conjectured" or a starting
-            # index after the formula belongs to it; one in a later sentence does not.
-            begun = [s.end() for s in re.finditer(r"[.;]\s", text[: said.start()])]
-            before = text[begun[-1] if begun else 0 : said.start() + m.start()]
-            ends = re.search(r"[.;](?:\s|$)", claim[m.end() :])
-            sentence = claim[: m.end() + (ends.start() if ends else len(claim))]
-            frm = FROM_RE.search(sentence)
-            start = int(frm.group("k")) + (1 if frm.group("op") == ">" else 0) if frm else None
-            if CONDITION_RE.search(before) or CONDITION_RE.match(claim[m.end() :]):
-                test = {"result": "conditional"}  # true only for some n, or one side of an "if"
-            elif before.rstrip()[-1:] in tuple("*)+-/=^0123456789"):
-                test = {"result": "no formula"}  # `(n + 2)*a(n) = ...`: a(n) is not alone on the left
-            else:
-                test = test_formula(m.group("rhs"), known, start)
-                if start is not None:
-                    test["from"] = start  # the grid's answer key judges a pattern from here on
+        m, test = _claimed_formula(text, said.start(), known)
         out.append(
             {
                 "a": f"A{int(entry['number']):06d}",

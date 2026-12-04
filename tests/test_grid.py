@@ -130,16 +130,81 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotEqual(copy, CUBES)
         self.assertEqual(copy, evidence.scramble(CUBES, 5))
 
-    def test_matching_what_is_nearly_always_there_is_worth_little(self):
-        mostly_zero = [0] * 39 + [1]
-        distinct = list(range(40))
-        self.assertLess(evidence.bits([0] * 40, mostly_zero * 5), 5)
-        self.assertGreater(evidence.bits(distinct, distinct * 5), 100)
+    def test_elias_delta_lengths(self):
+        self.assertEqual([evidence.delta(k) for k in (1, 2, 3, 4, 7, 8, 15, 16)], [1, 4, 4, 5, 5, 8, 8, 9])
+        with self.assertRaises(ValueError):
+            evidence.delta(0)
 
-    def test_every_view_has_a_pool(self):
-        pool = evidence.pools(CUBES)
-        self.assertEqual(len(pool["t(n)"]), evidence.COPIES * len(CUBES))
-        self.assertIn("t(n) mod 2", pool)
+    def test_the_integer_code_is_a_proper_code(self):
+        # Kraft: the lengths of a prefix code satisfy sum 2^-length <= 1.
+        self.assertLessEqual(sum(2.0 ** -evidence.integer_bits(v) for v in range(-5000, 5001)), 1.0)
+
+    def test_what_is_nearly_always_there_costs_little(self):
+        self.assertLess(sum(evidence.base_costs([2] * 40)), 12)  # its first value, then about log2 40
+        self.assertLess(sum(evidence.base_costs([0] * 39 + [1])), 16)
+
+    def test_a_large_new_value_costs_about_its_size(self):
+        costs = evidence.base_costs([1, 10**12])
+        self.assertGreater(costs[1], 40)
+        self.assertLess(costs[1], 55)
+
+    def test_the_base_code_does_not_care_about_order(self):
+        values = [CUBES[n] % 97 for n in sorted(CUBES)]
+        mixed = [evidence.scramble(CUBES, 1)[n] % 97 for n in sorted(CUBES)]
+        self.assertAlmostEqual(sum(evidence.base_costs(values)), sum(evidence.base_costs(mixed)))
+
+
+class LengthTests(unittest.TestCase):
+    def test_a_deeper_bank_leaves_a_short_pattern_its_bar(self):
+        from semagram.grid.lengths import Pattern, length
+
+        shallow = Pattern("bank", 0, nodes=3, of_size=151, in_bank=1_302)
+        deep = Pattern("bank", 0, nodes=3, of_size=151, in_bank=51_508_059)
+        self.assertEqual(length(shallow), length(deep))
+
+    def test_a_later_start_and_a_larger_pattern_cost_more(self):
+        from semagram.grid.lengths import Pattern, length
+
+        base = Pattern("recurrence", 0, lag=1, order=2, pairs=40)
+        self.assertLess(length(base), length(Pattern("recurrence", 8, lag=1, order=2, pairs=40)))
+        self.assertLess(length(base), length(Pattern("recurrence", 0, lag=3, order=5, pairs=40)))
+
+    def test_each_scaler_is_a_proper_code(self):
+        from semagram.grid.evidence import delta
+
+        # by size and small first, over every (lag, order); flat is uniform by construction
+        pairs = [(lag, order) for lag in range(1, 400) for order in range(400)]
+        by_size = sum(2.0 ** -(delta(lag) + delta(order + 1)) for lag, order in pairs)
+        small_first = sum(2.0 ** -(lag + order + 1) for lag in range(1, 60) for order in range(60))
+        self.assertLessEqual(by_size, 1.0)
+        self.assertLessEqual(small_first, 1.0)
+
+    def test_the_recurrence_pairs_do_not_depend_on_the_values(self):
+        from semagram.grid.lengths import recurrence_pairs
+
+        self.assertEqual(recurrence_pairs(11), recurrence_pairs(11))
+        self.assertLess(recurrence_pairs(11), recurrence_pairs(30))
+
+
+class ClockTests(unittest.TestCase):
+    def test_a_stage_keeps_its_seconds_and_calls(self):
+        from semagram.grid.clock import Clock
+
+        clock = Clock()
+        for _ in range(3):
+            with clock.stage("work"):
+                sum(range(1000))
+        with self.assertRaises(ValueError), clock.stage("fails"):
+            raise ValueError
+        table = clock.table()
+        self.assertEqual((table["work"]["calls"], table["fails"]["calls"]), (3, 1))
+        self.assertGreaterEqual(table["work"]["seconds"], 0)
+
+    def test_peak_memory_is_a_size_or_unknown(self):
+        from semagram.grid.clock import peak_memory
+
+        peak = peak_memory()
+        self.assertTrue(peak is None or peak > 1_000_000)
 
 
 class KeyTests(unittest.TestCase):
@@ -159,6 +224,45 @@ class KeyTests(unittest.TestCase):
         item = items[0]
         self.assertEqual((item["a"], item["formula"], item["from"], item["first"]), ("A000001", "n^2", 3, 0))
         self.assertEqual(item["terms"][:4], [0, 1, 4, 9])
+
+    KNOWN = "\n".join(
+        [
+            "%S A000002 0,1,8,27,64,125,216,343,512,729,1000,1331,1728,2197,2744,3375,4096,4913,5832,",
+            "%N A000002 Another sequence made for this test.",
+            "%F A000002 a(n) = n^3. - _A. Contributor_, Jan 01 2020",
+            "%F A000002 Conjecture: a(n) = n^4.",
+            "%O A000002 0,3",
+        ]
+    )
+
+    def test_a_formula_the_entry_states_as_known_is_read_like_a_conjecture(self):
+        found = oeis.formulas(oeis.parse_entry(self.KNOWN))
+        self.assertEqual([(f["formula"], f["test"]["result"]) for f in found], [("n^3", "tested")])
+
+    def test_an_item_counts_only_if_its_formula_holds_on_twelve_shown_terms(self):
+        item = key.items([oeis.parse_entry(self.ENTRY)])[0]  # 15 terms: 10 shown, from n = 3 on: 7
+        self.assertEqual(key.holds_on_shown(item), 7)
+        self.assertFalse(key.eligible(item))
+        longer = {**item, "terms": [n * n for n in range(30)]}  # 20 shown, 17 from n = 3
+        self.assertTrue(key.eligible(longer))
+
+    def test_g1_draws_g0s_mix_of_kinds(self):
+        first = (
+            [{"kind": "recurrence"}] * 150
+            + [{"kind": "closed form"}] * 125
+            + [{"kind": "generating function"}] * 18
+        )
+        quotas = key.quotas(first, 600)
+        self.assertEqual(sum(quotas.values()), 600)
+        self.assertEqual(quotas, {"closed form": 256, "recurrence": 307, "generating function": 37})
+
+    def test_g1_leaves_out_g0s_entries_and_those_defined_by_a_formula(self):
+        entries = [oeis.parse_entry(self.KNOWN), oeis.parse_entry(self.KNOWN.replace("A000002", "A000003"))]
+        first = [{"a": "A000003", "kind": "closed form"}]
+        drawn = key.second_items(entries, first)
+        self.assertEqual([item["a"] for item in drawn], ["A000002"])
+        named = self.KNOWN.replace("Another sequence made for this test.", "a(n) = n^3.")
+        self.assertEqual(key.second_items([oeis.parse_entry(named)], first), [])
 
     def test_reading_a_missing_key_says_how_to_write_it(self):
         with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {"SEMAGRAM_ROOT": root}):
@@ -277,15 +381,25 @@ class TrialTests(unittest.TestCase):
         from semagram.grid import bank, report, trial
 
         results = trial.run(self.KEY, bank.build(3), copies_wanted=10)
-        self.assertEqual((results["key"]["items"], results["key"]["included"]), (3, 2))
+        self.assertEqual(
+            (results["key"]["items"], results["key"]["included"], results["key"]["counted"]), (3, 2, 2)
+        )
         self.assertEqual(results["found"], 2)
         self.assertEqual(results["scrambled"]["strong"], 0)
         self.assertEqual(trial.verdict(results), "supported")
         self.assertEqual(results["first_guess"], {"made": 2, "right": 2})
+        timing = results["timing"]
+        self.assertEqual(len(timing["bank_seconds_by_size"]), 3)
+        self.assertIn("scan the key", timing["phases"])
+        self.assertIn("scan: recurrences", timing["stages"])
+        self.assertIn("bank: look-ups", timing["stages"])
+        self.assertTrue(all(row["seconds"] >= 0 for row in results["items"]))
         with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {"SEMAGRAM_ROOT": root}):
             report.write(results)
-            with open(os.path.join(root, "research", "grid-g0.md"), encoding="utf-8") as f:
-                self.assertIn("**Result:**", f.read())
+            with open(os.path.join(root, "research", "grid-g1.md"), encoding="utf-8") as f:
+                page = f.read()
+            self.assertIn("**Result:**", page)
+            self.assertIn("## How long it took", page)
 
     def test_a_formula_is_judged_on_terms_the_grid_never_saw(self):
         from semagram.grid import trial

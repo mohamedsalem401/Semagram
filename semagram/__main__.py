@@ -10,10 +10,14 @@ Commands:
                             look for patterns in a sequence: views against a bank of expressions of up
                             to D nodes (default 6) over the chosen node-functions, and linear
                             recurrences; prints the strongest groups of hits (needs numpy)
-  grid key [--corpus DIR]   write research/grid-key.json: the OEIS conjectures that are formulas and
-                            hold on every known term, with their terms
-  grid trial [--depth D]    the grid's blind test on that key against the bars of walkthrough S6:
-                            writes research/grid-g0.* (needs numpy; 9 nodes takes about 20 GB)
+  grid key [--g1] [--corpus DIR]
+                            write research/grid-key.json: the OEIS conjectures that are formulas and
+                            hold on every known term, with their terms; --g1 writes G1's key
+                            (research/grid-key-g1.json), formulas the OEIS states as known
+  grid trial [--key g1|g0] [--depth D]
+                            the grid's blind test G1 against the bars of research/grid-g1-plan.md:
+                            writes research/grid-g1.*, or on G0's key, as practice,
+                            research/grid-g1-on-g0.* (needs numpy; 9 nodes takes about 20 GB)
   lean build                build the Lean library, and lean-mathlib/ once its Mathlib is fetched
   lean check <file.lean|->  compile Lean text, print JSON (--mathlib: in lean-mathlib/)
   lean verify <name...>     check declarations rest only on Lean's standard axioms, print JSON
@@ -230,7 +234,13 @@ def cmd_grid(args: list[str]) -> int:
         head = subprocess.run(
             ["git", "-C", str(corpus), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
         ).stdout.strip()
-        written = key.write(oeis.load(corpus), f"oeis/oeisdata at {head}" if head else "the OEIS data")
+        source = f"oeis/oeisdata at {head}" if head else "the OEIS data"
+        if "--g1" in rest:
+            written = key.write(oeis.load(corpus, only_conjectures=False), source, "g1")
+            count = len(written["items"])
+            print(f"grid key: {count} known formulas drawn for G1 -> {key.path('g1')}")
+            return 0
+        written = key.write(oeis.load(corpus), source)
         count = len(written["items"])
         print(f"grid key: {count} conjectures that hold on every known term -> research/grid-key.json")
         return 0
@@ -247,16 +257,24 @@ def cmd_grid(args: list[str]) -> int:
     if sub == "trial":
         from .grid import key, report
 
+        keys = (_flag(rest, "--key", "g1") or "g1").split(",")  # g1,g0 runs both on one bank
+        if any(which not in trial.TESTS for which in keys):
+            print(f"--key is one or more of: {', '.join(trial.TESTS)}")
+            return 2
         depth = int(_flag(rest, "--depth", str(trial.BARS["nodes"])) or 0)
+        test_keys = [key.read(which) for which in keys]
         built = bank.build(depth, report=print)
-        results = trial.run(key.read(), built, report=print)
-        report.write(results)
-        s = results["scrambled"]
-        print(
-            f"grid trial: {results['found']} of {results['key']['included']} found ({results['recall']}%), "
-            f"{s['strong']} strong hits on {s['copies']} scrambled copies: H16 {trial.verdict(results)} "
-            "-> research/grid-g0.md"
-        )
+        for which, test_key in zip(keys, test_keys, strict=True):
+            results = trial.run(test_key, built, report=print)
+            name = trial.TESTS[which]
+            report.write(results, name)
+            s = results["scrambled"]
+            print(
+                f"grid trial: {results['found']} of {results['key']['counted']} found "
+                f"({results['recall']}%), "
+                f"{s['strong']} strong hits on {s['copies']} scrambled copies; bars: "
+                f"{trial.verdict(results)} -> research/{name}.md"
+            )
         return 0
     offset = int(_flag(rest, "--offset", "0") or 0)
     depth = int(_flag(rest, "--depth", "6") or 0)
@@ -270,7 +288,10 @@ def cmd_grid(args: list[str]) -> int:
     for line in lines:
         print(line)
     if not lines:
-        print(f"no pattern passes the bar of {found.bar:.0f} bits ({len(found.hits)} weaker hit(s))")
+        print(
+            f"no pattern saves {found.margin:.0f} bits beyond its own length "
+            f"({len(found.hits)} weaker hit(s))"
+        )
     return 0
 
 

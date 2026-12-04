@@ -18,6 +18,7 @@ Needs numpy.
 from __future__ import annotations
 
 import math
+import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import nodes as node_functions
+from .clock import Clock
 
 LENGTH = 32
 CUTS = (8, 12, 16, 24, 32)
@@ -196,6 +198,8 @@ class Bank:
         self.starts = np.cumsum([0] + [len(lv.values) for lv in levels])
         self._tables: OrderedDict[int, tuple[np.ndarray, np.ndarray]] = OrderedDict()
         self._compared: dict[int, list[int]] = {}
+        self.clock = Clock()  # a run may hand in its own, to see the look-ups beside the rest
+        self.build_seconds: list[float] = []  # how long each size took to build, from 1 node up
 
     def __len__(self) -> int:
         return int(self.starts[-1])
@@ -207,6 +211,12 @@ class Bank:
     def sizes(self) -> list[int]:
         """How many distinct sequences each size added."""
         return [len(lv.values) for lv in self.levels]
+
+    def nbytes(self) -> dict[str, int]:
+        """The memory the bank holds: its rows, and the look-up tables kept for the starts in use."""
+        rows = sum(a.nbytes for lv in self.levels for a in (lv.values, lv.cut, lv.op, lv.left, lv.right))
+        tables = sum(k.nbytes + r.nbytes for k, r in self._tables.values())
+        return {"rows": int(rows), "tables": int(tables)}
 
     def _place(self, row: int) -> tuple[Level, int]:
         size = int(np.searchsorted(self.starts, row, side="right")) - 1
@@ -230,6 +240,10 @@ class Bank:
         if start in self._tables:
             self._tables.move_to_end(start)
             return self._tables[start]
+        with self.clock.stage("bank: sort a look-up table for a start not kept"):
+            return self._new_table(start)
+
+    def _new_table(self, start: int) -> tuple[np.ndarray, np.ndarray]:
         weight = _WEIGHT[start : start + SHORTEST]
         keys, rows = [], []
         for level, base in zip(self.levels, self.starts, strict=False):
@@ -268,8 +282,15 @@ class Bank:
             fits += 1
         if fits < SHORTEST:
             return []
-        target = np.array(window[:fits], dtype=np.int64)
         keys, rows = self._table(start)
+        with self.clock.stage("bank: look-ups"):
+            return self._matching(start, window[:fits], keys, rows, limit)
+
+    def _matching(
+        self, start: int, window: list[int], keys: np.ndarray, rows: np.ndarray, limit: int
+    ) -> list[int]:
+        fits = len(window)
+        target = np.array(window, dtype=np.int64)
         key = (target[:SHORTEST] * _WEIGHT[start : start + SHORTEST]).sum()
         lo, hi = np.searchsorted(keys, key, side="left"), np.searchsorted(keys, key, side="right")
         found = np.sort(rows[lo:hi]).astype(np.int64)
@@ -307,6 +328,7 @@ def build(
     depth: int, names: tuple[str, ...] | list[str] | None = None, report: Callable[[str], None] | None = None
 ) -> Bank:
     """The bank of every expression of up to `depth` nodes over the chosen node-functions."""
+    began = time.perf_counter()
     node_list = node_functions.pick(names)
     index = {node.name: i for i, node in enumerate(node_list)}
     sieve = _Sieve()
@@ -319,7 +341,9 @@ def build(
             sieve.add(row, _everywhere(row), index[node.name], nothing, nothing)
     levels.append(sieve.finish())
     starts.append(len(levels[0].values))
+    seconds = [time.perf_counter() - began]
     for size in range(2, depth + 1):
+        began = time.perf_counter()
         inner = levels[size - 2]
         for node in node_list:
             if node.arity != 1:
@@ -346,9 +370,15 @@ def build(
                 )
         levels.append(sieve.finish())
         starts.append(starts[-1] + len(levels[-1].values))
+        seconds.append(time.perf_counter() - began)
         if report:
-            report(f"{size} nodes: {len(levels[-1].values):,} new sequences, {starts[-1]:,} in all")
-    return Bank(node_list, levels)
+            report(
+                f"{size} nodes: {len(levels[-1].values):,} new sequences, {starts[-1]:,} in all "
+                f"({seconds[-1]:.1f} s)"
+            )
+    out = Bank(node_list, levels)
+    out.build_seconds = seconds
+    return out
 
 
 def _pairs(sieve: _Sieve, name: str, op: int, a: Level, a_base: int, b: Level, b_base: int) -> None:

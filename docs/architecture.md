@@ -65,12 +65,14 @@ way only, and there are no cycles.
 | `grid/nodes.py` | The search grid's node-functions (`n`, `sq`, `cumsum`, `%`, ...), each with who proposed it and why; expressions computed exactly | — |
 | `grid/views.py` | The ways a target is read before it is compared: differences, ratios, sums, residues, one class of n, `t(2n)` beside `t(n)` | — |
 | `grid/recurrence.py` | The recurrence scorer: linear recurrences at any lag, found modulo a prime and solved in exact fractions | — |
-| `grid/evidence.py` | A hit's bits of evidence, against scrambled copies of the target | `grid/views` |
-| `grid/bank.py` | Every distinct sequence that expressions of up to D nodes make, built once and looked up by hash (numpy) | `grid/nodes` |
-| `grid/scan.py` | One target against the bank and the recurrence scorer: hits, groups, the digest for a prompt | `grid/bank`, `grid/evidence`, `grid/nodes`, `grid/recurrence`, `grid/views` |
-| `grid/key.py` | The grid's answer key: the OEIS conjectures that are formulas and hold, with their terms | `oeis`, `paths` |
-| `grid/trial.py` | The blind test on that key against the bars set in walkthrough S6; a reason for every miss | `grid/bank`, `grid/evidence`, `grid/scan`, `oeis` |
-| `grid/report.py` | The blind test's results as `research/grid-g0.md` and `.json` | `grid/trial`, `oeis`, `paths` |
+| `grid/evidence.py` | What a hit is worth: the bits it saves against a fixed base code of the target's terms; scrambled copies for the false-alarm test | — |
+| `grid/lengths.py` | What a pattern costs to say, which is its bar: one prefix code over every pattern, with several scalers mixed | `grid/evidence`, `grid/recurrence`, `grid/views` |
+| `grid/clock.py` | Seconds and calls for each stage of a run, and the most memory held | — |
+| `grid/bank.py` | Every distinct sequence that expressions of up to D nodes make, built once and looked up by hash (numpy) | `grid/clock`, `grid/nodes` |
+| `grid/scan.py` | One target against the bank and the recurrence scorer: hits, their bits and lengths, groups, the digest for a prompt | `grid/bank`, `grid/clock`, `grid/evidence`, `grid/lengths`, `grid/nodes`, `grid/recurrence`, `grid/views` |
+| `grid/key.py` | The answer keys: G0's OEIS conjectures, and G1's formulas drawn from entries outside it; which items count | `oeis`, `paths` |
+| `grid/trial.py` | A blind test on a key against the bars set in research/grid-g1-plan.md; a reason for every miss; the timing | `grid/bank`, `grid/clock`, `grid/evidence`, `grid/key`, `grid/lengths`, `grid/scan`, `oeis` |
+| `grid/report.py` | A blind test's results as `research/grid-g1.md` (or `grid-g1-on-g0.md`) and `.json` | `grid/key`, `grid/trial`, `oeis`, `paths` |
 | `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache; each asked in the package a name lives in (`lean/` or `lean-mathlib/`) | — |
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |

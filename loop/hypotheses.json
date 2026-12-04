@@ -184,7 +184,7 @@
       "test": "On a second key that the bar was not thought of on (OEIS formulas from entries outside research/grid-key.json, or the same entries with the longer b-file terms), run both bars. Supported if the bar by size finds more and raises no strong hit on 1,000 scrambled copies; refuted otherwise.",
       "direction": "funnel",
       "status": "testing",
-      "evidence": "On G0's key the bar by size finds 195 of 285 against 126, with 0 strong hits on 1,140 scrambled copies. It was thought of after the first runs on this key, so this is where the idea came from, not its test.",
+      "evidence": "On G0's key the bar by size finds 195 of 285 against 126, with 0 strong hits on 1,140 scrambled copies. It was thought of after the first runs on this key, so this is where the idea came from, not its test. Folded into H24 (5 Dec 2026): G1 holds every hit to its own length, with the bar by size as one of three scalers; S6's bar is not run beside it, so H20 is answered by H24's result.",
       "approved": "while away, 4 Dec 2026"
     },
     {
@@ -213,6 +213,15 @@
       "status": "open",
       "evidence": "Not run (M24).",
       "approved": "proposed by the maintainer in walkthrough S6's notes (4 Dec 2026)"
+    },
+    {
+      "id": "H24",
+      "claim": "Weighed as compression, the grid finds more and stays as safe: a hit's evidence is the bits it saves in writing the target's terms against one fixed base code, its bar is its own length in one prefix code over every pattern plus a margin, and then the grid finds the formula for at least as large a share of a key it was not shaped on, raises no strong hit on scrambled copies, and a deeper bank never finds fewer.",
+      "test": "G1 (research/grid-g1-plan.md, written and committed before the run): research/grid-key-g1.json, 600 formulas the OEIS states as known, drawn from entries outside G0's key, counting an item only if its formula holds on at least 12 shown terms; a bank of at most 9 nodes; a hit strong at 10 bits saved beyond its length. Supported if the formula is among the five strongest groups for at least 40% of the counted items, no strong hit is raised on 1,000 scrambled copies, the strongest group is right on the held-out terms at least 95% of the times it describes the whole sequence, and the full bank finds no fewer than any smaller one; refuted otherwise. The same run on G0's key is practice and decides nothing.",
+      "direction": "funnel",
+      "status": "testing",
+      "evidence": "Not run yet. Designed after G0, whose misses showed the cause: for 107 of its 159 misses the recurrence scorer already had the right rule, and the scrambled-copy measure paid each correct term about log2 of the number of terms shown (research/grid-g0.md). On scrambled copies of G0's terms with a 6-node bank, the new scoring raised no strong hit on 1,140 (development, false-alarm side only; G0's recall under it was not looked at before the plan).",
+      "approved": "by the maintainer in conversation, 5 Dec 2026 (the plan and its bars)"
     }
   ]
 }

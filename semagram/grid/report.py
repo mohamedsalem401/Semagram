@@ -1,4 +1,7 @@
-"""Write the blind test's results (`trial.run`) as research/grid-g0.md and grid-g0.json.
+"""Write a blind test's results (`trial.run`) as research/<name>.md and .json.
+
+G1's own run writes research/grid-g1.*; G1's scoring run on G0's key writes research/grid-g1-on-g0.*,
+which is practice and says so. research/grid-g0.* is G0's record, from the scoring before G1.
 
 The page leads with a `**Result:**` line, which `progress.py` lifts into the progress report.
 Every sentence that states a comparison is chosen from the numbers, so a rerun on another key or
@@ -11,114 +14,115 @@ import json
 import statistics
 
 from .. import oeis, paths
-from .trial import BARS, CLOSENESS_WINDOW, FEWEST_TERMS, verdict
+from .key import FEWEST_TERMS
+from .trial import BARS, CLOSENESS_WINDOW, bars_held, verdict
 
 LABELS = {
     "found": "found: among the five strongest groups",
     "ranked": "ranked: strong, but below the first five",
-    "weak": "weak: the right pattern, under the bar",
+    "weak": "weak: the right pattern, saving too little beyond its length",
     "missed": "missed: the right pattern never came up",
 }
 EXAMPLES = 5
+PLAN = "research/grid-g1-plan.md"
 
 
-def _near(gap: float | None) -> str:
-    if gap is None:
-        return "None had a hit of any strength."
-    side = "under" if gap < 0 else "over"
-    return f"The nearest any hit came to its bar was {abs(gap):.0f} bits {side} it."
+def _practice(name: str) -> bool:
+    return name != "grid-g1"
 
 
-def _short(text: str, width: int = 70) -> str:
-    return text if len(text) <= width else text[: width - 3] + "..."
+def _first_share(r: dict) -> float:
+    guess = r["first_guess"]
+    return 100 * guess["right"] / guess["made"] if guess["made"] else 100.0
 
 
-def _result(r: dict) -> list[str]:
-    of, s = r["key"]["included"], r["scrambled"]
-    depths = list(r["by_depth"].items())
+def _result(r: dict, name: str) -> list[str]:
+    counted, s = r["key"]["counted"], r["scrambled"]
+    guess = r["first_guess"]
     line = (
-        "**Result:** shown two thirds of the terms, the grid put the entry's own conjectured formula "
-        f"among its five strongest groups for {r['found']} of {of} OEIS conjectures ({r['recall']}%; "
-        f"the bar was {BARS['recall']:.0f}%), and {s['strong']} of {s['copies']:,} scrambled copies "
-        f"raised a strong hit (the bar was {BARS['scrambled']}). H16 is {verdict(r)}. With no bank "
-        f"beside it the recurrence scorer alone finds {r['recurrence_alone']}; the bank alone finds "
-        f"{r['bank_alone']}."
+        "**Result:** shown two thirds of the terms, the grid put the entry's own formula among its five "
+        f"strongest groups for {r['found']} of {counted} formulas ({r['recall']}%; the bar was "
+        f"{BARS['recall']:.0f}%), and {s['strong']} of {s['copies']:,} scrambled copies raised a strong "
+        f"hit (the bar was {BARS['scrambled']}). When its strongest group described the whole sequence "
+        f"({guess['made']} targets), it foretold every held-out term for {guess['right']} "
+        f"({_first_share(r):.0f}%; the bar was {BARS['first_guess']:.0f}%)."
     )
-    if depths and depths[0][1] > depths[-1][1]:
-        line += (
-            f" A deeper bank found fewer, not more: {depths[0][1]} with {depths[0][0]} nodes, "
-            f"{depths[-1][1]} with {depths[-1][0]}."
-        )
+    held = "every bar held" if verdict(r) == "supported" else "not every bar held"
+    if _practice(name):
+        line += f" This is practice on G0's key and decides nothing; on G1's bars, {held}."
+    else:
+        line += f" H24 is {verdict(r)}: {held}."
     return [line]
 
 
 def _bars(r: dict) -> list[str]:
-    of, s, bank = r["key"]["included"], r["scrambled"], r["bank"]
-    left_out = r["key"]["items"] - of
+    counted, s, bank, guess = r["key"]["counted"], r["scrambled"], r["bank"], r["first_guess"]
+    held = bars_held(r)
+    deepest = max(r["by_depth"].values()) if r["by_depth"] else r["found"]
+
+    def mark(key: str) -> str:
+        return "yes" if held[key] else "**no**"
+
     return [
         "## The bars",
         "",
-        "| Set before the run | Bar | Measured |",
-        "|---|---|---|",
-        "| The formula among the five strongest groups, share of the key "
-        f"| at least {BARS['recall']:.0f}% | {r['recall']}% ({r['found']} of {of}) |",
-        "| Strong hits on scrambled copies "
-        f"| at most {BARS['scrambled']} in {BARS['copies']:,} | {s['strong']} in {s['copies']:,} |",
-        f"| Bits a hit needs beyond the size of the search | {BARS['margin']:.0f} | {BARS['margin']:.0f} |",
-        f"| Deepest bank, in nodes | {BARS['nodes']} | {bank['depth']} |",
+        f"Set in [{PLAN}](grid-g1-plan.md) before G1 ran.",
         "",
-        f"The key has {r['key']['items']} conjectures; {left_out} with fewer than {FEWEST_TERMS} known "
-        f"terms are left out, as S6 said. The bank holds {bank['rows']:,} distinct sequences of up to "
-        f"{bank['depth']} nodes over: {' '.join(f'`{n}`' for n in bank['nodes'])}.",
+        "| Bar | Set | Measured | Held |",
+        "|---|---|---|---|",
+        "| The formula among the five strongest groups, share of the counted items "
+        f"| at least {BARS['recall']:.0f}% | {r['recall']}% ({r['found']} of {counted}) | {mark('recall')} |",
+        "| Strong hits on scrambled copies "
+        f"| at most {BARS['scrambled']} in {BARS['copies']:,} | {s['strong']} in {s['copies']:,} "
+        f"| {mark('scrambled')} |",
+        "| The strongest group, when it describes the whole sequence, right on the held-out terms "
+        f"| at least {BARS['first_guess']:.0f}% | {_first_share(r):.0f}% ({guess['right']} of "
+        f"{guess['made']}) | {mark('first_guess')} |",
+        "| The full bank finds no fewer than any smaller bank "
+        f"| {bank['depth']} nodes at least as many | {r['found']} against at most {deepest} "
+        f"| {mark('deeper_not_fewer')} |",
+        "",
+        f"A hit is strong when it saves at least {BARS['margin']:.0f} bits beyond its own length. The "
+        f"key has {r['key']['items']} items; {r['key']['items'] - r['key']['included']} with fewer than "
+        f"{FEWEST_TERMS} known terms and {r['key']['included'] - counted} whose formula holds on fewer "
+        f"than {FEWEST_TERMS} of the shown terms are not counted, as the plan said. The bank holds "
+        f"{bank['rows']:,} distinct sequences of up to {bank['depth']} nodes over: "
+        f"{' '.join(f'`{n}`' for n in bank['nodes'])}.",
     ]
 
 
 def _parts(r: dict) -> list[str]:
-    of, bank = r["key"]["included"], r["bank"]
+    bank = r["bank"]
     depths = list(r["by_depth"].items())
     out = [
         "## What each part found",
         "",
-        "Each row is a grid of its own, held to the bar its own search sets.",
+        "Each row is a grid of its own. A hit's bar is its own length, so a smaller grid changes "
+        "only which hits there are.",
         "",
         "| Grid | Found |",
         "|---|---|",
         f"| The recurrence scorer alone | {r['recurrence_alone']} |",
         f"| The bank alone, {bank['depth']} nodes | {r['bank_alone']} |",
         *[f"| Both, with a bank of at most {depth} nodes | {count} |" for depth, count in depths],
-    ]
-    if depths and depths[0][1] > depths[-1][1]:
-        out += [
-            "",
-            "A deeper bank holds more sequences, so the search is larger and every hit needs more "
-            "bits: about three more for each node. A recurrence that passed the bar beside a small "
-            "bank falls under it beside a large one, though the two never competed. That is the cost "
-            "of a big search space, measured.",
-        ]
-    out += [
         "",
-        "| Kind of conjecture | Found | Of |",
+        "| Kind of formula | Found | Of |",
         "|---|---|---|",
         *[f"| {kind} | {v['found']} | {v['of']} |" for kind, v in r["by_kind"].items()],
     ]
-    guess = r["first_guess"]
-    if guess.get("made"):
-        wrong = [row for row in r["items"] if row.get("first_guess") is False]
+    wrong = [row for row in r["items"] if row.get("first_guess") is False]
+    if wrong:
         out += [
             "",
-            f"**Can the first group be trusted?** For {guess['made']} of the {of} targets the "
-            "strongest group described the whole sequence. It foretold every held-out term for "
-            f"{guess['right']} of them ({100 * guess['right'] / guess['made']:.0f}%). This needs no "
-            "answer key: it is the grid checked against the terms it was not shown.",
+            "Where the strongest group was wrong: a pattern that held on the shown terms and then broke.",
+            "",
+            *[f"- [{row['a']}](https://oeis.org/{row['a']}): `{row['strongest']}`" for row in wrong],
         ]
-        if wrong:
-            out += [
-                "",
-                "The ones it got wrong, each a pattern that held on the shown terms and then broke:",
-                "",
-            ]
-            out += [f"- [{row['a']}](https://oeis.org/{row['a']}): `{row['strongest']}`" for row in wrong]
     return out
+
+
+def _short(text: str, width: int = 70) -> str:
+    return text if len(text) <= width else text[: width - 3] + "..."
 
 
 def _rest(r: dict) -> list[str]:
@@ -126,11 +130,11 @@ def _rest(r: dict) -> list[str]:
     out = [
         "## What happened to the rest",
         "",
-        "| Outcome | Conjectures |",
+        "| Outcome | Formulas |",
         "|---|---|",
         *[f"| {LABELS[k]} | {r['outcomes'].get(k, 0)} |" for k in LABELS],
         "",
-        "| Why not found | Conjectures |",
+        "| Why not found | Formulas |",
         "|---|---|",
         *[f"| {reason} | {n} |" for reason, n in reasons],
     ]
@@ -138,12 +142,12 @@ def _rest(r: dict) -> list[str]:
     if needs:
         out += [
             "",
-            f"For {len(needs)} of them the recurrence scorer passes the same bar once it is shown more "
-            f"terms: a median of {statistics.median(needs):.0f} more (from {needs[0]} to {needs[-1]}). "
-            "The OEIS has longer lists for many entries in its b-files, which the loop has not "
-            "downloaded.",
+            f"For {len(needs)} of them the recurrence scorer finds the formula, strong, once it is shown "
+            f"more terms: a median of {statistics.median(needs):.0f} more (from {needs[0]} to "
+            f"{needs[-1]}).",
         ]
-    out += ["", "### Examples", ""]
+    if reasons:
+        out += ["", "### Examples", ""]
     for reason, _ in reasons:
         out += [f"**{reason[0].upper()}{reason[1:]}**", ""]
         for row in [x for x in r["items"] if x["reason"] == reason][:EXAMPLES]:
@@ -153,37 +157,22 @@ def _rest(r: dict) -> list[str]:
                 f"({row['shown']} of {row['terms']} terms shown{extra})"
             )
         out.append("")
-    return out[:-1]
+    return out[:-1] if reasons else out
 
 
 def _scrambled(r: dict) -> list[str]:
-    of, s, sized = r["key"]["included"], r["scrambled"], r["by_size"]
-    out = [
+    s = r["scrambled"]
+    if s["closest"] is None:
+        near = "None had a hit of any kind."
+    else:
+        side = "under" if s["closest"] < 0 else "over"
+        near = f"The nearest any hit came to its bar was {abs(s['closest']):.0f} bits {side} it."
+    return [
         "## Scrambled copies",
         "",
         f"{s['copies']:,} copies, each a target's shown terms with their places shuffled, went through "
-        f"the same scan. {s['strong']} had a strong hit. {_near(s['closest'])}",
-        "",
-        "## A bar that grows with the pattern's size",
-        "",
-        "Measured beside the verdict, and deciding nothing. The one bar above asks every hit to answer "
-        "for the whole search. The bar by size asks each hit to answer only for the rivals as simple "
-        "as itself or simpler: a recurrence for the recurrences tried, a three-node expression for "
-        "the three-node bank.",
-        "",
-        "| Bar | Found | Strong hits on scrambled copies |",
-        "|---|---|---|",
-        f"| The one bar (S6) | {r['found']} of {of} | {s['strong']} in {s['copies']:,} |",
-        f"| The bar by size | {sized['found']} of {of} | {sized['strong_on_scrambled']} in {s['copies']:,} |",
-        "",
-        f"Under the bar by size: {_near(sized['closest'])[0].lower()}{_near(sized['closest'])[1:]}",
+        f"the same scan. {s['strong']} had a strong hit. {near}",
     ]
-    if sized["found"] > r["found"] and sized["strong_on_scrambled"] <= s["strong"]:
-        out[-1] += (
-            " It found more and raised no more false alarms. It was thought of after the first runs "
-            "on this key, so it needs a second key before it can replace the bar S6 set (H20)."
-        )
-    return out
 
 
 def _closeness(r: dict) -> list[str]:
@@ -193,32 +182,115 @@ def _closeness(r: dict) -> list[str]:
     return [
         "## Is coming close a signal?",
         "",
+        "Measured beside the verdict, and deciding nothing (H19). "
         f"For {c['targets']} targets that no bank sequence matches outright, the nearest bank sequence "
         f"got {100 * c['real_median']:.0f}% of the first {CLOSENESS_WINDOW} terms right at the median; "
         f"for a scrambled copy of the same terms it was {100 * c['scrambled_median']:.0f}%. The real "
         f"target was the closer one {c['real_closer']} times and the scrambled copy "
         f"{c['scrambled_closer']} times.",
-        "",
-        "So partial agreement is not noise. It is not yet shown to be useful: a real sequence mostly "
-        "rises and starts small, as many bank sequences do, and a scrambled copy does neither, so part "
-        "of this gap is only that. The fair test is whether following the closest sequences reaches a "
-        "full match sooner than not following them (H19).",
     ]
 
 
-def markdown(r: dict) -> str:
+def _duration(seconds: float) -> str:
+    if seconds < 60:
+        return f"{seconds:.1f} s"
+    if seconds < 3600:
+        return f"{seconds / 60:.1f} min"
+    return f"{seconds / 3600:.2f} h"
+
+
+def _gib(count: int | None) -> str:
+    if count is None:
+        return "not measured"
+    return f"{count / 2**30:.1f} GiB" if count >= 2**30 else f"{count / 2**20:.0f} MiB"
+
+
+def _timing(r: dict) -> list[str]:
+    t = r.get("timing")
+    if not t:
+        return []
+    built, phases = t["bank_seconds_by_size"], t["phases"]
+    rest = sum(v["seconds"] for v in phases.values())
+    total = sum(built) + rest
+    each = t["per_target"]
+    memory = t["bank_bytes"]
+    out = [
+        "## How long it took",
+        "",
+        f"One process on one core. The run took {_duration(total)}: {_duration(sum(built))} to build the "
+        f"bank and {_duration(rest)} for everything after. The bank's rows hold {_gib(memory['rows'])} "
+        f"and its look-up tables {_gib(memory['tables'])} at the end; the most the process held was "
+        f"{_gib(t['peak_memory'])}.",
+        "",
+        "| Phase | Time | Share |",
+        "|---|---|---|",
+        f"| build the bank | {_duration(sum(built))} | {100 * sum(built) / max(total, 1e-9):.0f}% |",
+        *[
+            f"| {name} | {_duration(v['seconds'])} | {100 * v['seconds'] / max(total, 1e-9):.0f}% |"
+            for name, v in phases.items()
+        ],
+        "",
+        "| Nodes | New sequences | Build time |",
+        "|---|---|---|",
+        *[
+            f"| {size} | {rows:,} | {_duration(seconds)} |"
+            for size, (rows, seconds) in enumerate(zip(r["bank"]["sizes"], built, strict=False), start=1)
+        ],
+        "",
+        "Inside the scans of the key and of the scrambled copies (the scans on more terms, for the "
+        "reasons, are counted only in their phase):",
+        "",
+        "| Stage | Time | Calls |",
+        "|---|---|---|",
+        *[f"| {name} | {_duration(v['seconds'])} | {v['calls']:,} |" for name, v in t["stages"].items()],
+    ]
+    if each["median"] is not None:
+        out += [
+            "",
+            f"One target's scan took {_duration(each['median'])} at the median, {_duration(each['p90'])} "
+            f"at the 90th percentile and {_duration(each['max'])} at most. The slowest: "
+            + ", ".join(
+                f"[{s['a']}](https://oeis.org/{s['a']}) ({_duration(s['seconds'])}, {s['shown']} terms)"
+                for s in each["slowest"]
+            )
+            + ".",
+        ]
+    return out
+
+
+def markdown(r: dict, name: str = "grid-g1") -> str:
+    key_file = "research/grid-key-g1.json" if not _practice(name) else "research/grid-key.json"
+    flag = "" if not _practice(name) else " --key g0"
+    if _practice(name):
+        title = "# The search grid's G1 scoring on G0's key (practice)"
+        note = (
+            " This is practice: G1's scoring was designed after reading G0's misses, so its result here "
+            "is not evidence. G1 is judged on its own key (research/grid-g1.md); G0's record, from the "
+            "earlier scoring, is research/grid-g0.md."
+        )
+    else:
+        title = "# The search grid's blind test (G1)"
+        note = " G0's record, from the earlier scoring, is research/grid-g0.md."
     head = [
-        "# The search grid's blind test (G0)",
+        title,
         "",
-        f"*Generated by `python -m semagram grid trial` from research/grid-key.json "
-        f"({r['key']['source']}; {oeis.LICENSE}). The bars are the ones set in walkthrough S6, step 4, "
-        "before the first run.*",
+        f"*Generated by `python -m semagram grid trial{flag}` from {key_file} ({r['key']['source']}; "
+        f"{oeis.LICENSE}). The scoring and the bars were set in {PLAN} before G1 ran.{note}*",
     ]
-    sections = [head, _result(r), _bars(r), _parts(r), _rest(r), _scrambled(r), _closeness(r)]
+    sections = [
+        head,
+        _result(r, name),
+        _bars(r),
+        _parts(r),
+        _rest(r),
+        _scrambled(r),
+        _closeness(r),
+        _timing(r),
+    ]
     return "\n\n".join("\n".join(section) for section in sections if section) + "\n"
 
 
-def write(results: dict) -> None:
+def write(results: dict, name: str = "grid-g1") -> None:
     out = paths.root() / "research"
-    paths.write_atomic(out / "grid-g0.md", markdown(results))
-    paths.write_atomic(out / "grid-g0.json", json.dumps(results, ensure_ascii=False, indent=1) + "\n")
+    paths.write_atomic(out / f"{name}.md", markdown(results, name))
+    paths.write_atomic(out / f"{name}.json", json.dumps(results, ensure_ascii=False, indent=1) + "\n")

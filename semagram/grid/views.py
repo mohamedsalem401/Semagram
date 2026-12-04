@@ -27,6 +27,10 @@ class View:
     start: int  # the index of the first value
     values: list[int]
     rebuild: Rebuild | None = None  # from this view's values, however far they go, back to the target
+    seeds: int = 0  # the target's own first terms a rebuild copies rather than foretells
+    # For a property: the target's index each value pins down, given the terms before it (None where
+    # it pins down none). A residue of the values pins down no single term, so it has none.
+    places: tuple[int | None, ...] = ()
 
 
 def _until_undefined(values: list) -> list[int]:
@@ -75,14 +79,14 @@ def views(terms: dict[int, int]) -> list[View]:
     out = [View("t(n)", "whole", first, t, whole)]
     if len(t) >= 2:
         steps = [b - a for a, b in zip(t, t[1:], strict=False)]
-        out.append(View("t(n+1) - t(n)", "difference", first, steps, from_differences))
+        out.append(View("t(n+1) - t(n)", "difference", first, steps, from_differences, 1))
         if all(a != 0 and b % a == 0 for a, b in zip(t, t[1:], strict=False)):
             ratios = [b // a for a, b in zip(t, t[1:], strict=False)]
-            out.append(View("t(n+1) / t(n)", "ratio", first, ratios, from_ratios))
+            out.append(View("t(n+1) / t(n)", "ratio", first, ratios, from_ratios, 1))
     if len(t) >= 3:
         bends = [c - 2 * b + a for a, b, c in zip(t, t[1:], t[2:], strict=False)]
         out.append(
-            View("t(n+2) - 2 t(n+1) + t(n)", "second difference", first, bends, from_second_differences)
+            View("t(n+2) - 2 t(n+1) + t(n)", "second difference", first, bends, from_second_differences, 2)
         )
     sums, total = [], 0
     for v in t:
@@ -94,8 +98,8 @@ def views(terms: dict[int, int]) -> list[View]:
     for m in CLASSES:
         for r in range(m):
             start = -((r - first) // m)  # the least i with m*i + r >= first
-            picked = [terms[m * i + r] for i in range(start, start + len(t)) if m * i + r in terms]
-            out.append(View(f"t({m}n+{r})", "residue", start, picked))
+            at = [m * i + r for i in range(start, start + len(t)) if m * i + r in terms]
+            out.append(View(f"t({m}n+{r})", "residue", start, [terms[n] for n in at], places=tuple(at)))
     # A sequence built by halving (digits in base 2, divide-and-conquer counts) is plain when its
     # value at 2n or 2n + 1 is set beside its value at n.
     for shift in (0, 1):
@@ -103,5 +107,6 @@ def views(terms: dict[int, int]) -> list[View]:
         if both and both[0] == first:
             doubled = [terms[2 * n + shift] - terms[n] for n in both]
             name = "t(2n) - t(n)" if shift == 0 else "t(2n+1) - t(n)"
-            out.append(View(name, "doubling", first, doubled))
+            pinned = tuple(2 * n + shift if 2 * n + shift > n else None for n in both)
+            out.append(View(name, "doubling", first, doubled, places=pinned))
     return out
