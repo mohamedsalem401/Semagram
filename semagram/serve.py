@@ -11,6 +11,7 @@ Routes:
     GET  /api/walkthroughs/S1               the parsed walkthrough and its saved answers
     PUT  /api/walkthroughs/S1/state         save the draft (on every change)
     POST /api/walkthroughs/S1/finish        publish the answers (answers/S1.md, .json)
+    GET  /api/progress                      what Semagram is and where it stands (semagram/progress.py)
     GET  /api/notes                         the parked notes, newest first, and the draft
     PUT  /api/notes/draft                   save what is in the notes box {text}
     POST /api/notes                         park a note {text}: notes/YYYY-MM-DD-<slug>.md
@@ -29,7 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import notes, paths, sgm, walkthrough
+from . import notes, paths, progress, sgm, walkthrough
 
 WEB = Path(__file__).resolve().parent / "web"
 DEFAULT_PORT = 47940
@@ -41,7 +42,21 @@ STATIC = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
 DOC_SUFFIXES = (".md", ".sgm", ".lean", ".json", ".toml")
-DOC_DIRS = ("", "docs", "semagrams", "walkthroughs", "answers", "notes", "cycles", "loop", "mosaic", "lean")
+DOC_DIRS = (
+    "",
+    "docs",
+    "semagrams",
+    "walkthroughs",
+    "answers",
+    "notes",
+    "cycles",
+    "loop",
+    "mosaic",
+    "lean",
+    "atlas",
+    "problems",
+    "research",
+)
 MAX_BODY = 1_000_000
 
 
@@ -162,6 +177,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(404, {"error": "no such document"})
         elif url.path == "/api/notes":
             self._json(200, {"draft": notes.read_draft(), "notes": notes.list_notes()})
+        elif url.path == "/api/progress":
+            self._json(200, progress.build())
         elif (m := WT_RE.match(url.path)) and not m.group(2):
             try:
                 w = walkthrough.load(m.group(1))

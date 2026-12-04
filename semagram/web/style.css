@@ -48,6 +48,20 @@ main.page { max-width: 980px; margin: 0 auto; padding: 22px 24px 80px; }
 .s-tested { color: var(--tested); } .s-stated { color: var(--stated); }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .problems { color: var(--bad); }
+.h-open { color: var(--muted); } .h-testing { color: var(--warn); } .h-supported { color: var(--accent); } .h-refuted { color: var(--bad); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.tile .num { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px; }
+table.grid th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+table.grid td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
+table.grid td.w { white-space: nowrap; font-variant-numeric: tabular-nums; width: 110px; }
+.wbar { display: inline-block; width: 56px; height: 6px; border-radius: 3px; background: var(--hover); margin-right: 8px; vertical-align: middle; overflow: hidden; }
+.wbar span { display: block; height: 100%; background: var(--accent); }
+.progress h2 { margin-top: 28px; }
+ul.decls { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+ul.decls li { margin: 3px 0; }
+@media (max-width: 640px) { table.grid th:nth-child(4), table.grid td:nth-child(4) { display: none; } }
 
 /* walkthrough list */
 .wlist a.card { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }

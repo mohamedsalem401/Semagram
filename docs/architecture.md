@@ -59,9 +59,10 @@ way only, and there are no cycles.
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
+| `progress.py` | The Progress page: counts, directions, hypotheses, tools, research and problems, read from files | `notes`, `paths`, `sgm`, `walkthrough` |
 | `swarm.py` | Plan a cycle's jobs, run them, check every answer | `lean`, `sgm` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
-| `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes` |
+| `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
 | `__main__.py` | The CLI: one function per command | `sgm` at the top; the rest inside the command that needs it |
 
 Apart from `sgm`, the CLI imports a module only inside the command that needs it, so

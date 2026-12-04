@@ -1,0 +1,41 @@
+{
+  "about": "Where the loop spends its effort. Weights are percent and add to 100; the loop spends cycles in these proportions and reports against them.",
+  "decided": "4 Dec 2026, while away: walkthrough S2's recommendation, taken under the maintainer's authority to self-approve. S3 asks to confirm.",
+  "directions": [
+    {
+      "id": "open",
+      "title": "Open problems",
+      "weight": 40,
+      "why": "Results are the point. OEIS conjectures first: elementary ones are attempted with proof trees grown from both ends.",
+      "milestones": ["M5", "M7"]
+    },
+    {
+      "id": "funnel",
+      "title": "The cycle driver and the funnel",
+      "weight": 25,
+      "why": "Hypotheses with weights, effort by weight, cheap models first and bigger ones to verify: it multiplies what each token buys.",
+      "milestones": ["M6"]
+    },
+    {
+      "id": "methods",
+      "title": "The method library and the tool atlas",
+      "weight": 20,
+      "why": "Proof methods and tools as text with fields and tags, counted across Mathlib's published proofs, and re-used across fields.",
+      "milestones": ["M3", "M4", "M8"]
+    },
+    {
+      "id": "papers",
+      "title": "Digesting published papers",
+      "weight": 10,
+      "why": "Papers tagged with their fields and the tools they use, so the atlas covers research mathematics as well as Mathlib.",
+      "milestones": ["M9"]
+    },
+    {
+      "id": "vision",
+      "title": "Vision tools",
+      "weight": 5,
+      "why": "Ways for a model to read a diagram as an eye does. A cycle of its own once its weight rises.",
+      "milestones": []
+    }
+  ]
+}

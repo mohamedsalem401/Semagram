@@ -617,6 +617,82 @@ async function parkNote() {
   }
 }
 
+// Progress: what Semagram is and where it stands. Every section is read from the repository's own
+// files by semagram/progress.py; nothing here is typed by hand.
+const docLink = (file, text = file) => `<a href="#/doc/${esc(file)}">${esc(text)}</a>`;
+
+function tile(value, label) {
+  return `<div class="tile"><div class="num">${esc(String(value))}</div><div class="meta">${esc(label)}</div></div>`;
+}
+
+async function viewProgress() {
+  setNav("progress");
+  document.title = "Progress — Semagram";
+  const p = await api("/api/progress");
+  const c = p.counts;
+  const dirs = p.directions.directions ?? [];
+  const hyps = p.hypotheses.hypotheses ?? [];
+  const byDir = Object.fromEntries(dirs.map((d) => [d.id, d.title]));
+  $view.innerHTML = `<main class="page progress">
+    <h1>Progress</h1>
+    <p>${inline(p.about)}</p>
+    ${p.plan_problems.length ? `<div class="card problems"><b>Problems in the plan files</b><pre>${esc(p.plan_problems.join("\n"))}</pre></div>` : ""}
+    <div class="tiles">
+      ${tile(`${c.proved} of ${c.semagrams}`, "semagrams proved in Lean")}
+      ${tile(c.theorems, "theorems in the library")}
+      ${tile(c.checks, "checks tying Lean to the words")}
+      ${tile(c.cycles, "swarm cycles")}
+      ${tile(`${c.answered} of ${c.walkthroughs}`, "walkthroughs answered")}
+      ${tile(`${c.notes_acted_on} of ${c.notes}`, "notes acted on")}
+    </div>
+
+    <h2>Directions</h2>
+    <p class="meta">${esc(p.directions.about ?? "")} ${esc(p.directions.decided ?? "")} ${docLink("loop/directions.json")}</p>
+    <table class="grid">
+      <thead><tr><th>Weight</th><th>Direction</th><th>Why</th><th>Milestones</th></tr></thead>
+      <tbody>${dirs
+        .map(
+          (d) => `<tr><td class="w"><div class="wbar"><span style="width:${Number(d.weight) || 0}%"></span></div>${esc(String(d.weight))}%</td>
+          <td><b>${esc(d.title)}</b></td><td>${inline(d.why)}</td><td>${esc((d.milestones ?? []).join(", "))}</td></tr>`,
+        )
+        .join("")}</tbody>
+    </table>
+
+    <h2>Hypotheses</h2>
+    <p class="meta">${esc(p.hypotheses.about ?? "")} ${docLink("loop/hypotheses.json")}</p>
+    ${hyps
+      .map(
+        (h) => `<div class="card hyp">
+        <div class="meta"><b>${esc(h.id)}</b> <span class="pill h-${esc(h.status)}">${esc(h.status)}</span>${esc(byDir[h.direction] ?? h.direction)}${h.approved ? ` · approved ${esc(h.approved)}` : ""}</div>
+        <p>${inline(h.claim)}</p>
+        <div class="meta"><b>Test:</b> ${inline(h.test)}</div>
+        ${h.evidence ? `<div class="statement"><div class="label">Evidence</div>${noteLinks(inline(h.evidence))}</div>` : ""}
+      </div>`,
+      )
+      .join("")}
+
+    <h2>Tools and methods</h2>
+    ${p.methods.length ? `<h3>Methods</h3><ul>${p.methods.map((m) => `<li><a href="#/gallery">${esc(m.title)}</a> <span class="meta">${esc(m.fields.join(", "))}</span> — ${esc(m.claim)}</li>`).join("")}</ul>` : ""}
+    <h3>The Lean library</h3>
+    ${p.lean
+      .map(
+        (f) => `<details class="card"><summary><b>${esc(f.title)}</b> <span class="meta">${docLink(f.file)} · ${f.decls.length} declarations</span></summary>
+        <ul class="decls">${f.decls.map((d) => `<li><code>${esc(d.name)}</code> <span class="meta">${esc(d.kind)}</span>${d.doc ? ` — ${inline(d.doc)}` : ""}</li>`).join("")}</ul>
+      </details>`,
+      )
+      .join("")}
+    <p class="meta">Fields, by semagrams: ${Object.entries(p.fields)
+      .map(([f, n]) => `${esc(f)} ${n}`)
+      .join(" · ")}</p>
+
+    <h2>Research digested</h2>
+    ${p.research.length ? `<ul>${p.research.map((r) => `<li>${docLink(r.file, r.title)} <span class="meta">${esc(r.kind)}</span><div class="meta">${inline(r.summary)}</div></li>`).join("")}</ul>` : `<p class="meta">Nothing yet.</p>`}
+
+    <h2>Problems</h2>
+    ${p.problems.length ? `<ul>${p.problems.map((x) => `<li>${docLink(x.file, x.title)} <span class="pill s-${esc(x.status)}">${esc(x.status)}</span><div class="meta">${esc(x.claim)}</div></li>`).join("")}</ul>` : `<p class="meta">No open problems yet.</p>`}
+  </main>`;
+}
+
 async function render() {
   const route = parseRoute(location.hash);
   if (route.view === "home") {
@@ -641,6 +717,7 @@ async function render() {
   if (route.view === "answers") return viewAnswers();
   if (route.view === "doc") return viewDoc(route.path);
   if (route.view === "notes") return viewNotes();
+  if (route.view === "progress") return viewProgress();
 }
 
 window.addEventListener("hashchange", render);

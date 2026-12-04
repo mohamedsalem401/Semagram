@@ -34,7 +34,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from . import sgm
+from . import progress, sgm
 
 REPO = Path(__file__).resolve().parent.parent
 SEMAGRAMS = REPO / "semagrams"
@@ -52,6 +52,7 @@ def _flag(args: list[str], name: str, default: str | None = None) -> str | None:
 
 def cmd_check(args: list[str]) -> int:
     sgs, problems = sgm.load_dir(SEMAGRAMS)
+    problems = [*problems, *progress.problems_in_plan()]
     for p in problems:
         print(p)
     print(f"{len(sgs)} semagrams, {len(problems)} problems")

@@ -1,0 +1,60 @@
+{
+  "about": "What the loop believes and is testing. A hypothesis is open until evidence supports or refutes it; each names the test that would settle it.",
+  "statuses": ["open", "testing", "supported", "refuted"],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "A few tools do most of the work everywhere: a small set of tactics and lemmas appears in most proofs of every field, and the rest are specific to one field.",
+      "test": "Count tactic and lemma use per field across Mathlib (the tool atlas).",
+      "direction": "methods",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H2",
+      "claim": "Algebraic tools travel between fields more often than visual or combinatorial ones.",
+      "test": "In the atlas, compare how many fields each tag's tools appear in.",
+      "direction": "methods",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H3",
+      "claim": "Telescoping is the one method behind every sum of powers: each power's formula falls out of the next power's difference.",
+      "test": "Prove the sums of squares, cubes and fourth powers by telescoping, and Pascal's identity for the general case.",
+      "direction": "funnel",
+      "status": "testing",
+      "evidence": "C002 proved the sum of squares three ways; the telescoping proof was the shortest.",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H4",
+      "claim": "Cheap models filter and draft as well as Opus at a fraction of the cost, because Lean checks every stage anyway.",
+      "test": "Run the same cycle with Haiku and Sonnet on the cheap jobs; compare survivors and spend.",
+      "direction": "funnel",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H5",
+      "claim": "Growing a proof tree from both ends, subgoals backward from the goal and facts forward from the library, closes more problems than backward search alone.",
+      "test": "Attempt the ranked OEIS conjectures with trees; record where the two ends met.",
+      "direction": "open",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    },
+    {
+      "id": "H6",
+      "claim": "Re-proving a known result with tools from an unrelated field turns up a bridge between the fields that is worth keeping.",
+      "test": "Re-prove three facts across fields, simple to harder, each bridge written as a Lean structure.",
+      "direction": "methods",
+      "status": "open",
+      "evidence": "",
+      "approved": "while away, 4 Dec 2026"
+    }
+  ]
+}
