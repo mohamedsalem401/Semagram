@@ -18,3 +18,5 @@ import Semagram.Oeis
 import Semagram.Bridges
 import Semagram.Greedy
 import Semagram.Table
+import Semagram.CA
+import Semagram.Rule73

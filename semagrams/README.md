@@ -224,6 +224,110 @@ Matches: [a248982](#a248982) (same-shape), [a245621](#a245621) (same-shape), [a2
 
 Source: [a249265.sgm](a249265.sgm)
 
+## Rule 73 fills the square, then blinks
+
+`a270088` · **proved** · fact · dynamics, combinatorics · #computational #combinatorial
+
+> Start Rule 73 from one ON cell. At stage 2^n - 1, once n is at least 3, every cell of the square |x|, |y| <= 2^n - 1 is ON, so the count is (2^(n+1) - 1)^2 = 4*4^n - 4*2^n + 1.
+
+In Lean, as proved:
+
+```lean
+∀ n s : Nat, 3 ≤ n → s + 1 = 2 ^ n → Semagram.Rule73.count s + 4 * 2 ^ n = 4 * 4 ^ n + 1
+```
+
+Tied to the claim by: `rule-73-is-bits-0-3-6`, `stage-0-has-one-cell`, `stage-1-has-four-cells`, `stage-3-has-forty-cells`, `seed-is-only-origin`, `background-blinks`, `full-box-at-stage-7-corner`
+
+```mermaid
+flowchart LR
+  n_rule["rule: Rule 73. A cell's next value is bit v of 73, where v = own …"]
+  n_seed[/"seed: the plane with a single ON cell at the origin, stage 0"/]
+  n_cone[/"cone: the diamond |x| + |y| <= t. Outside it a cell has seen noth…"/]
+  n_background[/"background: the plane far from the seed, where every cell has the same …"/]
+  n_flip(["flip: a uniform plane turns into the opposite uniform plane: v = …"])
+  n_stage4>"stage4: a 9 by 9 finite check shows that at stage 4 every cell of t…"]
+  n_blink{{"blink: for every k, the plane is all OFF at stage 2k + 4 and all O…"}}
+  n_window[/"window: the (2s + 1) by (2s + 1) square of cells counted at stage s"/]
+  n_full(("full: at odd s >= 5 the count is (2s + 1)^2, since every cell in …"))
+  n_formula{{"formula: the count at s = 2^n - 1 is 4*4^n - 4*2^n + 1 for n >= 3"}}
+  n_edge_case>"edge-case: at n = 2 (s = 3) the count is 40, not 49, so the condition …"]
+  n_rule -->|builds| n_seed
+  n_seed -->|grows-to| n_cone
+  n_cone -->|equals| n_background
+  n_background -->|instance-of| n_flip
+  n_cone -->|uses| n_stage4
+  n_stage4 -->|proves| n_blink
+  n_blink -->|proves| n_full
+  n_window -->|counts| n_full
+  n_full -->|proves| n_formula
+  n_edge_case -->|measures| n_formula
+```
+
+1. Read the rule as a table on v = 0..9, and start from one ON cell.
+2. Far from the seed the plane is uniform, and a uniform plane flips colour at every step.
+3. Check by finite computation that at stage 4 every cell, inside and out, is OFF. This is the only part that needs a case check.
+4. From stage 4 the plane is uniform, so it alternates OFF, ON, OFF, ON. By induction, stage 2k + 5 is all ON.
+5. The square at an odd stage s >= 5 is entirely ON, so its count is (2s + 1)^2.
+6. Put s = 2^n - 1. Then (2s + 1)^2 = (2^(n+1) - 1)^2 = 4*4^n - 4*2^n + 1 for n >= 3. At n = 2 the square is not yet full.
+
+Lean: `Semagram.Rule73.count_eq`
+
+Matches: [invariant](#invariant) (uses), [induction](#induction) (uses)
+
+Source: [a270088.sgm](a270088.sgm)
+
+## Rule 261 leaves a square with one hole
+
+`a271061` · **proved** · fact · dynamics, combinatorics · #computational #combinatorial
+
+> Start with one ON cell and run Rule 261, or any of the 35 other listed rules. After the first step every odd stage is the whole plane ON except one cell, so at stage 2^n - 1 the square of side 2^(n+1) - 1 around the centre has 4*4^n - 4*2^n ON cells.
+
+In Lean, as proved:
+
+```lean
+∀ r, r ∈ Semagram.CA.listed → ∀ n s, 1 ≤ n → s + 1 = 2 ^ n → Semagram.CA.windowCount (Semagram.CA.stage r s) s + 4 * 2 ^ n = 4 * 4 ^ n
+```
+
+Tied to the claim by: `rule-261-matches-list-simulation`, `other-rules-match-list-simulation`, `listed-rules-are-the-entrys-three-runs`, `stage-0-is-one-cell`
+
+```mermaid
+flowchart LR
+  n_code["code: each cell's code v = its own value + 2 * (number of ON neig…"]
+  n_start[/"start: one ON cell on an empty plane"/]
+  n_hole[/"hole: every cell ON except the origin"/]
+  n_plus[/"plus: every cell ON except the origin and its four neighbours"/]
+  n_family>"family: the 36 listed rules fall into three families by bits 7, 8, …"]
+  n_twosteps(["twosteps: two steps from the hole picture, which is the origin ON alo…"])
+  n_odd{{"odd: at every odd stage the plane is the hole picture"}}
+  n_window[/"window: the square |x|, |y| <= s around the centre, with (2s + 1) *…"/]
+  n_count(("count: (2s + 1)^2 - 1 ON cells in the window, which is 4*4^n - 4*2…"))
+  n_conjecture{{"conjecture: a(n) = 4*4^n - 4*2^n for n > 0, for every listed rule"}}
+  n_induction[["induction: if one round of two steps keeps a picture, every later roun…"]]
+  n_gap{"gap: n = 0 is excluded, since the formula gives 0 but the count …"}
+  n_code -->|counts| n_start
+  n_start -->|builds| n_hole
+  n_hole -->|instance-of| n_family
+  n_family -->|builds| n_twosteps
+  n_twosteps -->|proves| n_odd
+  n_induction -->|proves| n_odd
+  n_odd -->|counts| n_window
+  n_window -->|counts| n_count
+  n_count -->|proves| n_conjecture
+  n_gap -->|guards| n_conjecture
+```
+
+1. Read each cell's code v. From a single ON cell, the background has v = 0 and switches ON because bit 0 = 1.
+2. At stage 1 the origin goes OFF and its neighbours go ON, so the plane is ON except the origin.
+3. From the hole picture the origin has v = 8, its neighbours v = 7 and the rest v = 9. Two steps then bring the hole picture back. In family A it goes through the lone origin. In family C it does not change. In family B it goes through the plus picture.
+4. Induction on m shows that stage 2m + 1 is the hole picture.
+5. Count the window at s = 2^n - 1, which is (2s + 1)^2 - 1 = 4*4^n - 4*2^n.
+
+Lean: `Semagram.CA.rule261_conjecture`
+
+Matches: [invariant](#invariant) (same-shape), [induction](#induction) (uses)
+
+Source: [a271061.sgm](a271061.sgm)
+
 ## Split, and win on both sides
 
 `case-analysis` · **proved** · method · logic, number-theory · #logical

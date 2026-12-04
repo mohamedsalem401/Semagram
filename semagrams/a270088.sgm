@@ -1,0 +1,60 @@
+semagram a270088
+title: Rule 73 fills the square, then blinks
+claim: Start Rule 73 from one ON cell. At stage 2^n - 1, once n is at least 3, every cell of the square |x|, |y| <= 2^n - 1 is ON, so the count is (2^(n+1) - 1)^2 = 4*4^n - 4*2^n + 1.
+summary: OEIS A270088 counts the ON cells of Rule 73, a two-dimensional cellular automaton, inside the square |x|, |y| <= s at stage s = 2^n - 1, background included. Lars Blomberg conjectured the closed form 4*4^n - 4*2^n + 1 for n > 2. Lean proves it. The reason is plain: the pattern dies out by stage 4, and after that the whole plane blinks, all OFF at even stages and all ON at odd stages. The square at stage 2^n - 1 is therefore completely filled, and the formula is (2^(n+1) - 1)^2. lefttosolve.com proved the count at every stage, OEIS A270087, by the same blinking argument, so this conjecture follows from their proof; this is an independent proof in core Lean.
+insight: A plane that is all one colour turns into the other colour at the next step. The seed's influence travels at speed 1, and it has completely died out by stage 4. After that, only the blinking is left.
+status: proved
+importance: notable
+fields: dynamics, combinatorics
+tags: computational, combinatorial
+level: fact
+source: Robert Price (OEIS A270088, 2016); conjecture by Lars Blomberg (2016). lefttosolve.com proved the count at every stage, OEIS A270087, in Lean by the same argument (credited to clementtrecourt): (2t + 1)^2 at odd t >= 4 and 0 at even t >= 4, from which this follows. It also refuted Colin Barker's recurrence in this entry, which fails at n = 5. The blinking background of odd rule numbers is classical (Wolfram, 2002)
+author: explainer
+lean: Semagram.Rule73.count_eq
+statement: ∀ n s : Nat, 3 ≤ n → s + 1 = 2 ^ n → Semagram.Rule73.count s + 4 * 2 ^ n = 4 * 4 ^ n + 1
+check rule-73-is-bits-0-3-6 : (List.range 10).all fun v => Semagram.Rule73.ruleOn 73 v == (v == 0 || v == 3 || v == 6)
+check stage-0-has-one-cell : Semagram.Rule73.count 0 == 1
+check stage-1-has-four-cells : Semagram.Rule73.count 1 == 4
+check stage-3-has-forty-cells : Semagram.Rule73.count 3 == 40
+check seed-is-only-origin : (List.range 5).all fun i => (List.range 5).all fun j => Semagram.Rule73.cell 0 (Int.ofNat i - 2) (Int.ofNat j - 2) == (i == 2 && j == 2)
+check background-blinks : Semagram.Rule73.cell 4 50 50 == false && Semagram.Rule73.cell 5 50 50 == true
+check full-box-at-stage-7-corner : Semagram.Rule73.cell 7 7 7 == true && Semagram.Rule73.cell 7 0 0 == true
+
+node rule object : Rule 73. A cell's next value is bit v of 73, where v = own value + 2 * (sum of its four orthogonal neighbours). Only v = 0, 3 and 6 give ON.
+node seed picture : the plane with a single ON cell at the origin, stage 0
+node cone picture : the diamond |x| + |y| <= t. Outside it a cell has seen nothing of the seed, at stage t.
+node background picture : the plane far from the seed, where every cell has the same value
+node flip operation : a uniform plane turns into the opposite uniform plane: v = 0 gives ON and v = 9 gives OFF
+node stage4 example : a 9 by 9 finite check shows that at stage 4 every cell of the whole plane is OFF
+node blink claim : for every k, the plane is all OFF at stage 2k + 4 and all ON at stage 2k + 5
+node window picture : the (2s + 1) by (2s + 1) square of cells counted at stage s
+node full quantity : at odd s >= 5 the count is (2s + 1)^2, since every cell in the window is ON
+node formula claim : the count at s = 2^n - 1 is 4*4^n - 4*2^n + 1 for n >= 3
+node edge-case example : at n = 2 (s = 3) the count is 40, not 49, so the condition n > 2 cannot be dropped
+
+edge rule -> seed builds : the rule applied to the seed gives each later stage
+edge seed -> cone grows-to : one step spreads the seed's influence by one cell in each direction
+edge cone -> background equals : outside the diamond the cell cannot differ from the uniform background (far_bg)
+edge background -> flip instance-of : v = 0 for an all-OFF neighbourhood and v = 9 for an all-ON one (rule_const)
+edge cone -> stage4 uses : the diamond is checked cell by cell at stage 4, and everything inside is OFF
+edge stage4 -> blink proves : the plane is uniform from stage 4 on, and the flip carries it forward by induction
+edge blink -> full proves : an odd stage s >= 5 has every cell ON
+edge window -> full counts : the window holds (2s + 1) * (2s + 1) cells
+edge full -> formula proves : s + 1 = 2^n gives (2s + 1)^2 = 4*4^n - 4*2^n + 1
+edge edge-case -> formula measures : stage 3 is still before the blink starts, so the formula must start at n = 3
+
+step rule,seed : Read the rule as a table on v = 0..9, and start from one ON cell.
+step cone,background,flip : Far from the seed the plane is uniform, and a uniform plane flips colour at every step.
+step stage4 : Check by finite computation that at stage 4 every cell, inside and out, is OFF. This is the only part that needs a case check.
+step blink : From stage 4 the plane is uniform, so it alternates OFF, ON, OFF, ON. By induction, stage 2k + 5 is all ON.
+step window,full : The square at an odd stage s >= 5 is entirely ON, so its count is (2s + 1)^2.
+step formula,edge-case : Put s = 2^n - 1. Then (2s + 1)^2 = (2^(n+1) - 1)^2 = 4*4^n - 4*2^n + 1 for n >= 3. At n = 2 the square is not yet full.
+
+match invariant uses : the blinking is an invariant of the step. A uniform plane stays uniform, with the colour flipped.
+match induction uses : the blinking from stage 4 on is proved by induction on k
+
+ref oeis : OEIS A270088, number of ON cells at stage 2^n - 1 of Rule 73, with Robert Price's program and Lars Blomberg's conjecture (2016). https://oeis.org/A270088
+ref aixiv : aixiv.online paper 2611.02474, section 7.2, records that Colin Barker's recurrence for A270088 fails at n = 5. https://aixiv.online/pdf/2611.02474
+ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
+ref oma : lefttosolve.com, open-math-agents, the Lean proof of OEIS A270087 (Rule 73 at every stage), read at 4f5c3f2de on 4 Dec 2026. https://github.com/lefttosolve2/open-math-agents
+problem proved oeis open 2026-12-04 after oma : Lars Blomberg's conjecture a(n) = 4*4^n - 4*2^n + 1 for n > 2 (2016)

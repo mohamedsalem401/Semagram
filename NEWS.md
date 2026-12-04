@@ -22,6 +22,8 @@ Nothing yet.
 
 ## Gold
 
+- **2026-12-04**: [OEIS A271061: Rule 261 and the 35 rules its entry lists, proved at once in core Lean](semagrams/a271061.sgm). Lars Blomberg's 4*4^n - 4*2^n holds for all 36 rules: the background lights up at step 1, and two more steps always bring back a full square with one hole. Rule 261 alone follows from lefttosolve.com's proof of A271060; the other 35 rules, which the entry asks to see proved, look new here, but no wider search has been made yet.
+- **2026-12-04**: [OEIS A270088: Rule 73 fills the square, proved in core Lean](semagrams/a270088.sgm). Lars Blomberg's 4*4^n - 4*2^n + 1 for n > 2: the seed dies out by stage 4 and then the plane blinks. lefttosolve.com's proof of A270087, the count at every stage, already implies it; this proof is independent.
 - **2026-12-04**: [The OEIS A249264 conjecture fails first at a(986), proved in Lean](semagrams/a249264.sgm). A published conjecture, refuted: the formulas hold to a(985) and break where a Pell equation makes a heptagonal term triangular. lefttosolve.com disproved it first (28 Nov 2026); this adds a Lean proof of exactly where it breaks.
 - **2026-12-04**: [The OEIS A249265 conjecture, proved in core Lean](semagrams/a249265.sgm). Colin Barker's recurrence for greedy averages that are Fibonacci numbers. lefttosolve.com proved it first (28 Nov 2026) with Mathlib; this proof is independent.
 - **2026-12-04**: [The OEIS A248982 conjectures, proved in core Lean](semagrams/a248982.sgm). Sela Fried asked for the disjointness in 2024, and a 2025 claimed proof was withdrawn. lefttosolve.com proved both first (28 Nov 2026); this proof is independent.

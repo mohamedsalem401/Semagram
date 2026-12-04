@@ -1,0 +1,59 @@
+semagram a271061
+title: Rule 261 leaves a square with one hole
+claim: Start with one ON cell and run Rule 261, or any of the 35 other listed rules. After the first step every odd stage is the whole plane ON except one cell, so at stage 2^n - 1 the square of side 2^(n+1) - 1 around the centre has 4*4^n - 4*2^n ON cells.
+summary: OEIS A271061 counts the ON cells of a two-dimensional cellular automaton at stages 2^n - 1, inside the square |x|, |y| <= s, background included. Lars Blomberg conjectured the count is 4*4^n - 4*2^n, and the entry lists 35 more rule numbers said to give the same sequence. Lean proves it for all 36 at once, and finds that the pattern never grows. The background switches on at step 1, and from then on every odd stage is a full square with a single hole. The 2^n - 1 in the entry plays no special part, because the same count holds at every odd stage. Rule 261 alone also follows from lefttosolve.com's Lean proof of A271060, its count at every stage; the 35 other rules are proved here.
+insight: The first step turns the plane into "everything ON except the origin", and two further steps bring that picture back to itself. So the picture at every odd stage is the same, and counting its window is arithmetic.
+status: proved
+fields: dynamics, combinatorics
+tags: computational, combinatorial
+level: fact
+author: explainer
+importance: notable
+lean: Semagram.CA.rule261_conjecture
+statement: ∀ r, r ∈ Semagram.CA.listed → ∀ n s, 1 ≤ n → s + 1 = 2 ^ n → Semagram.CA.windowCount (Semagram.CA.stage r s) s + 4 * 2 ^ n = 4 * 4 ^ n
+uses: Semagram.CA.step_origin, Semagram.CA.step_hole_A, Semagram.CA.step_hole_B, Semagram.CA.step_hole_C, Semagram.CA.step_plus, Semagram.CA.listed_bits, Semagram.CA.odd_stage, Semagram.CA.window_hole
+source: Robert Price (OEIS A271061, 2016); conjecture by Lars Blomberg (2016), and the list of 35 more rules in the entry. For Rule 261 alone, lefttosolve.com's Lean proof of A271060 (credited to clementtrecourt) gives the count at every stage, and A271061 follows from it; it does not cover the other 35 rules. The blinking background of odd rule numbers is classical (Wolfram, A New Kind of Science, 2002)
+
+node code object : each cell's code v = its own value + 2 * (number of ON neighbours), between 0 and 9; the rule number's bit v is the cell's next value
+node start picture : one ON cell on an empty plane
+node hole picture : every cell ON except the origin
+node plus picture : every cell ON except the origin and its four neighbours
+node family example : the 36 listed rules fall into three families by bits 7, 8, 9 and 3, 4. A has 16 rules, such as 261. C has 16, such as 645. B has 4, such as 413
+node twosteps operation : two steps from the hole picture, which is the origin ON alone or the hole again, or the plus picture and then the hole
+node odd claim : at every odd stage the plane is the hole picture
+node window picture : the square |x|, |y| <= s around the centre, with (2s + 1) * (2s + 1) cells
+node count quantity : (2s + 1)^2 - 1 ON cells in the window, which is 4*4^n - 4*2^n when s = 2^n - 1
+node conjecture claim : a(n) = 4*4^n - 4*2^n for n > 0, for every listed rule
+node induction tool : if one round of two steps keeps a picture, every later round keeps it
+node gap question : n = 0 is excluded, since the formula gives 0 but the count is 1
+
+edge code -> start counts : every cell of the empty background has v = 0, and bit 0 = 1 turns it ON
+edge start -> hole builds : the origin has v = 1 and goes OFF because bit 1 = 0. Its neighbours have v = 2 and go ON because bit 2 = 1
+edge hole -> family instance-of : from the hole picture the origin has v = 8, its neighbours v = 7 and the rest v = 9, so bits 7, 8, 9 pick the family
+edge family -> twosteps builds : each family returns to the hole picture after two steps
+edge twosteps -> odd proves : the hole picture is where stage 1 begins and each round of two steps returns to it
+edge induction -> odd proves : the hole picture at stage 2m + 1 gives the hole picture at stage 2m + 3
+edge odd -> window counts : the window holds every cell but one
+edge window -> count counts : (2s + 1)^2 cells minus the one hole
+edge count -> conjecture proves : with s + 1 = 2^n, (2s + 1)^2 - 1 = 4*4^n - 4*2^n
+edge gap -> conjecture guards : the proof needs n >= 1, as the conjecture does
+
+step code,start : Read each cell's code v. From a single ON cell, the background has v = 0 and switches ON because bit 0 = 1.
+step hole,start : At stage 1 the origin goes OFF and its neighbours go ON, so the plane is ON except the origin.
+step hole,family,twosteps : From the hole picture the origin has v = 8, its neighbours v = 7 and the rest v = 9. Two steps then bring the hole picture back. In family A it goes through the lone origin. In family C it does not change. In family B it goes through the plus picture.
+step odd,twosteps,induction : Induction on m shows that stage 2m + 1 is the hole picture.
+step window,count,conjecture : Count the window at s = 2^n - 1, which is (2s + 1)^2 - 1 = 4*4^n - 4*2^n.
+
+match invariant same-shape : the hole picture is kept by two steps of the automaton, as an invariant is kept by a move
+match induction uses : stage 2m + 1 to stage 2m + 3 is an induction on m
+
+check rule-261-matches-list-simulation : (List.range 4).all fun t => Semagram.CA.windowCount (Semagram.CA.stage 261 t) t == Semagram.CA.refWindow 261 6 t
+check other-rules-match-list-simulation : [413, 645, 90, 30, 1].all fun r => (List.range 4).all fun t => Semagram.CA.windowCount (Semagram.CA.stage r t) t == Semagram.CA.refWindow r 6 t
+check listed-rules-are-the-entrys-three-runs : Semagram.CA.listed == (List.range 16).map (fun k => 261 + 8 * k) ++ [413, 445, 477, 509] ++ (List.range 16).map (fun k => 645 + 8 * k)
+check stage-0-is-one-cell : Semagram.CA.windowCount (Semagram.CA.stage 261 0) 0 == 1
+
+ref oeis : OEIS A271061, "Number of ON cells at stage 2^n - 1 of the two-dimensional cellular automaton Rule 261", Robert Price, 2016, with Lars Blomberg's conjecture. https://oeis.org/A271061
+ref oma : lefttosolve.com, open-math-agents, the Lean proof of OEIS A271060 (Rule 261 at every stage), read at 4f5c3f2de on 4 Dec 2026. https://github.com/lefttosolve2/open-math-agents
+ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
+problem proved oeis open 2026-12-04 after oma : Lars Blomberg's conjecture a(n) = 4*4^n - 4*2^n for n > 0 (2016), for Rule 261
+problem proved oeis open 2026-12-04 : the entry's conjecture that Rules 269, 277, ..., 765, 35 rules in all, give the same sequence as Rule 261

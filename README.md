@@ -167,7 +167,7 @@ means an open problem solved here first. Nothing has reached platinum yet: each 
 proved here had been proved on lefttosolve.com a week before, so those are gold.
 
 Every proof is held to its claim by a pinned Lean statement and checked by `verify-all`. The
-library has 259 theorems. Also built:
+library has 293 theorems. Also built:
 
 - the format, with its parser and validator, and proof trees grown from both ends;
 - the Lean wrapper;

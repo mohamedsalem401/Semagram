@@ -3,6 +3,20 @@
   "news": [
     {
       "date": "2026-12-04",
+      "tier": "gold",
+      "title": "OEIS A271061: Rule 261 and the 35 rules its entry lists, proved at once in core Lean",
+      "link": "semagrams/a271061.sgm",
+      "why": "Lars Blomberg's 4*4^n - 4*2^n holds for all 36 rules: the background lights up at step 1, and two more steps always bring back a full square with one hole. Rule 261 alone follows from lefttosolve.com's proof of A271060; the other 35 rules, which the entry asks to see proved, look new here, but no wider search has been made yet."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "gold",
+      "title": "OEIS A270088: Rule 73 fills the square, proved in core Lean",
+      "link": "semagrams/a270088.sgm",
+      "why": "Lars Blomberg's 4*4^n - 4*2^n + 1 for n > 2: the seed dies out by stage 4 and then the plane blinks. lefttosolve.com's proof of A270087, the count at every stage, already implies it; this proof is independent."
+    },
+    {
+      "date": "2026-12-04",
       "tier": "silver",
       "title": "Big Lean proofs are not layered, and the atlas would have offered two thirds of their moves",
       "link": "atlas/retro/README.md",
