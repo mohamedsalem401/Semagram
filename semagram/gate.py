@@ -56,7 +56,7 @@ DENIED = (
     "prefix", "postfix", "binder_predicate", "unif_hint", "export", "simproc", "dsimproc",
     # run code, or bring in more than the library
     "run_cmd", "run_elab", "run_meta", "run_tac", "initialize", "builtin_initialize", "import",
-    "prelude", "IO", "EIO", "BaseIO", "EStateM", "RealWorld", "System",
+    "prelude", "IO", "EIO", "BaseIO", "EStateM", "RealWorld", "System", "include_str", "include_bin",
     # trust what Lean did not check, or compile and run code to decide (`decide +native`)
     "sorry", "admit", "axiom", "native_decide", "native", "bv_decide", "implemented_by", "extern",
 )  # fmt: skip
@@ -250,8 +250,11 @@ def scan(text: str, *, defs: bool = False) -> str:
     """Why the gate refuses this Lean text, or "" if it may go into the frame.
 
     `text` has its comments blanked already (see `read_file`). `defs`: the formalizer's definitions,
-    which Lean reads before the statement, so they may not declare instances or variables either.
+    which Lean reads before the statement, so they may not declare instances or variables either,
+    nor names that could pass for others.
     """
+    if why := sgm.hidden_char(text) or (sgm.lookalike(text) if defs else ""):
+        return why
     for word in DENIED_ANYWHERE:
         if word in text:
             return f"`{word}` is not allowed"

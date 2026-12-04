@@ -178,8 +178,10 @@ any prover text. The prover's text follows inside a section only the gate can cl
 `theorem SemagramGate.proof : SemagramGate.pinned := @<name>` and `#print axioms` decide. Canary
 lines that must fail, or must name `Classical.choice`, show that Lean answered the frame's own
 lines. `gate.scan` refuses, before Lean runs, what could change how those lines are read or run
-code here: macros, notation, options, attributes, `#eval`, `IO` and imports other than
-`Semagram`.
+code here: macros, notation, options, attributes, `#eval`, `IO`, `include_str` and imports
+other than `Semagram`. It also refuses characters a reader cannot see. In the definitions, the
+statement and the checks it refuses names that could pass for others, such as `List.sυm` with a
+Greek upsilon.
 
 The scanner is a deny-list, and that is the gate's weak point. The frame holds only while the
 scanner refuses everything that could reach it, so a single word it misses could let a false

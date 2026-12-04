@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import datetime
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -485,11 +486,53 @@ _LEAN_DENY = re.compile(
 )
 
 
+# Letters Lean takes in a name that a reader could take for ASCII ones.
+LOOKALIKES = "ΑΒΕΖΗΙΚΜΝΟΡΤΥΧικνορυϲϳϹϜ\u212a\u212b"  # Greek and Coptic; the Kelvin and Ångström signs
+
+
+def hidden_char(text: str) -> str:
+    """Why `text` holds a character a reader cannot see as it is, or "".
+
+    Controls, zero-width and bidi characters, spaces other than " ", and combining marks:
+    `"a" ≠ "a\\u200b"` reads as `"a" ≠ "a"`.
+    """
+    for ch in text:
+        if ch not in " \n" and unicodedata.category(ch)[0] in "CZM":
+            name = unicodedata.name(ch, "a control character")
+            return f"U+{ord(ch):04X} ({name}) is not allowed: a reader cannot see it as it is"
+    return ""
+
+
+def lookalike(text: str) -> str:
+    """Why a name in `text` could pass for another, or "".
+
+    `List.sυm`, with a Greek upsilon, is a new definition that reads as `List.sum`.
+    """
+    for ch in text:
+        if ch in LOOKALIKES or 0x1F00 <= ord(ch) <= 0x1FFF:
+            return f"`{ch}` (U+{ord(ch):04X}) is not allowed: it looks like an ASCII letter"
+    for part in re.findall(r"[\w'!?]+", text):
+        if any(c.isascii() and c.isalpha() for c in part) and any(
+            not c.isascii() and c.isalpha() for c in part
+        ):
+            return f"`{part}` mixes ASCII letters with other letters: use one or the other in a name"
+    return ""
+
+
 def unsafe_lean(text: str) -> str | None:
     """Why `text` cannot be pasted into a Lean file as one term, or None if it can."""
     m = _LEAN_DENY.search(text)
     if m:
         return f"`{m.group(0)}` is not allowed in a statement or a check"
+    if why := hidden_char(text) or lookalike(text):
+        return why
+    # A bracket inside a string or a character would be counted below but not by Lean, so a
+    # statement could close the parentheses around it: `"(" = "(") inductive …`.
+    if '"' in text:
+        return "a string is not allowed in a statement or a check"
+    for i, ch in enumerate(text):
+        if ch == "'" and not (i and (text[i - 1].isalnum() or text[i - 1] in "_'!?")):
+            return "a character literal is not allowed in a statement or a check"
     pairs = {")": "(", "]": "[", "}": "{", "⟩": "⟨"}
     stack: list[str] = []
     for ch in text:

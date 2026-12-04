@@ -128,8 +128,11 @@ Lean's count.
 - the status is `stated` or higher with no `lean:` names or no `statement:`;
 - the status is `proved` or higher with no `check` line;
 - a statement or a check could escape the single Lean term it is pasted into: it contains `#`,
-  `:=`, a command word such as `def` or `run_cmd`, a trust escape, `IO`, or brackets that do not
-  balance;
+  `:=`, a command word such as `def` or `run_cmd`, a trust escape, `IO`, a string or a character
+  literal, or brackets that do not balance;
+- a statement or a check could read as something else: it holds a character a reader cannot see
+  (a control, zero-width or bidi character, an odd space, a combining mark), a Greek letter that
+  looks like an ASCII one, or a name that mixes ASCII letters with others (`List.sυm`);
 - two `ref` lines share a key;
 - an importance is unknown, or `landmark` or `major` has no `problem` line it settles;
 - a `problem` line has an unknown outcome or source state, a bad date or a `ref` key that is

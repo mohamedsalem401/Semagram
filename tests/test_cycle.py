@@ -173,6 +173,10 @@ class ScannerTests(unittest.TestCase):
             "attribute [simp, ']'] foo",
             "example : 2 + 2 = 4 := by decide +native",
             "example : 2 + 2 = 4 := by decide (config := { native := true })",
+            # the third review: characters a reader cannot see, and reading files
+            'example : "a" ≠ "a\u200b" := by decide',
+            'def s := "abc\u202edef"',
+            'def s := include_str "secret.txt"',
         ]
         for code in refused:
             self.assertTrue(gate.scan(code), code)
@@ -204,10 +208,15 @@ class ScannerTests(unittest.TestCase):
             "include n",
             "deriving instance Ord for Int",  # the second review: it changed what `compare` means
             "structure P where\n  x : Nat\nderiving Repr",
+            # the third review: a Greek upsilon, so `List.sυm` reads as `List.sum`
+            "def List.sυm (l : List Nat) : Nat := 0",
+            "def Οne : Nat := 2",
+            "def zero\u212a := 1",
         )
         for code in steering:
             self.assertTrue(gate.scan(code, defs=True), code)
-        self.assertEqual(gate.scan("structure P where\n  x : Nat", defs=True), "")
+        for code in ("structure P where\n  x : Nat", "def twice {α : Type} (f : α → α) (x₁ : α) := f (f x₁)"):
+            self.assertEqual(gate.scan(code, defs=True), "", code)
 
     def test_only_the_library_may_be_imported(self):
         lines, why = gate.read_file("import Semagram.Sums\n-- a note\ndef x := 1\n")
@@ -218,6 +227,17 @@ class ScannerTests(unittest.TestCase):
         self.assertEqual(gate.term_problem(STATEMENT), "")
         for bad in ("True) (macro_rules", "a -- b", "a\nb", "(IO.println 1 : Bool)", "x := 1"):
             self.assertTrue(gate.term_problem(bad), bad)
+        # the third review: a bracket inside a string or a character closed the frame's `(`
+        for bad, why in {
+            '"(" = "(") inductive SemaFoo | mk (h : ")" = ")"': "a string",
+            "'(' = '(') inductive SemaFoo | mk (h : ')' = ')'": "a character literal",
+            '"a" ≠ "a\u200b"': "U+200B",
+            "∀ n : Nat, (List.range n).sυm = 0": "looks like an ASCII letter",
+            "∀ n : Nat, sumα n = 0": "mixes ASCII letters",
+        }.items():
+            self.assertIn(why, gate.term_problem(bad), bad)
+        for good in ("∀ f : Nat → Nat, ∀ x₁ : Nat, f' x₁ = f x₁", "∀ α : Type, ∀ a : α, a = a"):
+            self.assertEqual(gate.term_problem(good), "", good)
 
     def test_check_answer_refuses_code_that_could_run_here(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -488,6 +508,20 @@ class GateTests(unittest.TestCase):
             "an instance could change how the statement reads": (
                 file(DEFS, "deriving instance Ord for Int"),
                 "compare (-1 : Int) 0 = Ordering.gt",
+                [],
+                NAME,
+            ),
+            # the third review: statements a reader takes for another
+            "looks like an ASCII letter": (
+                file(DEFS, "def List.sυm (l : List Nat) : Nat := 0"),
+                "∀ n : Nat, (List.range n).sυm = 0",
+                [],
+                NAME,
+            ),
+            "U+200B": (file(DEFS), '"a" ≠ "a\u200b"', [], NAME),
+            "a string is not allowed": (
+                file(DEFS),
+                '"(" = "(") inductive SemaFoo | mk (h : ")" = ")"',
                 [],
                 NAME,
             ),
