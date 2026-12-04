@@ -26,6 +26,8 @@ Commands:
                             against Mathlib: writes atlas/afp.* (theories read as text, never run)
   prose                     ProofWiki's proofs in prose (NaturalProofs): fields, methods named in words,
                             exact borrowing, beside Mathlib and set.mm: writes atlas/prose.*
+  provers                   Rocq's Mathematical Components and HOL Light read as text: tactics by field,
+                            automation, AI-written against human-written: writes atlas/provers.*
   news [--check]            rank the news in loop/news.json by tier into NEWS.md (--check: is it current?)
   libraries                 every digest on one page, and what holds across libraries (from the
                             digests' JSON only): writes atlas/libraries.*
@@ -403,6 +405,17 @@ def cmd_prose(args: list[str]) -> int:
     return 0
 
 
+def cmd_provers(args: list[str]) -> int:
+    from . import provers
+
+    r = provers.write(Path(args[0]) if args else None)
+    if not r["systems"]:
+        print("no Rocq or HOL Light sources under .semagram/corpus; see semagram/provers.py")
+        return 1
+    print("provers: " + "; ".join(f"{s['system']} {s['all']['theorems']:,} theorems" for s in r["systems"]))
+    return 0
+
+
 def cmd_news(args: list[str]) -> int:
     from . import paths
 
@@ -610,6 +623,7 @@ COMMANDS = {
     "libraries": cmd_libraries,
     "news": cmd_news,
     "prose": cmd_prose,
+    "provers": cmd_provers,
     "swarm": cmd_swarm,
     "serve": cmd_serve,
     "workspace": cmd_workspace,

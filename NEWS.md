@@ -29,6 +29,7 @@ Nothing yet.
 
 ## Silver
 
+- **2026-12-04**: [In HOL Light, AI-written proofs lean on automation less than people's](atlas/provers.md). 17,735 theorems in files Claude and GPT models wrote use automation in 9.8% of tagged tactic uses, against 14.3% for 38,464 written by people, and run three times as long: the reverse of what AI provers do in Lean (H9).
 - **2026-12-04**: [Automation follows the prover, not the field (H10, refuted)](atlas/libraries.md). Fields rank alike for automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 subjects), and not in Isabelle's AFP (-0.07 and -0.22). Borrowing between fields does carry across provers (0.75).
 - **2026-12-04**: [The OEIS A245621 conjecture, reduced to a point on one curve](semagrams/a245621.sgm). Checked in Lean: the conjecture holds unless a genus-one curve has a certain point. The last step is still open.
 - **2026-12-04**: [AI provers lean on automation more than Mathlib's authors (H9, supported)](atlas/agents.md). Over 1,591,498 theorems in 38,411 AI-written proof files, computational and analytic tactics take 32.8% of tactic uses, against 24.8% in Mathlib; like for like it still holds.
@@ -36,6 +37,7 @@ Nothing yet.
 
 ## Notable
 
+- **2026-12-04**: [Rocq and HOL Light, read: 82,326 more theorems by field](atlas/provers.md). Mathematical Components with the Odd Order and Four Colour proofs, and HOL Light's library, tagged as the atlas tags Lean: SSReflect proofs have a median of three tactics, HOL Light's seven; automation is 8.6% and 12.4% of tagged uses, against Mathlib's 24.8%.
 - **2026-12-04**: [ProofWiki's 19,234 proofs in prose, read beside the formal libraries](atlas/prose.md). Proofs in words name the same methods Mathlib's tactics use, in nearly the same order (Spearman 0.89), but borrowing between fields agrees only between the formal libraries.
 - **2026-12-04**: [Every library on one page](atlas/libraries.md). Seven digests side by side, and what holds across them: borrowing does, automation does not.
 - **2026-12-04**: [Isabelle's Archive of Formal Proofs, read: 322,743 theorems by topic](atlas/afp.md). The proof methods of 1,065 entries by topic, beside Mathlib's tactics by field.

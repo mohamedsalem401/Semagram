@@ -66,9 +66,10 @@ way only, and there are no cycles.
 | `afp.py` | Isabelle's Archive of Formal Proofs read as text: proof methods per theorem by topic, tagged as the atlas tags tactics; beside Mathlib | `papers`, `paths` |
 | `agents.py` | lefttosolve.com's AI-written Lean proofs, read as text: tactics by source against Mathlib's; which OEIS entries they settle | `atlas`, `paths` |
 | `conjectures.py` | google-deepmind/formal-conjectures read as text: statements by category, AMS subject and source; which lefttosolve settled | `agents`, `msc`, `paths` |
-| `libraries.py` | Every digest on one page, from their JSON alone; automation by AMS subject across libraries | `msc`, `papers`, `paths` |
+| `libraries.py` | Every digest on one page, from their JSON alone; automation by AMS subject across libraries | `msc`, `papers`, `paths`, `provers` |
 | `msc.py` | The AMS subjects (MSC2020) by two-digit code | — |
 | `metamath.py` | Metamath's set.mm read as text: each proof's exact uses; borrowing between fields, beside the atlas's; which axioms each theorem rests on | `papers`, `paths` |
+| `provers.py` | Rocq's Mathematical Components (with Odd Order and Four Colour) and HOL Light read as text: tactics per theorem by field, tagged as the atlas tags Lean's; HOL Light's AI-written files apart | `paths` |
 | `prose.py` | ProofWiki's and the Stacks project's proofs in prose (NaturalProofs): fields from categories, the atlas's methods named in words, exact borrowing from links; beside Mathlib and set.mm | `papers`, `paths` |
 | `papers.py` | arXiv metadata harvested over OAI-PMH; each abstract tagged with its fields and tools; compared with the atlas | `paths` |
 | `tree.py` | Proof trees grown from both ends (`problems/<id>.tree`): parse, validate, draw | `paths`, `sgm` |

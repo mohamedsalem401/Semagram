@@ -32,6 +32,13 @@
     {
       "date": "2026-12-04",
       "tier": "silver",
+      "title": "In HOL Light, AI-written proofs lean on automation less than people's",
+      "link": "atlas/provers.md",
+      "why": "17,735 theorems in files Claude and GPT models wrote use automation in 9.8% of tagged tactic uses, against 14.3% for 38,464 written by people, and run three times as long: the reverse of what AI provers do in Lean (H9)."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "silver",
       "title": "Automation follows the prover, not the field (H10, refuted)",
       "link": "atlas/libraries.md",
       "why": "Fields rank alike for automation in Mathlib and the AI-written proofs that build on it (Spearman 0.62 over 15 subjects), and not in Isabelle's AFP (-0.07 and -0.22). Borrowing between fields does carry across provers (0.75)."
@@ -56,6 +63,13 @@
       "title": "A few tools do most of the work in every field (H1, supported)",
       "link": "atlas/README.md",
       "why": "In the median field of Mathlib, 12 tactics make up 80% of tactic uses; set.mm agrees, where 403 statements take half of all uses."
+    },
+    {
+      "date": "2026-12-04",
+      "tier": "notable",
+      "title": "Rocq and HOL Light, read: 82,326 more theorems by field",
+      "link": "atlas/provers.md",
+      "why": "Mathematical Components with the Odd Order and Four Colour proofs, and HOL Light's library, tagged as the atlas tags Lean: SSReflect proofs have a median of three tactics, HOL Light's seven; automation is 8.6% and 12.4% of tagged uses, against Mathlib's 24.8%."
     },
     {
       "date": "2026-12-04",

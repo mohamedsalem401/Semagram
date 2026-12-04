@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import papers, paths
 from .msc import subject
+from .provers import MSC as PROVER_MSC
 
 AUTOMATION = ("computational", "analytic")
 MIN_SHARED = 4  # subjects two libraries must share for a rank correlation
@@ -62,7 +63,9 @@ def _load(root: Path, name: str) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
-def automation_by_subject(atlas: dict | None, afp: dict | None, agents: dict | None) -> dict:
+def automation_by_subject(
+    atlas: dict | None, afp: dict | None, agents: dict | None, provers: dict | None = None
+) -> dict:
     """Each library's automation share by AMS subject, and how the libraries' rankings agree."""
     series: dict[str, dict[int, float]] = {}
     if atlas:
@@ -75,6 +78,13 @@ def automation_by_subject(atlas: dict | None, afp: dict | None, agents: dict | N
         series["AFP"] = {AFP_MSC[f["field"]]: f["automation"] for f in afp["fields"] if f["field"] in AFP_MSC}
     if agents and agents.get("by_subject"):
         series["AI proofs"] = {s["code"]: s["automation"] for s in agents["by_subject"]}
+    for sysm in (provers or {}).get("systems", []):
+        best: dict[int, tuple[int, float]] = {}  # subject -> (theorems, automation) of its largest field
+        for f, p in sysm["fields"].items():
+            code = PROVER_MSC.get(f)
+            if code is not None and p["theorems"] > best.get(code, (0, 0.0))[0]:
+                best[code] = (p["theorems"], p["automation"])
+        series[sysm["system"]] = {c: a for c, (_, a) in best.items()}
     names = list(series)
     pairs = []
     for i, a in enumerate(names):
@@ -102,6 +112,7 @@ def build(root: Path) -> dict:
     arxiv = _load(root, "atlas/papers.json")
     oeis = _load(root, "research/oeis-conjectures.json")
     prose = _load(root, "atlas/prose.json")
+    provers = _load(root, "atlas/provers.json")
     rows = []
     if atlas:
         auto = agents["automation_share"]["mathlib"] if agents else None
@@ -131,6 +142,13 @@ def build(root: Path) -> dict:
                 afp["all"]["automation"],
                 "afp.md",
             ]
+        )
+    for sysm in (provers or {}).get("systems", []):
+        lang = "Rocq" if sysm["system"] == "Rocq" else "HOL Light"
+        name = "Mathematical Components and its users" if lang == "Rocq" else "HOL Light's library"
+        a = sysm["all"]
+        rows.append(
+            [name, lang, "theorems", a["theorems"], len(sysm["fields"]), a["automation"], "provers.md"]
         )
     if mm:
         rows.append(
@@ -202,7 +220,7 @@ def build(root: Path) -> dict:
     return {
         "digests": rows,
         "borrowing": borrowing,
-        "automation": automation_by_subject(atlas, afp, agents),
+        "automation": automation_by_subject(atlas, afp, agents, provers),
     }
 
 
