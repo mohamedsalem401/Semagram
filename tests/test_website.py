@@ -169,7 +169,7 @@ class SiteTests(unittest.TestCase):
         problems = self.page("problems/index.html")
         self.assertIn('<div class="stat lead"><dt>open problem solved</dt><dd>1</dd></div>', problems)
         self.assertIn("<dt>closed at their source</dt><dd>0</dd>", problems)
-        self.assertIn("It was settled first elsewhere", problems)
+        self.assertIn("It was settled first elsewhere, by the same argument", problems)
         self.assertIn("The doubling conjecture", problems)
         self.assertIn('href="https://example.org/prior"', problems)  # who settled it first
         self.assertIn("Still open at its source on", problems)
@@ -179,6 +179,23 @@ class SiteTests(unittest.TestCase):
         entry = self.page("proofs/doubling/index.html")
         self.assertIn('id="problems"', entry)
         self.assertIn('Settled first elsewhere <a class="cite" href="#ref-prior">[2]</a>', entry)
+
+    def test_a_proof_by_another_route_is_a_second_proof_not_a_later_one(self):
+        root = Path(tempfile.mkdtemp(prefix="semagram-site-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "semagrams").mkdir()
+        text = PROVED.replace("after prior", "also prior")
+        (root / "semagrams" / "doubling.sgm").write_text(text, encoding="utf-8")
+        (root / "semagrams" / "halving.sgm").write_text(TESTED, encoding="utf-8")
+        website.build(root / "site", BASE, REPO_URL, "2026-12-04", root=root)
+        problems = (root / "site" / "problems" / "index.html").read_text(encoding="utf-8")
+        entry = (root / "site" / "proofs" / "doubling" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("It also has another proof, written independently by another route", problems)
+        self.assertIn("<dt>Another proof</dt>", problems)
+        self.assertIn('another route: <a class="cite" href="#ref-prior">[2]</a>', entry)
+        for page in (problems, entry):
+            self.assertNotIn("first elsewhere", page)
+            self.assertNotIn("first by", page)
 
     def test_titles_are_escaped_and_carry_no_links(self):
         html = self.page("proofs/doubling/index.html")

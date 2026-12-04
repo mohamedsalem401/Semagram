@@ -30,7 +30,7 @@ through Gauss's sum, and by telescoping. See [the gallery](semagrams/README.md).
 
 **<https://mohamedsalem401.github.io/Semagram/>** has every semagram as a page that reads like a
 short paper: a summary, the statement, the key idea, the figure, the argument step by step, and
-then the evidence, with the Lean proof, its checks and who proved it first. The library ranks
+then the evidence, with the Lean proof, its checks and any other proofs. The library ranks
 the results and counts the open problems that Lean has checked a proof of.
 
 | | |

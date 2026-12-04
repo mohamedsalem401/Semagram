@@ -157,16 +157,24 @@ class Ref:
 class OpenProblem:
     """A conjecture its source lists as open, and what this entry's Lean proof does to it.
 
-    `source` and `after` are `ref` keys: where the problem is posed, and who settled it first
-    elsewhere ("" if nobody did). `at_source` is what the source itself says, read on `seen`."""
+    `source`, `after` and `also` are `ref` keys: where the problem is posed; who settled it first
+    elsewhere by the same argument, so this proof is not original; and who settled it elsewhere by
+    another route, so this proof is a second one in its own right ("" for none; at most one of
+    the two). `at_source` is what the source itself says, read on `seen`."""
 
     outcome: str
     source: str
     at_source: str
     seen: str  # yyyy-mm-dd
     after: str
+    also: str
     text: str
     line: int
+
+    @property
+    def elsewhere(self) -> str:
+        """The `ref` key of the other proof, of either kind, or ""."""
+        return self.after or self.also
 
     @property
     def settled(self) -> bool:
@@ -346,15 +354,16 @@ def parse(text: str, path: str = "<text>") -> Semagram:
             parts = head.split()
             if len(parts) == 4:
                 parts += ["after", ""]
-            if len(parts) != 6 or parts[4] != "after" or not prose:
+            if len(parts) != 6 or parts[4] not in ("after", "also") or not prose:
                 bad(
                     i,
                     "a problem is `problem <proved|disproved|reduced> <ref> <open|closed> <yyyy-mm-dd> "
-                    "[after <ref>] : <the problem, in words>`",
+                    "[after|also <ref>] : <the problem, in words>`",
                 )
                 continue
-            outcome, source, at_source, seen, _, after = parts
-            sg.open_problems.append(OpenProblem(outcome, source, at_source, seen, after, prose, i))
+            outcome, source, at_source, seen, kind, other = parts
+            after, also = (other, "") if kind == "after" else ("", other)
+            sg.open_problems.append(OpenProblem(outcome, source, at_source, seen, after, also, prose, i))
             continue
 
         if word == "match":
@@ -465,7 +474,7 @@ def _open_problem_problems(sg: Semagram, path: str, ref_keys: list[str]) -> list
             datetime.date.fromisoformat(p.seen)
         except ValueError:
             out.append(Problem(path, p.line, f"`{p.seen}` is not a date like 2026-12-04"))
-        for key in (p.source, p.after):
+        for key in (p.source, p.elsewhere):
             if key and key not in ref_keys:
                 out.append(Problem(path, p.line, f"problem names `{key}`, which is not a `ref` line"))
         if sg.status not in ("proved", "explained"):
@@ -602,6 +611,7 @@ def dump(sg: Semagram) -> str:
         lines += [
             f"problem {p.outcome} {p.source} {p.at_source} {p.seen}"
             + (f" after {p.after}" if p.after else "")
+            + (f" also {p.also}" if p.also else "")
             + f" : {p.text}"
             for p in sg.open_problems
         ]

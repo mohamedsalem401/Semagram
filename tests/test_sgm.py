@@ -124,18 +124,20 @@ class StatementTests(unittest.TestCase):
         lines = (
             "problem proved oeis open 2026-12-04 after first : The conjecture\n"
             "problem reduced oeis closed 2026-12-01 : Another one\n"
+            "problem disproved oeis open 2026-12-03 also first : A third\n"
         )
         s = sgm.parse(PROVED_HEAD + "importance: major\n" + PROVED_BODY + refs + lines)
         self.assertEqual(s.importance, "major")
-        got = [(p.outcome, p.source, p.at_source, p.seen, p.after, p.text) for p in s.open_problems]
+        got = [(p.outcome, p.source, p.at_source, p.seen, p.after, p.also, p.text) for p in s.open_problems]
         self.assertEqual(
             got,
             [
-                ("proved", "oeis", "open", "2026-12-04", "first", "The conjecture"),
-                ("reduced", "oeis", "closed", "2026-12-01", "", "Another one"),
+                ("proved", "oeis", "open", "2026-12-04", "first", "", "The conjecture"),
+                ("reduced", "oeis", "closed", "2026-12-01", "", "", "Another one"),
+                ("disproved", "oeis", "open", "2026-12-03", "", "first", "A third"),
             ],
         )
-        self.assertEqual([p.settled for p in s.open_problems], [True, False])
+        self.assertEqual([p.settled for p in s.open_problems], [True, False, True])
         self.assertEqual(sgm.dump(sgm.parse(sgm.dump(s))), sgm.dump(s))
 
     def test_only_lean_settles_an_open_problem(self):

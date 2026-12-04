@@ -538,11 +538,15 @@ def at_source(p: sgm.OpenProblem) -> str:
 def _problems_section(e: Entry) -> str:
     items = []
     for p in e.problems:
-        first = f" Settled first elsewhere {_ref_link(e, p.after)}." if p.after else ""
+        other = ""
+        if p.after:
+            other = f" Settled first elsewhere {_ref_link(e, p.after)}."
+        elif p.also:
+            other = f" Another proof, written independently by another route: {_ref_link(e, p.also)}."
         items.append(
             f'<li><span class="outcome {p.outcome}">{OUTCOME_TEXT[p.outcome]}</span> '
             f'<p class="problem-text">{prose(p.text)} {_ref_link(e, p.source)}</p>'
-            f'<p class="problem-note">{at_source(p)}.{first}</p></li>'
+            f'<p class="problem-note">{at_source(p)}.{other}</p></li>'
         )
     lead = "The open problems this entry takes on, and what its Lean proof does to each."
     return (
@@ -831,6 +835,7 @@ def problem_numbers(site: Site, r: str, more: bool = True) -> str:
         return ""
     settled = [p for p in problems if p.settled]
     first = sum(bool(p.after) for p in settled)
+    also = sum(bool(p.also) for p in settled)
     n = {o: sum(p.outcome == o for p in problems) for o in sgm.OUTCOMES}
     closed = sum(p.at_source == "closed" for p in problems)
     stats = [
@@ -844,17 +849,20 @@ def problem_numbers(site: Site, r: str, more: bool = True) -> str:
         f'<div class="stat {cls}"><dt>{label}</dt><dd>{count}</dd></div>' for cls, count, label in stats
     )
     seen = max(p.seen for p in problems)
-    if not first:
-        elsewhere = ""
-    elif len(settled) == 1:
-        elsewhere = (
-            " It was settled first elsewhere, by a proof posted outside its source; the list says by whom."
+    elsewhere = ""
+    if first:
+        elsewhere += (
+            " It was settled first elsewhere, by the same argument; the list says by whom."
+            if len(settled) == 1
+            else f" {_count_of(first, settled)} were settled first elsewhere, by the same argument; "
+            "the list says by whom."
         )
-    else:
-        who = "All" if first == len(settled) else f"{first} of the"
-        elsewhere = (
-            f" {who} {len(settled)} were settled first elsewhere, by proofs posted outside their "
-            "sources; the list says by whom."
+    if also:
+        elsewhere += (
+            " It also has another proof, written independently by another route; the list links it."
+            if len(settled) == 1
+            else f" {_count_of(also, settled)} also have another proof, written independently by "
+            "another route; the list links each one."
         )
     link = f' <a href="{r}problems/">Every open problem, one by one</a>' if more else ""
     return f"""<section class="numbers" aria-labelledby="numbers-title">
@@ -867,13 +875,21 @@ source says so; the sources were read on
 </section>"""
 
 
+def _count_of(n: int, settled: list) -> str:
+    return f"All {n}" if n == len(settled) else f"{n} of the {len(settled)}"
+
+
 def problems_page(site: Site) -> Page:
     r = up(1)
     cards = []
     for e, p in site.problems():
         refs = {ref.key: ref for ref in e.sg.refs}
         verb = "Settled" if p.settled else "Reduced"
-        first = f"<dt>{verb} first by</dt><dd>{prose(refs[p.after].text)}</dd>" if p.after else ""
+        other = ""
+        if p.after:
+            other = f"<dt>{verb} first by</dt><dd>{prose(refs[p.after].text)}</dd>"
+        elif p.also:
+            other = f"<dt>Another proof</dt><dd>{prose(refs[p.also].text)}</dd>"
         cards.append(
             f'<li class="problem-card"><p class="problem-head"><span class="outcome {p.outcome}">'
             f"{OUTCOME_TEXT[p.outcome]}</span>"
@@ -881,7 +897,7 @@ def problems_page(site: Site) -> Page:
             f'<p class="problem-text">{prose(p.text)}</p><dl class="problem-facts">'
             f"<dt>Posed in</dt><dd>{prose(refs[p.source].text)}</dd>"
             f'<dt>{verb} in</dt><dd><a href="{r}proofs/{e.id}/">{prose(e.sg.title, links=False)}</a> '
-            f"{seal(e)}</dd>{first}</dl></li>"
+            f"{seal(e)}</dd>{other}</dl></li>"
         )
     body = f"""<div class="listing">
 <header class="page-head"><h1>Open problems</h1>
@@ -897,8 +913,11 @@ axioms only.</li>
 It does not count as solved.</li>
 <li><strong>Closed at its source</strong> means the source itself says so: the OEIS entry, or the paper’s
 author. A proof posted anywhere else, here included, does not close a problem.</li>
-<li>When someone settled a problem first, the problem says who. It still counts as solved here, because
-Lean checked this proof, but it is never called new.</li>
+<li>When someone settled a problem first by the same argument, the problem says who. It still counts
+as solved here, because Lean checked this proof, but it is never called new.</li>
+<li>When someone settled it elsewhere by another route, the problem links that proof as another one. The
+proof here is a second proof in its own right: an idea you can see, a short argument and a Lean proof
+built from them.</li>
 </ul></section>
 <section class="problem-section"><h2>The problems <span class="count">{len(cards)}</span></h2>
 <ol class="problem-cards">{"".join(cards)}</ol></section>
@@ -908,7 +927,7 @@ Lean checked this proof, but it is never called new.</li>
         "problems/",
         "Open problems",
         f"{settled} {_plural(settled, 'open problem', 'open problems')} solved in Semagram, each by a "
-        "proof Lean has checked, with what the sources say and who settled them first.",
+        "proof Lean has checked, with what the sources say and who else settled them.",
         body,
         "problems",
     )
@@ -1053,8 +1072,8 @@ def home_page(site: Site) -> Page:
   <li><strong>The figure</strong>: the idea as a small graph of objects, pictures and moves. That graph is the
   semagram, and it is also plain text you can download.</li>
   <li><strong>The argument</strong>, step by step. Point at a step and its parts light up in the figure.</li>
-  <li><strong>The evidence</strong>: the Lean statement, the proofs, the checks, the sources and who
-  proved it first.</li>
+  <li><strong>The evidence</strong>: the Lean statement, the proofs, the checks, the sources and
+  who else proved it.</li>
 </ol></section>
 <div class="two-col">
 <section><h2>Methods</h2><p class="muted">Ways of proving things, each proved once in general.</p>

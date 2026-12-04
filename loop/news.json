@@ -84,7 +84,7 @@
       "tier": "gold",
       "title": "The OEIS A249264 conjecture fails first at a(986), proved in Lean",
       "link": "semagrams/a249264.sgm",
-      "why": "A published conjecture, refuted: the formulas hold to a(985) and break where a Pell equation makes a heptagonal term triangular. lefttosolve.com disproved it first (28 Nov 2026); this adds a Lean proof of exactly where it breaks."
+      "why": "A published conjecture, refuted: the formulas hold to a(985) and break where a Pell equation makes a heptagonal term triangular. Lean pins down exactly where it breaks; lefttosolve.com has a separate disproof."
     },
     {
       "date": "2026-12-04",

@@ -17,7 +17,7 @@ Three rules decide most questions:
 1. **Reads like a paper.** It has a serif text column about 68 characters wide, a theorem box,
    a numbered argument, figures with captions and a reference list. Chrome stays quiet.
 2. **Honest at a glance.** Every page shows its status where the title is: *Checked by Lean*
-   only for `proved` and `explained`. The sources say who proved it first, as the `.sgm` does.
+   only for `proved` and `explained`. The sources name any other proof of it, as the `.sgm` does.
 3. **Static and self-contained.** It is plain HTML and CSS, with a small script that only adds
    things (search, highlighting, copy buttons). It makes no requests to other sites: no web
    fonts, no CDN, no analytics. So it works offline, from any static host, and under any path.

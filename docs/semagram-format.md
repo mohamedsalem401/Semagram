@@ -53,7 +53,7 @@ may contain colons, formulas and any punctuation.
 | match | `match <semagram-id> <relation> : <why>` | a link to another semagram; the target must exist in the library |
 | check | `check <id> : <Lean expression of type Bool>` | must evaluate to `true`; ties a definition to the claim's words |
 | ref | `ref <key> : <citation>` | one reference for the page's reference list; a URL in the citation becomes its link |
-| problem | `problem <outcome> <ref> <open\|closed> <yyyy-mm-dd> [after <ref>] : <the problem>` | an open problem the entry takes on (below) |
+| problem | `problem <outcome> <ref> <open\|closed> <yyyy-mm-dd> [after\|also <ref>] : <the problem>` | an open problem the entry takes on (below) |
 
 ### Headers
 
@@ -113,7 +113,10 @@ A `problem` line names an open problem and what the entry's Lean proof does to i
 - the first `ref` key says where the problem is posed: an OEIS entry, a paper;
 - `open` or `closed` says what that source itself says now, read on the date given. A proof
   posted elsewhere, ours included, does not close a problem; only its source does;
-- `after <ref>`, if someone settled it first, names who.
+- `after <ref>`, if someone settled it first by the same argument, names who: this proof is then
+  not original;
+- `also <ref>`, if someone settled it elsewhere by another route, names who: this proof is then a
+  second proof in its own right, and the site says so instead of who was first.
 
 Only an entry Lean has checked may carry one, so the site's count of solved open problems is
 Lean's count.
