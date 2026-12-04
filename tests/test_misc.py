@@ -37,6 +37,16 @@ class SwarmTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             swarm.parse_job_spec("wizard")
 
+    def test_models_per_job(self):
+        jobs = swarm.parse_job_spec("scout, prover:induction@sonnet, critic@haiku, explainer")
+        self.assertEqual([j.id for j in jobs], ["scout", "prover-induction", "critic", "explainer"])
+        self.assertEqual(jobs[1].angle, "induction")
+        # The funnel puts each role on its tier; a job's own @model wins over everything.
+        self.assertEqual([swarm.model_for(j, "funnel") for j in jobs], ["haiku", "sonnet", "haiku", "sonnet"])
+        # One model for the whole plan replaces the funnel, but not a job's own choice.
+        self.assertEqual([swarm.model_for(j, "opus") for j in jobs], ["opus", "sonnet", "haiku", "opus"])
+        self.assertEqual(swarm.model_for(swarm.Job("prover", "prover", ""), "funnel"), "opus")
+
     def test_compose_includes_rules_role_target_and_library(self):
         text = swarm.compose(swarm.Job("imaginer-physics", "imaginer", "physics"), "cubes-from-triangles")
         for part in (

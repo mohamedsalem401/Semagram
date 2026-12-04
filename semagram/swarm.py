@@ -44,7 +44,22 @@ ROLES = (
     "librarian",
 )
 
-DEFAULT_MODEL = "opus"  # a Claude Code alias, so the newest Opus is used
+DEFAULT_MODEL = (
+    "funnel"  # each role on its tier below; or one Claude Code alias (opus, sonnet, haiku) for all
+)
+# The funnel (S2): cheap models filter and draft, the large one proves and judges. Lean checks every
+# stage, so a weaker model costs attempts, not correctness.
+ROLE_MODELS = {
+    "scout": "haiku",
+    "librarian": "haiku",
+    "imaginer": "sonnet",
+    "interpolator": "sonnet",
+    "matcher": "sonnet",
+    "formalizer": "sonnet",
+    "explainer": "sonnet",
+    "prover": "opus",
+    "critic": "opus",
+}
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
 
 
@@ -53,13 +68,15 @@ class Job:
     id: str
     role: str
     angle: str  # a lens for the imaginer, a strategy for the prover; "" for the rest
+    model: str = ""  # this job's model, from `role:angle@model`; "" means the plan's choice
 
 
 def parse_job_spec(spec: str) -> list[Job]:
-    """`imaginer:geometry,imaginer:physics,matcher,prover:induction` -> jobs with unique ids."""
+    """`imaginer:geometry,matcher@haiku,prover:induction` -> jobs with unique ids and optional models."""
     jobs: list[Job] = []
     counts: dict[str, int] = {}
     for part in [p.strip() for p in spec.split(",") if p.strip()]:
+        part, _, job_model = part.partition("@")
         role, _, angle = part.partition(":")
         if role not in ROLES:
             raise ValueError(f"unknown role `{role}`; roles are: {', '.join(ROLES)}")
@@ -67,8 +84,15 @@ def parse_job_spec(spec: str) -> list[Job]:
         jid = f"{role}-{angle}" if angle else role
         if any(j.id == jid for j in jobs):
             jid = f"{jid}-{counts[role]}"
-        jobs.append(Job(jid, role, angle))
+        jobs.append(Job(jid, role, angle, job_model.strip()))
     return jobs
+
+
+def model_for(job: Job, plan_model: str) -> str:
+    """A job's own `@model` wins; then one model for the whole plan; under the funnel, its role's tier."""
+    if job.model:
+        return job.model
+    return ROLE_MODELS.get(job.role, "opus") if plan_model == "funnel" else plan_model
 
 
 def library_digest(target_id: str | None = None) -> str:
@@ -233,6 +257,7 @@ def run_job(d: Path, job: Job, model: str, timeout_s: float) -> dict:
     (d / f"{job.id}.check.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
     return {
         "job": job.id,
+        "model": model,
         "status": "failed" if failed or proc.returncode else "ok",
         "seconds": round(time.monotonic() - started, 1),
         "checks": checks,
@@ -262,7 +287,7 @@ def run(d: Path, parallel: int = 3, timeout_s: float = 900) -> list[dict]:
     p = json.loads((d / "plan.json").read_text(encoding="utf-8"))
     jobs = [Job(**j) for j in p["jobs"]]
     with cf.ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
-        results = list(pool.map(lambda j: run_job(d, j, p["model"], timeout_s), jobs))
+        results = list(pool.map(lambda j: run_job(d, j, model_for(j, p["model"]), timeout_s), jobs))
     (d / "report.md").write_text(report(p, results), encoding="utf-8", newline="\n")
     return results
 
@@ -271,16 +296,17 @@ def report(p: dict, results: list[dict]) -> str:
     lines = [
         f"# Cycle report: {p['target']}",
         "",
-        "| job | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) "
+        "| job | model | status | Lean blocks (complete / compiled / total) | semagrams (valid / total) "
         "| s | turns | $ |",
-        "|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in results:
         c = r.get("checks", {"lean": [], "sgm": []})
         lb = c["lean"]
         sb = c["sgm"]
         lines.append(
-            f"| {r['job']} | {r['status']} | {sum(1 for b in lb if b.get('complete'))} / "
+            f"| {r['job']} | {r.get('model', '')} | {r['status']} "
+            f"| {sum(1 for b in lb if b.get('complete'))} / "
             f"{sum(1 for b in lb if b.get('ok'))} / {len(lb)} | {sum(1 for b in sb if b['ok'])} / {len(sb)} "
             f"| {r.get('seconds', '')} | {r.get('spend', {}).get('turns', '')} "
             f"| {r.get('spend', {}).get('cost_usd', '')} |"

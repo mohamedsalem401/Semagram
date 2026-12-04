@@ -42,6 +42,12 @@ Most candidates die cheap. A numeric counterexample costs nothing, and a failed 
 small cases costs a second. Only a candidate that survives those reaches the expensive part:
 many prover attempts in parallel.
 
+The models follow the same funnel. By default (`--model funnel`) the scout and librarian run on
+Haiku; the imaginer, interpolator, matcher, formalizer and explainer on Sonnet; the prover and
+critic on Opus. `--model opus` puts every job on one model, and `prover:induction@sonnet` puts one
+job on its own. Lean checks every stage, so a weaker model costs attempts, not correctness; the
+cycle report records each job's model and spend, which is how hypothesis H4 gets tested.
+
 ## The roles
 
 Each role is a prompt in [`loop/roles/`](../loop/roles). Every role also gets

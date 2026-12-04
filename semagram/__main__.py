@@ -12,7 +12,8 @@ Commands:
   verify-all                verify every `lean:` name of every proved semagram (the CI gate)
   atlas [--corpus DIR]      count the tools each field of Mathlib uses: writes atlas/ (Mathlib read as text)
   swarm plan <target> <jobs> [--note TEXT] [--model M]
-                            write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher
+                            write one cycle's job prompts, e.g. jobs = imaginer:geometry,matcher@haiku;
+                            M = funnel (default: each role on its tier), or opus, sonnet, haiku for all
   swarm run <cycle-dir> [--parallel N]
                             run a planned cycle with Claude Code and check every answer with Lean
   serve [--port N]          the local server: gallery, walkthroughs, answers
