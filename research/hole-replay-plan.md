@@ -75,3 +75,19 @@ python -m semagram holes replay --workers 8   # writes research/hole-replay.json
 ```
 
 It spends no Claude calls, only Lean time.
+
+## One change, made before any result was read
+
+*Added on 5 Dec 2026, after the first attempt was stopped and before any hole's outcome was read.*
+
+The first attempt ran 8 checks at once. The cap above, twice the whole file's own check time plus
+10 seconds, had been measured with nothing else running, and Lean spreads one file over several
+cores. Under 8-way load the controls themselves, the original proofs, ran past that cap: the cache
+stopped taking answers after 141 of the 425 controls, and the first control that never answered
+passes in 5.9 seconds alone, against a cap of 35. The cap was measuring the load, not the tactics.
+
+So each try's cap is now twice its own hole's control time, measured in the same run under the
+same load, plus 10 seconds; the control gets ten times the whole file's time plus a minute. The
+run uses 4 checks at once. The list, what counts and the bars are unchanged. Answers Lean gave in
+the first attempt are reused from the cache: they are bounded by heartbeats, so they do not
+depend on the load. Timeouts are never cached, so every try that timed out runs again.

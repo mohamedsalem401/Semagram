@@ -85,6 +85,7 @@ class Outcome:
     tries: dict[str, str] = field(default_factory=dict)  # tactic -> "closed" | "error" | "timeout"
     truncated: bool = True  # checked in the file cut after its declaration (the control passed)
     control: str = "ok"  # the original block in the same file: "ok", or why it failed
+    cap: float = 0.0  # each try's wall-time cap: twice the control's own time, plus 10 seconds
     seconds: float = 0.0
 
 
@@ -234,23 +235,24 @@ def _status(r: lean.CheckResult) -> str:
     return "closed" if r.ok and r.sorries == 0 else "error"
 
 
-def _try_hole(code: str, hole: Hole, mathlib: bool, timeout_s: float) -> Outcome:
+def _try_hole(code: str, hole: Hole, mathlib: bool, control_timeout_s: float, cap_s: float | None) -> Outcome:
+    """One hole through the list. The control's own time sets each try's cap, so the cap is measured
+    under the same load as the tries (research/hole-replay-plan.md, "One change")."""
     project = lean.MATHLIB_PROJECT if mathlib else lean.LEAN_PROJECT
     tactics = MATHLIB_TACTICS if mathlib else CORE_TACTICS
     started = time.monotonic()
     out = Outcome(hole.id, hole.file, hole.line, hole.kind, hole.lines, hole.trivial)
     text = truncated(code, hole)
-    control = lean.check(text, project=project, timeout_s=timeout_s)
+    control = lean.check(text, project=project, timeout_s=control_timeout_s)
     if _status(control) != "closed":
         out.truncated = False
         text = code
-        control = lean.check(text, project=project, timeout_s=timeout_s)
+        control = lean.check(text, project=project, timeout_s=control_timeout_s)
     out.control = "ok" if _status(control) == "closed" else _status(control)
+    out.cap = round(cap_s if cap_s is not None else 2 * max(control.seconds, 1.0) + 10, 1)
     if out.control == "ok":
         for tactic in tactics:
-            status = _status(
-                lean.check(with_tactic(text, hole, tactic), project=project, timeout_s=timeout_s)
-            )
+            status = _status(lean.check(with_tactic(text, hole, tactic), project=project, timeout_s=out.cap))
             out.tries[tactic] = status
             if status == "closed":
                 out.closed_by = tactic
@@ -259,11 +261,16 @@ def _try_hole(code: str, hole: Hole, mathlib: bool, timeout_s: float) -> Outcome
     return out
 
 
-def replay(*, workers: int = 8, timeout_s: float | None = None, log=print) -> dict:
+def _log(text: str) -> None:
+    print(text, flush=True)  # a long run's log is read while it runs
+
+
+def replay(*, workers: int = 4, timeout_s: float | None = None, log=_log) -> dict:
     """Every hole of the library through the list; writes research/hole-replay.json and returns it.
 
-    Each check's wall time is capped at twice the whole file's own check time plus 10 seconds
-    (`timeout_s` overrides it); work inside Lean is bounded by `lean.DEFAULT_HEARTBEATS`.
+    Each try's wall time is capped at twice its hole's control time plus 10 seconds (`timeout_s`
+    overrides it); the control gets ten times the whole file's time plus a minute. Work inside Lean
+    is bounded by `lean.DEFAULT_HEARTBEATS`.
     """
     jobs = []
     files = []
@@ -286,8 +293,8 @@ def replay(*, workers: int = 8, timeout_s: float | None = None, log=print) -> di
         log(f"{rel}: {len(holes)} holes, whole file {_status(base)} in {base.seconds:.1f}s")
         if _status(base) != "closed":
             continue
-        cap = timeout_s if timeout_s is not None else 2 * max(base.seconds, 1.0) + 10
-        jobs += [(code, h, mathlib, cap) for h in holes if not h.trivial]
+        control_timeout = 10 * max(base.seconds, 1.0) + 60
+        jobs += [(code, h, mathlib, control_timeout, timeout_s) for h in holes if not h.trivial]
         trivial += [
             Outcome(h.id, h.file, h.line, h.kind, h.lines, True, control="trivial")
             for h in holes

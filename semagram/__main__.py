@@ -315,7 +315,7 @@ def cmd_holes(args: list[str]) -> int:
         print(f"{total} holes")
         return 0
     if args[:1] == ["replay"]:
-        workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 8
+        workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 4
         data = holes.replay(workers=workers)
         out = holes.write_report(data)
         s = data["summary"]
