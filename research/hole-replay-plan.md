@@ -197,3 +197,8 @@ things: false claims on true goals, which would send a true step back to the ske
 names, the likeliest way for a cheap model to waste its tries; and whether Lean's errors help,
 which is the only lever the funnel has. A probe with holes made false on purpose is not part of
 this run.
+
+### The reading
+
+Done on 5 Dec 2026: [hole-fill-haiku-reading.md](hole-fill-haiku-reading.md), with every label in
+[hole-fill-haiku-labels.jsonl](hole-fill-haiku-labels.jsonl).
