@@ -540,9 +540,14 @@ def _problems_section(e: Entry) -> str:
     for p in e.problems:
         other = ""
         if p.after:
-            other = f" Settled first elsewhere {_ref_link(e, p.after)}."
-        elif p.also:
-            other = f" Another proof, written independently by another route: {_ref_link(e, p.also)}."
+            other += f" Settled earlier elsewhere by the same argument: {_ref_link(e, p.after)}."
+        if p.also:
+            other += (
+                f" Settled earlier elsewhere by another route: {_ref_link(e, p.also)}; "
+                "this proof is a second one in its own right."
+            )
+        if p.first_here:
+            other = " Settled here first: no earlier solution was found."
         items.append(
             f'<li><span class="outcome {p.outcome}">{OUTCOME_TEXT[p.outcome]}</span> '
             f'<p class="problem-text">{prose(p.text)} {_ref_link(e, p.source)}</p>'
@@ -834,12 +839,12 @@ def problem_numbers(site: Site, r: str, more: bool = True) -> str:
     if not problems:
         return ""
     settled = [p for p in problems if p.settled]
-    first = sum(bool(p.after) for p in settled)
-    also = sum(bool(p.also) for p in settled)
+    here = sum(p.first_here for p in settled)
     n = {o: sum(p.outcome == o for p in problems) for o in sgm.OUTCOMES}
     closed = sum(p.at_source == "closed" for p in problems)
     stats = [
         ("lead", len(settled), _plural(len(settled), "open problem solved", "open problems solved")),
+        ("", here, "solved here first"),
         ("", n["proved"], "proved"),
         ("", n["disproved"], "disproved"),
         ("", n["reduced"], "reduced, not yet solved"),
@@ -849,21 +854,7 @@ def problem_numbers(site: Site, r: str, more: bool = True) -> str:
         f'<div class="stat {cls}"><dt>{label}</dt><dd>{count}</dd></div>' for cls, count, label in stats
     )
     seen = max(p.seen for p in problems)
-    elsewhere = ""
-    if first:
-        elsewhere += (
-            " It was settled first elsewhere, by the same argument; the list says by whom."
-            if len(settled) == 1
-            else f" {_count_of(first, settled)} were settled first elsewhere, by the same argument; "
-            "the list says by whom."
-        )
-    if also:
-        elsewhere += (
-            " It also has another proof, written independently by another route; the list links it."
-            if len(settled) == 1
-            else f" {_count_of(also, settled)} also have another proof, written independently by "
-            "another route; the list links each one."
-        )
+    elsewhere = _credit_note(settled)
     link = f' <a href="{r}problems/">Every open problem, one by one</a>' if more else ""
     return f"""<section class="numbers" aria-labelledby="numbers-title">
 <h2 id="numbers-title">Open problems, in numbers</h2>
@@ -879,6 +870,42 @@ def _count_of(n: int, settled: list) -> str:
     return f"All {n}" if n == len(settled) else f"{n} of the {len(settled)}"
 
 
+def _credit_note(settled: list[sgm.OpenProblem]) -> str:
+    """Who settled the solved problems first: here, or someone else by the same argument or by
+    another route."""
+    if not settled:
+        return ""
+    here = sum(p.first_here for p in settled)
+    same = sum(bool(p.after) for p in settled)
+    route = sum(bool(p.also) and not p.after for p in settled)
+    if len(settled) == 1:
+        if here:
+            return " It was solved here first: no earlier solution was found."
+        if same:
+            return " It was settled earlier elsewhere, by the same argument; the list says by whom."
+        return (
+            " It was settled earlier elsewhere, by another route, so this proof is a second one in "
+            "its own right; the list says by whom."
+        )
+    parts = []
+    if here:
+        verb = "was" if here == 1 else "were"
+        parts.append(f" {_count_of(here, settled)} {verb} solved here first: no earlier solution was found.")
+    if same or route:
+        rest = same + route
+        verb = "was" if rest == 1 else "were"
+        whom = f"{_count_of(rest, settled)} {verb}" if not here else f"The other {rest} {verb}"
+        kinds = []
+        if same:
+            these = _plural(same, "that proof is", "those proofs are")
+            kinds.append(f"{same} by the same argument, so {these} not new")
+        if route:
+            these = _plural(route, "that proof is a second one", "those proofs are second ones")
+            kinds.append(f"{route} only by another route, so {these} in their own right")
+        parts.append(f" {whom} settled earlier elsewhere: {', and '.join(kinds)}. The list says by whom.")
+    return "".join(parts)
+
+
 def problems_page(site: Site) -> Page:
     r = up(1)
     cards = []
@@ -887,9 +914,11 @@ def problems_page(site: Site) -> Page:
         verb = "Settled" if p.settled else "Reduced"
         other = ""
         if p.after:
-            other = f"<dt>{verb} first by</dt><dd>{prose(refs[p.after].text)}</dd>"
-        elif p.also:
-            other = f"<dt>Another proof</dt><dd>{prose(refs[p.also].text)}</dd>"
+            other += f"<dt>{verb} earlier, by the same argument</dt><dd>{prose(refs[p.after].text)}</dd>"
+        if p.also:
+            other += f"<dt>{verb} earlier, by another route</dt><dd>{prose(refs[p.also].text)}</dd>"
+        if p.first_here:
+            other = "<dt>First</dt><dd>Settled here first: no earlier solution was found.</dd>"
         cards.append(
             f'<li class="problem-card"><p class="problem-head"><span class="outcome {p.outcome}">'
             f"{OUTCOME_TEXT[p.outcome]}</span>"
@@ -913,11 +942,13 @@ axioms only.</li>
 It does not count as solved.</li>
 <li><strong>Closed at its source</strong> means the source itself says so: the OEIS entry, or the paper’s
 author. A proof posted anywhere else, here included, does not close a problem.</li>
-<li>When someone settled a problem first by the same argument, the problem says who. It still counts
+<li><strong>Solved here first</strong> means no earlier solution was found: not in its source, not on
+lefttosolve.com, and not in the published work searched.</li>
+<li>When someone settled a problem earlier by the same argument, the problem says who. It still counts
 as solved here, because Lean checked this proof, but it is never called new.</li>
-<li>When someone settled it elsewhere by another route, the problem links that proof as another one. The
-proof here is a second proof in its own right: an idea you can see, a short argument and a Lean proof
-built from them.</li>
+<li>When someone settled it earlier by another route, the problem says who, too. The proof here is then
+a second proof in its own right: an idea you can see, a short argument and a Lean proof built from
+them.</li>
 </ul></section>
 <section class="problem-section"><h2>The problems <span class="count">{len(cards)}</span></h2>
 <ol class="problem-cards">{"".join(cards)}</ol></section>
@@ -927,7 +958,7 @@ built from them.</li>
         "problems/",
         "Open problems",
         f"{settled} {_plural(settled, 'open problem', 'open problems')} solved in Semagram, each by a "
-        "proof Lean has checked, with what the sources say and who else settled them.",
+        "proof Lean has checked, with what the sources say and who settled them first.",
         body,
         "problems",
     )
@@ -1018,12 +1049,16 @@ def home_page(site: Site) -> Page:
     methods.sort(key=lambda e: e.id)
     fields = site.field_slugs
     n_solved = sum(p.settled for _, p in site.problems())
+    n_here = sum(p.first_here for _, p in site.problems())
     solved = (
         f'<a href="{r}problems/"><strong>{n_solved}</strong> '
         f"{_plural(n_solved, 'open problem', 'open problems')} solved</a>"
         if n_solved
         else ""
     )
+    if n_here:
+        solved += f'<a href="{r}problems/"><strong>{n_here}</strong> solved here first</a>'
+
     feature = "".join(
         f'<li><a class="feature" href="{r}proofs/{e.id}/">'
         f'<span class="kicker-small">{esc(", ".join(field_name(f) for f in e.fields))}</span>'

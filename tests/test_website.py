@@ -169,7 +169,8 @@ class SiteTests(unittest.TestCase):
         problems = self.page("problems/index.html")
         self.assertIn('<div class="stat lead"><dt>open problem solved</dt><dd>1</dd></div>', problems)
         self.assertIn("<dt>closed at their source</dt><dd>0</dd>", problems)
-        self.assertIn("It was settled first elsewhere, by the same argument", problems)
+        self.assertIn("It was settled earlier elsewhere, by the same argument", problems)
+        self.assertIn("<dt>solved here first</dt><dd>0</dd>", problems)
         self.assertIn("The doubling conjecture", problems)
         self.assertIn('href="https://example.org/prior"', problems)  # who settled it first
         self.assertIn("Still open at its source on", problems)
@@ -178,7 +179,7 @@ class SiteTests(unittest.TestCase):
         )
         entry = self.page("proofs/doubling/index.html")
         self.assertIn('id="problems"', entry)
-        self.assertIn('Settled first elsewhere <a class="cite" href="#ref-prior">[2]</a>', entry)
+        self.assertIn('by the same argument: <a class="cite" href="#ref-prior">[2]</a>', entry)
 
     def test_a_proof_by_another_route_is_a_second_proof_not_a_later_one(self):
         root = Path(tempfile.mkdtemp(prefix="semagram-site-"))
@@ -190,13 +191,46 @@ class SiteTests(unittest.TestCase):
         website.build(root / "site", BASE, REPO_URL, "2026-12-04", root=root)
         problems = (root / "site" / "problems" / "index.html").read_text(encoding="utf-8")
         entry = (root / "site" / "proofs" / "doubling" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("It also has another proof, written independently by another route", problems)
-        self.assertIn("<dt>Another proof</dt>", problems)
-        self.assertIn('another route: <a class="cite" href="#ref-prior">[2]</a>', entry)
+        self.assertIn(
+            "It was settled earlier elsewhere, by another route, so this proof is a second one", problems
+        )
+        self.assertIn("<dt>Settled earlier, by another route</dt>", problems)
+        self.assertIn(
+            'another route: <a class="cite" href="#ref-prior">[2]</a>; this proof is a second one', entry
+        )
         for page in (problems, entry):
-            self.assertNotIn("Settled first elsewhere", page)
-            self.assertNotIn("first elsewhere, by the same argument", page)
-            self.assertNotIn("first by</dt>", page)
+            self.assertNotIn("by the same argument</dt>", page)
+            self.assertNotIn("elsewhere by the same argument:", page)
+            self.assertNotIn("solved here first: no earlier", page)
+
+    def _build_with(self, text: str) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="semagram-site-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "semagrams").mkdir()
+        (root / "semagrams" / "doubling.sgm").write_text(text, encoding="utf-8")
+        (root / "semagrams" / "halving.sgm").write_text(TESTED, encoding="utf-8")
+        website.build(root / "site", BASE, REPO_URL, "2026-12-04", root=root)
+        return root / "site"
+
+    def test_a_problem_no_one_settled_before_is_solved_here_first(self):
+        site = self._build_with(PROVED.replace(" after prior", ""))
+        problems = (site / "problems" / "index.html").read_text(encoding="utf-8")
+        entry = (site / "proofs" / "doubling" / "index.html").read_text(encoding="utf-8")
+        home = (site / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<dt>solved here first</dt><dd>1</dd>", problems)
+        self.assertIn("It was solved here first: no earlier solution was found.", problems)
+        self.assertIn("<dt>First</dt>", problems)
+        self.assertIn("Settled here first: no earlier solution was found.", entry)
+        self.assertIn("<strong>1</strong> solved here first</a>", home)
+        self.assertNotIn("earlier elsewhere", problems + entry)
+
+    def test_a_problem_settled_before_both_ways_names_both(self):
+        site = self._build_with(PROVED.replace("after prior", "after prior also oeis"))
+        problems = (site / "problems" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<dt>Settled earlier, by the same argument</dt>", problems)
+        self.assertIn("<dt>Settled earlier, by another route</dt>", problems)
+        self.assertIn("It was settled earlier elsewhere, by the same argument", problems)
+        self.assertIn("<dt>solved here first</dt><dd>0</dd>", problems)
 
     def test_titles_are_escaped_and_carry_no_links(self):
         html = self.page("proofs/doubling/index.html")

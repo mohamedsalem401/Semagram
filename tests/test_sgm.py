@@ -125,6 +125,8 @@ class StatementTests(unittest.TestCase):
             "problem proved oeis open 2026-12-04 after first : The conjecture\n"
             "problem reduced oeis closed 2026-12-01 : Another one\n"
             "problem disproved oeis open 2026-12-03 also first : A third\n"
+            "problem proved oeis open 2026-12-05 after first also oeis : A fourth\n"
+            "problem proved oeis open 2026-12-05 : A fifth\n"
         )
         s = sgm.parse(PROVED_HEAD + "importance: major\n" + PROVED_BODY + refs + lines)
         self.assertEqual(s.importance, "major")
@@ -135,9 +137,12 @@ class StatementTests(unittest.TestCase):
                 ("proved", "oeis", "open", "2026-12-04", "first", "", "The conjecture"),
                 ("reduced", "oeis", "closed", "2026-12-01", "", "", "Another one"),
                 ("disproved", "oeis", "open", "2026-12-03", "", "first", "A third"),
+                ("proved", "oeis", "open", "2026-12-05", "first", "oeis", "A fourth"),
+                ("proved", "oeis", "open", "2026-12-05", "", "", "A fifth"),
             ],
         )
-        self.assertEqual([p.settled for p in s.open_problems], [True, False, True])
+        self.assertEqual([p.settled for p in s.open_problems], [True, False, True, True, True])
+        self.assertEqual([p.first_here for p in s.open_problems], [False, False, False, False, True])
         self.assertEqual(sgm.dump(sgm.parse(sgm.dump(s))), sgm.dump(s))
 
     def test_only_lean_settles_an_open_problem(self):

@@ -75,5 +75,5 @@ check diagonal-holes-born-at-stage-7 : Semagram.Automata.stage 245 5 1 1 == true
 ref oeis : OEIS A271005, "Number of ON cells at stage 2^n - 1 of the two-dimensional cellular automaton Rule 245", Robert Price, 2016, with Lars Blomberg's conjecture. https://oeis.org/A271005
 ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
 ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
-problem proved oeis open 2026-12-04 after cohen : Lars Blomberg's conjecture a(n) = 4*4^n - 6*2^n for n > 2 (2016), for Rule 245
-problem proved oeis open 2026-12-04 after cohen : the entry's conjecture that Rule 501 gives the same sequence as Rule 245
+problem proved oeis open 2026-12-05 after cohen : Lars Blomberg's conjecture a(n) = 4*4^n - 6*2^n for n > 2 (2016), for Rule 245
+problem proved oeis open 2026-12-05 after cohen : the entry's conjecture that Rule 501 gives the same sequence as Rule 245

@@ -47,7 +47,7 @@ ref oeis : OEIS A084068, defined by its recurrence, with Joseph A. Stocke's conj
 ref a001108 : OEIS A001108, the N with N(N + 1)/2 a square. https://oeis.org/A001108
 ref a001109 : OEIS A001109, the m with m^2 triangular. https://oeis.org/A001109
 ref euler : Square triangular numbers, characterized by Euler in 1778 through Pell's equation. https://en.wikipedia.org/wiki/Square_triangular_number
-problem proved oeis open 2026-12-04 : Joseph A. Stocke's conjecture a(n) = gcd(A001108(n), A001109(n)) (2025)
+problem proved oeis open 2026-12-05 : Joseph A. Stocke's conjecture a(n) = gcd(A001108(n), A001109(n)) (2025)
 
 check the-entrys-terms : (List.range 23).map (fun i => SemagramMathlib.A084068.a (i + 1)) == [1, 2, 7, 12, 41, 70, 239, 408, 1393, 2378, 8119, 13860, 47321, 80782, 275807, 470832, 1607521, 2744210, 9369319, 15994428, 54608393, 93222358, 318281039]
 check the-pairs-by-search : (List.range 60000).filter (fun k => Nat.sqrt (k * (k + 1) / 2) * Nat.sqrt (k * (k + 1) / 2) == k * (k + 1) / 2) == (List.range 8).map SemagramMathlib.A084068.N

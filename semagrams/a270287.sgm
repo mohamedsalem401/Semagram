@@ -69,5 +69,5 @@ ref oeis : OEIS A270287, "Number of ON cells at stage 2^n - 1 of the 2D cellular
 ref esz : Ekhad, Sloane and Zeilberger, "Odd-rule cellular automata on the square grid", 2015. https://arxiv.org/abs/1503.04249
 ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
 
-problem proved oeis open 2026-12-04 after cohen : Lars Blomberg's conjecture a(n) = 47*4^(n-2) - 4*2^n + 1 for n > 2 (2016), for Rule 145
-problem proved oeis open 2026-12-04 after cohen : the entry's conjecture that Rule 153 gives the same sequence as Rule 145
+problem proved oeis open 2026-12-05 also cohen : Lars Blomberg's conjecture a(n) = 47*4^(n-2) - 4*2^n + 1 for n > 2 (2016), for Rule 145
+problem proved oeis open 2026-12-05 also cohen : the entry's conjecture that Rule 153 gives the same sequence as Rule 145

@@ -7,7 +7,7 @@
       "title": "OEIS A084068: the gcd of each square-triangular pair is the entry's sequence, proved with Mathlib",
       "link": "semagrams/a084068.sgm",
       "why": "Joseph A. Stocke's conjecture of July 2025, still open in the entry: gcd(A001108(n), A001109(n)) = a(n) for every n. The pairs are Pell solutions, N and N + 1 are 2P^2 and H^2 in turn, and the gcd is P or H, as the recurrence makes a(n). The first result in lean-mathlib/, and the first held by verify-all there. It is a few lines from Euler's classical description of these pairs, so it may well be known in substance.",
-      "searched": "the live OEIS entry (still a conjecture on 4 Dec 2026), lefttosolve.com's open-math-agents proofs and pull requests, and a web search on square-triangular numbers, Pell numbers and gcd; none proves it"
+      "searched": "the live OEIS entry (still a conjecture on 4 Dec 2026, and again on 5 Dec), lefttosolve.com's open-math-agents proofs and pull requests (none on A084068 on 5 Dec), and a web search on square-triangular numbers, Pell numbers and gcd; none proves it"
     },
     {
       "date": "2026-12-04",
@@ -21,7 +21,7 @@
       "tier": "gold",
       "title": "OEIS A270088: Rule 73 fills the square, proved in core Lean",
       "link": "semagrams/a270088.sgm",
-      "why": "Lars Blomberg's 4*4^n - 4*2^n + 1 for n > 2: the seed dies out by stage 4 and then the plane blinks. lefttosolve.com's proof of A270087, the count at every stage, already implies it; this proof is independent."
+      "why": "Lars Blomberg's 4*4^n - 4*2^n + 1 for n > 2: the seed dies out by stage 4 and then the plane blinks. A. R. Cohen's preprint (20 Nov 2026) proved it first, by a certified digit automaton, and lefttosolve.com's proof of A270087 (28 Nov), the count at every stage, implies it by the same argument; this proof is independent."
     },
     {
       "date": "2026-12-04",

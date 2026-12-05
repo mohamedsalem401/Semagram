@@ -157,10 +157,11 @@ class Ref:
 class OpenProblem:
     """A conjecture its source lists as open, and what this entry's Lean proof does to it.
 
-    `source`, `after` and `also` are `ref` keys: where the problem is posed; who settled it first
-    elsewhere by the same argument, so this proof is not original; and who settled it elsewhere by
-    another route, so this proof is a second one in its own right ("" for none; at most one of
-    the two). `at_source` is what the source itself says, read on `seen`."""
+    `source`, `after` and `also` are `ref` keys: where the problem is posed; who settled it before
+    this proof by the same argument, so this proof is not original; and who settled it before this
+    proof by another route, so this proof is a second one in its own right ("" for none; a line
+    may name both). With neither, the problem was settled here first. `at_source` is what the
+    source itself says, read on `seen`."""
 
     outcome: str
     source: str
@@ -172,9 +173,14 @@ class OpenProblem:
     line: int
 
     @property
-    def elsewhere(self) -> str:
-        """The `ref` key of the other proof, of either kind, or ""."""
-        return self.after or self.also
+    def elsewhere(self) -> list[str]:
+        """The `ref` keys of the earlier proofs, of either kind."""
+        return [key for key in (self.after, self.also) if key]
+
+    @property
+    def first_here(self) -> bool:
+        """Settled here, and by no one before."""
+        return self.settled and not self.elsewhere
 
     @property
     def settled(self) -> bool:
@@ -352,17 +358,20 @@ def parse(text: str, path: str = "<text>") -> Semagram:
         if word == "problem":
             head, prose = _split_prose(rest)
             parts = head.split()
-            if len(parts) == 4:
-                parts += ["after", ""]
-            if len(parts) != 6 or parts[4] not in ("after", "also") or not prose:
+            if (
+                len(parts) not in (4, 6, 8)
+                or parts[4::2] not in ([], ["after"], ["also"], ["after", "also"])
+                or not prose
+            ):
                 bad(
                     i,
                     "a problem is `problem <proved|disproved|reduced> <ref> <open|closed> <yyyy-mm-dd> "
-                    "[after|also <ref>] : <the problem, in words>`",
+                    "[after <ref>] [also <ref>] : <the problem, in words>`",
                 )
                 continue
-            outcome, source, at_source, seen, kind, other = parts
-            after, also = (other, "") if kind == "after" else ("", other)
+            outcome, source, at_source, seen = parts[:4]
+            earlier = dict(zip(parts[4::2], parts[5::2], strict=True))
+            after, also = earlier.get("after", ""), earlier.get("also", "")
             sg.open_problems.append(OpenProblem(outcome, source, at_source, seen, after, also, prose, i))
             continue
 
@@ -474,8 +483,8 @@ def _open_problem_problems(sg: Semagram, path: str, ref_keys: list[str]) -> list
             datetime.date.fromisoformat(p.seen)
         except ValueError:
             out.append(Problem(path, p.line, f"`{p.seen}` is not a date like 2026-12-04"))
-        for key in (p.source, p.elsewhere):
-            if key and key not in ref_keys:
+        for key in (p.source, *p.elsewhere):
+            if key not in ref_keys:
                 out.append(Problem(path, p.line, f"problem names `{key}`, which is not a `ref` line"))
         if sg.status not in ("proved", "explained"):
             out.append(

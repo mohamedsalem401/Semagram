@@ -28,7 +28,7 @@ Three rules decide most questions:
 |---|---|---|
 | `/` | Home: what Semagram is, open problems in numbers, the three newest news items, the latest results, how to read a page | every semagram, `loop/news.json` |
 | `/proofs/` | The library: results ranked, then methods, tools and theories, with tags, filters, a search and a choice of order | every semagram |
-| `/problems/` | Open problems in numbers, how they are counted, and each problem with its source and who settled it first | `problem` lines |
+| `/problems/` | Open problems in numbers, how they are counted, and each problem with its source and who settled it first: here, or someone earlier by the same argument or by another route | `problem` lines |
 | `/news/` | What the loop has done, newest first, each item with its tier and a link to its output: an entry's page, or the file in the repository for what the site does not publish (the atlas, research) | `loop/news.json` |
 | `/proofs/<id>/` | One entry, as an article | `semagrams/<id>.sgm` |
 | `/fields/` | The fields, with their counts | `fields:` |
@@ -105,7 +105,9 @@ picks any value within a facet and all facets together, and keeps its state in t
 The numbers on the home page, the library and `/problems/` are counted from the `problem` lines.
 Only an entry Lean has checked may carry one, so a problem counts as solved only when a checked
 proof settles it. A problem counts as closed only when its own source says so, and the date it
-was read is shown. When someone settled a problem first, the page says who.
+was read is shown. When someone settled a problem before this proof, the page says who, and
+whether by the same argument or by another route; a problem no one settled before is counted
+as *solved here first*, on the home page and on `/problems/`.
 
 ## Typesetting the prose
 

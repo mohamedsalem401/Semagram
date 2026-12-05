@@ -1,14 +1,14 @@
 semagram a270088
 title: Rule 73 fills the square, then blinks
 claim: Start Rule 73 from one ON cell. At stage 2^n - 1, once n is at least 3, every cell of the square |x|, |y| <= 2^n - 1 is ON, so the count is (2^(n+1) - 1)^2 = 4*4^n - 4*2^n + 1.
-summary: OEIS A270088 counts the ON cells of Rule 73, a two-dimensional cellular automaton, inside the square |x|, |y| <= s at stage s = 2^n - 1, background included. Lars Blomberg conjectured the closed form 4*4^n - 4*2^n + 1 for n > 2. Lean proves it. The reason is plain: the pattern dies out by stage 4, and after that the whole plane blinks, all OFF at even stages and all ON at odd stages. The square at stage 2^n - 1 is therefore completely filled, and the formula is (2^(n+1) - 1)^2. lefttosolve.com proved the count at every stage, OEIS A270087, by the same blinking argument, so this conjecture follows from their proof; this is an independent proof in core Lean.
+summary: OEIS A270088 counts the ON cells of Rule 73, a two-dimensional cellular automaton, inside the square |x|, |y| <= s at stage s = 2^n - 1, background included. Lars Blomberg conjectured the closed form 4*4^n - 4*2^n + 1 for n > 2. Lean proves it. The reason is plain: the pattern dies out by stage 4, and after that the whole plane blinks, all OFF at even stages and all ON at odd stages. The square at stage 2^n - 1 is therefore completely filled, and the formula is (2^(n+1) - 1)^2. A. R. Cohen's preprint of November 2026 proved it first, by a certified digit automaton, and lefttosolve.com then proved the count at every stage, OEIS A270087, by the same blinking argument, so this conjecture follows from their proof too; this is an independent proof in core Lean.
 insight: A plane that is all one colour turns into the other colour at the next step. The seed's influence travels at speed 1, and it has completely died out by stage 4. After that, only the blinking is left.
 status: proved
 importance: notable
 fields: dynamics, combinatorics
 tags: computational, combinatorial
 level: fact
-source: Robert Price (OEIS A270088, 2016); conjecture by Lars Blomberg (2016). lefttosolve.com proved the count at every stage, OEIS A270087, in Lean by the same argument (credited to clementtrecourt): (2t + 1)^2 at odd t >= 4 and 0 at even t >= 4, from which this follows. It also refuted Colin Barker's recurrence in this entry, which fails at n = 5. The blinking background of odd rule numbers is classical (Wolfram, 2002)
+source: Robert Price (OEIS A270088, 2016); conjecture by Lars Blomberg (2016). A. R. Cohen's preprint (Zenodo, 20 Nov 2026) proved it first in Lean 4, by a certified digit automaton. lefttosolve.com then proved the count at every stage, OEIS A270087, in Lean by the same argument (credited to clementtrecourt): (2t + 1)^2 at odd t >= 4 and 0 at even t >= 4, from which this follows. It also refuted Colin Barker's recurrence in this entry, which fails at n = 5. The blinking background of odd rule numbers is classical (Wolfram, 2002)
 author: explainer
 lean: Semagram.Rule73.count_eq
 statement: ∀ n s : Nat, 3 ≤ n → s + 1 = 2 ^ n → Semagram.Rule73.count s + 4 * 2 ^ n = 4 * 4 ^ n + 1
@@ -57,4 +57,5 @@ ref oeis : OEIS A270088, number of ON cells at stage 2^n - 1 of Rule 73, with Ro
 ref aixiv : aixiv.online paper 2611.02474, section 7.2, records that Colin Barker's recurrence for A270088 fails at n = 5. https://aixiv.online/pdf/2611.02474
 ref nks : Stephen Wolfram, A New Kind of Science (2002), on two-dimensional outer-totalistic rules, where odd rule numbers give blinking backgrounds. https://www.wolframscience.com/nks/
 ref oma : lefttosolve.com, open-math-agents, the Lean proof of OEIS A270087 (Rule 73 at every stage), read at 4f5c3f2de on 4 Dec 2026. https://github.com/lefttosolve2/open-math-agents
-problem proved oeis open 2026-12-04 after oma : Lars Blomberg's conjecture a(n) = 4*4^n - 4*2^n + 1 for n > 2 (2016)
+ref cohen : A. R. Cohen (Other Mindset Lab), "Certified Digit Automata for Nonlinear Two-Dimensional Cellular Automata: Kernel-Checked Proofs of OEIS Counting Conjectures in Lean 4", Zenodo, 20 Nov 2026, with its Lean code in OtherMindset/congress-lean (tag jar-artifact-v1). Written by Claude agents and marked "kernel-checked, audit pending". https://doi.org/10.5281/zenodo.24384895
+problem proved oeis open 2026-12-05 after oma also cohen : Lars Blomberg's conjecture a(n) = 4*4^n - 4*2^n + 1 for n > 2 (2016)

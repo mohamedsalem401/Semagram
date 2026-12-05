@@ -38,7 +38,7 @@ match a245621 same-shape : the same with cubes, where the matching question is a
 
 ref oeis : OEIS A249264, averages that are triangular numbers. https://oeis.org/A249264
 ref oma : lefttosolve.com, open-math-agents pull request 28544 (oeis-a249264), merged 28 Nov 2026. https://github.com/lefttosolve2/open-math-agents/pull/28544
-problem disproved oeis open 2026-12-04 also oma : The conjecture in the entry, that a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6
+problem disproved oeis open 2026-12-05 also oma : The conjecture in the entry, that a(2n - 1) = n(5n - 3)/2 and a(2n) = n(n + 1)/2 for every n > 6
 
 check the-entrys-terms : (List.range 60).map (fun k => Semagram.Greedy.A249264.form (k + 1)) == [0, 2, 1, 9, 3, 21, 6, 38, 10, 60, 15, 87, 112, 28, 148, 36, 189, 45, 235, 55, 286, 66, 342, 78, 403, 91, 469, 105, 540, 120, 616, 136, 697, 153, 783, 171, 874, 190, 970, 210, 1071, 231, 1177, 253, 1288, 276, 1404, 300, 1525, 325, 1651, 351, 1782, 378, 1918, 406, 2059, 435, 2205, 465]
 check greedy-by-search : (List.range 14).foldl (fun (acc : List Nat) n => acc ++ [((List.range 300).find? fun x => !acc.contains x && (acc.sum + x) % (n + 1) == 0 && (List.range 30).any fun m => Semagram.Greedy.tri m == (acc.sum + x) / (n + 1)).getD 0]) [] == (List.range 14).map fun k => Semagram.Greedy.A249264.form (k + 1)
