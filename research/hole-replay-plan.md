@@ -91,3 +91,25 @@ same load, plus 10 seconds; the control gets ten times the whole file's time plu
 run uses 4 checks at once. The list, what counts and the bars are unchanged. Answers Lean gave in
 the first attempt are reused from the cache: they are bounded by heartbeats, so they do not
 depend on the load. Timeouts are never cached, so every try that timed out runs again.
+
+## The result
+
+*Run on 5 Dec 2026; the counts are in [hole-replay.md](hole-replay.md).*
+
+- **The bar: 120 of 425 counted holes closed, 28.2%,** in the middle band. Build the hole funnel,
+  and measure the cheap-model rung next, since it carries the funnel.
+- **Automation closes one-liners.** 95 of the 120 closed holes were one tactic line. Of the holes
+  with two or more lines, 25 of 221 closed (11%); of those with four or more, 1 of 122. A sketch's
+  steps are bigger than most holes, so on them the free rung will sit near or under the 20% bar.
+  It is still worth running first, because it costs nothing, but it will not carry a step.
+- **The residue is short.** The 305 holes left open had a median of 2 tactic lines, and 184 of
+  them had 3 or fewer. That points towards a step-by-step search, as the plan said it would read.
+- **`grind` closed the most** (42 first), then `omega` 24, `simp_all` 23, `exact?` 21, `decide` 9.
+  Bare `simp` closed 1. On the Mathlib side, `norm_num`, `positivity`, `nlinarith` and `aesop`
+  closed nothing that the core list had not closed first.
+- **Timeouts:** 53 tries, 51 of them `exact?`; none of those holes closed by another tactic.
+- **No control failed.** 423 of the 425 holes were checked in the file cut after their own
+  declaration; 2 needed the whole file.
+- The first attempt and its fix are in "One change" above. A second run stopped when the machine ran
+  out of memory, with 300 holes saved; it resumed from its progress file, and the saved holes were
+  not tried again.

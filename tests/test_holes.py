@@ -1,4 +1,9 @@
+import json
+import os
+import tempfile
 import unittest
+from dataclasses import asdict
+from unittest import mock
 
 from semagram import holes
 
@@ -69,6 +74,21 @@ class FindHolesTest(unittest.TestCase):
         self.assertNotIn("public import", out)
         self.assertLess(out.index("import Aesop"), out.index("import Mathlib.Order.WellFounded"))
         self.assertEqual(holes.plain_header("import Semagram\n", mathlib=False), "import Semagram\n")
+
+
+class ProgressTest(unittest.TestCase):
+    def test_a_stopped_run_resumes_from_its_finished_holes(self):
+        hole = holes.find_holes(PROOF, "Demo.lean")[0]
+        key = holes._hole_key(PROOF, hole)
+        self.assertNotEqual(key, holes._hole_key(PROOF + "\n", hole))  # an edited file is tried again
+        with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {"SEMAGRAM_ROOT": root}):
+            self.assertEqual(holes._finished(), {})
+            out = holes.Outcome(
+                hole.id, hole.file, hole.line, hole.kind, hole.lines, False, closed_by="omega"
+            )
+            holes.progress_path().parent.mkdir(parents=True)
+            holes.progress_path().write_text(json.dumps({"key": key, **asdict(out)}) + "\n", encoding="utf-8")
+            self.assertEqual(holes.Outcome(**holes._finished()[key]), out)
 
 
 class SummaryTest(unittest.TestCase):

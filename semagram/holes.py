@@ -21,12 +21,13 @@ wrong and the hole is tried in the whole file instead.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import statistics
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -265,6 +266,43 @@ def _log(text: str) -> None:
     print(text, flush=True)  # a long run's log is read while it runs
 
 
+def progress_path() -> Path:
+    """Each finished hole, one JSON line: a run that stops is resumed from here, not started again."""
+    return paths.state() / "runs" / "hole-replay.jsonl"
+
+
+def _hole_key(code: str, hole: Hole) -> str:
+    """A finished hole is reused only while its file's text and the list are what they were."""
+    text = "\n".join([code, hole.id, *MATHLIB_TACTICS])
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _finished() -> dict[str, dict]:
+    p = progress_path()
+    if not p.exists():
+        return {}
+    done = {}
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            d = json.loads(line)
+            done[d.pop("key")] = d
+    return done
+
+
+def _try_hole_retrying(*job) -> Outcome:
+    """`_try_hole`, retried when the machine is out of memory (Windows cannot start Lean, or Python
+    cannot read a cached answer): that is other work on the machine, not the hole, and it passes
+    once memory is freed."""
+    for attempt in range(6):
+        try:
+            return _try_hole(*job)
+        except (OSError, MemoryError):
+            if attempt == 5:
+                raise
+            time.sleep(60)
+    raise AssertionError("unreachable")
+
+
 def replay(*, workers: int = 4, timeout_s: float | None = None, log=_log) -> dict:
     """Every hole of the library through the list; writes research/hole-replay.json and returns it.
 
@@ -294,21 +332,34 @@ def replay(*, workers: int = 4, timeout_s: float | None = None, log=_log) -> dic
         if _status(base) != "closed":
             continue
         control_timeout = 10 * max(base.seconds, 1.0) + 60
-        jobs += [(code, h, mathlib, control_timeout, timeout_s) for h in holes if not h.trivial]
+        jobs += [
+            (_hole_key(code, h), (code, h, mathlib, control_timeout, timeout_s))
+            for h in holes
+            if not h.trivial
+        ]
         trivial += [
             Outcome(h.id, h.file, h.line, h.kind, h.lines, True, control="trivial")
             for h in holes
             if h.trivial
         ]
 
-    outcomes: list[Outcome] = list(trivial)
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for k, out in enumerate(pool.map(lambda j: _try_hole(*j), jobs), 1):
+    finished = _finished()
+    outcomes: list[Outcome] = list(trivial) + [Outcome(**finished[key]) for key, _ in jobs if key in finished]
+    todo = [(key, job) for key, job in jobs if key not in finished]
+    log(f"{len(jobs) - len(todo)} holes already finished in {progress_path()}, {len(todo)} to try")
+    progress_path().parent.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=workers) as pool, progress_path().open("a", encoding="utf-8") as f:
+        running = {pool.submit(_try_hole_retrying, *job): key for key, job in todo}
+        for k, done in enumerate(as_completed(running), 1):
+            out = done.result()
             outcomes.append(out)
+            f.write(json.dumps({"key": running[done], **asdict(out)}, ensure_ascii=False) + "\n")
+            f.flush()
             log(
-                f"[{k}/{len(jobs)}] {out.hole} {out.kind} {out.lines}L -> "
+                f"[{k}/{len(todo)}] {out.hole} {out.kind} {out.lines}L -> "
                 + (out.closed_by or ("open" if out.control == "ok" else f"control {out.control}"))
             )
+    outcomes.sort(key=lambda o: (o.file, o.line))
     data = {
         "about": "The hole replay (research/hole-replay-plan.md): each hole of the library, and the "
         "first tactic of the free rung that closed it.",
