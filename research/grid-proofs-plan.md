@@ -130,6 +130,20 @@ entry has disproved.
    plan's writer had also read A269815's insight, whose square grows at half speed. If its law uses
    one of these two features, the T1 row says so.
 
+## L2, a richer law language, declared before it ran
+
+T5 gave a law to 542 of the 1,024 rules, but only 157 of the family's 3,291 entries are about
+those rules, and T4's two rules (137 and 782) have none. So L2 adds more features:
+
+- residues mod 3, 6 and 8 of x, y, |x|, |y|, |x| + |y|, |x| − |y| and t;
+- the edge distances t − |x| − |y|, t − max(|x|, |y|) and their half-speed forms, capped at −2
+  and at 6;
+- min(|x|, |y|) capped at 3, which marks a band along the axes.
+
+Laws of up to five features are searched by a beam that keeps the 40 best partial sets, scored
+by how many fitted cells clash. The held-out rule (stages 41 to 80) is unchanged. L2 runs only on
+the rules L left without a law, and it reports separately. It never replaces an L row of T1.
+
 ## T6, added on the maintainer's suggestion before it ran: frozen paths
 
 The maintainer, mid-run: freeze the nodes or paths that give the already known steps, and keep
