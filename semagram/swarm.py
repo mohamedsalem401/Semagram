@@ -83,10 +83,11 @@ READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
 WEB_TOOLS = ("WebSearch", "WebFetch")
 LEAN_SERVER = "semagram"  # the MCP server that serves the Lean check, `python -m semagram lean-tool`
 LEAN_CHECK = f"mcp__{LEAN_SERVER}__check_lean"
-LEAN_TRIES = 30  # how many times one job may run the Lean check
+LEAN_SKELETON = f"mcp__{LEAN_SERVER}__check_skeleton"  # the same server's second tool (`skeleton.py`)
+LEAN_TRIES = 30  # how many times one job may run the Lean tools, both counted
 # What a role may use beyond reading the repository. No role may write a file or run a shell (S5).
 ROLE_TOOLS = {
-    "prover": (*READ_ONLY_TOOLS, LEAN_CHECK),
+    "prover": (*READ_ONLY_TOOLS, LEAN_CHECK, LEAN_SKELETON),
     "novelty": (*READ_ONLY_TOOLS, *WEB_TOOLS),
 }
 

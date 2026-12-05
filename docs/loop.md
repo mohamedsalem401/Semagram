@@ -183,8 +183,29 @@ job, instead of hearing from Lean once per repair round. The tool is a small MCP
 [`leantool.py`](../semagram/leantool.py), which Claude Code starts for that job alone
 (`<job>.mcp.json`). It adds no shell and no way to write files: the scanner reads the text before
 Lean does, and Lean compiles it in the cycle's scratch folder, inside the job's time limit and
-budget. A job may try 30 times. Each try is logged to `<job>.tries.jsonl`, and `report.md` counts
-them for each prover. The tool is advisory: the stage's own gate judges the final answer again.
+budget. A job may try 30 times. Each try is logged to `<job>.tries.jsonl` with how long Lean took,
+and `report.md` counts them for each prover. The tool is advisory: the stage's own gate judges the
+final answer again.
+
+**Plans and drafts (S10).** The same server offers `check_skeleton`, for a plan before its steps are
+proved. The prover states each step as a hole, a proposition over the pinned definitions with
+small-case checks, and writes a theorem that the holes imply the pinned statement. Lean checks each
+hole on its small cases, so a false step fails in seconds, and then the skeleton, by the same gate
+against a statement the loop builds from the holes. The holes are hypotheses of an ordinary theorem,
+so no file with an unproved lemma is ever asked of Lean, and nothing about trust changes
+([skeleton.py](../semagram/skeleton.py)). Every file a prover checks is kept in `drafts/<job>/`, so a
+job loses nothing when it stops ([drafts.py](../semagram/drafts.py)):
+
+- a repair round after a timeout, or after an answer with no Lean block, starts from the job's last
+  draft and what Lean said of it;
+- when a job's answer is not a proof but a draft its `check_lean` passed is, the stage's gate judges
+  that draft again and takes it;
+- every repair round is told of the lemmas in other jobs' drafts that compiled cleanly, to copy if
+  they help. The gate checks them again in whichever file uses them.
+
+`python -m semagram monitor` counts, across the cycle folders, how often each of these is used and
+whether it ends in a proof, beside each arm's prove spend per proof
+([research/proof-search-monitor.md](../research/proof-search-monitor.md)).
 
 A **repair round** is the arrow from "Lean judges" back to "Prove": each prover gets its own
 attempt back with what Lean said. The formalizer and the explainer get the same treatment when

@@ -45,7 +45,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import gate, paths, sgm, sketch, swarm, tree
+from . import drafts, gate, paths, sgm, sketch, swarm, tree
 from .gate import Gate, Pin
 from .tree import Tree
 
@@ -263,6 +263,28 @@ def load_pin(d: Path) -> Pin | None:
     return Pin(**{**data, "checks": [tuple(c) for c in data["checks"]]})
 
 
+def judge_file(code: str, pin: Pin, work: Path) -> Gate:
+    """The proof gate on a file as a prover sent it to `check_lean`: bare, or fenced in an answer."""
+    return gate_answer(code, pin, work) if "```" in code else gate.proof_gate(code, pin, work)
+
+
+def judge_prover(d: Path, job_id: str, pin: Pin) -> Gate:
+    """The stage's gate on a prover's answer; failing that, on the drafts its `check_lean` passed.
+
+    A job that passed a file and then ran out of time, or answered with another, still found a proof,
+    and the gate judges that file again as it judges any answer.
+    """
+    g = gate_answer(_answer(d, job_id), pin, gate_dir(d))
+    if g.ok:
+        return g
+    for code in drafts.passed(d, job_id):
+        from_draft = judge_file(code, pin, gate_dir(d))
+        if from_draft.ok:
+            from_draft.detail += " (a draft its `check_lean` passed; its answer did not)"
+            return from_draft
+    return g
+
+
 def gate_answer(answer: str, pin: Pin, work: Path) -> Gate:
     """The first Lean block in an answer that passes the proof gate, or why the last one failed."""
     g = Gate(False, "the answer has no ```lean block")
@@ -379,8 +401,14 @@ def repair_job(job: swarm.Job, result: dict, round_no: int, opts: Options) -> sw
 STOPPED = {"timeout": "it ran out of time", "over budget": "it reached its share of the budget"}
 
 
-def repair_note(gate: Gate, result: dict | None = None) -> str:
-    if why := STOPPED.get((result or {}).get("status", "")):
+def repair_note(gate: Gate, result: dict | None = None, draft: tuple[str, dict] | None = None) -> str:
+    """What a repair round is told of its last attempt: the file and Lean's verdict on it, or, when
+    the job stopped early or gave no Lean block, the last file it checked (`drafts.checkpoint_note`)."""
+    stopped = STOPPED.get((result or {}).get("status", ""))
+    if draft is not None and (stopped or not gate.code.strip()):
+        why = f"It stopped before it answered: {stopped}." if stopped else "Its answer had no Lean block."
+        return drafts.checkpoint_note(*draft, why)
+    if why := stopped:
         return "\n".join(
             [
                 "# Your previous attempt",
@@ -872,17 +900,18 @@ def drive(d: Path, runner: Runner | None = None) -> dict:
         if results is None:
             return finish("budget")
         tried += [j.id for j in jobs]
-        gates = [
-            (j, r, gate_answer(_answer(d, j.id), pin, gate_dir(d)))
-            for j, r in zip(jobs, results, strict=True)
-        ]
+        gates = [(j, r, judge_prover(d, j.id, pin)) for j, r in zip(jobs, results, strict=True)]
         stages[-1]["gate"] = "; ".join(f"{j.id}: {g.detail}" for j, _, g in gates)
         accepted += [(j.id, g) for j, _, g in gates if g.ok]
         if accepted or round_no == opts.repairs:
             break
-        jobs = [repair_job(j, r, round_no + 1, opts) for j, r, _ in gates]
+        # Every lemma Lean passed in a try so far goes to every job of the next round, whoever wrote it.
+        pooled = drafts.pool_note(d, drafts.pool(d, tried, set(top_theorems(pin.defs))))
+        repairs = [(repair_job(j, r, round_no + 1, opts), j, r, g) for j, r, g in gates]
+        jobs = [rj for rj, *_ in repairs]
         notes = {
-            rj.id: prove_note + "\n\n" + repair_note(g, r) for rj, (_, r, g) in zip(jobs, gates, strict=True)
+            rj.id: "\n\n".join(x for x in (prove_note, repair_note(g, r, drafts.last(d, j.id)), pooled) if x)
+            for rj, j, r, g in repairs
         }
     if not accepted:
         s["partials"] = partial_proofs(d, tried, pin)
@@ -1114,10 +1143,11 @@ def report(d: Path, s: dict) -> str:
     if provers:
         lines += [
             f"Each prover could run the gate on a file up to {swarm.LEAN_TRIES} times while it worked "
-            "(`<job>.tries.jsonl`):",
+            "(`<job>.tries.jsonl`; every file it checked is in `drafts/`). A skeleton is a plan checked "
+            "as an implication; it joins when Lean proved the pinned statement from its holes:",
             "",
-            "| prover | tries | passed |",
-            "|---|---|---|",
+            "| prover | tries | passed | Lean's time | skeletons joined |",
+            "|---|---|---|---|---|",
             *[_tries_row(jid, swarm.tries(d, jid)) for jid in provers],
             "",
         ]
@@ -1152,7 +1182,12 @@ def sketch_section(d: Path, sk: dict) -> list[str]:
 
 def _tries_row(job_id: str, tried: list[dict]) -> str:
     cap = " (all)" if len(tried) >= swarm.LEAN_TRIES else ""
-    return f"| {job_id} | {len(tried)}{cap} | {sum(1 for t in tried if t.get('ok'))} |"
+    proofs = [t for t in tried if t.get("tool", drafts.CHECK) == drafts.CHECK]
+    plans = [t for t in tried if t.get("tool") == "skeleton"]
+    timed = [t["seconds"] for t in tried if "seconds" in t]
+    lean_s = f"{sum(timed):.0f} s" if timed else "—"
+    joined = f"{sum(1 for t in plans if t.get('joined'))} of {len(plans)}" if plans else "—"
+    return f"| {job_id} | {len(tried)}{cap} | {sum(1 for t in proofs if t.get('ok'))} | {lean_s} | {joined} |"
 
 
 Step = tuple[str, str, list[str]]  # title, type, `Field: value` lines

@@ -34,9 +34,11 @@ the gate refused, and 2,253 reached the library.
 
 1. **The argument was found in English, then dropped.** In [C012](../cycles/C012.md) the provers
    worked out by hand that the 17 rules follow eight different dynamics. In
-   [C015](../cycles/C015.md) all nine provers, over three rounds, found on their own that Rule 337
-   is the Ulam–Warburton automaton turned inside out. That is one argument, paid for nine times,
-   because a repair round hands back Lean's errors and not the argument. Neither cycle reached the
+   [C015](../cycles/C015.md) all nine provers, over three rounds, worked from the fact that Rule 337
+   is the Ulam–Warburton automaton turned inside out, and each round worked out its details again,
+   because a repair round hands back Lean's errors and not the argument. *(Corrected on 5 Dec 2026:
+   this page first said the provers found the fact on their own. The geometry imaginer named it,
+   and it was in every prover's prompt; see [proof-search-plan.md](proof-search-plan.md).)* Neither cycle reached the
    critic: the driver ends `unproved` before the judge stage. Neither argument is in a tree or a
    semagram; it survives only as prose in the cycle records. One C012 prover wrote that a proof
    "written blind" would not compile, and so gave no file at all.

@@ -24,6 +24,19 @@ file. Use it early and often. Check a first draft as soon as you have one, read 
 them, and check again; do not write a long proof blind. With a sketch, check each lemma as you
 finish it, rather than the whole file at the end. You have 30 tries. A file it passes will
 pass the gate at the end of the stage, which checks your answer again whatever the tool said.
+Every file you check is kept: if you run out of time, your next round starts from your last one.
+
+When the argument has several steps, ask Lean whether they are enough before you prove them, with
+`check_skeleton`. State each step as a hole, as the steps format writes a step (`step <id>`, a
+one-line `statement:` over the pinned definitions, and small-case `check` lines), and give a file
+whose theorem `<pinned name>_skeleton` proves `(hole 1) → (hole 2) → … → (pinned statement)`.
+Lean checks each hole on its small cases, so a false step fails in seconds, and then the skeleton as
+a proof, with no `sorry`. A skeleton that joins tells you the plan is enough; then prove each hole
+as `<pinned name>_hole_<id>`, and the pinned theorem is the skeleton applied to them. It costs a try
+like any other, and it is a plan, not a proof: only the final file is judged.
+
+When the note lists lemmas Lean has already checked in this cycle, read them before you start:
+copy what you use, with its proof.
 
 Output one complete ```lean file: `import Semagram`, then the formalizer's definitions exactly as
 you were given them, then your lemmas and the theorem, under the name you were given, with no

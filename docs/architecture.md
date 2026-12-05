@@ -35,8 +35,13 @@ flowchart LR
   gate --> lean
   cli --> privacy[privacy.py]
   swarm -->|read-only jobs| claude[(claude CLI)]
-  claude -->|a prover's check_lean, over MCP| leantool[leantool.py]
+  claude -->|a prover's check_lean and check_skeleton, over MCP| leantool[leantool.py]
   leantool --> cycle
+  leantool --> skeleton[skeleton.py]
+  leantool --> drafts[drafts.py]
+  cycle --> drafts
+  cli --> monitor[monitor.py]
+  monitor --> cycle
   swarm --> lean
   swarm --> sgm
   wt --> privacy
@@ -104,9 +109,12 @@ way only, and there are no cycles.
 | `website.py` | The public site ([site.md](site.md)): each semagram as a page that reads like a paper; the ranked library, open problems in numbers, the news, feed, sitemap, link check | `figure`, `leanscan`, `news`, `paths`, `sgm`, `typeset` |
 | `swarm.py` | Plan a cycle's jobs, run them with each role's tools, check every answer | `gate`, `lean`, `sgm` |
 | `gate.py` | Judge an agent's Lean without trusting it: strip comments, refuse what could steer Lean or run code, compile its text as modules of its own, and let a checker of ours replay them through the kernel | `lean`, `sgm` |
-| `cycle.py` | Drive a whole cycle: the novelty scout, then up to seven swarms in a row, the sketch first and the rest gated by Lean; resume, budget, second proofs, report (with the sketch, partial proofs and the provers' tries) and review | `gate`, `paths`, `sgm`, `sketch`, `swarm`, `tree` |
+| `cycle.py` | Drive a whole cycle: the novelty scout, then up to seven swarms in a row, the sketch first and the rest gated by Lean; resume, budget, second proofs, report (with the sketch, partial proofs and the provers' tries) and review | `drafts`, `gate`, `paths`, `sgm`, `sketch`, `swarm`, `tree` |
 | `sketch.py` | The sketch stage (S8): read the agents' proof trees, merge their branches, score each step by load and weak evidence, check the riskiest on small cases in Lean, and log every round to `sketch.jsonl` | `gate`, `paths`, `tree` |
-| `leantool.py` | The Lean check a prover runs while it works: the proof gate as one MCP tool, `check_lean`, on stdio, for one job | `cycle`, `gate`, `lean`, `swarm` |
+| `leantool.py` | The Lean checks a prover runs while it works, as two MCP tools on stdio for one job: `check_lean` (the proof gate) and `check_skeleton`; each try logged and its file kept | `cycle`, `drafts`, `gate`, `lean`, `skeleton`, `swarm` |
+| `skeleton.py` | A proof's plan in Lean before its steps are proved: holes stated over the pinned definitions and checked on small cases, and a theorem that they imply the pinned statement, judged by the same gate | `cycle`, `gate`, `sketch` |
+| `drafts.py` | What a prover's tries leave behind: every file it checked, its last one for a repair round after a timeout, a passing one the stage's gate judges again, and the clean lemmas offered to the next round | `paths`, `swarm` |
+| `monitor.py` | The proof search watched across cycle folders: what each open question of research/proof-search-plan.md needs, counted, as `research/proof-search-monitor.md` | `cycle`, `drafts`, `paths`, `sketch`, `swarm`, `tree` |
 | `workspace.py` | The Mosaic profile: validate it, list its pages | — |
 | `serve.py` | HTTP: the page, the read API, the guarded write API | `paths`, `sgm`, `walkthrough`, `notes`, `progress` |
 | `__main__.py` | The CLI: one function per command | `sgm` at the top; the rest inside the command that needs it |
@@ -142,7 +150,7 @@ The window is split the same way:
 | `.semagram/walkthroughs/S<n>.json` | the server: the draft, saved on every change | no |
 | `research/settled-elsewhere.json` | people: OEIS entries proved outside lefttosolve.com, each source with where and when it was read | yes |
 | `.semagram/cache/lean/` | `lean.py` and `gate.py`: one JSON answer per (toolchain, library, text), the library being that package's files and pinned Mathlib; only Lean's own verdicts, from a build as new as the sources | no |
-| `.semagram/cycles/C<n>/` | `swarm.py`, `cycle.py` and `leantool.py`: prompts, answers, checks, results, report, review, the pin, each prover's tool config and tries; the gate's modules in `gate/`; the sketch (`sketch/`, `sketch.r<k>.tree`, `sketch.tree`, `sketch.all.tree`) and its log, `sketch.jsonl` | no |
+| `.semagram/cycles/C<n>/` | `swarm.py`, `cycle.py` and `leantool.py`: prompts, answers, checks, results, report, review, the pin, each prover's tool config and tries, and every file it checked in `drafts/`; the gate's modules in `gate/`; the sketch (`sketch/`, `sketch.r<k>.tree`, `sketch.tree`, `sketch.all.tree`) and its log, `sketch.jsonl` | no |
 | `lean/.lake/` | `lake build` | no |
 
 Drafts, published answers and Lean cache entries go to a temporary file first, which is then
@@ -195,10 +203,16 @@ prompt with a note of what the earlier stages found, runs it through `swarm.run_
 
 Once the statement is pinned, the driver saves it as `pinned.json` in the cycle folder. Each prover
 job gets a config, `<job>.mcp.json`, under which Claude Code starts `python -m semagram lean-tool`
-as a child of its own: a stdio MCP server with one tool, `check_lean`. It runs `cycle.gate_answer`
-on the prover's file against `pinned.json`, in `gate/tries/<job>/`, so provers running at once never
-compile over each other's modules or the stage gate's. It logs each try to `<job>.tries.jsonl` and
-stops after `swarm.LEAN_TRIES`. A timeout's `kill_tree` ends the server with the job, and a job that
+as a child of its own: a stdio MCP server with two tools. `check_lean` runs `cycle.judge_file` on the
+prover's file against `pinned.json`, in `gate/tries/<job>/`, so provers running at once never compile
+over each other's modules or the stage gate's. `check_skeleton` checks a plan the same way: each hole
+through `gate.statement_gate`, then the skeleton theorem through `gate.proof_gate` against a pin the
+loop builds, `(holes) → (pinned statement)`, so no file with an unproved lemma is ever asked of Lean.
+Each try is logged to `<job>.tries.jsonl` (its tool, Lean's seconds, whether the file compiled cleanly
+and its theorems) and its file kept in `drafts/<job>/`; the tools stop after `swarm.LEAN_TRIES` tries
+between them. The stage's gate falls back on a draft `check_lean` passed when the answer is not a
+proof, a repair round after a timeout gets the job's last draft, and every round after the first is
+told of the lemmas other jobs' clean drafts hold (`drafts.py`). A timeout's `kill_tree` ends the server with the job, and a job that
 answers closes its input; `tests/test_leantool.py` checks the first on each system CI runs.
 
 No agent text shares a file with the lines that decide. Both gates remove comments, then build

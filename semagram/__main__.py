@@ -85,6 +85,9 @@ Commands:
   holes replay [--workers N]
                             each hole through the free rung of tactics, alone, as the plan
                             research/hole-replay-plan.md set: writes research/hole-replay.*
+  monitor [--cycles DIR]... [--out FILE]
+                            count, across every cycle folder, what each open question of
+                            research/proof-search-plan.md needs: writes research/proof-search-monitor.*
   lean escapes              no sorry, axiom, native_decide, ... in the Lean library or lean-mathlib/
   workspace [--print]       open the Mosaic workspace's pages in the browser
   site [--out DIR] [--base-url URL] [--check]
@@ -299,6 +302,24 @@ def cmd_grid(args: list[str]) -> int:
             f"no pattern saves {found.margin:.0f} bits beyond its own length "
             f"({len(found.hits)} weaker hit(s))"
         )
+    return 0
+
+
+def cmd_monitor(args: list[str]) -> int:
+    from . import monitor, swarm
+
+    roots = [Path(args[i + 1]) for i, a in enumerate(args[:-1]) if a == "--cycles"] or [swarm.CYCLES_DIR]
+    if "--cycles" in args[-1:] or "--out" in args[-1:]:
+        print("usage: python -m semagram monitor [--cycles DIR]... [--out FILE]")
+        return 2
+    data = monitor.watch(roots)
+    out = monitor.write(data, Path(o) if (o := _flag(args, "--out")) else None)
+    t = data["summary"]["totals"]
+    print(
+        f"monitor: {len(data['cycles'])} cycles; {t['tries']} Lean tries, {t['skeletons']} skeletons, "
+        f"{t['from_drafts']} proofs from drafts, {t['pool_used']} that use the pool"
+    )
+    print(f"wrote {out}")
     return 0
 
 
@@ -1058,6 +1079,7 @@ COMMANDS = {
     "guess": cmd_guess,
     "grid": cmd_grid,
     "holes": cmd_holes,
+    "monitor": cmd_monitor,
     "lean": cmd_lean,
     "verify-all": cmd_verify_all,
     "atlas": cmd_atlas,

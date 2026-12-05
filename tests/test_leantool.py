@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from semagram import cycle, gate, leantool, swarm
+from semagram import cycle, gate, leantool, skeleton, swarm
 from tests.test_cycle import DEFS, HAVE_LEAN, NAME, PROOF, file, in_namespace, pin
 
 JOB = "prover-induction"
@@ -23,6 +23,15 @@ def call(rid: int, code: object, name: str = "check_lean") -> dict:
         "id": rid,
         "method": "tools/call",
         "params": {"name": name, "arguments": {"code": code}},
+    }
+
+
+def call_skeleton(rid: int, holes: str, code: str = "import Semagram") -> dict:
+    return {
+        "jsonrpc": "2.0",
+        "id": rid,
+        "method": "tools/call",
+        "params": {"name": "check_skeleton", "arguments": {"holes": holes, "code": code}},
     }
 
 
@@ -57,9 +66,10 @@ class ProtocolTests(ServerTestCase):
         init = replies[0]["result"]
         self.assertEqual(init["protocolVersion"], "2025-03-26")
         self.assertIn("tools", init["capabilities"])
-        (tool,) = replies[1]["result"]["tools"]
-        self.assertEqual(tool["name"], "check_lean")
-        self.assertEqual(tool["inputSchema"]["required"], ["code"])
+        check, plan = replies[1]["result"]["tools"]
+        self.assertEqual((check["name"], check["inputSchema"]["required"]), ("check_lean", ["code"]))
+        self.assertEqual(plan["name"], "check_skeleton")
+        self.assertEqual(plan["inputSchema"]["required"], ["holes", "code"])
         self.assertEqual(replies[2]["result"], {})
 
     def test_what_it_cannot_answer_gets_an_error(self):
@@ -69,9 +79,11 @@ class ProtocolTests(ServerTestCase):
             call(2, "theorem x : True := trivial", name="run_shell"),
             call(3, 42),
             [1, 2],
+            call(4, "import Semagram", name="check_skeleton"),  # no holes
         )
         codes = [r["error"]["code"] for r in replies]
-        self.assertEqual(codes, [-32700, -32601, -32602, -32602, -32600])
+        self.assertEqual(codes, [-32700, -32601, -32602, -32602, -32600, -32602])
+        self.assertIn("`holes`", replies[-1]["error"]["message"])
         self.assertEqual(self.tries(), [])
 
     def test_a_bad_job_or_folder_serves_nothing(self):
@@ -117,6 +129,48 @@ class TryTests(ServerTestCase):
         logged = self.tries()
         self.assertEqual([(t["ok"], t["error"]) for t in logged], [(False, errors[0]), (True, "")])
         self.assertTrue(all(t["time"] for t in logged))
+        self.assertEqual([(t["tool"], t["n"]) for t in logged], [("check_lean", 1), ("check_lean", 2)])
+        self.assertTrue(all(isinstance(t["seconds"], float) for t in logged))  # Lean's share of the job
+        self.assertEqual([t["compiled"] for t in logged], [False, True])
+        # Every file a prover checks is kept, so a job that stops early leaves its work behind.
+        self.assertEqual(logged[0]["draft"], f"drafts/{JOB}/01.lean")
+        kept = (self.d / logged[0]["draft"]).read_text(encoding="utf-8")
+        self.assertEqual(kept, "import Semagram\n-- a draft")
+
+    def test_a_clean_file_logs_its_theorems_for_the_pool(self):
+        lemma = gate.Gate(False, f"the file has no theorem `{NAME}`", compiled=True)
+        with self.gate_says(lemma):
+            self.talk(call(1, file(DEFS, in_namespace(PROOF.replace("double_eq", "double_eq_twice")))))
+        (entry,) = self.tries()
+        self.assertTrue(entry["compiled"])
+        self.assertIn(f"{NAME}_twice", entry["theorems"])
+
+    def test_a_skeleton_try_is_logged_with_its_holes(self):
+        joined = skeleton.Result(
+            holes=[skeleton.Hole("succ", "True", True, False, "ok")],
+            gate=gate.Gate(True, "joins", f"{NAME}_skeleton", compiled=True),
+        )
+        refuted = skeleton.Result(holes=[skeleton.Hole("odd", "False", False, True, "check `c` gives false")])
+        with mock.patch.object(leantool.skeleton, "check", side_effect=[refuted, joined]):
+            first, second = self.talk(
+                call_skeleton(1, "step odd\n  statement: False\n  check c : false"),
+                call_skeleton(2, "step succ\n  statement: True\n  check c : true"),
+            )
+        self.assertIn("refuted on a small case", first["result"]["content"][0]["text"])
+        self.assertIn("Joined", second["result"]["content"][0]["text"])
+        self.assertIn("Try 2 of 30", second["result"]["content"][0]["text"])
+        a, b = self.tries()
+        self.assertEqual((a["tool"], a["ok"], a["refuted"], a["joined"]), ("skeleton", False, ["odd"], False))
+        self.assertEqual((b["ok"], b["holes"], b["joined"], b["compiled"]), (True, 1, True, True))
+        self.assertIn("hole `odd`", a["error"])
+        self.assertIn("step odd", (self.d / "drafts" / JOB / "01.holes").read_text(encoding="utf-8"))
+
+    def test_a_skeleton_needs_a_pinned_statement(self):
+        (self.d / cycle.PINNED).unlink()
+        (reply,) = self.talk(call_skeleton(1, "step a\n  statement: True\n  check c : true"))
+        self.assertTrue(reply["result"]["isError"])
+        self.assertIn("No statement is pinned", reply["result"]["content"][0]["text"])
+        self.assertEqual(self.tries(), [])
 
     def test_a_fenced_answer_is_read_like_the_gate_reads_one(self):
         with self.gate_says(gate.Gate(True, "ok", NAME)):

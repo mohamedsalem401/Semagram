@@ -94,6 +94,9 @@ class Gate:
     code: str = ""  # the agent's file as it wrote it, to send back with Lean's answer
     judged: str = ""  # what Lean judged, as a file: no comments, `import Semagram`
     errors: list[str] = field(default_factory=list)  # every error Lean gave the file, by its own lines
+    # Lean and its kernel passed every declaration of the file, whatever the verdict on the pinned
+    # theorem: its lemmas are proved, so a later job may copy them (`drafts.pool`).
+    compiled: bool = False
 
 
 # ---------------------------------------------------------------- reading an agent's file
@@ -571,8 +574,8 @@ def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
         return Gate(False, why, code=code)
     judged = "import Semagram\n\n" + _tidy(defs + [""] + own) + "\n"
 
-    def refused(detail: str, errors: list[str] | None = None) -> Gate:
-        return Gate(False, detail, code=code, judged=judged, errors=errors or [])
+    def refused(detail: str, errors: list[str] | None = None, *, compiled: bool = False) -> Gate:
+        return Gate(False, detail, code=code, judged=judged, errors=errors or [], compiled=compiled)
 
     proof = "\n".join(_PROOF_HEADER + own) + "\n"
     a = _ask_lean(work, _defs_module(defs), pin.statement, pin.checks, pin.name, proof)
@@ -597,7 +600,7 @@ def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
             f"Lean's kernel refused a declaration of the file, though it compiled: {_first(v['refused'])}"
         )
     if not (v["found"] and v["declaredBy"].startswith(PROOF_PREFIX)):
-        return refused(f"the file has no theorem `{pin.name}`")
+        return refused(f"the file has no theorem `{pin.name}`", compiled=True)
     if not v["proves"]:
         hidden = (
             ", which prints like the pinned statement: an instance, a notation or a macro in the file "
@@ -606,12 +609,18 @@ def proof_gate(code: str, pin: Pin, work: Path) -> Gate:
             else ""
         )
         return refused(
-            f"`{pin.name}` does not prove the pinned statement: Lean reads it as `{v['type']}`{hidden}"
+            f"`{pin.name}` does not prove the pinned statement: Lean reads it as `{v['type']}`{hidden}",
+            compiled=True,
         )
     if nonstandard := sorted(set(v["axioms"]) - lean.STANDARD_AXIOMS):
         return refused(f"`{pin.name}` rests on {', '.join(nonstandard)}")
     return Gate(
-        True, f"`{pin.name}` proves the pinned statement on the standard axioms", pin.name, code, judged
+        True,
+        f"`{pin.name}` proves the pinned statement on the standard axioms",
+        pin.name,
+        code,
+        judged,
+        compiled=True,
     )
 
 

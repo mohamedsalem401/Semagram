@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from semagram import __main__ as cli
-from semagram import agents, cycle, gate, lean, sketch, swarm, tree, walkthrough
+from semagram import agents, cycle, drafts, gate, lean, sketch, swarm, tree, walkthrough
 
 try:
     lean.find_tool("lake")
@@ -382,9 +382,21 @@ class TextTests(CycleTestCase):
             "proofs": [],
             "outcome": "unproved",
         }
-        tried = cycle.report(d, s).split("(`<job>.tries.jsonl`)")[1]
-        self.assertIn("| prover-induction | 0 | 0 |", tried)
-        self.assertIn("| prover-induction-r1 | 30 (all) | 1 |", tried)
+        (d / "prover-induction.tries.jsonl").write_text(
+            "".join(
+                json.dumps(t) + "\n"
+                for t in (
+                    {"tool": "skeleton", "ok": False, "joined": False, "seconds": 4.0},
+                    {"tool": "skeleton", "ok": True, "joined": True, "seconds": 6.5},
+                    {"tool": "check_lean", "ok": False, "seconds": 20.0},
+                )
+            ),
+            encoding="utf-8",
+        )
+        tried = cycle.report(d, s).split("`<job>.tries.jsonl`")[1]
+        # A skeleton that joins is a plan, not a proof: it is not counted as passed.
+        self.assertIn("| prover-induction | 3 | 0 | 30 s | 1 of 2 |", tried)
+        self.assertIn("| prover-induction-r1 | 30 (all) | 1 | — | — |", tried)  # a log from before the times
         self.assertNotIn("critic", tried)
 
     def test_cycle_numbers_follow_the_published_records(self):
@@ -493,6 +505,21 @@ class TextTests(CycleTestCase):
         self.assertNotIn("no Lean block", note)
         self.assertIn("share of the budget", cycle.repair_note(refused, {"status": "over budget"}))
         self.assertIn("no Lean block", cycle.repair_note(refused, {"status": "ok"}))
+
+    def test_a_job_that_stopped_early_gets_its_last_draft_back(self):
+        draft = ("theorem half_done : True := trivial", {"n": 12, "error": "line 40: unsolved goals"})
+        stopped = cycle.repair_note(gate.Gate(False, "no Lean block"), {"status": "timeout"}, draft)
+        for part in ("ran out of time", "(try 12)", "line 40: unsolved goals", "theorem half_done"):
+            self.assertIn(part, stopped)
+        self.assertNotIn("nothing it found was kept", stopped)
+        blockless = cycle.repair_note(gate.Gate(False, "no Lean block"), {"status": "ok"}, draft)
+        self.assertIn("Its answer had no Lean block", blockless)
+        self.assertIn("theorem half_done", blockless)
+        # An answer with a file is handed back as it was: Lean judged that file, not the draft.
+        answered = gate.Gate(False, "line 3: Type mismatch", code="theorem mine : True := trivial")
+        note = cycle.repair_note(answered, {"status": "ok"}, draft)
+        self.assertIn("theorem mine", note)
+        self.assertNotIn("half_done", note)
 
     def test_the_spend_line_says_what_it_cannot_count(self):
         spend = {"cost_usd": 1.5, "turns": 3, "input_tokens": 10, "output_tokens": 5}
@@ -624,7 +651,8 @@ class JobTests(CycleTestCase):
         for job in (self.job, swarm.Job("prover-helper-r1", "prover", "helper")):  # a repair round too
             args, builtin, allowed = tools(job)
             self.assertEqual(
-                (builtin, allowed), ("Read,Grep,Glob", "Read,Grep,Glob,mcp__semagram__check_lean")
+                (builtin, allowed),
+                ("Read,Grep,Glob", "Read,Grep,Glob,mcp__semagram__check_lean,mcp__semagram__check_skeleton"),
             )
             config = json.loads(Path(args[args.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
             server = config["mcpServers"]["semagram"]
@@ -1107,8 +1135,49 @@ class CheckingRunner(FakeRunner):
         return {**r, "checks": checks}
 
 
+class DraftingRunner(FakeRunner):
+    """A `FakeRunner` whose provers also ran `check_lean`, logged as `leantool` logs it: a draft a try."""
+
+    def __init__(self, answers: dict[str, str], tried: dict[str, list[tuple[str, dict]]]):
+        super().__init__(answers)
+        self.tried = tried
+
+    def __call__(self, d: Path, job: swarm.Job, model: str, timeout_s: float, max_usd: float = 0.0) -> dict:
+        for code, entry in self.tried.get(job.id, []):
+            n = len(swarm.tries(d, job.id)) + 1
+            draft = drafts.save(d, job.id, n, code)
+            with (d / f"{job.id}.tries.jsonl").open("a", encoding="utf-8", newline="\n") as log:
+                log.write(json.dumps({"tool": "check_lean", "n": n, "draft": draft, **entry}) + "\n")
+        return super().__call__(d, job, model, timeout_s, max_usd)
+
+
 @unittest.skipUnless(HAVE_LEAN, "Lean is not installed")
 class LeanCycleTests(CycleTestCase):
+    def test_a_proof_check_lean_passed_counts_though_the_answer_lost_it(self):
+        d = cycle.start("Adding 2, n times, gives 2n.", cycle.Options(strategies=["induction"], repairs=0))
+        passed = (file(DEFS, in_namespace(PROOF)), {"ok": True, "error": "", "compiled": True})
+        runner = DraftingRunner(self.answers(**{"prover-induction": SORRY}), {"prover-induction": [passed]})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        self.assertEqual(s["proofs"], [{"job": "prover-induction", "name": NAME}])
+        prove = next(st for st in s["stages"] if st["stage"] == "prove")
+        self.assertIn("a draft its `check_lean` passed", prove["gate"])
+
+    def test_a_repair_round_gets_the_lemmas_lean_passed_in_any_job(self):
+        opts = cycle.Options(strategies=["induction", "helper"], repairs=1)
+        d = cycle.start("Adding 2, n times, gives 2n.", opts)
+        lemma = file(DEFS, in_namespace(PROOF.replace("double_eq", "double_eq_twice")))
+        clean = {"ok": False, "error": f"the file has no theorem `{NAME}`", "compiled": True}
+        clean["theorems"] = cycle.top_theorems(lemma)
+        answers = {"prover-induction": PARTIAL, "prover-helper": SORRY, "prover-induction-r1": GOOD}
+        runner = DraftingRunner(self.answers(**answers), {"prover-helper": [(lemma, clean)]})
+        s = cycle.drive(d, runner)
+        self.assertEqual(s["outcome"], "proved")
+        repair = (d / "prover-induction-r1.prompt.md").read_text(encoding="utf-8")
+        self.assertIn("# Lemmas Lean has already checked in this cycle", repair)
+        self.assertIn("drafts/prover-helper/01.lean` (prover-helper)", repair)  # another job's lemma
+        self.assertIn(f"`{NAME}_twice`", repair)
+
     def answers(self, **provers: str) -> dict[str, str]:
         return {
             "formalizer": FORMALIZER,
@@ -1144,7 +1213,7 @@ class LeanCycleTests(CycleTestCase):
         critic = (d / "critic.prompt.md").read_text(encoding="utf-8")
         self.assertIn("# What the novelty scout found\n\nBefore the cycle began", critic)
         self.assertIn(OPEN, critic)
-        self.assertIn("| prover-induction | 0 | 0 |", (d / "report.md").read_text(encoding="utf-8"))
+        self.assertIn("| prover-induction | 0 | 0 | — | — |", (d / "report.md").read_text(encoding="utf-8"))
         steps = parses_as_walkthrough((d / "review.md").read_text(encoding="utf-8")).steps
         self.assertEqual([st.type for st in steps], ["check", "approve"])
         with mock.patch.object(cycle.swarm, "run_job", refuse):
