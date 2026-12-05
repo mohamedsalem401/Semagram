@@ -1,0 +1,2225 @@
+{
+ "A084068": {
+  "columns": 16,
+  "notes": [
+   "conjecture: stopped after n = 12 (125 s for one call)"
+  ],
+  "digest": {
+   "a: a.prev": {
+    "lines": [
+     "t(n) = 6 t(n-2) - t(n-4)  [describes the whole sequence; holds on 189 terms from n = 3; saves 28850 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 198 terms from n = 3; saves 422 bits and takes 27 to say; 77 hit(s) agree]"
+    ],
+    "net": 28840.0
+   },
+   "a: a.prev - n": {
+    "lines": [
+     "t(n) = t(n-1) + 6 t(n-2) - 6 t(n-3) - t(n-4) + t(n-5) + 4  [describes the whole sequence; holds on 187 terms from n = 3; saves 28802 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 28792.3
+   },
+   "a: a.cur - n": {
+    "lines": [
+     "t(n) = t(n-1) + 6 t(n-2) - 6 t(n-3) - t(n-4) + t(n-5) + 4  [describes the whole sequence; holds on 187 terms from n = 3; saves 29045 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 29035.3
+   },
+   "a: a.m": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 198 terms from n = 3; saves 3852 bits and takes 14 to say; 473 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 99 terms from n = 3; saves 1924 bits and takes 14 to say; 313 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 98 terms from n = 3; saves 1919 bits and takes 11 to say; 314 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 198 terms from n = 3; saves 494 bits and takes 22 to say; 130 hit(s) agree]"
+    ],
+    "net": 3838.0
+   },
+   "a: changes of a.prev": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 195 terms from n = 3; saves 3827 bits and takes 11 to say; 458 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 98 terms from n = 3; saves 1912 bits and takes 11 to say; 314 hit(s) agree]",
+     "t(2n+1) = (n + n)  [a property; holds on 99 terms from n = 3; saves 1918 bits and takes 22 to say; 293 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 198 terms from n = 3; saves 494 bits and takes 26 to say; 113 hit(s) agree]"
+    ],
+    "net": 3815.9
+   },
+   "a: changes of a.new": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 195 terms from n = 3; saves 3817 bits and takes 11 to say; 479 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 98 terms from n = 3; saves 1912 bits and takes 11 to say; 314 hit(s) agree]",
+     "t(3n+2) = (n * 3)  [a property; holds on 66 terms from n = 3; saves 1918 bits and takes 26 to say; 245 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 198 terms from n = 3; saves 494 bits and takes 26 to say; 116 hit(s) agree]"
+    ],
+    "net": 3805.9
+   },
+   "conjecture: square_triangular.r": {
+    "lines": [
+     "t(n) = 6 t(n-1) - t(n-2)  [describes the whole sequence; holds on 7 terms from n = 1; saves 229 bits and takes 7 to say; 3 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 12 terms from n = 1; saves 40 bits and takes 22 to say; 109 hit(s) agree]"
+    ],
+    "net": 222.2
+   },
+   "conjecture: square_triangular.r - n": {
+    "lines": [
+     "t(n) = 7 t(n-1) - 7 t(n-2) + t(n-3) + 4  [describes the whole sequence; holds on 5 terms from n = 1; saves 179 bits and takes 7 to say; 2 hit(s) agree]"
+    ],
+    "net": 171.8
+   },
+   "conjecture: square_triangular.big": {
+    "lines": [
+     "t(n) = 34 t(n-1) - t(n-2) + 4  [describes the whole sequence; holds on 7 terms from n = 1; saves 392 bits and takes 7 to say; 3 hit(s) agree]"
+    ],
+    "net": 385.2
+   },
+   "conjecture: square_triangular.big - n": {
+    "lines": [
+     "t(n) = 35 t(n-1) - 35 t(n-2) + t(n-3) + 32  [describes the whole sequence; holds on 5 terms from n = 1; saves 308 bits and takes 7 to say; 2 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 12 terms from n = 1; saves 40 bits and takes 22 to say; 110 hit(s) agree]"
+    ],
+    "net": 300.8
+   },
+   "conjecture: square_triangular.N": {
+    "lines": [
+     "t(n) = 6 t(n-1) - t(n-2) + 2  [describes the whole sequence; holds on 7 terms from n = 1; saves 232 bits and takes 7 to say; 3 hit(s) agree]"
+    ],
+    "net": 225.2
+   },
+   "conjecture: square_triangular.N - n": {
+    "lines": [
+     "t(n) = 7 t(n-1) - 7 t(n-2) + t(n-3) + 4  [describes the whole sequence; holds on 5 terms from n = 1; saves 181 bits and takes 7 to say; 2 hit(s) agree]"
+    ],
+    "net": 173.8
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "a: a.cur - n",
+    "c2": "a: a.prev",
+    "c3": "a: a.prev - n"
+   },
+   "lines": [
+    "t(n) = (n + c1)  [describes the whole sequence; holds on 40 terms from n = 1; saves 1526 bits and takes 19 to say; 55 hit(s) agree]"
+   ]
+  }
+ },
+ "A173644": {
+  "columns": 19,
+  "notes": [],
+  "digest": {
+   "a: a.m - n": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14)  [describes the whole sequence; holds on 183 terms from n = 1; saves 2869 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 2857.0
+   },
+   "a: a.v": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14) + 98  [describes the whole sequence; holds on 183 terms from n = 1; saves 5148 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 5135.7
+   },
+   "a: a.v - n": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14) + 98  [describes the whole sequence; holds on 183 terms from n = 1; saves 5142 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(half((7 - (n % 7))))  [a property; holds on 200 terms from n = 1; saves 211 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 5129.7
+   },
+   "a: a.r": {
+    "lines": [
+     "t(n) = t(n-7) + 7  [describes the whole sequence; holds on 185 terms from n = 1; saves 3728 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 3715.8
+   },
+   "a: a.r - n": {
+    "lines": [
+     "t(n) = (7 - ((n + n) % 7))  [describes the whole sequence; holds on 200 terms from n = 1; saves 620 bits and takes 27 to say; 8 hit(s) agree]",
+     "t(3n+0) = (1 + ((n - 1) % 7))  [a property; holds on 66 terms from n = 1; saves 215 bits and takes 27 to say; 12 hit(s) agree]",
+     "t(n) mod 2 = half(half((7 - (n % 7))))  [a property; holds on 200 terms from n = 1; saves 211 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 593.3
+   },
+   "a: changes of a.r": {
+    "lines": [
+     "t(n) = - t(n-1) - t(n-2) - t(n-3) - t(n-4) - t(n-5) - t(n-6) + 35  [describes the whole sequence; holds on 181 terms from n = 4; saves 533 bits and takes 14 to say; 4 hit(s) agree]",
+     "t(3n+1) = (2 + ((n - 3) % 7))  [a property; holds on 66 terms from n = 3; saves 214 bits and takes 30 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(half((n % 7)))  [a property; holds on 196 terms from n = 5; saves 207 bits and takes 30 to say; 4 hit(s) agree]"
+    ],
+    "net": 519.1
+   },
+   "conjecture: a.n": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 183 terms from n = 15; saves 3546 bits and takes 11 to say; 309 hit(s) agree]",
+     "t(2n+0) = (2 * (n - 7))  [a property; holds on 93 terms from n = 15; saves 1783 bits and takes 26 to say; 69 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 86 terms from n = 15; saves 1706 bits and takes 11 to say; 292 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 186 terms from n = 15; saves 466 bits and takes 22 to say; 105 hit(s) agree]"
+    ],
+    "net": 3534.9
+   },
+   "conjecture: a.m": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14)  [describes the whole sequence; holds on 169 terms from n = 15; saves 2757 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(half((7 - (n % 7))))  [a property; holds on 186 terms from n = 15; saves 197 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 2744.4
+   },
+   "conjecture: a.m - n": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14)  [describes the whole sequence; holds on 169 terms from n = 15; saves 2597 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 2584.8
+   },
+   "conjecture: a.v": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14) + 98  [describes the whole sequence; holds on 169 terms from n = 15; saves 4692 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 4679.5
+   },
+   "conjecture: a.v - n": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14) + 98  [describes the whole sequence; holds on 169 terms from n = 15; saves 4685 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(half((7 - (n % 7))))  [a property; holds on 186 terms from n = 15; saves 197 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 4672.5
+   },
+   "conjecture: a.r": {
+    "lines": [
+     "t(n) = t(n-7) + 7  [describes the whole sequence; holds on 171 terms from n = 15; saves 3412 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 3399.6
+   },
+   "conjecture: a.r - n": {
+    "lines": [
+     "t(n) = - t(n-1) - t(n-2) - t(n-3) - t(n-4) - t(n-5) - t(n-6) - 70  [describes the whole sequence; holds on 173 terms from n = 15; saves 502 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(half((7 - (n % 7))))  [a property; holds on 186 terms from n = 15; saves 197 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 492.3
+   },
+   "conjecture: changes of a.m": {
+    "lines": [
+     "t(n) = 2 t(n-7) - t(n-14)  [describes the whole sequence; holds on 169 terms from n = 15; saves 3021 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 3 = half(1)  [a property; holds on 186 terms from n = 15; saves 197 bits and takes 27 to say; 164 hit(s) agree]"
+    ],
+    "net": 3008.4
+   },
+   "conjecture: changes of a.r": {
+    "lines": [
+     "t(n) = - t(n-1) - t(n-2) - t(n-3) - t(n-4) - t(n-5) - t(n-6) + 105  [describes the whole sequence; holds on 167 terms from n = 18; saves 500 bits and takes 14 to say; 4 hit(s) agree]",
+     "t(n) mod 3 = half(1)  [a property; holds on 182 terms from n = 19; saves 381 bits and takes 31 to say; 97 hit(s) agree]"
+    ],
+    "net": 486.6
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "a: a.v",
+    "c2": "a: a.v - n",
+    "c3": "conjecture: a.v"
+   },
+   "lines": [
+    "t(n) mod 2 = (c2 % 2)  [a property; holds on 40 terms from n = 1; saves 78 bits and takes 29 to say; 46 hit(s) agree]"
+   ]
+  }
+ },
+ "A245621": {
+  "columns": 9,
+  "notes": [],
+  "digest": {
+   "a: a.s": {
+    "lines": [
+     "t(n) = (n * pow(half(n), 3))  [describes the whole sequence; holds on 200 terms from n = 1; saves 7470 bits and takes 27 to say; 9 hit(s) agree]",
+     "t(2n+0) = (2 * sq(sq(n)))  [a property; holds on 100 terms from n = 1; saves 3754 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = (n % gcd(2, tri(n)))  [a property; holds on 200 terms from n = 1; saves 312 bits and takes 27 to say; 13 hit(s) agree]"
+    ],
+    "net": 7443.5
+   },
+   "a: a.s - n": {
+    "lines": [
+     "t(n) = 4 t(n-2) - 6 t(n-4) + 4 t(n-6) - t(n-8) + 48  [describes the whole sequence; holds on 183 terms from n = 1; saves 7166 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(2n+0) = (2 * (sq(sq(n)) - n))  [a property; holds on 100 terms from n = 1; saves 3744 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (cumsum(tri(n)) % 2)  [a property; holds on 200 terms from n = 1; saves 176 bits and takes 26 to say; 10 hit(s) agree]"
+    ],
+    "net": 7153.7
+   },
+   "a: a.x - n": {
+    "lines": [
+     "t(n) = - t(n-1) + 3 t(n-2) + 3 t(n-3) - 3 t(n-4) - 3 t(n-5) + t(n-6) + t(n-7) + 48  [describes the whole sequence; holds on 185 terms from n = 1; saves 6224 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(2, half(n)))  [a property; holds on 200 terms from n = 1; saves 337 bits and takes 27 to say; 18 hit(s) agree]"
+    ],
+    "net": 6211.8
+   },
+   "a: a.k": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 200 terms from n = 1; saves 3877 bits and takes 14 to say; 440 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 100 terms from n = 1; saves 1941 bits and takes 11 to say; 283 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 100 terms from n = 1; saves 1937 bits and takes 14 to say; 214 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 22 to say; 104 hit(s) agree]"
+    ],
+    "net": 3863.3
+   },
+   "a: a.c": {
+    "lines": [
+     "t(n) = half(n)  [describes the whole sequence; holds on 200 terms from n = 1; saves 2394 bits and takes 14 to say; 201 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 100 terms from n = 1; saves 1773 bits and takes 11 to say; 307 hit(s) agree]",
+     "t(2n) - t(n) = half(cumsum(1))  [a property; holds on 100 terms from n = 1; saves 1773 bits and takes 18 to say; 66 hit(s) agree]",
+     "t(n) mod 2 = (half(n) % 2)  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 22 to say; 54 hit(s) agree]"
+    ],
+    "net": 2380.3
+   },
+   "a: a.c - n": {
+    "lines": [
+     "t(n) = t(n-2) - 1  [describes the whole sequence; holds on 195 terms from n = 1; saves 2393 bits and takes 22 to say; 65 hit(s) agree]",
+     "t(2n+0) = (1 - cumsum(1))  [a property; holds on 100 terms from n = 1; saves 1769 bits and takes 22 to say; 159 hit(s) agree]",
+     "t(2n) - t(n) = half((1 - n))  [a property; holds on 100 terms from n = 1; saves 1765 bits and takes 26 to say; 57 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 27 to say; 39 hit(s) agree]"
+    ],
+    "net": 2371.7
+   },
+   "a: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 191 terms from n = 2; saves 4825 bits and takes 27 to say; 105 hit(s) agree]",
+     "t(2n+0) = (sq(cumsum(1)) - 2)  [a property; holds on 100 terms from n = 1; saves 2419 bits and takes 26 to say; 14 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(half(cumsum(3)))  [a property; holds on 97 terms from n = 3; saves 2403 bits and takes 30 to say; 9 hit(s) agree]",
+     "t(n) mod 2 = half(half(gcd(n, sq(2))))  [a property; holds on 198 terms from n = 3; saves 175 bits and takes 30 to say; 6 hit(s) agree]"
+    ],
+    "net": 4798.5
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "a: a.s",
+    "c2": "a: a.s - n",
+    "c3": "a: a.x - n"
+   },
+   "lines": [
+    "t(n) = (n + c3)  [describes the whole sequence; holds on 40 terms from n = 1; saves 857 bits and takes 12 to say; 152 hit(s) agree]",
+    "t(3) + ... + t(n) = ((c1 - 2) % fact(sq(3)))  [describes the whole sequence; holds on 38 terms from n = 3; saves 850 bits and takes 32 to say; 1 hit(s) agree]",
+    "t(n) = (n + (c3 % pow(5, 7)))  [describes the whole sequence; holds on 36 terms from n = 5; saves 833 bits and takes 33 to say; 2 hit(s) agree]",
+    "t(2n+1) - t(n) = (pow(n, 3) - (n + c3))  [a property; holds on 19 terms from n = 1; saves 384 bits and takes 29 to say; 4 hit(s) agree]",
+    "t(n) mod 2 = ((n + c3) % 2)  [a property; holds on 40 terms from n = 1; saves 114 bits and takes 27 to say; 30 hit(s) agree]"
+   ]
+  }
+ },
+ "A248982": {
+  "columns": 28,
+  "notes": [],
+  "digest": {
+   "a: a.s": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 175 terms from n = 9; saves 11364 bits and takes 18 to say; 18 hit(s) agree]",
+     "t(n) mod 2 = (n % gcd(2, (n % 3)))  [a property; holds on 196 terms from n = 5; saves 194 bits and takes 31 to say; 2 hit(s) agree]"
+    ],
+    "net": 11346.8
+   },
+   "a: a.s - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - t(n-4) - 3 t(n-6) + t(n-8) + t(n-10) - 2  [describes the whole sequence; holds on 172 terms from n = 9; saves 11310 bits and takes 19 to say; 22 hit(s) agree]",
+     "t(n) mod 2 = (n % gcd(3, half(n)))  [a property; holds on 196 terms from n = 5; saves 142 bits and takes 31 to say; 2 hit(s) agree]"
+    ],
+    "net": 11291.4
+   },
+   "a: a.x - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - t(n-4) - 3 t(n-6) + t(n-8) + t(n-10) - 2  [describes the whole sequence; holds on 169 terms from n = 11; saves 10481 bits and takes 19 to say; 22 hit(s) agree]"
+    ],
+    "net": 10462.0
+   },
+   "a: a.k": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 200 terms from n = 1; saves 3877 bits and takes 14 to say; 440 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 100 terms from n = 1; saves 1941 bits and takes 11 to say; 283 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 100 terms from n = 1; saves 1937 bits and takes 14 to say; 214 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 22 to say; 104 hit(s) agree]"
+    ],
+    "net": 3863.3
+   },
+   "a: a.f": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 175 terms from n = 9; saves 5760 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(n)) % 3)  [a property; holds on 192 terms from n = 9; saves 190 bits and takes 32 to say; 2 hit(s) agree]"
+    ],
+    "net": 5743.5
+   },
+   "a: a.f - n": {
+    "lines": [
+     "t(n) = 2 t(n-2) - t(n-6) + 2  [describes the whole sequence; holds on 178 terms from n = 9; saves 10201 bits and takes 17 to say; 14 hit(s) agree]"
+    ],
+    "net": 10184.0
+   },
+   "a: a.g": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 175 terms from n = 9; saves 5830 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(cumsum(5))) % 3)  [a property; holds on 192 terms from n = 9; saves 190 bits and takes 34 to say; 1 hit(s) agree]"
+    ],
+    "net": 5813.5
+   },
+   "a: a.g - n": {
+    "lines": [
+     "t(n) = 2 t(n-2) - t(n-6) + 2  [describes the whole sequence; holds on 178 terms from n = 9; saves 10340 bits and takes 17 to say; 14 hit(s) agree]"
+    ],
+    "net": 10323.0
+   },
+   "a: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 179 terms from n = 8; saves 4774 bits and takes 29 to say; 29 hit(s) agree]",
+     "t(2n+0) = (sq((n + 3)) - tri(5))  [a property; holds on 96 terms from n = 9; saves 2398 bits and takes 34 to say; 2 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum((2 + half(cumsum(3))))  [a property; holds on 91 terms from n = 9; saves 2308 bits and takes 34 to say; 1 hit(s) agree]",
+     "t(n) mod 3 = (cumsum(half(n)) % 3)  [a property; holds on 192 terms from n = 9; saves 300 bits and takes 32 to say; 3 hit(s) agree]"
+    ],
+    "net": 4745.4
+   },
+   "a: changes of a.g": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 179 terms from n = 8; saves 4772 bits and takes 29 to say; 29 hit(s) agree]",
+     "t(2n+1) = ((n * (n + 7)) - 5)  [a property; holds on 96 terms from n = 9; saves 2389 bits and takes 34 to say; 1 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum((2 + half(cumsum(3))))  [a property; holds on 91 terms from n = 9; saves 2307 bits and takes 34 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = (1 % (pow2(n) % 5))  [a property; holds on 192 terms from n = 9; saves 300 bits and takes 34 to say; 3 hit(s) agree]"
+    ],
+    "net": 4743.4
+   },
+   "conjecture: a.n": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 180 terms from n = 18; saves 3544 bits and takes 11 to say; 276 hit(s) agree]",
+     "t(2n+1) = (n + (n - 7))  [a property; holds on 91 terms from n = 18; saves 1786 bits and takes 27 to say; 145 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 83 terms from n = 18; saves 1674 bits and takes 11 to say; 213 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 183 terms from n = 18; saves 459 bits and takes 25 to say; 81 hit(s) agree]"
+    ],
+    "net": 3533.3
+   },
+   "conjecture: a.s": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 166 terms from n = 18; saves 10501 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (1 // gcd(n, tri(3)))  [a property; holds on 183 terms from n = 18; saves 182 bits and takes 27 to say; 3 hit(s) agree]"
+    ],
+    "net": 10488.9
+   },
+   "conjecture: a.s - n": {
+    "lines": [
+     "t(n) = t(n-1) + 2 t(n-2) - 2 t(n-3) + t(n-4) - t(n-5) - 2 t(n-6) + 2 t(n-7) - t(n-8) + t(n-9) - 1  [describes the whole sequence; holds on 164 terms from n = 18; saves 10444 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half((cumsum(half(n)) % 3))  [a property; holds on 183 terms from n = 18; saves 131 bits and takes 27 to say; 3 hit(s) agree]"
+    ],
+    "net": 10431.5
+   },
+   "conjecture: a.x": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 166 terms from n = 18; saves 9781 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half((n + 3))) % 3)  [a property; holds on 183 terms from n = 18; saves 181 bits and takes 27 to say; 3 hit(s) agree]"
+    ],
+    "net": 9768.9
+   },
+   "conjecture: a.x - n": {
+    "lines": [
+     "t(n) = t(n-1) + 2 t(n-2) - 2 t(n-3) + t(n-4) - t(n-5) - 2 t(n-6) + 2 t(n-7) - t(n-8) + t(n-9) - 1  [describes the whole sequence; holds on 164 terms from n = 18; saves 9732 bits and takes 12 to say; 4 hit(s) agree]"
+    ],
+    "net": 9719.5
+   },
+   "conjecture: a.k": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 180 terms from n = 18; saves 3559 bits and takes 18 to say; 306 hit(s) agree]",
+     "t(2n+0) = (n + (n - 7))  [a property; holds on 92 terms from n = 18; saves 1786 bits and takes 25 to say; 186 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 83 terms from n = 18; saves 1674 bits and takes 11 to say; 213 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 183 terms from n = 18; saves 459 bits and takes 25 to say; 54 hit(s) agree]"
+    ],
+    "net": 3541.8
+   },
+   "conjecture: a.f": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 174 terms from n = 18; saves 5315 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(3, tri(half(n))))  [a property; holds on 183 terms from n = 18; saves 182 bits and takes 27 to say; 3 hit(s) agree]"
+    ],
+    "net": 5305.4
+   },
+   "conjecture: a.f - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 172 terms from n = 18; saves 9429 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 9419.6
+   },
+   "conjecture: a.g": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 174 terms from n = 18; saves 5382 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(n)) % 3)  [a property; holds on 183 terms from n = 18; saves 183 bits and takes 25 to say; 6 hit(s) agree]"
+    ],
+    "net": 5372.4
+   },
+   "conjecture: a.g - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 172 terms from n = 18; saves 9561 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 9551.6
+   },
+   "conjecture: changes of a.s": {
+    "lines": [
+     "t(n) = t(n-1) + 5  [describes the whole sequence; holds on 180 terms from n = 18; saves 4077 bits and takes 11 to say; 258 hit(s) agree]",
+     "t(2n+0) = (5 * (cumsum(2) - 5))  [a property; holds on 92 terms from n = 18; saves 2055 bits and takes 27 to say; 43 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(5)  [a property; holds on 82 terms from n = 18; saves 1901 bits and takes 18 to say; 213 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 183 terms from n = 18; saves 392 bits and takes 25 to say; 168 hit(s) agree]"
+    ],
+    "net": 4066.3
+   },
+   "conjecture: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 5  [describes the whole sequence; holds on 176 terms from n = 18; saves 5113 bits and takes 27 to say; 22 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum((5 * half(cumsum(3))))  [a property; holds on 82 terms from n = 18; saves 2369 bits and takes 27 to say; 3 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 183 terms from n = 18; saves 288 bits and takes 27 to say; 129 hit(s) agree]"
+    ],
+    "net": 5086.9
+   },
+   "conjecture: changes of a.g": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 5  [describes the whole sequence; holds on 176 terms from n = 18; saves 5113 bits and takes 27 to say; 22 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum((5 * half(cumsum(3))))  [a property; holds on 82 terms from n = 18; saves 2369 bits and takes 27 to say; 3 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 183 terms from n = 18; saves 288 bits and takes 27 to say; 129 hit(s) agree]"
+    ],
+    "net": 5086.9
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "a: a.s",
+    "c2": "a: a.s - n",
+    "c3": "conjecture: a.s"
+   },
+   "lines": []
+  }
+ },
+ "A249264": {
+  "columns": 20,
+  "notes": [],
+  "digest": {
+   "a: a.s": {
+    "lines": [
+     "t(n) = 3 t(n-2) - 3 t(n-4) + t(n-6) + 6  [describes the whole sequence; holds on 172 terms from n = 13; saves 5717 bits and takes 17 to say; 28 hit(s) agree]",
+     "t(2n+0) = (sq(n) * cumsum(1))  [a property; holds on 100 terms from n = 1; saves 3098 bits and takes 26 to say; 4 hit(s) agree]"
+    ],
+    "net": 5700.4
+   },
+   "a: a.s - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - 3 t(n-4) + t(n-6) + 6  [describes the whole sequence; holds on 172 terms from n = 13; saves 5716 bits and takes 17 to say; 28 hit(s) agree]"
+    ],
+    "net": 5699.4
+   },
+   "a: a.x - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - 3 t(n-4) + t(n-6)  [describes the whole sequence; holds on 172 terms from n = 13; saves 4483 bits and takes 17 to say; 34 hit(s) agree]"
+    ],
+    "net": 4466.4
+   },
+   "a: a.k": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 200 terms from n = 1; saves 3877 bits and takes 14 to say; 440 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 100 terms from n = 1; saves 1941 bits and takes 11 to say; 283 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 100 terms from n = 1; saves 1937 bits and takes 14 to say; 214 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 22 to say; 104 hit(s) agree]"
+    ],
+    "net": 3863.3
+   },
+   "a: a.t": {
+    "lines": [
+     "t(n) = t(n-2) + 1  [describes the whole sequence; holds on 178 terms from n = 13; saves 2264 bits and takes 15 to say; 21 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 100 terms from n = 1; saves 796 bits and takes 33 to say; 160 hit(s) agree]"
+    ],
+    "net": 2249.0
+   },
+   "a: a.t - n": {
+    "lines": [
+     "t(n) = t(n-2) - 1  [describes the whole sequence; holds on 178 terms from n = 13; saves 2273 bits and takes 15 to say; 21 hit(s) agree]",
+     "t(2n+0) = (1 - cumsum(1))  [a property; holds on 100 terms from n = 1; saves 1735 bits and takes 22 to say; 126 hit(s) agree]"
+    ],
+    "net": 2258.0
+   },
+   "a: changes of a.x": {
+    "lines": [
+     "t(n) = 2 t(n-2) - t(n-4) + 2  [describes the whole sequence; holds on 178 terms from n = 11; saves 4581 bits and takes 16 to say; 18 hit(s) agree]"
+    ],
+    "net": 4565.0
+   },
+   "conjecture: conjecture.j": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 200 terms from n = 1; saves 2393 bits and takes 18 to say; 110 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 100 terms from n = 1; saves 1769 bits and takes 14 to say; 271 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 100 terms from n = 1; saves 1765 bits and takes 22 to say; 149 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 26 to say; 36 hit(s) agree]"
+    ],
+    "net": 2375.6
+   },
+   "conjecture: conjecture.j - n": {
+    "lines": [
+     "t(n) = t(n-2) - 1  [describes the whole sequence; holds on 195 terms from n = 1; saves 2394 bits and takes 22 to say; 80 hit(s) agree]",
+     "t(2n) - t(n) = (half(n) - n)  [a property; holds on 100 terms from n = 1; saves 1773 bits and takes 22 to say; 70 hit(s) agree]",
+     "t(2n+0) = (1 - cumsum(1))  [a property; holds on 100 terms from n = 1; saves 1773 bits and takes 22 to say; 223 hit(s) agree]",
+     "t(n) mod 2 = (half(n) % 2)  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 27 to say; 36 hit(s) agree]"
+    ],
+    "net": 2372.7
+   },
+   "conjecture: a.s": {
+    "lines": [
+     "t(n) = (n * tri(half(cumsum(1))))  [describes the whole sequence; holds on 188 terms from n = 13; saves 5960 bits and takes 27 to say; 8 hit(s) agree]",
+     "t(2n+0) = (sq(n) * cumsum(1))  [a property; holds on 94 terms from n = 13; saves 2983 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = (tri(cumsum(tri(n))) % 2)  [a property; holds on 188 terms from n = 13; saves 165 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 5933.5
+   },
+   "conjecture: a.s - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - 3 t(n-4) + t(n-6) + 6  [describes the whole sequence; holds on 175 terms from n = 13; saves 5700 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (n % gcd(2, tri(tri(n))))  [a property; holds on 188 terms from n = 13; saves 168 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 5690.0
+   },
+   "conjecture: a.x - n": {
+    "lines": [
+     "t(n) = - t(n-1) + 2 t(n-2) + 2 t(n-3) - t(n-4) - t(n-5) + 6  [describes the whole sequence; holds on 177 terms from n = 13; saves 4498 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(2n+0) = half((n * (n - 3)))  [a property; holds on 94 terms from n = 13; saves 2469 bits and takes 27 to say; 10 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(2, tri(half(cumsum(5)))))  [a property; holds on 188 terms from n = 13; saves 202 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 4488.3
+   },
+   "conjecture: a.k": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 188 terms from n = 13; saves 3690 bits and takes 14 to say; 427 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 94 terms from n = 13; saves 1843 bits and takes 14 to say; 490 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 88 terms from n = 13; saves 1773 bits and takes 11 to say; 297 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 188 terms from n = 13; saves 471 bits and takes 22 to say; 84 hit(s) agree]"
+    ],
+    "net": 3676.1
+   },
+   "conjecture: a.t": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 188 terms from n = 13; saves 2264 bits and takes 18 to say; 92 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 94 terms from n = 13; saves 1685 bits and takes 14 to say; 396 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 88 terms from n = 13; saves 1606 bits and takes 22 to say; 174 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 188 terms from n = 13; saves 471 bits and takes 25 to say; 28 hit(s) agree]"
+    ],
+    "net": 2246.4
+   },
+   "conjecture: a.t - n": {
+    "lines": [
+     "t(n) = t(n-2) - 1  [describes the whole sequence; holds on 183 terms from n = 13; saves 2272 bits and takes 22 to say; 71 hit(s) agree]",
+     "t(2n+0) = (1 - cumsum(1))  [a property; holds on 94 terms from n = 13; saves 1689 bits and takes 22 to say; 332 hit(s) agree]",
+     "t(2n) - t(n) = (half(n) - n)  [a property; holds on 88 terms from n = 13; saves 1621 bits and takes 22 to say; 62 hit(s) agree]",
+     "t(n) mod 2 = (half(n) % 2)  [a property; holds on 188 terms from n = 13; saves 471 bits and takes 27 to say; 28 hit(s) agree]"
+    ],
+    "net": 2250.6
+   },
+   "conjecture: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 181 terms from n = 13; saves 4627 bits and takes 22 to say; 102 hit(s) agree]",
+     "t(2n+0) = (cumsum(cumsum(2)) - sq(3))  [a property; holds on 94 terms from n = 13; saves 2323 bits and takes 27 to say; 8 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(cumsum(gcd(n, 2)))  [a property; holds on 87 terms from n = 13; saves 2225 bits and takes 27 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(3, (pow2(n) // 5)))  [a property; holds on 188 terms from n = 13; saves 294 bits and takes 27 to say; 8 hit(s) agree]"
+    ],
+    "net": 4605.6
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "conjecture: a.s",
+    "c2": "a: a.s",
+    "c3": "a: a.s - n"
+   },
+   "lines": []
+  }
+ },
+ "A249265": {
+  "columns": 32,
+  "notes": [],
+  "digest": {
+   "a: a.s": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 178 terms from n = 7; saves 11278 bits and takes 15 to say; 11 hit(s) agree]",
+     "t(n) mod 2 = (1 // gcd(n, tri(3)))  [a property; holds on 196 terms from n = 5; saves 195 bits and takes 31 to say; 2 hit(s) agree]"
+    ],
+    "net": 11263.9
+   },
+   "a: a.s - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - t(n-4) - 3 t(n-6) + t(n-8) + t(n-10) - 2  [describes the whole sequence; holds on 175 terms from n = 7; saves 11228 bits and takes 16 to say; 16 hit(s) agree]",
+     "t(n) mod 2 = half((cumsum(half(n)) % 3))  [a property; holds on 196 terms from n = 5; saves 140 bits and takes 31 to say; 2 hit(s) agree]"
+    ],
+    "net": 11212.8
+   },
+   "a: a.x - n": {
+    "lines": [
+     "t(n) = 3 t(n-2) - t(n-4) - 3 t(n-6) + t(n-8) + t(n-10) - 2  [describes the whole sequence; holds on 172 terms from n = 9; saves 10404 bits and takes 19 to say; 16 hit(s) agree]"
+    ],
+    "net": 10385.7
+   },
+   "a: a.k": {
+    "lines": [
+     "t(n) = cumsum(1)  [describes the whole sequence; holds on 200 terms from n = 1; saves 3877 bits and takes 14 to say; 440 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 100 terms from n = 1; saves 1941 bits and takes 11 to say; 283 hit(s) agree]",
+     "t(2n+1) = cumsum(2)  [a property; holds on 100 terms from n = 1; saves 1937 bits and takes 14 to say; 214 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 200 terms from n = 1; saves 499 bits and takes 22 to say; 104 hit(s) agree]"
+    ],
+    "net": 3863.3
+   },
+   "a: a.f": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 179 terms from n = 7; saves 5690 bits and takes 14 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(3, tri(half(n))))  [a property; holds on 196 terms from n = 5; saves 194 bits and takes 31 to say; 2 hit(s) agree]"
+    ],
+    "net": 5676.5
+   },
+   "a: a.f - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 177 terms from n = 7; saves 10062 bits and takes 14 to say; 4 hit(s) agree]"
+    ],
+    "net": 10048.0
+   },
+   "a: a.g": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 179 terms from n = 7; saves 5760 bits and takes 14 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(n)) % 3)  [a property; holds on 192 terms from n = 9; saves 190 bits and takes 32 to say; 2 hit(s) agree]"
+    ],
+    "net": 5746.5
+   },
+   "a: a.g - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 177 terms from n = 7; saves 10201 bits and takes 14 to say; 4 hit(s) agree]"
+    ],
+    "net": 10187.0
+   },
+   "a: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 183 terms from n = 6; saves 4754 bits and takes 29 to say; 29 hit(s) agree]",
+     "t(2n) - t(n) = (cumsum(half(cumsum(3))) - 1)  [a property; holds on 92 terms from n = 9; saves 2323 bits and takes 34 to say; 2 hit(s) agree]",
+     "t(n) mod 2 = (cumsum(half(n)) % 2)  [a property; holds on 192 terms from n = 9; saves 300 bits and takes 34 to say; 3 hit(s) agree]"
+    ],
+    "net": 4725.4
+   },
+   "a: changes of a.g": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 183 terms from n = 6; saves 4754 bits and takes 29 to say; 29 hit(s) agree]",
+     "t(2n) - t(n) = (cumsum(half(cumsum(3))) - 1)  [a property; holds on 92 terms from n = 9; saves 2323 bits and takes 34 to say; 2 hit(s) agree]",
+     "t(n) mod 2 = (cumsum(half(n)) % 2)  [a property; holds on 192 terms from n = 9; saves 300 bits and takes 34 to say; 3 hit(s) agree]"
+    ],
+    "net": 4725.4
+   },
+   "a: a.h": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 180 terms from n = 7; saves 5760 bits and takes 14 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(n)) % 3)  [a property; holds on 191 terms from n = 10; saves 190 bits and takes 32 to say; 2 hit(s) agree]"
+    ],
+    "net": 5746.9
+   },
+   "a: a.h - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 178 terms from n = 7; saves 10215 bits and takes 14 to say; 4 hit(s) agree]"
+    ],
+    "net": 10201.8
+   },
+   "a: changes of a.h": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 1  [describes the whole sequence; holds on 184 terms from n = 6; saves 4788 bits and takes 26 to say; 67 hit(s) agree]",
+     "t(2n) - t(n) = (cumsum(half(cumsum(3))) - 1)  [a property; holds on 95 terms from n = 6; saves 2372 bits and takes 31 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (cumsum(half(n)) % 2)  [a property; holds on 195 terms from n = 6; saves 304 bits and takes 31 to say; 6 hit(s) agree]"
+    ],
+    "net": 4762.2
+   },
+   "conjecture: a.n": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 182 terms from n = 16; saves 3577 bits and takes 11 to say; 368 hit(s) agree]",
+     "t(2n+1) = (n + (n - 7))  [a property; holds on 92 terms from n = 16; saves 1802 bits and takes 27 to say; 155 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 85 terms from n = 16; saves 1706 bits and takes 11 to say; 284 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 185 terms from n = 16; saves 464 bits and takes 25 to say; 109 hit(s) agree]"
+    ],
+    "net": 3566.3
+   },
+   "conjecture: a.s": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 168 terms from n = 16; saves 10430 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half((half(sq(cumsum(5))) % 3))  [a property; holds on 185 terms from n = 16; saves 183 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 10417.9
+   },
+   "conjecture: a.s - n": {
+    "lines": [
+     "t(n) = t(n-1) + 2 t(n-2) - 2 t(n-3) + t(n-4) - t(n-5) - 2 t(n-6) + 2 t(n-7) - t(n-8) + t(n-9) - 1  [describes the whole sequence; holds on 166 terms from n = 16; saves 10380 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (n % fact((n % 3)))  [a property; holds on 185 terms from n = 16; saves 134 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 10367.5
+   },
+   "conjecture: a.x": {
+    "lines": [
+     "t(n) = 2 t(n-2) + t(n-4) - 2 t(n-6) - t(n-8)  [describes the whole sequence; holds on 168 terms from n = 16; saves 9710 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(cumsum(1))) % 3)  [a property; holds on 185 terms from n = 16; saves 184 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 9697.9
+   },
+   "conjecture: a.x - n": {
+    "lines": [
+     "t(n) = t(n-1) + 2 t(n-2) - 2 t(n-3) + t(n-4) - t(n-5) - 2 t(n-6) + 2 t(n-7) - t(n-8) + t(n-9) - 1  [describes the whole sequence; holds on 166 terms from n = 16; saves 9666 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq((n * half(n))) % 3)  [a property; holds on 185 terms from n = 16; saves 199 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 9653.5
+   },
+   "conjecture: a.k": {
+    "lines": [
+     "t(n) = t(n-1) + 1  [describes the whole sequence; holds on 182 terms from n = 16; saves 3592 bits and takes 18 to say; 407 hit(s) agree]",
+     "t(2n+0) = (n + (n - 7))  [a property; holds on 93 terms from n = 16; saves 1802 bits and takes 26 to say; 198 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 85 terms from n = 16; saves 1706 bits and takes 11 to say; 284 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 185 terms from n = 16; saves 464 bits and takes 25 to say; 74 hit(s) agree]"
+    ],
+    "net": 3574.8
+   },
+   "conjecture: a.f": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 176 terms from n = 16; saves 5278 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = (sq(half(cumsum(5))) % 3)  [a property; holds on 185 terms from n = 16; saves 184 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 5268.4
+   },
+   "conjecture: a.f - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 174 terms from n = 16; saves 9337 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 9327.7
+   },
+   "conjecture: a.g": {
+    "lines": [
+     "t(n) = t(n-2) + t(n-4)  [describes the whole sequence; holds on 176 terms from n = 16; saves 5345 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(3, tri(half(n))))  [a property; holds on 185 terms from n = 16; saves 183 bits and takes 27 to say; 4 hit(s) agree]"
+    ],
+    "net": 5335.4
+   },
+   "conjecture: a.g - n": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + t(n-4) - t(n-5) + 1  [describes the whole sequence; holds on 174 terms from n = 16; saves 9473 bits and takes 10 to say; 4 hit(s) agree]"
+    ],
+    "net": 9463.7
+   },
+   "conjecture: changes of a.s": {
+    "lines": [
+     "t(n) = t(n-1) + 5  [describes the whole sequence; holds on 182 terms from n = 16; saves 4117 bits and takes 11 to say; 330 hit(s) agree]",
+     "t(2n+1) = (5 * (cumsum(2) - 5))  [a property; holds on 92 terms from n = 16; saves 2072 bits and takes 27 to say; 41 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(5)  [a property; holds on 84 terms from n = 16; saves 1942 bits and takes 18 to say; 287 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 185 terms from n = 16; saves 396 bits and takes 22 to say; 261 hit(s) agree]"
+    ],
+    "net": 4106.3
+   },
+   "conjecture: changes of a.x": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 5  [describes the whole sequence; holds on 178 terms from n = 16; saves 5143 bits and takes 25 to say; 28 hit(s) agree]",
+     "t(2n+0) = (5 * (sq(n) - pow2(3)))  [a property; holds on 93 terms from n = 16; saves 2591 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 185 terms from n = 16; saves 297 bits and takes 27 to say; 176 hit(s) agree]"
+    ],
+    "net": 5118.0
+   },
+   "conjecture: changes of a.k": {
+    "lines": [
+     "t(n) = t(n-1) + 5  [describes the whole sequence; holds on 182 terms from n = 16; saves 4120 bits and takes 11 to say; 342 hit(s) agree]",
+     "t(2n+0) = (5 * (cumsum(2) - 5))  [a property; holds on 93 terms from n = 16; saves 2076 bits and takes 27 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(5)  [a property; holds on 84 terms from n = 16; saves 1943 bits and takes 18 to say; 287 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 185 terms from n = 16; saves 396 bits and takes 25 to say; 226 hit(s) agree]"
+    ],
+    "net": 4109.3
+   },
+   "conjecture: changes of a.g": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 5  [describes the whole sequence; holds on 178 terms from n = 16; saves 5142 bits and takes 25 to say; 28 hit(s) agree]",
+     "t(n) mod 5 = half(1)  [a property; holds on 185 terms from n = 16; saves 297 bits and takes 27 to say; 176 hit(s) agree]"
+    ],
+    "net": 5117.0
+   }
+  },
+  "blocks": {
+   "leaves": {
+    "c1": "a: a.s",
+    "c2": "a: a.s - n",
+    "c3": "conjecture: a.s"
+   },
+   "lines": [
+    "t(3) + ... + t(n) = ((c1 - 2) % pow(7, 7))  [describes the whole sequence; holds on 38 terms from n = 3; saves 770 bits and takes 32 to say; 1 hit(s) agree]"
+   ]
+  }
+ },
+ "A269815": {
+  "rule": 35,
+  "digest": {
+   "off the background": {
+    "lines": [
+     "t(n) = 3 t(n-32) - 2 t(n-48) + 768  [describes the whole sequence; holds on 4 terms from n = 8; saves 97 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 79.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = - t(n-4) + 4 t(n-8) - 5 t(n-12) + 3 t(n-16) - t(n-20) + t(n-24) + 2 t(n-28) + 5 t(n-36) - 11 t(n-40) + 4 t(n-44) + 448  [describes the whole sequence; holds on 3 terms from n = 5; saves 75 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-32) - 2 t(n-48) + 1536  [describes the whole sequence; holds on 3 terms from n = 9; saves 75 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 60.4
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 5 t(n-4) - 5 t(n-8) + 4 t(n-12) + 2 t(n-20) + t(n-24) - 4 t(n-28) + 3 t(n-32) - 16 t(n-36) + 7 t(n-40) + 4 t(n-44) - 48  [describes the whole sequence; holds on 4 terms from n = 4; saves 83 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 70.0
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = - t(n-16) + t(n-24) + t(n-32) + 32  [describes the whole sequence; holds on 14 terms from n = 12; saves 225 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 1/2 t(n-4) - t(n-8) + t(n-12) - 2 t(n-16) + 3/2 t(n-20) - 1/2 t(n-24) + t(n-28) + 1/2 t(n-32) + 28  [describes the whole sequence; holds on 16 terms from n = 6; saves 202 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = t(n-6) + t(n-12) - t(n-18) + t(n-24) - t(n-48) - 12  [describes the whole sequence; holds on 5 terms from n = 2; saves 84 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 207.1
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  }
+ },
+ "A270088": {
+  "rule": 73,
+  "digest": {
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 0  [describes the whole sequence; holds on 54 terms from n = 5; saves 51 bits and takes 27 to say; 323 hit(s) agree]"
+    ],
+    "net": 23.9
+   }
+  }
+ },
+ "A270287": {
+  "rule": 145,
+  "digest": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 147 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 115 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 72 bits and takes 11 to say; 2 hit(s) agree]",
+     "t(n) = 64 t(n-56)  [describes the whole sequence; holds on 3 terms from n = 0; saves 56 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 132.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 175 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 141 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 59 terms from n = 5; saves 112 bits and takes 27 to say; 222 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 6 terms from n = 1; saves 87 bits and takes 10 to say; 2 hit(s) agree]"
+    ],
+    "net": 161.0
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 189 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 156 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 58 terms from n = 6; saves 110 bits and takes 27 to say; 260 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 2 hit(s) agree]"
+    ],
+    "net": 174.3
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 133 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 106 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 118.6
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  }
+ },
+ "A271005": {
+  "rule": 245,
+  "digest": {
+   "off the background": {
+    "lines": [
+     "t(n) = - t(n-1) + t(n-2) + t(n-3) + 16  [describes the whole sequence; holds on 45 terms from n = 6; saves 845 bits and takes 13 to say; 4 hit(s) agree]",
+     "t(2n+1) = (cumsum(5) - n)  [a property; holds on 28 terms from n = 8; saves 385 bits and takes 29 to say; 6 hit(s) agree]"
+    ],
+    "net": 832.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = t(n-2) + 8  [describes the whole sequence; holds on 46 terms from n = 7; saves 967 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(2n+0) = cumsum(pow2((3 % cumsum(1))))  [a property; holds on 27 terms from n = 9; saves 537 bits and takes 31 to say; 15 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 59 terms from n = 5; saves 157 bits and takes 34 to say; 250 hit(s) agree]"
+    ],
+    "net": 955.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - t(n-1) + 16  [describes the whole sequence; holds on 47 terms from n = 8; saves 63 bits and takes 11 to say; 5 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 58 terms from n = 6; saves 73 bits and takes 32 to say; 277 hit(s) agree]",
+     "t(2n+1) = sq(2)  [a property; holds on 27 terms from n = 10; saves 58 bits and takes 27 to say; 134 hit(s) agree]"
+    ],
+    "net": 52.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 53 terms from n = 3; saves 661 bits and takes 31 to say; 16 hit(s) agree]",
+     "t(2n+1) = (cumsum(sq(2)) - 3)  [a property; holds on 32 terms from n = 0; saves 515 bits and takes 30 to say; 16 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(cumsum(1)))  [a property; holds on 28 terms from n = 4; saves 492 bits and takes 31 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 60 terms from n = 4; saves 169 bits and takes 31 to say; 244 hit(s) agree]"
+    ],
+    "net": 630.5
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(n)  [describes the whole sequence; holds on 64 terms from n = 0; saves 575 bits and takes 14 to say; 191 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 425 bits and takes 11 to say; 306 hit(s) agree]",
+     "t(2n) - t(n) = half(cumsum(1))  [a property; holds on 31 terms from n = 0; saves 424 bits and takes 18 to say; 82 hit(s) agree]",
+     "t(n) mod 2 = (half(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 22 to say; 58 hit(s) agree]"
+    ],
+    "net": 560.9
+   }
+  }
+ },
+ "A271061": {
+  "rule": 261,
+  "digest": {}
+ },
+ "A270222": {
+  "rule": 131,
+  "digest": {
+   "off the background": {
+    "lines": [
+     "t(n) = 17/16 t(n-16) + 31/16 t(n-32) + 208  [describes the whole sequence; holds on 12 terms from n = 16; saves 296 bits and takes 19 to say; 2 hit(s) agree]",
+     "t(n) = 2880/827 t(n-4) + 694/827 t(n-8) - 2880/827 t(n-12) + 425/827 t(n-16) - 1408/827 t(n-20) - 443/827 t(n-24) + 1728/827 t(n-28) + 845/827 t(n-32) - 3200/827 t(n-36) + 266/827 t(n-40) + 5184/827  [describes the whole sequence; holds on 9 terms from n = 4; saves 220 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 11/6 t(n-24) + 43/6 t(n-48) + 32  [describes the whole sequence; holds on 3 terms from n = 8; saves 76 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 277.8
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-8) + 1/3 t(n-16) - t(n-24) + 5/3 t(n-32) - 2 t(n-40) - 4864/3  [describes the whole sequence; holds on 13 terms from n = 5; saves 329 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 9/895 t(n-4) + 1787/895 t(n-8) - 9/895 t(n-12) + 1494/4475 t(n-16) - 22/4475 t(n-20) - 4469/4475 t(n-24) + 27/4475 t(n-28) + 298/179 t(n-32) - 2/179 t(n-36) - 1784/895 t(n-40) - 7234354/4475  [describes the whole sequence; holds on 10 terms from n = 3; saves 253 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-4) + t(n-8) - 3 t(n-12) + 22/45 t(n-16) - 22/15 t(n-20) - 3/5 t(n-24) + 9/5 t(n-28) + 10/9 t(n-32) - 10/3 t(n-36) - 9622/45  [describes the whole sequence; holds on 9 terms from n = 9; saves 228 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 315.0
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 2 t(n-8) + 1/3 t(n-16) - t(n-24) + 5/3 t(n-32) - 2 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 76 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 9/895 t(n-4) + 1787/895 t(n-8) - 9/895 t(n-12) + 1494/4475 t(n-16) - 22/4475 t(n-20) - 4469/4475 t(n-24) + 27/4475 t(n-28) + 298/179 t(n-32) - 2/179 t(n-36) - 1784/895 t(n-40)  [describes the whole sequence; holds on 9 terms from n = 4; saves 47 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-4) + t(n-8) - 3 t(n-12) + 22/45 t(n-16) - 22/15 t(n-20) - 3/5 t(n-24) + 9/5 t(n-28) + 10/9 t(n-32) - 10/3 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 44 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 61.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  }
+ },
+ "A271286": {
+  "rule": 337,
+  "digest": {
+   "off the background": {
+    "lines": [
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32) + 5620/13  [describes the whole sequence; holds on 19 terms from n = 8; saves 246 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32) + 5307070/14209  [describes the whole sequence; holds on 21 terms from n = 2; saves 236 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = 169/628 t(n-14) - 13/157 t(n-28) - 2197/628 t(n-42) + 4759/157 t(n-56) + 155342/157  [describes the whole sequence; holds on 3 terms from n = 0; saves 41 bits and takes 11 to say; 4 hit(s) agree]"
+    ],
+    "net": 228.4
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32)  [describes the whole sequence; holds on 20 terms from n = 3; saves 59 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32)  [describes the whole sequence; holds on 18 terms from n = 9; saves 59 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n+0) = half(1)  [a property; holds on 31 terms from n = 1; saves 37 bits and takes 14 to say; 160 hit(s) agree]"
+    ],
+    "net": 45.8
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32)  [describes the whole sequence; holds on 19 terms from n = 4; saves 69 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32)  [describes the whole sequence; holds on 17 terms from n = 10; saves 64 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 55.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 689 bits and takes 27 to say; 27 hit(s) agree]",
+     "t(2n+1) = (cumsum(5) - n)  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 22 to say; 23 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(n))  [a property; holds on 31 terms from n = 0; saves 543 bits and takes 27 to say; 11 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 247 hit(s) agree]"
+    ],
+    "net": 662.0
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  }
+ },
+ "C": {
+  "collisions": [
+   1,
+   5,
+   221,
+   1513,
+   71065,
+   487085,
+   22882613,
+   156839761
+  ],
+  "collisions digest": {},
+  "C010": {
+   "by digest": [
+    [
+     35
+    ],
+    [
+     43,
+     59
+    ]
+   ],
+   "by picture": [
+    [
+     35
+    ],
+    [
+     43,
+     59
+    ]
+   ]
+  },
+  "C012": {
+   "by digest": [
+    [
+     131
+    ],
+    [
+     163,
+     171,
+     227,
+     235
+    ],
+    [
+     771,
+     787,
+     835,
+     851
+    ],
+    [
+     803,
+     811,
+     819,
+     827,
+     867,
+     875,
+     883,
+     891
+    ]
+   ],
+   "by picture": [
+    [
+     131
+    ],
+    [
+     163,
+     171,
+     227,
+     235
+    ],
+    [
+     771,
+     787,
+     835,
+     851
+    ],
+    [
+     803,
+     811,
+     819,
+     827,
+     867,
+     875,
+     883,
+     891
+    ]
+   ]
+  }
+ },
+ "by rule": {
+  "35": {
+   "off the background": {
+    "lines": [
+     "t(n) = 3 t(n-32) - 2 t(n-48) + 768  [describes the whole sequence; holds on 4 terms from n = 8; saves 97 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 79.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = - t(n-4) + 4 t(n-8) - 5 t(n-12) + 3 t(n-16) - t(n-20) + t(n-24) + 2 t(n-28) + 5 t(n-36) - 11 t(n-40) + 4 t(n-44) + 448  [describes the whole sequence; holds on 3 terms from n = 5; saves 75 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-32) - 2 t(n-48) + 1536  [describes the whole sequence; holds on 3 terms from n = 9; saves 75 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 60.4
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 5 t(n-4) - 5 t(n-8) + 4 t(n-12) + 2 t(n-20) + t(n-24) - 4 t(n-28) + 3 t(n-32) - 16 t(n-36) + 7 t(n-40) + 4 t(n-44) - 48  [describes the whole sequence; holds on 4 terms from n = 4; saves 83 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 70.0
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = - t(n-16) + t(n-24) + t(n-32) + 32  [describes the whole sequence; holds on 14 terms from n = 12; saves 225 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 1/2 t(n-4) - t(n-8) + t(n-12) - 2 t(n-16) + 3/2 t(n-20) - 1/2 t(n-24) + t(n-28) + 1/2 t(n-32) + 28  [describes the whole sequence; holds on 16 terms from n = 6; saves 202 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = t(n-6) + t(n-12) - t(n-18) + t(n-24) - t(n-48) - 12  [describes the whole sequence; holds on 5 terms from n = 2; saves 84 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 207.1
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  },
+  "43": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-2) - t(n-4) + 4  [describes the whole sequence; holds on 55 terms from n = 0; saves 1187 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(2n+1) = cumsum(cumsum(sq(2)))  [a property; holds on 32 terms from n = 0; saves 652 bits and takes 22 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 1176.9
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 4  [describes the whole sequence; holds on 56 terms from n = 1; saves 1344 bits and takes 27 to say; 31 hit(s) agree]",
+     "t(2n+0) = sq((n + cumsum(1)))  [a property; holds on 31 terms from n = 1; saves 682 bits and takes 26 to say; 16 hit(s) agree]"
+    ],
+    "net": 1317.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 57 terms from n = 2; saves 677 bits and takes 27 to say; 35 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 31 terms from n = 2; saves 529 bits and takes 18 to say; 102 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(n))  [a property; holds on 30 terms from n = 2; saves 519 bits and takes 27 to say; 12 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 27 to say; 329 hit(s) agree]"
+    ],
+    "net": 650.1
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-4) + 4  [describes the whole sequence; holds on 55 terms from n = 0; saves 566 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(2n+0) = (1 + (sq(2) * half(n)))  [a property; holds on 32 terms from n = 0; saves 318 bits and takes 27 to say; 11 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 118 bits and takes 27 to say; 122 hit(s) agree]"
+    ],
+    "net": 555.9
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  },
+  "59": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-2) - t(n-4) + 4  [describes the whole sequence; holds on 55 terms from n = 0; saves 1187 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(2n+1) = cumsum(cumsum(sq(2)))  [a property; holds on 32 terms from n = 0; saves 652 bits and takes 22 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 1176.9
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = t(n-1) + t(n-2) - t(n-3) + 4  [describes the whole sequence; holds on 56 terms from n = 1; saves 1344 bits and takes 27 to say; 31 hit(s) agree]",
+     "t(2n+0) = sq((n + cumsum(1)))  [a property; holds on 31 terms from n = 1; saves 682 bits and takes 26 to say; 16 hit(s) agree]"
+    ],
+    "net": 1317.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 57 terms from n = 2; saves 677 bits and takes 27 to say; 35 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 31 terms from n = 2; saves 529 bits and takes 18 to say; 102 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(n))  [a property; holds on 30 terms from n = 2; saves 519 bits and takes 27 to say; 12 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 27 to say; 329 hit(s) agree]"
+    ],
+    "net": 650.1
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-4) + 4  [describes the whole sequence; holds on 55 terms from n = 0; saves 566 bits and takes 10 to say; 4 hit(s) agree]",
+     "t(2n+0) = (1 + (sq(2) * half(n)))  [a property; holds on 32 terms from n = 0; saves 318 bits and takes 27 to say; 11 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 118 bits and takes 27 to say; 122 hit(s) agree]"
+    ],
+    "net": 555.9
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  },
+  "73": {
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 0  [describes the whole sequence; holds on 54 terms from n = 5; saves 51 bits and takes 27 to say; 323 hit(s) agree]"
+    ],
+    "net": 23.9
+   }
+  },
+  "131": {
+   "off the background": {
+    "lines": [
+     "t(n) = 17/16 t(n-16) + 31/16 t(n-32) + 208  [describes the whole sequence; holds on 12 terms from n = 16; saves 296 bits and takes 19 to say; 2 hit(s) agree]",
+     "t(n) = 2880/827 t(n-4) + 694/827 t(n-8) - 2880/827 t(n-12) + 425/827 t(n-16) - 1408/827 t(n-20) - 443/827 t(n-24) + 1728/827 t(n-28) + 845/827 t(n-32) - 3200/827 t(n-36) + 266/827 t(n-40) + 5184/827  [describes the whole sequence; holds on 9 terms from n = 4; saves 220 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 11/6 t(n-24) + 43/6 t(n-48) + 32  [describes the whole sequence; holds on 3 terms from n = 8; saves 76 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 76 bits and takes 22 to say; 118 hit(s) agree]"
+    ],
+    "net": 277.8
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-8) + 1/3 t(n-16) - t(n-24) + 5/3 t(n-32) - 2 t(n-40) - 4864/3  [describes the whole sequence; holds on 13 terms from n = 5; saves 329 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 9/895 t(n-4) + 1787/895 t(n-8) - 9/895 t(n-12) + 1494/4475 t(n-16) - 22/4475 t(n-20) - 4469/4475 t(n-24) + 27/4475 t(n-28) + 298/179 t(n-32) - 2/179 t(n-36) - 1784/895 t(n-40) - 7234354/4475  [describes the whole sequence; holds on 10 terms from n = 3; saves 253 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-4) + t(n-8) - 3 t(n-12) + 22/45 t(n-16) - 22/15 t(n-20) - 3/5 t(n-24) + 9/5 t(n-28) + 10/9 t(n-32) - 10/3 t(n-36) - 9622/45  [describes the whole sequence; holds on 9 terms from n = 9; saves 228 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 315.0
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 2 t(n-8) + 1/3 t(n-16) - t(n-24) + 5/3 t(n-32) - 2 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 76 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 9/895 t(n-4) + 1787/895 t(n-8) - 9/895 t(n-12) + 1494/4475 t(n-16) - 22/4475 t(n-20) - 4469/4475 t(n-24) + 27/4475 t(n-28) + 298/179 t(n-32) - 2/179 t(n-36) - 1784/895 t(n-40)  [describes the whole sequence; holds on 9 terms from n = 4; saves 47 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 3 t(n-4) + t(n-8) - 3 t(n-12) + 22/45 t(n-16) - 22/15 t(n-20) - 3/5 t(n-24) + 9/5 t(n-28) + 10/9 t(n-32) - 10/3 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 44 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 61.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "145": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 147 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 115 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 72 bits and takes 11 to say; 2 hit(s) agree]",
+     "t(n) = 64 t(n-56)  [describes the whole sequence; holds on 3 terms from n = 0; saves 56 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 132.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 175 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 141 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 59 terms from n = 5; saves 112 bits and takes 27 to say; 222 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 6 terms from n = 1; saves 87 bits and takes 10 to say; 2 hit(s) agree]"
+    ],
+    "net": 161.0
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 189 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 156 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 58 terms from n = 6; saves 110 bits and takes 27 to say; 260 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 2 hit(s) agree]"
+    ],
+    "net": 174.3
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 133 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 106 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 118.6
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "163": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 2  [describes the whole sequence; holds on 59 terms from n = 0; saves 1354 bits and takes 18 to say; 224 hit(s) agree]",
+     "t(2n+1) = sq(cumsum(2))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 18 to say; 104 hit(s) agree]",
+     "t(2n+1) - t(n) = (3 * sq(cumsum(1)))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 116 bits and takes 26 to say; 129 hit(s) agree]"
+    ],
+    "net": 1336.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 4  [describes the whole sequence; holds on 58 terms from n = 1; saves 1392 bits and takes 18 to say; 208 hit(s) agree]",
+     "t(2n+1) - t(n) = (cumsum(2) * (n + cumsum(2)))  [a property; holds on 31 terms from n = 1; saves 699 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 63 terms from n = 1; saves 113 bits and takes 27 to say; 316 hit(s) agree]"
+    ],
+    "net": 1374.2
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-1) + 4  [describes the whole sequence; holds on 59 terms from n = 2; saves 1134 bits and takes 22 to say; 388 hit(s) agree]",
+     "t(2n+0) = (n * pow2(3))  [a property; holds on 31 terms from n = 2; saves 565 bits and takes 22 to say; 74 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(sq(2))  [a property; holds on 30 terms from n = 2; saves 559 bits and takes 18 to say; 126 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 26 to say; 397 hit(s) agree]"
+    ],
+    "net": 1112.4
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "171": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 2  [describes the whole sequence; holds on 59 terms from n = 0; saves 1354 bits and takes 18 to say; 224 hit(s) agree]",
+     "t(2n+1) = sq(cumsum(2))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 18 to say; 104 hit(s) agree]",
+     "t(2n+1) - t(n) = (3 * sq(cumsum(1)))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 116 bits and takes 26 to say; 129 hit(s) agree]"
+    ],
+    "net": 1336.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 4  [describes the whole sequence; holds on 58 terms from n = 1; saves 1392 bits and takes 18 to say; 208 hit(s) agree]",
+     "t(2n+1) - t(n) = (cumsum(2) * (n + cumsum(2)))  [a property; holds on 31 terms from n = 1; saves 699 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 63 terms from n = 1; saves 113 bits and takes 27 to say; 316 hit(s) agree]"
+    ],
+    "net": 1374.2
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-1) + 4  [describes the whole sequence; holds on 59 terms from n = 2; saves 1134 bits and takes 22 to say; 388 hit(s) agree]",
+     "t(2n+0) = (n * pow2(3))  [a property; holds on 31 terms from n = 2; saves 565 bits and takes 22 to say; 74 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(sq(2))  [a property; holds on 30 terms from n = 2; saves 559 bits and takes 18 to say; 126 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 26 to say; 397 hit(s) agree]"
+    ],
+    "net": 1112.4
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "227": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 2  [describes the whole sequence; holds on 59 terms from n = 0; saves 1354 bits and takes 18 to say; 224 hit(s) agree]",
+     "t(2n+1) = sq(cumsum(2))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 18 to say; 104 hit(s) agree]",
+     "t(2n+1) - t(n) = (3 * sq(cumsum(1)))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 116 bits and takes 26 to say; 129 hit(s) agree]"
+    ],
+    "net": 1336.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 4  [describes the whole sequence; holds on 58 terms from n = 1; saves 1392 bits and takes 18 to say; 208 hit(s) agree]",
+     "t(2n+1) - t(n) = (cumsum(2) * (n + cumsum(2)))  [a property; holds on 31 terms from n = 1; saves 699 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 63 terms from n = 1; saves 113 bits and takes 27 to say; 316 hit(s) agree]"
+    ],
+    "net": 1374.2
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-1) + 4  [describes the whole sequence; holds on 59 terms from n = 2; saves 1134 bits and takes 22 to say; 388 hit(s) agree]",
+     "t(2n+0) = (n * pow2(3))  [a property; holds on 31 terms from n = 2; saves 565 bits and takes 22 to say; 74 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(sq(2))  [a property; holds on 30 terms from n = 2; saves 559 bits and takes 18 to say; 126 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 26 to say; 397 hit(s) agree]"
+    ],
+    "net": 1112.4
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "235": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 2  [describes the whole sequence; holds on 59 terms from n = 0; saves 1354 bits and takes 18 to say; 224 hit(s) agree]",
+     "t(2n+1) = sq(cumsum(2))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 18 to say; 104 hit(s) agree]",
+     "t(2n+1) - t(n) = (3 * sq(cumsum(1)))  [a property; holds on 32 terms from n = 0; saves 686 bits and takes 26 to say; 8 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 116 bits and takes 26 to say; 129 hit(s) agree]"
+    ],
+    "net": 1336.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-1) - t(n-2) + 4  [describes the whole sequence; holds on 58 terms from n = 1; saves 1392 bits and takes 18 to say; 208 hit(s) agree]",
+     "t(2n+1) - t(n) = (cumsum(2) * (n + cumsum(2)))  [a property; holds on 31 terms from n = 1; saves 699 bits and takes 27 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 63 terms from n = 1; saves 113 bits and takes 27 to say; 316 hit(s) agree]"
+    ],
+    "net": 1374.2
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = t(n-1) + 4  [describes the whole sequence; holds on 59 terms from n = 2; saves 1134 bits and takes 22 to say; 388 hit(s) agree]",
+     "t(2n+0) = (n * pow2(3))  [a property; holds on 31 terms from n = 2; saves 565 bits and takes 22 to say; 74 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(sq(2))  [a property; holds on 30 terms from n = 2; saves 559 bits and takes 18 to say; 126 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 62 terms from n = 2; saves 174 bits and takes 26 to say; 397 hit(s) agree]"
+    ],
+    "net": 1112.4
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 1071 bits and takes 22 to say; 67 hit(s) agree]",
+     "t(2n+1) = cumsum(sq(2))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 18 to say; 45 hit(s) agree]",
+     "t(2n+1) - t(n) = cumsum(tri(gcd(n, 2)))  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 26 to say; 13 hit(s) agree]",
+     "t(n) mod 2 = half(gcd(n, 2))  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 130 hit(s) agree]"
+    ],
+    "net": 1049.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "245": {
+   "off the background": {
+    "lines": [
+     "t(n) = - t(n-1) + t(n-2) + t(n-3) + 16  [describes the whole sequence; holds on 45 terms from n = 6; saves 845 bits and takes 13 to say; 4 hit(s) agree]",
+     "t(2n+1) = (cumsum(5) - n)  [a property; holds on 28 terms from n = 8; saves 385 bits and takes 29 to say; 6 hit(s) agree]"
+    ],
+    "net": 832.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = t(n-2) + 8  [describes the whole sequence; holds on 46 terms from n = 7; saves 967 bits and takes 12 to say; 4 hit(s) agree]",
+     "t(2n+0) = cumsum(pow2((3 % cumsum(1))))  [a property; holds on 27 terms from n = 9; saves 537 bits and takes 31 to say; 15 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 59 terms from n = 5; saves 157 bits and takes 34 to say; 250 hit(s) agree]"
+    ],
+    "net": 955.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - t(n-1) + 16  [describes the whole sequence; holds on 47 terms from n = 8; saves 63 bits and takes 11 to say; 5 hit(s) agree]",
+     "t(n) mod 2 = half(1)  [a property; holds on 58 terms from n = 6; saves 73 bits and takes 32 to say; 277 hit(s) agree]",
+     "t(2n+1) = sq(2)  [a property; holds on 27 terms from n = 10; saves 58 bits and takes 27 to say; 134 hit(s) agree]"
+    ],
+    "net": 52.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 53 terms from n = 3; saves 661 bits and takes 31 to say; 16 hit(s) agree]",
+     "t(2n+1) = (cumsum(sq(2)) - 3)  [a property; holds on 32 terms from n = 0; saves 515 bits and takes 30 to say; 16 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(cumsum(1)))  [a property; holds on 28 terms from n = 4; saves 492 bits and takes 31 to say; 4 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 60 terms from n = 4; saves 169 bits and takes 31 to say; 244 hit(s) agree]"
+    ],
+    "net": 630.5
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(n)  [describes the whole sequence; holds on 64 terms from n = 0; saves 575 bits and takes 14 to say; 191 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 425 bits and takes 11 to say; 306 hit(s) agree]",
+     "t(2n) - t(n) = half(cumsum(1))  [a property; holds on 31 terms from n = 0; saves 424 bits and takes 18 to say; 82 hit(s) agree]",
+     "t(n) mod 2 = (half(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 22 to say; 58 hit(s) agree]"
+    ],
+    "net": 560.9
+   }
+  },
+  "261": {},
+  "337": {
+   "off the background": {
+    "lines": [
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32) + 5620/13  [describes the whole sequence; holds on 19 terms from n = 8; saves 246 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32) + 5307070/14209  [describes the whole sequence; holds on 21 terms from n = 2; saves 236 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = 169/628 t(n-14) - 13/157 t(n-28) - 2197/628 t(n-42) + 4759/157 t(n-56) + 155342/157  [describes the whole sequence; holds on 3 terms from n = 0; saves 41 bits and takes 11 to say; 4 hit(s) agree]"
+    ],
+    "net": 228.4
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32)  [describes the whole sequence; holds on 20 terms from n = 3; saves 59 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32)  [describes the whole sequence; holds on 18 terms from n = 9; saves 59 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n+0) = half(1)  [a property; holds on 31 terms from n = 1; saves 37 bits and takes 14 to say; 160 hit(s) agree]"
+    ],
+    "net": 45.8
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 1483/14209 t(n-4) + 77/14209 t(n-8) - 231/14209 t(n-12) - 400/14209 t(n-16) + 1200/14209 t(n-20) - 321/14209 t(n-24) + 963/14209 t(n-28) + 44110/14209 t(n-32)  [describes the whole sequence; holds on 19 terms from n = 4; saves 69 bits and takes 13 to say; 2 hit(s) agree]",
+     "t(n) = - 4/13 t(n-8) - 1/13 t(n-16) + 3/13 t(n-24) + 43/13 t(n-32)  [describes the whole sequence; holds on 17 terms from n = 10; saves 64 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 55.6
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = t(n-2) + 4  [describes the whole sequence; holds on 59 terms from n = 0; saves 689 bits and takes 27 to say; 27 hit(s) agree]",
+     "t(2n+1) = (cumsum(5) - n)  [a property; holds on 32 terms from n = 0; saves 543 bits and takes 22 to say; 23 hit(s) agree]",
+     "t(2n) - t(n) = (sq(2) * half(n))  [a property; holds on 31 terms from n = 0; saves 543 bits and takes 27 to say; 11 hit(s) agree]",
+     "t(n) mod 2 = 1  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 27 to say; 247 hit(s) agree]"
+    ],
+    "net": 662.0
+   },
+   "radius": {
+    "lines": [
+     "t(n) = half(cumsum(1))  [describes the whole sequence; holds on 64 terms from n = 0; saves 586 bits and takes 18 to say; 112 hit(s) agree]",
+     "t(2n+0) = n  [a property; holds on 32 terms from n = 0; saves 439 bits and takes 14 to say; 247 hit(s) agree]",
+     "t(2n) - t(n) = half(n)  [a property; holds on 31 terms from n = 0; saves 439 bits and takes 22 to say; 142 hit(s) agree]",
+     "t(n) mod 2 = (tri(n) % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 26 to say; 39 hit(s) agree]"
+    ],
+    "net": 568.2
+   }
+  },
+  "771": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 23 terms from n = 16; saves 125 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 6 terms from n = 12; saves 48 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) = 32 t(n-52)  [describes the whole sequence; holds on 3 terms from n = 4; saves 34 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 22 terms from n = 17; saves 177 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 7 terms from n = 11; saves 74 bits and takes 17 to say; 3 hit(s) agree]",
+     "t(n) = 4/13 t(n-6) - 8/13 t(n-12) + 22/39 t(n-18) + 76/39 t(n-24) - 8/39 t(n-30) + 232/39 t(n-36) + 8/13 t(n-42) - 25600/13  [describes the whole sequence; holds on 6 terms from n = 7; saves 46 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 8/3 t(n-18) + 8 t(n-36) + 64/3 t(n-54) - 6144  [describes the whole sequence; holds on 3 terms from n = 3; saves 35 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 159.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 8/3 t(n-8) + 4/3 t(n-16) + 16/3 t(n-24) + 4 t(n-32) - 16/3 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 68 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) + 4/13 t(n-8) - 8/13 t(n-12) + 28/13 t(n-16) - 56/13 t(n-20) - 28/13 t(n-32) + 56/13 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 51 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 3/2 t(n-12) + 4/3 t(n-24) + 9 t(n-36) - 4/3 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 6; saves 41 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 53.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "787": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 23 terms from n = 16; saves 125 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 6 terms from n = 12; saves 48 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) = 32 t(n-52)  [describes the whole sequence; holds on 3 terms from n = 4; saves 34 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 22 terms from n = 17; saves 177 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 7 terms from n = 11; saves 74 bits and takes 17 to say; 3 hit(s) agree]",
+     "t(n) = 4/13 t(n-6) - 8/13 t(n-12) + 22/39 t(n-18) + 76/39 t(n-24) - 8/39 t(n-30) + 232/39 t(n-36) + 8/13 t(n-42) - 25600/13  [describes the whole sequence; holds on 6 terms from n = 7; saves 46 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 8/3 t(n-18) + 8 t(n-36) + 64/3 t(n-54) - 6144  [describes the whole sequence; holds on 3 terms from n = 3; saves 35 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 159.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 8/3 t(n-8) + 4/3 t(n-16) + 16/3 t(n-24) + 4 t(n-32) - 16/3 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 68 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) + 4/13 t(n-8) - 8/13 t(n-12) + 28/13 t(n-16) - 56/13 t(n-20) - 28/13 t(n-32) + 56/13 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 51 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 3/2 t(n-12) + 4/3 t(n-24) + 9 t(n-36) - 4/3 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 6; saves 41 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 53.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "803": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "811": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "819": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "827": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "835": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 23 terms from n = 16; saves 125 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 6 terms from n = 12; saves 48 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) = 32 t(n-52)  [describes the whole sequence; holds on 3 terms from n = 4; saves 34 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 22 terms from n = 17; saves 177 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 7 terms from n = 11; saves 74 bits and takes 17 to say; 3 hit(s) agree]",
+     "t(n) = 4/13 t(n-6) - 8/13 t(n-12) + 22/39 t(n-18) + 76/39 t(n-24) - 8/39 t(n-30) + 232/39 t(n-36) + 8/13 t(n-42) - 25600/13  [describes the whole sequence; holds on 6 terms from n = 7; saves 46 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 8/3 t(n-18) + 8 t(n-36) + 64/3 t(n-54) - 6144  [describes the whole sequence; holds on 3 terms from n = 3; saves 35 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 159.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 8/3 t(n-8) + 4/3 t(n-16) + 16/3 t(n-24) + 4 t(n-32) - 16/3 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 68 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) + 4/13 t(n-8) - 8/13 t(n-12) + 28/13 t(n-16) - 56/13 t(n-20) - 28/13 t(n-32) + 56/13 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 51 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 3/2 t(n-12) + 4/3 t(n-24) + 9 t(n-36) - 4/3 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 6; saves 41 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 53.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "851": {
+   "off the background": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 23 terms from n = 16; saves 125 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 6 terms from n = 12; saves 48 bits and takes 17 to say; 4 hit(s) agree]",
+     "t(n) = 32 t(n-52)  [describes the whole sequence; holds on 3 terms from n = 4; saves 34 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.6
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 2 t(n-16)  [describes the whole sequence; holds on 22 terms from n = 17; saves 177 bits and takes 18 to say; 4 hit(s) agree]",
+     "t(n) = 8 t(n-40)  [describes the whole sequence; holds on 7 terms from n = 11; saves 74 bits and takes 17 to say; 3 hit(s) agree]",
+     "t(n) = 4/13 t(n-6) - 8/13 t(n-12) + 22/39 t(n-18) + 76/39 t(n-24) - 8/39 t(n-30) + 232/39 t(n-36) + 8/13 t(n-42) - 25600/13  [describes the whole sequence; holds on 6 terms from n = 7; saves 46 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 8/3 t(n-18) + 8 t(n-36) + 64/3 t(n-54) - 6144  [describes the whole sequence; holds on 3 terms from n = 3; saves 35 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 159.1
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = - 8/3 t(n-8) + 4/3 t(n-16) + 16/3 t(n-24) + 4 t(n-32) - 16/3 t(n-40)  [describes the whole sequence; holds on 12 terms from n = 6; saves 68 bits and takes 14 to say; 1 hit(s) agree]",
+     "t(n) = 2 t(n-4) + 4/13 t(n-8) - 8/13 t(n-12) + 28/13 t(n-16) - 56/13 t(n-20) - 28/13 t(n-32) + 56/13 t(n-36)  [describes the whole sequence; holds on 8 terms from n = 10; saves 51 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 3/2 t(n-12) + 4/3 t(n-24) + 9 t(n-36) - 4/3 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 6; saves 41 bits and takes 14 to say; 1 hit(s) agree]"
+    ],
+    "net": 53.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "867": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "875": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "883": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  },
+  "891": {
+   "off the background": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 85 bits and takes 11 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 79 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 7 terms from n = 0; saves 46 bits and takes 11 to say; 1 hit(s) agree]"
+    ],
+    "net": 74.2
+   },
+   "changed since t - 1": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 22 terms from n = 5; saves 117 bits and takes 10 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 19 terms from n = 9; saves 110 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = - 256/69 t(n-10) + 16/69 t(n-20) - 64/23 t(n-30) + 80/69 t(n-40) + 4160/69 t(n-50) + 75520/69  [describes the whole sequence; holds on 5 terms from n = 3; saves 41 bits and takes 13 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-18) + 20 t(n-36) + 16 t(n-54) - 6720  [describes the whole sequence; holds on 3 terms from n = 3; saves 34 bits and takes 13 to say; 1 hit(s) agree]"
+    ],
+    "net": 106.9
+   },
+   "changed since t - 2": {
+    "lines": [
+     "t(n) = 4 t(n-32)  [describes the whole sequence; holds on 21 terms from n = 6; saves 210 bits and takes 14 to say; 3 hit(s) agree]",
+     "t(n) = 4 t(n-4) - 1004/6889 t(n-8) + 4016/6889 t(n-12) + 5780/6889 t(n-16) - 23120/6889 t(n-20) + 5104/6889 t(n-24) - 20416/6889 t(n-28)  [describes the whole sequence; holds on 18 terms from n = 10; saves 177 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(n) = 16 t(n-48)  [describes the whole sequence; holds on 5 terms from n = 2; saves 82 bits and takes 10 to say; 1 hit(s) agree]",
+     "t(n) = 16048/24297 t(n-6) + 5104/5733 t(n-12) + 149232/8099 t(n-18) + 4624/5733 t(n-24) - 81664/24297 t(n-30) - 4016/5733 t(n-36) - 376384/24297 t(n-42)  [describes the whole sequence; holds on 4 terms from n = 10; saves 77 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 195.2
+   },
+   "on the axes": {
+    "lines": [
+     "t(n) = 2 t(n-32)  [describes the whole sequence; holds on 23 terms from n = 4; saves 80 bits and takes 14 to say; 2 hit(s) agree]",
+     "t(n) = 2 t(n-4) - 26/197 t(n-8) + 52/197 t(n-12) + 150/197 t(n-16) - 300/197 t(n-20) + 92/197 t(n-24) - 184/197 t(n-28)  [describes the whole sequence; holds on 20 terms from n = 8; saves 74 bits and takes 17 to say; 1 hit(s) agree]",
+     "t(2n) - t(n) = half(1)  [a property; holds on 31 terms from n = 0; saves 58 bits and takes 14 to say; 121 hit(s) agree]",
+     "t(n) = 100/357 t(n-6) + 92/147 t(n-12) + 1756/357 t(n-18) + 100/147 t(n-24) - 368/357 t(n-30) - 52/147 t(n-36) - 1352/357 t(n-42)  [describes the whole sequence; holds on 6 terms from n = 8; saves 39 bits and takes 17 to say; 1 hit(s) agree]"
+    ],
+    "net": 65.3
+   },
+   "radius": {
+    "lines": [
+     "t(n) = n  [describes the whole sequence; holds on 64 terms from n = 0; saves 927 bits and takes 11 to say; 379 hit(s) agree]",
+     "t(2n) - t(n) = n  [a property; holds on 31 terms from n = 0; saves 467 bits and takes 14 to say; 231 hit(s) agree]",
+     "t(2n+0) = (n + n)  [a property; holds on 32 terms from n = 0; saves 467 bits and takes 22 to say; 196 hit(s) agree]",
+     "t(n) mod 2 = (n % 2)  [a property; holds on 64 terms from n = 0; saves 178 bits and takes 18 to say; 179 hit(s) agree]"
+    ],
+    "net": 915.8
+   }
+  }
+ }
+}

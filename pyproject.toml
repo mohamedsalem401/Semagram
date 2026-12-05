@@ -28,6 +28,9 @@ semagram = ["web/*.html"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+# The blind programs of research/grid-steps-plan.md are kept as their writer left them: renaming a
+# local would rename a column of the trace.
+extend-exclude = ["research/grid-steps"]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify, naming
