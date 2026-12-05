@@ -147,6 +147,21 @@ Code: [semagram/holefill.py](../semagram/holefill.py) at the commit that adds th
   - **25% to 50%:** a useful rung, not enough alone; measure Sonnet before building.
   - **Under 25%:** Haiku does not carry the funnel; measure Sonnet before building.
 
+### One change to the model rung, made after two holes
+
+*Added on 5 Dec 2026, after a smoke run of 2 holes and before the other 301 were asked.*
+
+The smoke run gave `CA.lean:220` two tries that Lean stopped at its replay cap of 43 seconds.
+Checked alone afterwards, both pass, in 19 and 24 seconds. Another session's work held most of
+the machine's 12 cores. The model was told "Lean ran out of time" about correct blocks, and
+changed its idea. That spoils the very thing the reading is for: whether Lean's answers help.
+
+So a try's wall-time cap is now three times the hole's replay cap, and at least two minutes.
+Heartbeats still bound Lean's work, at the loop's default, as before. The report counts the
+closed holes whose closing try took longer than the replay cap, so the old bound can still be
+read off. The 2 smoke holes were run again under the new cap, and their first run was dropped.
+The bars and the rest are unchanged.
+
 ### How the tries are read
 
 Every try is kept: the prompt, the answer, the block and what Lean said. For each hole the reading

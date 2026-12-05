@@ -90,6 +90,7 @@ class Fill:
     goal: str
     closed: bool = False
     tries: list[Attempt] = field(default_factory=list)
+    cap: float = 0.0  # the hole's cap in the replay; a try gets `try_cap(cap)`
 
 
 def _line_starts(code: str) -> list[int]:
@@ -319,6 +320,16 @@ def _lean_errors(r: lean.CheckResult, hole: holes.Hole) -> list[str]:
     return out
 
 
+def try_cap(cap: float) -> float:
+    """A try's wall-time cap: three times the hole's replay cap, at least two minutes.
+
+    The replay's cap was measured under the replay's own load; with other work on the machine,
+    blocks that pass alone in 20 seconds ran past it (research/hole-replay-plan.md, "One change to
+    the model rung"). Heartbeats still bound Lean's work, as in the loop.
+    """
+    return max(3 * cap, 120.0)
+
+
 def fill_hole(
     code: str, hole: holes.Hole, mathlib: bool, cap: float, model: str, folder: Path
 ) -> tuple[Fill, list[dict]]:
@@ -328,9 +339,9 @@ def fill_hole(
     start = declaration_start(text, hole)
     declaration = text[start : hole.start] + (" " if hole.kind == "have" else "") + HOLE_MARK
     context = (imported_context(code) + "\n\n" + condense(text[:start])).strip()
-    goal = goal_at(text, hole, project, max(3 * cap, 120.0))  # not a try: give it room under load
+    goal = goal_at(text, hole, project, try_cap(cap))
     system = SYSTEM.format(lean=lean.toolchain(project), library=LIBRARY_MATHLIB if mathlib else LIBRARY_CORE)
-    fill = Fill(hole.id, hole.file, hole.line, hole.kind, hole.lines, as_written(text, hole), goal)
+    fill = Fill(hole.id, hole.file, hole.line, hole.kind, hole.lines, as_written(text, hole), goal, cap=cap)
     log: list[dict] = []
     for k in range(1, TRIES + 1):
         asked = prompt(goal, declaration, context, fill.tries)
@@ -356,7 +367,7 @@ def fill_hole(
             a.status = "refused"
             a.errors = [f"Refused: the block uses {', '.join(lean.find_escapes(a.block))}."]
         else:
-            r = _check(with_block(text, hole, a.block), project, cap)
+            r = _check(with_block(text, hole, a.block), project, try_cap(cap))
             a.lean_seconds = r.seconds
             closed = r.ok and r.sorries == 0
             a.status = "closed" if closed else ("timeout" if r.status == "timeout" else "error")
@@ -471,6 +482,7 @@ def summarize(fills: list[dict]) -> dict:
             for size, group in _by_size(fills).items()
         },
         "false_claims": sum(1 for a in tries if a["status"] == "false-claim"),
+        "closed_past_replay_cap": sum(1 for f in closed if f["tries"][-1]["lean_seconds"] > f["cap"]),
         "statuses": statuses,
         "cost_usd": round(sum(a["cost_usd"] for a in tries), 4),
         "not_counted": {f["hole"]: f["closed"] for f in left_out},
@@ -513,6 +525,8 @@ def report(data: dict) -> str:
         f"- **Bar:** {verdict(s['share'])}.",
         "- **Closed on try:** " + ", ".join(f"{k}: {n}" for k, n in s["closed_on_try"].items()) + ".",
         f"- **Goals called false** (every goal here is true): {s['false_claims']} tries.",
+        f"- **Closed past the replay's cap** (Lean took longer than the hole's cap in the replay, "
+        f"under this run's load): {s['closed_past_replay_cap']}.",
         "- **Tries by outcome:** " + ", ".join(f"{k} {n}" for k, n in sorted(s["statuses"].items())) + ".",
         f"- **Spend:** ${s['cost_usd']:.2f} at API prices, as Claude Code reported it.",
         "",

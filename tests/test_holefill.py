@@ -85,8 +85,8 @@ class AnswerTest(unittest.TestCase):
 
     def test_summary_and_bars(self):
         def fill(closed, tries, lines=1, hole="Demo.lean:1"):
-            ts = [{"status": s, "cost_usd": 0.01} for s in tries]
-            return {"hole": hole, "closed": closed, "tries": ts, "lines": lines}
+            ts = [{"status": s, "cost_usd": 0.01, "lean_seconds": 30.0} for s in tries]
+            return {"hole": hole, "closed": closed, "tries": ts, "lines": lines, "cap": 40.0}
 
         left_out = sorted(holefill.NOT_COUNTED)[0]
 
@@ -100,6 +100,9 @@ class AnswerTest(unittest.TestCase):
         )
         self.assertEqual((s["holes"], s["closed"], s["false_claims"]), (3, 2, 1))
         self.assertEqual(s["not_counted"], {left_out: True})
+        self.assertEqual(s["closed_past_replay_cap"], 0)
+        self.assertEqual(holefill.try_cap(35.0), 120.0)
+        self.assertEqual(holefill.try_cap(50.0), 150.0)
         self.assertEqual(s["closed_on_try"], {1: 1, 2: 1, 3: 0, 4: 0})
         self.assertEqual(s["closed_by_size"]["4-9"], [1, 1])
         self.assertIn("second rung", holefill.verdict(0.5))
