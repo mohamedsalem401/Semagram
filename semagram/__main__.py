@@ -88,6 +88,9 @@ Commands:
   holes fill [--model haiku] [--workers N] [--limit N]
                             the holes the replay left open, each given to a model with no tools,
                             4 tries with Lean's errors between: writes research/hole-fill-<model>.*
+  holes restated [--model haiku] [--workers N]
+                            after a fill: failed tries that restate their hole's own `have`,
+                            checked again with `exact <name>` after them, reported apart
   monitor [--cycles DIR]... [--out FILE]
                             count, across every cycle folder, what each open question of
                             research/proof-search-plan.md needs: writes research/proof-search-monitor.*
@@ -352,6 +355,14 @@ def cmd_holes(args: list[str]) -> int:
             + holefill.verdict(s["share"])
         )
         print(f"wrote {out}")
+        return 0
+    if args[:1] == ["restated"]:
+        from . import holefill
+
+        model = args[args.index("--model") + 1] if "--model" in args else "haiku"
+        workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 4
+        data = holefill.recheck_restated(model=model, workers=workers)
+        print(f"wrote {holefill.write_report(data)}")
         return 0
     if args[:1] == ["replay"]:
         workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 4

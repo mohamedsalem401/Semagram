@@ -69,6 +69,20 @@ class ContextTest(unittest.TestCase):
         self.assertIn("  · apply Nat.succ_le_of_lt\n    exact p\n  · unfold", out)
 
 
+class RestatedTest(unittest.TestCase):
+    def test_have_name_and_restates(self):
+        have = next(h for h in holes.find_holes(FILE) if h.kind == "have")
+        self.assertEqual(holefill.have_name(FILE, have), "p")
+        self.assertEqual(holefill.have_name(FILE, hole_with("exact p")), "")
+        self.assertTrue(holefill.restates("-- first\nhave p : 0 < double n := by\n  omega", "p"))
+        self.assertFalse(holefill.restates("have q : 0 < n := by omega\nomega", "p"))
+        self.assertFalse(holefill.restates("omega", "p"))
+        self.assertTrue(holefill.restates("have : 0 < n := by\n  omega", "this"))
+        self.assertFalse(holefill.restates("have p : 0 < n := by omega", "this"))
+        self.assertFalse(holefill.restates("haveI : Foo := x", "this"))
+        self.assertFalse(holefill.restates("have p : 0 < n := by omega", ""))
+
+
 class AnswerTest(unittest.TestCase):
     def test_take_block(self):
         answer = "Idea first.\n```lean\nby\n  intro x\n  omega\n```\nDone."

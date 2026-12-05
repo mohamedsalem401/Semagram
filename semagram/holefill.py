@@ -36,6 +36,7 @@ ERROR_CHARS = 600
 FENCE_RE = re.compile(r"```(?:lean4?|)\s*\n(.*?)```", re.S)
 FALSE_RE = re.compile(r"^\s*FALSE\s*:\s*(.+)", re.M)
 HOLE_MARK = "?hole"
+HAVE_NAME_RE = re.compile(r"have\b\s*([^\s:(]*)\s*:")  # an anonymous `have :` names `this`
 CALL_RETRIES = 3  # a failed call (rate limit, network) is retried, then the run stops: it is not a try
 # Holes whose control failed (research/hole-replay-plan.md, "The model rung"): reported, not counted.
 NOT_COUNTED = frozenset(
@@ -463,6 +464,57 @@ def run(model: str = "haiku", workers: int = 4, limit: int = 0, log=print) -> di
     return data
 
 
+def have_name(code: str, hole: holes.Hole) -> str:
+    """The name a `have` hole proves (`have p : T := by`); "" for a bullet."""
+    if hole.kind != "have":
+        return ""
+    m = HAVE_NAME_RE.match(code, code.rfind("have ", 0, hole.start))
+    return (m.group(1) or "this") if m else ""
+
+
+def restates(block: str, name: str) -> bool:
+    """Does the block open by writing the hole's own `have name ...` line again?"""
+    lines = [ln.strip() for ln in block.splitlines() if ln.strip() and not ln.strip().startswith("--")]
+    m = HAVE_NAME_RE.match(lines[0]) if lines else None
+    return bool(name) and m is not None and (m.group(1) or "this") == name
+
+
+def recheck_restated(model: str = "haiku", workers: int = 4, log=print) -> dict:
+    """The check added after 26 holes (research/hole-replay-plan.md): each failed try on a `have`
+    hole that restates the hole's own `have`, checked again with `exact <name>` after it. The
+    holes it closes are a number of their own, beside the bar."""
+    data = json.loads(result_path(model).read_text(encoding="utf-8"))
+    where = {h.id: (code, h, m, cap) for code, h, m, cap in open_holes()}
+    jobs = []
+    for f in data["fills"]:
+        if f["closed"] or f["hole"] in NOT_COUNTED:
+            continue
+        code, hole, mathlib, cap = where[f["hole"]]
+        text = holes.truncated(code, hole)
+        name = have_name(text, hole)
+        for a in f["tries"]:
+            if a["status"] in ("error", "timeout") and restates(a["block"], name):
+                block = a["block"] + "\nexact " + name
+                jobs.append((f["hole"], a["k"], with_block(text, hole, block), mathlib, try_cap(cap)))
+
+    def check(job: tuple) -> tuple[str, int, bool]:
+        hole_id, k, code, mathlib, cap = job
+        r = _check(code, lean.MATHLIB_PROJECT if mathlib else lean.LEAN_PROJECT, cap)
+        return hole_id, k, r.ok and r.sorries == 0
+
+    fixed: dict[str, list[int]] = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for hole_id, k, ok in pool.map(check, jobs):
+            fixed.setdefault(hole_id, [])
+            if ok:
+                fixed[hole_id].append(k)
+    data["restated"] = {"tries_checked": len(jobs), "holes": fixed}
+    data["summary"]["restated_fixed"] = sum(1 for ks in fixed.values() if ks)
+    log(f"{len(jobs)} restating tries on {len(fixed)} holes; {data['summary']['restated_fixed']} close")
+    paths.write_atomic(result_path(model), json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data
+
+
 def summarize(fills: list[dict]) -> dict:
     """The counts on the counted holes; the holes in `NOT_COUNTED` are named apart."""
     left_out = [f for f in fills if f["hole"] in NOT_COUNTED]
@@ -529,6 +581,15 @@ def report(data: dict) -> str:
         f"under this run's load): {s['closed_past_replay_cap']}.",
         "- **Tries by outcome:** " + ", ".join(f"{k} {n}" for k, n in sorted(s["statuses"].items())) + ".",
         f"- **Spend:** ${s['cost_usd']:.2f} at API prices, as Claude Code reported it.",
+    ]
+    if "restated" in data:
+        r = data["restated"]
+        lines.append(
+            f"- **Restated `have`, checked after the run (not in the bar):** {s['restated_fixed']} more "
+            f"holes close once `exact <name>` follows the restated line ({r['tries_checked']} tries on "
+            f"{len(r['holes'])} holes checked)."
+        )
+    lines += [
         "",
         "## By the size of the original block",
         "",
