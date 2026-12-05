@@ -81,6 +81,10 @@ Commands:
   window [--shot FILE]      the desktop window (Electron, in app/): walkthroughs step by step
   walkthroughs check        check every walkthrough's format
   docs-check                every relative link in the Markdown files points at a real file
+  holes list                every hole of the library: each `have name : T := by` block and bullet
+  holes replay [--workers N]
+                            each hole through the free rung of tactics, alone, as the plan
+                            research/hole-replay-plan.md set: writes research/hole-replay.*
   lean escapes              no sorry, axiom, native_decide, ... in the Lean library or lean-mathlib/
   workspace [--print]       open the Mosaic workspace's pages in the browser
   site [--out DIR] [--base-url URL] [--check]
@@ -296,6 +300,33 @@ def cmd_grid(args: list[str]) -> int:
             f"({len(found.hits)} weaker hit(s))"
         )
     return 0
+
+
+def cmd_holes(args: list[str]) -> int:
+    from . import holes, paths
+
+    if args[:1] == ["list"]:
+        total = 0
+        for path, mathlib in holes.library_files():
+            found = holes.find_holes(holes.plain_header(path.read_text(encoding="utf-8"), mathlib=mathlib))
+            total += len(found)
+            trivial = sum(1 for h in found if h.trivial)
+            print(f"{path.relative_to(paths.root()).as_posix()}: {len(found)} holes, {trivial} trivial")
+        print(f"{total} holes")
+        return 0
+    if args[:1] == ["replay"]:
+        workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 8
+        data = holes.replay(workers=workers)
+        out = holes.write_report(data)
+        s = data["summary"]
+        print(
+            f"holes replay: {s['closed']} of {s['counted']} closed ({s['share']:.1%}): "
+            + holes.verdict(s["share"])
+        )
+        print(f"wrote {out}")
+        return 0
+    print("usage: python -m semagram holes list | holes replay [--workers N]")
+    return 2
 
 
 def cmd_lean(args: list[str]) -> int:
@@ -1026,6 +1057,7 @@ COMMANDS = {
     "match": cmd_match,
     "guess": cmd_guess,
     "grid": cmd_grid,
+    "holes": cmd_holes,
     "lean": cmd_lean,
     "verify-all": cmd_verify_all,
     "atlas": cmd_atlas,

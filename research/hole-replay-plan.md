@@ -1,0 +1,77 @@
+# The hole replay: what automation alone closes in the library (the plan, set before the run)
+
+*Written and committed on 5 Dec 2026 before the replay ran. The commit that adds this page is the
+pre-registration: the list of tactics, what counts and the bars below are fixed by it. The
+maintainer asked for the run in conversation on 5 Dec 2026, after choosing this test.*
+
+## Why
+
+Proof search over Lean code needs something to steer it, or it never ends: with about 50 sensible
+tactics a step and 10 steps, there are 50^10 files to try. The shape chosen for the loop puts the
+search under an argument. A sketch's steps become a Lean skeleton, one `have` per step. Each step
+left unproved is a hole, and each hole goes up a funnel: automation first (free), then Haiku, then
+Sonnet, then Opus, and back to the sketchers if it still resists. Alternatives were a step-by-step
+tactic search with a model choosing each move, and evolving whole files. Both were set aside for now.
+
+[lean-timing.md](lean-timing.md) found that when the idea was right, Lean was not the hard part.
+This replay asks how much of the Lean the loop already wrote was in reach of the free rung alone,
+so the funnel's first rung is sized from data before it is built.
+
+## What is measured
+
+Code: [semagram/holes.py](../semagram/holes.py) at this page's commit.
+
+- **A hole** is a step whose goal is written where it stands: a `have name : T := by <block>` (a
+  `have` without a type, or proved by a term, is not one), or a bullet `· <block>`, in every file of
+  `lean/Semagram/` and `lean-mathlib/SemagramMathlib/`. Nested holes count separately.
+- **One hole at a time**, its block is replaced by one tactic, the rest of the file left as it was,
+  and Lean is asked whether the file compiles with no error and no `sorry`.
+- **The list, in order:** `decide`, `omega`, `simp`, `simp_all`, `grind`, `exact?`; on the Mathlib
+  side also `norm_num`, `positivity`, `nlinarith`, `aesop` (with their imports added to the file).
+  The first that closes the hole is recorded and the rest are not tried. `ring`, `linarith`,
+  induction and `try?` are left out on purpose: the rung is meant to be the bare list.
+- **Bounds:** heartbeats at the loop's default (400,000); wall time per check twice the whole
+  file's own check time plus 10 seconds. A timeout counts as not closed and is reported.
+- **A trivial hole** is one whose block is already one bare tactic of the list (`by omega`). It
+  would close by construction, so it is reported and not counted.
+- **The control:** to save time, each check reads the file only up to the end of the hole's own
+  declaration. That cut file with the original block must pass; if it does not, the hole is checked
+  in the whole file; if that fails too, the hole is reported and not counted.
+
+Counted before these bars were written (the cut only, no Lean answer): 508 holes, 83 trivial,
+425 to try.
+
+## The bars
+
+On the share of counted holes the list closes:
+
+- **50% or more:** build the hole funnel with automation as its first rung.
+- **20% to 50%:** build the hole funnel; the cheap-model rung carries it, so measure that next
+  (Haiku, 4 tries per hole on what the list left, bar: half of them).
+- **Under 20%:** tactic-level search of any kind is not where the cost is; put the effort into
+  sketches (H25) rather than search.
+
+Reported beside the bar, with no bar of its own:
+
+- the holes left open, by the number of tactic lines their original block had. A median of 3 or
+  fewer points towards a step-by-step search, which closes short specific steps;
+- the share closed among holes of two or more tactic lines, since a sketch's steps are bigger
+  than most holes here;
+- which tactic closed each hole first.
+
+## What it cannot say
+
+- The holes are cut where the provers chose to split their proofs, which favours small steps. The
+  share is an upper bound for what the free rung would close on a sketch's steps.
+- The library holds only proofs that passed. Steps of arguments that failed are not in it.
+- A hole is not weighted by what it cost to write. The replay says what share of steps the free
+  rung reaches, not what share of the spend.
+
+## Running it
+
+```bash
+python -m semagram holes list
+python -m semagram holes replay --workers 8   # writes research/hole-replay.json and .md
+```
+
+It spends no Claude calls, only Lean time.

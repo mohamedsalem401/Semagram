@@ -76,6 +76,7 @@ way only, and there are no cycles.
 | `grid/trial.py` | A blind test on a key against the bars set in research/grid-g1-plan.md; a reason for every miss; the timing | `grid/bank`, `grid/clock`, `grid/evidence`, `grid/key`, `grid/lengths`, `grid/scan`, `oeis` |
 | `grid/report.py` | A blind test's results as `research/grid-g1.md` (or `grid-g1-on-g0.md`) and `.json` | `grid/key`, `grid/trial`, `oeis`, `paths` |
 | `lean.py` | Lean as data: `check`, `axioms`, `verify`, `build`, `compile_module`, `run`, the cache; each asked in the package a name lives in (`lean/` or `lean-mathlib/`) | — |
+| `holes.py` | The hole replay: cut the library's proofs into holes (`have name : T := by` blocks, bullets), put one tactic of a fixed list in each, and count what Lean closes (research/hole-replay-plan.md) | `lean`, `paths` |
 | `privacy.py` | Scan text and staged files for private details; the git hook | — |
 | `walkthrough.py` | Parse `S<n>.md`; draft, clean and publish answers | `paths`, `privacy` |
 | `notes.py` | The Notes page: the draft box, parking a note into `notes/`, what came of each | `paths`, `privacy` |
