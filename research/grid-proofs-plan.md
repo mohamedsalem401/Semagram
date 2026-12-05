@@ -1,0 +1,127 @@
+# From the grid to a proof: five tests, set before they run
+
+*Written and committed on 5 Dec 2026, before any of the tests below ran. The maintainer asked for
+an automated way from the grid to proofs: first on the proved problems with no step given, then
+with one important step given, then along known steps one after another, and then on open
+problems. Results go in `grid-proofs.md`.*
+
+## What was seen before this was written
+
+- The exploratory scans of A173644 in conversation. The square root s that the definition names
+  gave `s(n) = s(n-7) + 7`. Its difference s − n gave `7 - (2n mod 7)`. And a(n) − a(n−7), with that
+  difference supplied as an input, gave twice it. A173644 is therefore left out of T1 and T2.
+- Pictures at stage 13 of Rules 65, 115, 123, 137, 337 and 782, and stages 3, 7 and 15 of Rule 86.
+- [grid-steps.md](grid-steps.md): tracing named 3 of 11 key facts; building blocks named 0.
+
+## The open pool
+
+The OEIS copy at 121d610dbf holds 3,291 entries about the 5-cell automata whose names say
+"5-celled von Neumann neighborhood", and 566 of them state a conjecture.
+
+- lefttosolve.com has settled 548 of the 566: 410 proved and 138 disproved.
+- Of the other 18, A. R. Cohen's preprint ([settled-elsewhere.json](settled-elsewhere.json))
+  proved seven, and the loop proved some of the same.
+- The entries themselves record that three are false: A285842, A285945 and A285946, which fail at
+  n = 28.
+- That leaves **pool U1**, eight entries open everywhere we can read:
+  - A279141 to A279144: Rule 137's x-axis in binary and decimal, from the left edge and from the
+    origin;
+  - A284024 to A284027: the same four for Rule 782.
+
+  All eight carry Chai Wah Wu's 2024 recurrence conjectures.
+
+**Pool U2** is the 45 conjectures in [oeis-conjectures.json](oeis-conjectures.json) that the terms
+test true and that no source settles. It is reported, not held to a bar: it mixes digit questions,
+which no method here touches, with counting problems a transfer matrix could settle.
+
+## The tools
+
+**Q, the quantity scan (problems in n).** Q needs no step given.
+
+1. The base quantities are n, a(n), and every integer local of the blind program in
+   [grid-steps/](grid-steps/), at its final value for each n.
+2. The candidates are the base quantities, plus every result of one operation (+, −, ×, gcd, //,
+   mod) on two of them.
+3. Each candidate with at least 12 values is scanned by the grid (G1's scoring, a bank of 7 nodes).
+4. A candidate is dropped when its strongest line is the conjecture's own recurrence or a(n)'s
+   own description.
+5. The rest are ranked by the length of their shortest whole-sequence line, then by the bits it
+   saves. The output is the top five.
+
+**C, the chain.** Take a quantity X whose line has a lag p (a term t(n − p)) or a modulus m (a
+`mod m`).
+
+1. For every other base quantity Y, form Y(n) − Y(n − p) and Y mod m.
+2. Scan each of these with X and the base quantities as leaves of the bank.
+3. Report the strong lines that use a leaf.
+4. Repeat for at most three rounds, each round starting from the quantities the last one named.
+
+**L, the picture law (automata).** L needs no step given.
+
+1. Each cell (x, y) at stage t gets the following features:
+   - whether it lies on an axis, and whether on a diagonal;
+   - x, y, x + y and x − y, each mod 2 and mod 4;
+   - t mod 2 and t mod 4;
+   - t − |x| − |y| and t − max(|x|, |y|), each capped at 3 and at −1.
+2. A *law* is a table over a set of at most four features. It gives, for every cell with
+   |x|, |y| ≤ t + 1 at every stage from t0 to 40, whether the cell differs from the background.
+3. The law is kept only if the same table predicts every such cell of stages 41 to 80 exactly.
+4. The law with the smallest table wins, its size counted in bits.
+5. For an x-axis entry the cells are those on the axis, and the features may also look at the
+   cells one and two rows off the axis.
+
+**G, the Lean writer.** Given a law and a conjecture, G writes a `lean-mathlib/` file. The file
+proves that the cell equals the law from stage t0 on:
+
+- the base case by checking a finite box, with the cells far out at the background;
+- the induction step by splitting into cases closed by `omega` and `decide`;
+- then the conjecture itself, from the law.
+
+G writes the whole file. Any edit by hand is logged and counts against "automated". No `sorry`,
+`native_decide` or other escape, as everywhere in the library.
+
+## The tests
+
+**T1. No step given.** The ten proved problems other than A173644:
+
+- Q runs on A084068, A245621, A248982, A249264 and A249265;
+- L runs on A269815, A270088, A270287, A271005 and A271061.
+
+Each is marked named, partly or not against its semagram's `insight:` line, as in grid-steps. The
+rows are shown, and the maintainer can mark them again.
+
+- **At least 6 of 10 named:** the no-step road is the main one. **At most 2:** a step must be
+  given.
+
+**T2. One important step given.** For each problem T1 did not name, give the quantity or picture
+that the proof's first step introduces, taken from its `insight:` line. Run C (in n) or compare
+the stated picture with the pictures (automata). A problem counts if one further step of its proof
+comes out.
+
+- **At least half of the T1 failures count:** giving one step is enough to build on.
+
+**T3. Known steps, one after another.** The proof trees `a173644.tree` and `a245621.tree` give the
+steps of two proofs, and the `insight:` lines give the steps of the other nine. For each transition
+from step k to step k + 1, give the quantities named up to step k and ask whether C produces step
+k + 1. Report how many transitions were found, out of how many.
+
+- **At least half:** the chain becomes a role's tool.
+
+**T4. Open problems.** L and G run on pool U1. A conjecture counts only when Lean accepts G's file,
+`verify-all` passes, and no hand edit was needed.
+
+- **At least 5 of the 8:** the method takes down most of the open pool. Fewer is reported as it is.
+- U2 is reported row by row, with what Q and C said about each.
+
+**T5. Reach, with negative controls.** L runs on all 1,024 rules. Report the share of rules with a
+law that passes its held-out stages. For every family entry lefttosolve settled, the terms the law
+implies must match the entry's terms. A law must never confirm a conjecture that lefttosolve or the
+entry has disproved.
+
+- **Any conflict** stops T4's claims until it is explained.
+
+## What this does not settle
+
+- No test can make a method certain to work on problems it has not seen. A Lean proof settles the
+  one problem it proves, and T5 measures reach on one family only.
+- Whether a prover role uses what Q and C hand it is H17's question.
