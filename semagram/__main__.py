@@ -85,6 +85,9 @@ Commands:
   holes replay [--workers N]
                             each hole through the free rung of tactics, alone, as the plan
                             research/hole-replay-plan.md set: writes research/hole-replay.*
+  holes fill [--model haiku] [--workers N] [--limit N]
+                            the holes the replay left open, each given to a model with no tools,
+                            4 tries with Lean's errors between: writes research/hole-fill-<model>.*
   monitor [--cycles DIR]... [--out FILE]
                             count, across every cycle folder, what each open question of
                             research/proof-search-plan.md needs: writes research/proof-search-monitor.*
@@ -335,6 +338,21 @@ def cmd_holes(args: list[str]) -> int:
             print(f"{path.relative_to(paths.root()).as_posix()}: {len(found)} holes, {trivial} trivial")
         print(f"{total} holes")
         return 0
+    if args[:1] == ["fill"]:
+        from . import holefill
+
+        model = args[args.index("--model") + 1] if "--model" in args else "haiku"
+        workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 4
+        limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 0
+        data = holefill.run(model=model, workers=workers, limit=limit)
+        out = holefill.write_report(data)
+        s = data["summary"]
+        print(
+            f"holes fill ({model}): {s['closed']} of {s['holes']} closed ({s['share']:.1%}): "
+            + holefill.verdict(s["share"])
+        )
+        print(f"wrote {out}")
+        return 0
     if args[:1] == ["replay"]:
         workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 4
         data = holes.replay(workers=workers)
@@ -346,7 +364,7 @@ def cmd_holes(args: list[str]) -> int:
         )
         print(f"wrote {out}")
         return 0
-    print("usage: python -m semagram holes list | holes replay [--workers N]")
+    print("usage: python -m semagram holes list | holes replay [--workers N] | holes fill [--model M]")
     return 2
 
 

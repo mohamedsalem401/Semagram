@@ -113,3 +113,60 @@ depend on the load. Timeouts are never cached, so every try that timed out runs 
 - The first attempt and its fix are in "One change" above. A second run stopped when the machine ran
   out of memory, with 300 holes saved; it resumed from its progress file, and the saved holes were
   not tried again.
+
+## The model rung (set before it runs)
+
+*Added on 5 Dec 2026 and committed before any model was asked. The maintainer asked for the run,
+and asked above all to read the tries one by one, to judge whether this can work on open problems.*
+
+Code: [semagram/holefill.py](../semagram/holefill.py) at the commit that adds this section.
+
+- **Holes:** the 305 that the bare tactics left open.
+- **Model:** Claude Code's `haiku` (Claude Haiku 5.5) at its default effort, one `claude -p` call
+  per try with no tools, run from an empty folder: it cannot read the repository or the proofs.
+- **What it sees:** the goal at the hole as Lean prints it; the declaration up to the hole, with
+  the lines after it hidden and never the original block; and the definitions, whole, and earlier
+  results, by statement only, from the file and the library modules it imports. On the Mathlib
+  side it is told Mathlib is there. It is the input the hole funnel would give a hole: the hole
+  and what was proved before it.
+- **What it answers:** one Lean code block of tactics, or `FALSE:` and a reason.
+- **Tries:** 4. Each later try sees the earlier tries and Lean's first three errors on each. A
+  false claim is a failed try, answered "Lean has not refuted the goal. Keep trying to prove it."
+  A call that fails (a rate limit, the network) is not a try: it is retried, and if it still
+  fails the hole is left out of the record and run again later.
+- **Closed:** the file compiles with the block in the hole, with no error, no `sorry` and no trust
+  escape, within the hole's cap from the replay.
+- **Control, before any call:** every hole refilled through the same code with its own original
+  block, written from column 0 as a model would write it, must close. A hole whose control fails
+  is reported and not counted. Run before this section was committed: 303 of the 305 closed. The
+  other two, `A084068.lean:275` and `:280` on the Mathlib side, pass alone in 53 and 38 seconds but
+  ran past their 35-second replay cap under load. The insertion is right for them, but the cap
+  makes the model's tries a lottery, so they are reported and not counted: the bars are on 303.
+- **The bars,** on the share of the counted holes closed:
+  - **50% or more:** the cheap rung carries the funnel; build it with Haiku as the second rung.
+  - **25% to 50%:** a useful rung, not enough alone; measure Sonnet before building.
+  - **Under 25%:** Haiku does not carry the funnel; measure Sonnet before building.
+
+### How the tries are read
+
+Every try is kept: the prompt, the answer, the block and what Lean said. For each hole the reading
+records:
+
+1. **The goal understood?** Is the block working on the right thing, whatever its errors?
+2. **What went wrong, for each failed try:** a Lean or syntax slip; an invented name; the right
+   idea with a wrong detail; a wrong idea; a false claim; a timeout.
+3. **Did Lean's errors help?** Did a later try fix what an earlier one got wrong, or repeat it?
+4. **For a closed hole:** the original block's route, or another one.
+
+Fresh readers label every hole with these four, seeing the goal, the tries, Lean's answers and the
+original block. Before reading their labels, Claude picks 40 holes across files, sizes and
+outcomes, reads those itself, and reports where it disagrees with the readers.
+
+### What carries to open problems
+
+Here every hole is true, and its statement was written by a prover who had the proof. On an open
+problem a hole may be false, stated wrongly, or bigger. So the reading looks hardest at three
+things: false claims on true goals, which would send a true step back to the sketchers; invented
+names, the likeliest way for a cheap model to waste its tries; and whether Lean's errors help,
+which is the only lever the funnel has. A probe with holes made false on purpose is not part of
+this run.
