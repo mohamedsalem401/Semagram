@@ -130,6 +130,28 @@ entry has disproved.
    plan's writer had also read A269815's insight, whose square grows at half speed. If its law uses
    one of these two features, the T1 row says so.
 
+## T6, added on the maintainer's suggestion before it ran: frozen paths
+
+The maintainer, mid-run: freeze the nodes or paths that give the already known steps, and keep
+freezing as more non-naive paths are found.
+
+**The rule.** When Q, C or L produces a line that T1, T2 or T3 marked as a step of a known proof,
+the expression or move that produced it is *frozen*:
+
+- a derived quantity such as `s - n`, or a chain move such as "lag p of Y, with X as a leaf",
+  becomes a named node of the bank;
+- a picture law's feature set becomes a preferred feature set, tried first.
+
+Frozen pieces are never refitted on the problem they came from.
+
+**The test.** Leave one proved problem out at a time. Freeze only what the other ten gave, then
+run the tools on the left-out problem with the frozen pieces tried first.
+
+- It counts if a frozen piece gives a proof step that T1 and T2 did not find there.
+- **At least 3 of 11:** the frozen library carries across problems; keep growing it, and run it on
+  pool U1 and pool U2.
+- **0:** the pieces are specific to their problems, as LEGO-Prover's learned lemmas mostly were.
+
 ## What this does not settle
 
 - No test can make a method certain to work on problems it has not seen. A Lean proof settles the
