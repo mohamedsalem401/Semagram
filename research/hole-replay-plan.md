@@ -162,6 +162,18 @@ closed holes whose closing try took longer than the replay cap, so the old bound
 read off. The 2 smoke holes were run again under the new cap, and their first run was dropped.
 The bars and the rest are unchanged.
 
+### An analysis added after 26 holes, reported apart
+
+*Added on 5 Dec 2026, with 26 of the 305 holes done; the run goes on unchanged.*
+
+Two of the first three failures have the same cause. On a `have` hole the model writes the
+hole's own line again, `have hm : n + 3 ≤ m := by`, and puts its proof under it. The inner proof
+can be right: one such try is the original block. But the hole's goal is left open with `hm` in
+hand, and Lean says so. A funnel could catch this mechanically. So after the run, every failed try
+on a `have` hole whose block opens by restating that `have` is checked once more, with
+`exact <name>` added after it. It costs only Lean time. Those that pass are reported as their own
+number, beside the bar and not in it. The reading counts the restatement as a slip.
+
 ### How the tries are read
 
 Every try is kept: the prompt, the answer, the block and what Lean said. For each hole the reading
