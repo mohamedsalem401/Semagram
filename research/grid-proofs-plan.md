@@ -120,6 +120,16 @@ entry has disproved.
 
 - **Any conflict** stops T4's claims until it is explained.
 
+## Deviations, declared before L ran
+
+1. **Symmetric residues.** The features also include |x| mod 4, |y| mod 4, (|x| + |y|) mod 4 and
+   (|x| − |y|) mod 4. Every picture here is symmetric under x → −x, and a residue of the signed x
+   cannot state a symmetric law mod 4: the cells at x = 1 and x = −1 are 1 and 3 mod 4.
+2. **Half-speed edges.** The features also include t − 2|x| − 2|y| and t − 2 max(|x|, |y|), capped
+   at 3 and at −1. The traced radii of grid-steps grew at speed 1/2 for several rules. Caveat: this
+   plan's writer had also read A269815's insight, whose square grows at half speed. If its law uses
+   one of these two features, the T1 row says so.
+
 ## What this does not settle
 
 - No test can make a method certain to work on problems it has not seen. A Lean proof settles the
