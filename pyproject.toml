@@ -32,6 +32,11 @@ target-version = "py311"
 # local would rename a column of the trace.
 extend-exclude = ["research/grid-steps"]
 
+[tool.ruff.lint.per-file-ignores]
+# G and G2 write Lean lines whole, so a search for a Lean line finds it in the writer
+"research/grid-proofs-lean.py" = ["E501"]
+"research/grid-proofs-lean2.py" = ["E501"]
+
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify, naming
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]
