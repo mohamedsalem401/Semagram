@@ -245,6 +245,11 @@ So the reach has a clear edge. Tables, which G2 proves, and digit automata, whic
 could prove by splitting on binary digits instead of a situation, cover the easy side. The open
 conjectures are on the other side, where neither finite description exists in this window.
 
+**Followed up in [grid-digits.md](grid-digits.md).** Finder D turns the kernels of the 150
+automatic rules without a law into explicit automata, and 143 of them predict every cell to stage
+511. A third writer, G3, proves them in core Lean by induction on the digits, and Lean accepts
+all 143, Rules 145 and 153 among them.
+
 ## What this settles, and what it does not
 
 - The grid finds a proof's picture with no step given only when the picture is a small table:

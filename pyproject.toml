@@ -33,9 +33,10 @@ target-version = "py311"
 extend-exclude = ["research/grid-steps"]
 
 [tool.ruff.lint.per-file-ignores]
-# G and G2 write Lean lines whole, so a search for a Lean line finds it in the writer
+# G, G2 and G3 write Lean lines whole, so a search for a Lean line finds it in the writer
 "research/grid-proofs-lean.py" = ["E501"]
 "research/grid-proofs-lean2.py" = ["E501"]
+"research/grid-proofs-lean3.py" = ["E501"]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify, naming

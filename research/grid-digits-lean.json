@@ -1,0 +1,1861 @@
+{
+"1": {
+"ok": true,
+"seconds": 12.2,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"3": {
+"ok": true,
+"seconds": 11.9,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"4": {
+"ok": true,
+"seconds": 34.7,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"6": {
+"ok": true,
+"seconds": 46.1,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"9": {
+"ok": true,
+"seconds": 21.2,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"11": {
+"ok": true,
+"seconds": 15.0,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"12": {
+"ok": true,
+"seconds": 26.5,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"17": {
+"ok": true,
+"seconds": 12.1,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"19": {
+"ok": true,
+"seconds": 15.7,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"22": {
+"ok": true,
+"seconds": 42.6,
+"states": 15,
+"product": 316,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"25": {
+"ok": true,
+"seconds": 26.7,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"27": {
+"ok": true,
+"seconds": 12.0,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"36": {
+"ok": true,
+"seconds": 24.3,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"38": {
+"ok": true,
+"seconds": 33.2,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"44": {
+"ok": true,
+"seconds": 24.9,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"67": {
+"ok": true,
+"seconds": 16.3,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"68": {
+"ok": true,
+"seconds": 23.8,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"70": {
+"ok": true,
+"seconds": 29.8,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"75": {
+"ok": true,
+"seconds": 12.5,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"76": {
+"ok": true,
+"seconds": 18.6,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"83": {
+"ok": true,
+"seconds": 9.0,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"84": {
+"ok": true,
+"seconds": 11.4,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"86": {
+"ok": true,
+"seconds": 16.6,
+"states": 7,
+"product": 286,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"91": {
+"ok": true,
+"seconds": 8.4,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"92": {
+"ok": true,
+"seconds": 19.3,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"100": {
+"ok": true,
+"seconds": 24.9,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"102": {
+"ok": true,
+"seconds": 30.4,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"108": {
+"ok": true,
+"seconds": 18.6,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"116": {
+"ok": true,
+"seconds": 16.8,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"124": {
+"ok": true,
+"seconds": 14.1,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"132": {
+"ok": true,
+"seconds": 15.3,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"134": {
+"ok": true,
+"seconds": 26.9,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"140": {
+"ok": true,
+"seconds": 22.5,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"145": {
+"ok": true,
+"seconds": 61.1,
+"states": 23,
+"product": 710,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"153": {
+"ok": true,
+"seconds": 71.2,
+"states": 23,
+"product": 710,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"164": {
+"ok": true,
+"seconds": 20.2,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"166": {
+"ok": true,
+"seconds": 24.5,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"172": {
+"ok": true,
+"seconds": 20.5,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"196": {
+"ok": true,
+"seconds": 18.6,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"198": {
+"ok": true,
+"seconds": 26.5,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"204": {
+"ok": true,
+"seconds": 22.7,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"212": {
+"ok": true,
+"seconds": 19.5,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"220": {
+"ok": true,
+"seconds": 16.2,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"221": {
+"ok": true,
+"seconds": 14.0,
+"states": 8,
+"product": 169,
+"stage0": 5,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"228": {
+"ok": true,
+"seconds": 21.6,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"230": {
+"ok": true,
+"seconds": 27.7,
+"states": 10,
+"product": 379,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"236": {
+"ok": true,
+"seconds": 20.9,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"244": {
+"ok": true,
+"seconds": 22.2,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"252": {
+"ok": true,
+"seconds": 19.5,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"253": {
+"ok": true,
+"seconds": 20.5,
+"states": 9,
+"product": 168,
+"stage0": 6,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"257": {
+"ok": true,
+"seconds": 19.1,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"259": {
+"ok": true,
+"seconds": 18.6,
+"states": 8,
+"product": 160,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"265": {
+"ok": true,
+"seconds": 14.9,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"273": {
+"ok": true,
+"seconds": 17.3,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"275": {
+"ok": true,
+"seconds": 23.2,
+"states": 8,
+"product": 162,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"281": {
+"ok": true,
+"seconds": 14.4,
+"states": 5,
+"product": 90,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"401": {
+"ok": true,
+"seconds": 78.7,
+"states": 19,
+"product": 914,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"409": {
+"ok": true,
+"seconds": 75.8,
+"states": 19,
+"product": 914,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"413": {
+"ok": true,
+"seconds": 9.7,
+"states": 6,
+"product": 98,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"425": {
+"ok": true,
+"seconds": 31.7,
+"states": 13,
+"product": 485,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"445": {
+"ok": true,
+"seconds": 9.3,
+"states": 6,
+"product": 98,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"477": {
+"ok": true,
+"seconds": 9.7,
+"states": 6,
+"product": 98,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"509": {
+"ok": true,
+"seconds": 10.0,
+"states": 6,
+"product": 98,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"510": {
+"ok": true,
+"seconds": 23.5,
+"states": 6,
+"product": 222,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"513": {
+"ok": true,
+"seconds": 23.5,
+"states": 10,
+"product": 245,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"516": {
+"ok": true,
+"seconds": 22.1,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"518": {
+"ok": true,
+"seconds": 70.6,
+"states": 9,
+"product": 765,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"524": {
+"ok": true,
+"seconds": 18.2,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"548": {
+"ok": true,
+"seconds": 23.8,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"550": {
+"ok": true,
+"seconds": 92.7,
+"states": 9,
+"product": 765,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"556": {
+"ok": true,
+"seconds": 27.7,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"580": {
+"ok": true,
+"seconds": 39.9,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"582": {
+"ok": true,
+"seconds": 121.3,
+"states": 9,
+"product": 765,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"588": {
+"ok": true,
+"seconds": 31.6,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"596": {
+"ok": true,
+"seconds": 27.4,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"598": {
+"ok": true,
+"seconds": 29.6,
+"states": 6,
+"product": 330,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"604": {
+"ok": true,
+"seconds": 22.1,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"612": {
+"ok": true,
+"seconds": 30.5,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"614": {
+"ok": true,
+"seconds": 138.8,
+"states": 9,
+"product": 765,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"620": {
+"ok": true,
+"seconds": 30.4,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"628": {
+"ok": true,
+"seconds": 46.7,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"636": {
+"ok": true,
+"seconds": 45.8,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"641": {
+"ok": true,
+"seconds": 26.6,
+"states": 7,
+"product": 126,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"643": {
+"ok": true,
+"seconds": 17.5,
+"states": 7,
+"product": 114,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"644": {
+"ok": true,
+"seconds": 27.3,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"649": {
+"ok": true,
+"seconds": 16.7,
+"states": 7,
+"product": 126,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"651": {
+"ok": true,
+"seconds": 14.1,
+"states": 7,
+"product": 114,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"652": {
+"ok": true,
+"seconds": 33.1,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"673": {
+"ok": true,
+"seconds": 20.0,
+"states": 6,
+"product": 113,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"675": {
+"ok": true,
+"seconds": 14.6,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"676": {
+"ok": true,
+"seconds": 39.3,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"681": {
+"ok": true,
+"seconds": 26.0,
+"states": 6,
+"product": 113,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"683": {
+"ok": true,
+"seconds": 31.6,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"684": {
+"ok": true,
+"seconds": 42.1,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"689": {
+"ok": true,
+"seconds": 29.5,
+"states": 6,
+"product": 113,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"691": {
+"ok": true,
+"seconds": 17.5,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"697": {
+"ok": true,
+"seconds": 30.7,
+"states": 6,
+"product": 113,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"699": {
+"ok": true,
+"seconds": 25.6,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"705": {
+"ok": true,
+"seconds": 39.8,
+"states": 10,
+"product": 155,
+"stage0": 6,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"707": {
+"ok": true,
+"seconds": 26.7,
+"states": 7,
+"product": 114,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"708": {
+"ok": true,
+"seconds": 31.4,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"713": {
+"ok": true,
+"seconds": 22.7,
+"states": 10,
+"product": 155,
+"stage0": 6,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"715": {
+"ok": true,
+"seconds": 27.6,
+"states": 7,
+"product": 114,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"716": {
+"ok": true,
+"seconds": 37.7,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"724": {
+"ok": true,
+"seconds": 23.3,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"732": {
+"ok": true,
+"seconds": 18.3,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"739": {
+"ok": true,
+"seconds": 9.7,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"740": {
+"ok": true,
+"seconds": 20.2,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"747": {
+"ok": true,
+"seconds": 10.3,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"748": {
+"ok": true,
+"seconds": 19.7,
+"states": 9,
+"product": 255,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"755": {
+"ok": true,
+"seconds": 10.0,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"756": {
+"ok": true,
+"seconds": 17.5,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"763": {
+"ok": true,
+"seconds": 10.3,
+"states": 6,
+"product": 101,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"764": {
+"ok": true,
+"seconds": 18.7,
+"states": 6,
+"product": 185,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"769": {
+"ok": true,
+"seconds": 21.7,
+"states": 10,
+"product": 245,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"771": {
+"ok": true,
+"seconds": 16.4,
+"states": 9,
+"product": 204,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"787": {
+"ok": true,
+"seconds": 16.1,
+"states": 9,
+"product": 204,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"790": {
+"ok": true,
+"seconds": 20.8,
+"states": 10,
+"product": 229,
+"stage0": 7,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"803": {
+"ok": true,
+"seconds": 25.1,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"811": {
+"ok": true,
+"seconds": 28.4,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"819": {
+"ok": true,
+"seconds": 24.2,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"827": {
+"ok": true,
+"seconds": 23.9,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"835": {
+"ok": true,
+"seconds": 20.2,
+"states": 9,
+"product": 204,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"851": {
+"ok": true,
+"seconds": 16.1,
+"states": 9,
+"product": 204,
+"stage0": 3,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"854": {
+"ok": true,
+"seconds": 21.4,
+"states": 10,
+"product": 229,
+"stage0": 7,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"867": {
+"ok": true,
+"seconds": 24.0,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"875": {
+"ok": true,
+"seconds": 18.3,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"883": {
+"ok": true,
+"seconds": 20.6,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"891": {
+"ok": true,
+"seconds": 23.0,
+"states": 11,
+"product": 267,
+"stage0": 2,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"897": {
+"ok": true,
+"seconds": 12.7,
+"states": 7,
+"product": 126,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"899": {
+"ok": true,
+"seconds": 12.2,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"905": {
+"ok": true,
+"seconds": 10.7,
+"states": 7,
+"product": 126,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"907": {
+"ok": true,
+"seconds": 9.5,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"915": {
+"ok": true,
+"seconds": 9.9,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"923": {
+"ok": true,
+"seconds": 9.6,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"950": {
+"ok": true,
+"seconds": 15.7,
+"states": 12,
+"product": 204,
+"stage0": 6,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"961": {
+"ok": true,
+"seconds": 9.4,
+"states": 9,
+"product": 138,
+"stage0": 5,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"963": {
+"ok": true,
+"seconds": 9.7,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"971": {
+"ok": true,
+"seconds": 9.6,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"977": {
+"ok": true,
+"seconds": 12.3,
+"states": 9,
+"product": 138,
+"stage0": 5,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"979": {
+"ok": true,
+"seconds": 9.4,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"987": {
+"ok": true,
+"seconds": 9.4,
+"states": 6,
+"product": 105,
+"stage0": 4,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+},
+"1014": {
+"ok": true,
+"seconds": 12.3,
+"states": 12,
+"product": 204,
+"stage0": 6,
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+],
+"errors": []
+}
+}
